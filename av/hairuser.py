@@ -21,6 +21,7 @@ MOUTHHOLE = {'acc-29', 'acc-69', 'acc-72'}  # 턱수염 가운데 입 자리(2�
 NUDGE = {'acc-73': 6, 'acc-45': 10, 'mouth-17': 18}  # 얼굴 장식·입 자리 맞추기: 아래로 옮길 줄 수 (2배 판). 콧수염은 입 바로 위, 루돌프 코는 눈과 입 사이, 삐죽 입은 다른 입 높이(y≈200)로
 INHOLE = {'acc-38', 'cap-18'}  # 테두리에 막힌 가장 큰 흰 칸만 비움 (헤드폰·헤드셋 띠 안쪽, 논라 모자 끈 안쪽 = 얼굴 자리)
 SOLID = {'cap-17'}  # 아주 흰색(248↑)만 배경으로 보고, 선 안쪽은 다 채움 (산타 모자 방울이 그림판 끝에 닿아 흰 속이 지워지던 것)
+CAPFIT = {'cap-1': (1.25, -8), 'cap-2': (1.25, -8), 'cap-3': (1.3, -10), 'cap-5': (1.05, -14), 'cap-6': (1.4, -8), 'cap-8': (1.4, -8), 'cap-12': (1.12, -8)}  # 작은 모자: (키울 배수, 위로 올릴 줄 수(2배 판, 음수=위)). 아래 가운데를 잡고 키워 머리를 덮게. 위로 넘치지 않게 그림판을 516×900으로
 GLASS = {'shoes-36'}  # 유리 구두: 신발 테두리 안은 흰색까지 모두 신발 (안쪽 흰색은 비치는 하늘색 유리로)
 for f in glob.glob('raw_user/*-2x.png'):
   n = os.path.basename(f)[:-7]
@@ -58,10 +59,16 @@ for f in glob.glob('raw_user/*-2x.png'):
   a[out, 3] = 0
   if n.startswith(('shoes-', 'acc-')) and n not in NOCUT:  # 오려 낸 자국(신발 사이·둘레의 가는 선)은 지움: 굵은 덩어리에서 이어진 것만 남김
     M = a[..., 3] > 60; core = ndimage.binary_opening(M, iterations=3); a[M & ~ndimage.binary_dilation(core, iterations=4), 3] = 0
+  H = src.height
+  if n in CAPFIT:
+    sc, dy = CAPFIT[n]; a = np.concatenate([np.zeros((68, a.shape[1], 4)), a]); H += 68
+    im = Image.fromarray(a.round().clip(0, 255).astype(np.uint8)); x0, y0, x1, y1 = im.getbbox(); cx = (x0 + x1) / 2
+    big = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS); o = Image.new('RGBA', im.size)
+    o.paste(big, (round(cx - cx * sc), round(y1 + dy - y1 * sc)), big); a = np.array(o).astype(float)
   if n.startswith(('top-', 'bottom-', 'cap-')): # 옷·모자: 테두리를 매끈하고 같은 굵기로 다시 그림 (outline.py, 다른 옷과 같게)
     col, al = uniform(a[..., 3] > 128, a[..., :3], 2); a = np.dstack([col, al * 255])
   if n in NUDGE: a = np.roll(a, NUDGE[n], 0)
-  Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(src.height, cut), Image.LANCZOS).save(f'{n}.png', optimize=True)
+  Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(H, cut), Image.LANCZOS).save(f'{n}.png', optimize=True)
 # 몸(raw_user/base-2x.png): 흰 배경 지우고 테두리 4px로 고르게 → base-0, 피부색 4개 더(base-1~4: 예전 피부색 비율로), 귀만 떼어 ear-0~4 (귀 보이는 머리 위에 그림)
 SKIN = [[248, 225, 221], [246, 210, 198], [229, 186, 169], [201, 152, 139], [143, 103, 96]]  # 피부 평균색 (예전 base-0~4에서 잼)
 if os.path.exists('raw_user/base-2x.png'):
@@ -189,3 +196,17 @@ for k in SIDEBURN:
   Mb = np.array(Image.fromarray((M * 255).astype(np.uint8)).resize((516, 772), Image.LANCZOS)) > 128
   c2, a2 = uniform(Mb, big[..., :3], 2, R=2.0, D=0)  # 테두리만 새로 (원래 그림 안쪽은 그대로)
   Image.fromarray(np.dstack([c2, a2 * 255]).round().clip(0, 255).astype(np.uint8)).resize((258, 386), Image.LANCZOS).save(f'hair-{k}.png', optimize=True)
+# 모자 쓸 때 머리 가리개(cap-N-m.png, 258×420, 아래끝 맞춤): 모자 챙 위로 튀어나온 머리카락을 안 보이게. 불투명한 곳 = 머리를 그리는 곳
+# 열마다 모자 맨 위 덩어리의 아래끝(챙) 위는 지움. 모자 밖 열은 가장 가까운 모자 가장자리 높이로. 장식처럼 작게 얹는 모자(베일 모자)는 안 만듦
+CAPMASK_SKIP = {0, 13}  # 0(익선관)은 헤어 칸(hair-52)으로 옮김
+for f in glob.glob('cap-*.png'):
+  if not f[4:-4].isdigit() or int(f[4:-4]) in CAPMASK_SKIP: continue  # -m·-b 빼고
+  c = Image.open(f).convert('RGBA'); o = Image.new('RGBA', (258, 420)); o.alpha_composite(c, (0, 420 - c.height)); M = np.array(o)[..., 3] > 128
+  B = np.full(258, -1)
+  for x in range(258):
+    ys = np.nonzero(M[:, x])[0]
+    if len(ys): y = ys[0]; B[x] = y + np.argmin(np.r_[M[y:, x], False]) - 3  # 첫 덩어리 아래끝 (3줄은 챙 밑으로 겹치게)
+  xs = np.nonzero(B >= 0)[0]; B[:xs[0]] = B[xs[0]]; B[xs[-1] + 1:] = B[xs[-1]]
+  B = ndimage.minimum_filter1d(B, 3)
+  m = (np.arange(420)[:, None] >= B[None, :]).astype(float); m = ndimage.gaussian_filter(m, (0.8, 0))
+  Image.fromarray(np.dstack([np.zeros((420, 258, 3)), m * 255]).astype(np.uint8)).save(f.replace('.png', '-m.png'), optimize=True)
