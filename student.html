@@ -78,8 +78,10 @@
   .nt { position: sticky; top: 8px; z-index: 5; background: #fff4e6; border: 3px solid #ff922b; border-radius: 18px; padding: 14px 18px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; box-shadow: 0 6px 20px rgba(232, 89, 12, .2); }
   .nt b { font-size: 16px; color: #d9480f; } .nt p { grid-column: 1; margin: 0; font-size: 24px; font-weight: 600; white-space: pre-line; } .nt button { grid-row: 1 / 3; grid-column: 2; }
   .drop-on { outline: 3px dashed #3b82f6 !important; outline-offset: -3px; }
-  .hav { background: #fff; border-radius: 16px; padding: 10px; display: grid; place-items: center; box-shadow: 0 2px 10px rgba(60, 40, 20, .06); } .hav .avp { width: min(220px, 60vw); border-radius: 12px; background: var(--card); } .hav.go { cursor: pointer; } .hav small { color: var(--muted); font-size: 14px; margin-top: 4px; } /* 홈: 내 아바타 (저장한 모습) */
-  .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 16px; } .duo > * { margin: 0 !important; min-width: 0; }
+  .hav { flex: none; align-self: flex-start; } .hav .avp { width: 210px; border-radius: 16px; background: var(--card); overflow: hidden; box-shadow: 0 2px 10px rgba(60, 40, 20, .06); } /* 홈: 내 아바타 (저장한 모습, 그림 크기 그대로) */
+  .duo { display: flex; gap: 14px; margin-bottom: 16px; align-items: stretch; } .duo > * { margin: 0 !important; min-width: 0; } .duo > .nb { flex: 1; } .duo:not(:has(> :not([hidden]))) { display: none; } /* 윗줄: 아바타 + 알림장 */
+  .app > .tp { margin-bottom: 16px; } /* 오늘의 주제: 아랫줄 */
+  @media (max-width: 600px) { .duo { flex-wrap: wrap; justify-content: center; } .duo > .nb { flex-basis: 100%; } .hav .avp { width: 170px; } }
   .tp { background: #fff5f0; border: 3px solid #f3d6c2; border-radius: 16px; padding: 14px 18px 16px; display: grid; gap: 8px; align-content: start; }
   .tp > b { font-size: 17px; color: #e2643f; } .tp .r { background: #fff; border-radius: 12px; padding: 8px 12px; font-size: 16px; text-align: left; border: 1.5px solid #f3d6c2; display: grid; gap: 2px; }
   .tp .r small { color: var(--muted); font-size: 13px; } .tp .r .t { color: #1971c2; } .tp .r .t::before { content: "선생님의 한마디 "; font-weight: 700; } .tp .r .my { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } /* 긴 글은 두 줄까지만 (누르면 다 보임) */
@@ -151,7 +153,7 @@
 <div class="app" id="app" hidden>
   <div class="top"><button class="hw-btn" id="hw-btn" hidden>🏠 홈</button><h1 id="me-name"></h1><span class="pt" id="me-pt"></span><button class="hw-btn" id="nt-on" hidden>🔔 알림 켜기</button><button class="hw-btn" id="dress-btn"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 1.5Q10.6 8.4 17.5 10Q10.6 11.6 9 18.5Q7.4 11.6 0.5 10Q7.4 8.4 9 1.5Z"/><path d="M18 12.5Q19 16.5 23 17.5Q19 18.5 18 22.5Q17 18.5 13 17.5Q17 16.5 18 12.5Z"/></svg>꾸미기</button><button class="out" id="out">나가기</button></div>
   <div class="nt" id="nt" hidden><b>📢 선생님 공지</b><p id="nt-t"></p><button class="main" id="nt-ok">확인</button></div>
-  <div class="duo" id="duo"><div class="hav" id="hav" hidden></div><div class="nb" id="nb" hidden><div class="nb-h"><button id="nb-prev" aria-label="이전 알림장">◀</button><b id="nb-d"></b><button id="nb-next" aria-label="다음 알림장">▶</button></div><div id="nb-l"></div></div><div class="tp" id="tp" hidden></div></div>
+  <div class="duo" id="duo"><div class="hav" id="hav" hidden></div><div class="nb" id="nb" hidden><div class="nb-h"><button id="nb-prev" aria-label="이전 알림장">◀</button><b id="nb-d"></b><button id="nb-next" aria-label="다음 알림장">▶</button></div><div id="nb-l"></div></div></div><div class="tp" id="tp" hidden></div>
   <div class="hw" id="hw"><p class="hw-none">불러오는 중…</p></div>
   <div class="main-grid" id="dress" hidden>
     <div class="stage">
@@ -170,7 +172,7 @@
     </div>
   </div>
 </div>
-<script src="avatar.js?v=78"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
+<script src="avatar.js?v=79"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script type="module">
 // 서버: classes/{반 코드} = { unit, prices } · classes/{반 코드}/kids/{번호}-{비밀번호} = { n, pt, av, wear, own, buys, kidAt } (이름 없음)
 // 점수는 선생님 보드만 바꿈. 가게 물건은 입어 보기만 하다가 저장할 때 삼(buys에 남김). 선생님 보드가 받아서 점수를 뺌
@@ -389,11 +391,9 @@ function ntListen(l) {
 // ───── 📋 알림장: 선생님 칠판 알림장 (classes/{반 코드}/notice/board = { day, lines }). 과제 화면 맨 위에
 let nbV = null, nbLog = {}, nbAt = null; // nbV: 오늘 칠판(notice/board), nbLog: 지난 알림장 { 날짜: [줄] } (notice/log), nbAt: 보고 있는 날짜 (null = 맨 최근)
 function dzBtn(go, kinds) { const b = el("button", { class: "dz", onclick: go }, el("b", {}, "여기로 파일을 끌어다 놓거나"), el("u", {}, "눌러서 파일 고르기"), el("small", {}, kinds)); b.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8a4.5 4.5 0 0 1-.5 10"/><path d="M12 20v-9M8.5 14 12 10.5l3.5 3.5"/></svg>'); return b; } // 파일 넣는 점선 상자
-function havDraw() { // 홈에 내 아바타 (꾸미기가 꺼져 있어도 보임). 꾸미기가 켜져 있으면 눌러서 꾸미기로
+function havDraw() { // 홈에 내 아바타 (꾸미기가 꺼져 있어도 보임)
   const h = $("hav"); h.hidden = !hwOpen || !!hwSel || !me; if (h.hidden) return;
-  h.innerHTML = avPic(me.av || {}, me.wear); h.classList.toggle("go", !!cls.dress);
-  if (cls.dress) h.append(el("small", {}, "눌러서 꾸미기"));
-  h.onclick = cls.dress ? () => $("dress-btn").click() : null;
+  h.innerHTML = avPic(me.av || {}, me.wear);
 }
 function nbDraw() { // 오늘 알림장 (없으면 가장 최근 것). ◀ ▶로 지난 알림장
   const td = new Date().toLocaleDateString("sv-SE"), L = { ...nbLog, ...(nbV?.day === td && nbV.lines?.length ? { [td]: nbV.lines } : {}) };
