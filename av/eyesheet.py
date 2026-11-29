@@ -97,7 +97,7 @@ EYE_PICK = [((0, 0), '반짝 큰 눈'), ((1, 0), '꺄 눈'), ((1, 1), '방긋 �
             ((2, 3), '꾹 감은 눈'), ((2, 5), '눈물 윙크'), ((3, 0), '화난 큰 눈'), ((3, 2), '버럭 눈'), ((3, 3), '시큰둥 큰 눈'), ((4, 4), '수줍은 눈'), ((5, 0), '쿨쿨 눈'),
             ((5, 2), '하트 큰 눈'), ((5, 3), '별빛 눈'), ((5, 4), '뱅글 눈'), ((5, 5), 'X 눈')]
 MOUTH_PICK = [((0, 0), '방긋 입'), ((0, 1), '활짝 입'), ((0, 2), '점 입'), ((0, 3), '냥 입'), ((0, 4), '오 입'), ((1, 4), '삐죽 작은 입'), ((2, 0), '물결 입'), ((2, 1), '엉엉 입'), ((3, 0), '뾰로통 입')]
-if __name__ == '__main__' and __import__('sys').argv[1:] != ['lift']:
+if __name__ == '__main__' and not __import__('sys').argv[1:]:
   T = dict(tiles(SHEET, 6, 6))
   for n, (rc, name) in enumerate(EYE_PICK, 22):
     e, _ = cut(*T[rc]); e.save(f'eye-{n}.png', optimize=True) if e else print('눈 없음', rc)
@@ -105,11 +105,23 @@ if __name__ == '__main__' and __import__('sys').argv[1:] != ['lift']:
     _, m = cut(*T[rc]); m.save(f'mouth-{n}.png', optimize=True) if m else print('입 없음', rc)
   print('eye 22 ~', 21 + len(EYE_PICK), '/ mouth 18 ~', 17 + len(MOUTH_PICK))
 
-# 예전 눈(eye-0~21)·입(mouth-0~17)을 새 기준 높이로: 눈동자 y≈180 → 170, 입 가운데 y≈199 → 192 (2026-11-29 한 번 올림)
-# hairuser.py·eyewhite.py로 예전 눈·입을 다시 만들면 옛 높이로 돌아가니 그 뒤에 python eyesheet.py lift 를 한 번 더
-LIFT = {'eye': (range(22), -10), 'mouth': (range(18), -7)}
-def lift():
-  for sl, (ks, dy) in LIFT.items():
-    for k in ks:
-      im = Image.open(f'{sl}-{k}.png').convert('RGBA'); o = Image.new('RGBA', im.size); o.alpha_composite(im, (0, dy) if dy >= 0 else (0, 0), (0, -dy) if dy < 0 else (0, 0)); o.save(f'{sl}-{k}.png', optimize=True)
-if __name__ == '__main__' and __import__('sys').argv[1:] == ['lift']: lift()
+# 모든 눈(eye-0~39)을 한쪽씩 같은 자리로: 눈동자 가운데(감은 눈은 눈 모양 가운데)를 (AXIS∓EYE_DX, EYE_Y)에. 몇 번 돌려도 같음
+# 예전 입(mouth-0~17)은 새 입 높이(가운데 MOUTH_Y)로 7줄 올림 (LIFT_MOUTH, 한 번만)
+def anchor(a):  # a: 한쪽 반(RGBA) → 기준점 (x, y) 또는 None
+  op = (a[..., 3] > 100) & ~(a[..., 2] > a[..., 0] + 15)  # 눈물·방울(하늘색) 빼고
+  lab, n = ndimage.label(op)
+  if not n: return None
+  sz = ndimage.sum(op, lab, range(1, n + 1)); body = lab == 1 + int(np.argmax(sz))  # 가장 큰 덩어리 = 눈 (눈썹·표시는 작아서 빠짐)
+  t = a[..., :3].astype(int); iris = body & (((t[..., 0] > t[..., 2] + 15) & (t.max(-1) > 90) & (t.max(-1) < 215) & (t[..., 1] < 170)) | ((t[..., 0] > 200) & (t[..., 1] < 160) & (t[..., 2] > 120)))
+  ys, xs = np.nonzero(iris if iris.sum() > 30 else body)
+  return (xs.mean(), ys.mean()) if iris.sum() > 30 else ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2)
+def normalize(ks=range(40)):
+  for k in ks:
+    a = np.array(Image.open(f'eye-{k}.png').convert('RGBA')); out = Image.new('RGBA', (258, 386)); mid = round(AXIS)
+    for side, (x0, x1) in (('L', (0, mid)), ('R', (mid, 258))):
+      half = np.zeros_like(a); half[:, x0:x1] = a[:, x0:x1]; p = anchor(half)
+      if p is None: continue
+      tx = AXIS - EYE_DX if side == 'L' else AXIS + EYE_DX
+      dx, dy = int(round(tx - p[0])), int(round(EYE_Y - p[1])); o = Image.new('RGBA', (258, 386)); o.paste(Image.fromarray(half), (dx, dy)); out.alpha_composite(o)  # 마스크 없이 그대로 옮김 (투명도가 겹으로 곱해지지 않게)
+    out.save(f'eye-{k}.png', optimize=True)
+if __name__ == '__main__' and __import__('sys').argv[1:] == ['normalize']: normalize()
