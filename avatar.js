@@ -1,6 +1,7 @@
 // 우리반 보드 · 아바타 (교사 보드 index.html과 학생 화면 student.html이 같이 씀)
 // 그림은 av/ 폴더의 PNG. 폭 258, 높이 386(516×832 판에 그린 것) 또는 420(516×900 판: 위로 34 더 큼). 아래끝을 맞춰 겹치면 제자리 (av/hairuser.py가 원본 그림에서 잘라 맞춤)
-// 겹치는 순서: (날개 등 뒤 장신구 → 모자 뒷자락) → 몸(피부, 얼굴 없음) → 볼터치 → 눈 → 입 → 신발 → 하의 → 상의 → 머리 → 펫 (오른쪽 허공이나 왼쪽 발치)
+// 겹치는 순서: (날개 등 뒤 장신구 → 모자 뒷자락) → 몸(피부, 얼굴 없음) → 볼터치 → 눈 → 입 → 신발 → 하의 → 상의 → 머리 → 장신구(맨 위) → 펫 (오른쪽 허공이나 왼쪽 발치)
+// 장신구는 여러 개를 같이 함: wear.acc = ["acc-3", "acc-16"] (예전처럼 "acc-3" 하나여도 됨)
 const AV_SKIN = [["#fff0f1"], ["#ffddd7"], ["#efc7b8"], ["#cea095"], ["#906a68"]]; // 몸 그림 av/base-0~4.png 색 (고르는 동그라미)
 // 머리색: 0은 그림 원래 색. 나머지는 회색 머리(av/hair-N-g.png, av/hairuser.py로 만듦)에 색을 곱해서 칠함
 const AV_HAIR = [["#6b4a3f"], ["#3a3a46"], ["#ffe066"], ["#ffb347"], ["#ff6b6b"], ["#ff9ccf"], ["#c39bff"], ["#6fa8ff"], ["#7fe3ff"], ["#6ee7b7"], ["#9be36b"], ["#eef1f6"]];
@@ -33,23 +34,38 @@ const AV_PRICE = { // 0이면 무료 (기본으로 입는 것)
 };
 const AV_ITEMS = Object.entries(AV_NAMES).flatMap(([slot, names]) => names.map((name, i) => ({ id: `${slot}-${i}`, slot, name, price: AV_PRICE[slot][i], img: `av/${slot}-${i}.png` })));
 const AV_REQ = { acc: "acc-0", pet: "pet-0", shoes: "shoes-1", eye: "eye-0", mouth: "mouth-0", cheek: "cheek-1", hair: "hair-8", top: "top-5", bottom: "bottom-8" }; // 기본 옷 (흰 셔츠(선생님이 그린 것)·카키 반바지·민트 운동화). 이 칸들은 벗을 수 없어 늘 입고 있음
-const AV_ACC = ["acc"]; // 장신구 칸
-const AV_OVER = new Set(["acc-27", "acc-28"]); // 머리 위에 그리는 장신구 (왕관·티아라)
-const AV_BACK = new Set(["acc-1", "acc-3", "acc-9", "acc-10", "acc-11", "acc-12"]); // 몸보다 뒤에 그리는 장신구 (날개·꼬리). 나머지(망토)는 상의 위
+const AV_ACC = ["acc"]; // 장신구 칸 (여러 개 같이)
+const AV_BACK = new Set(["acc-1", "acc-3", "acc-9", "acc-10", "acc-11", "acc-12"]); // 몸보다 뒤에 그리는 장신구 (날개·꼬리). 나머지는 머리카락보다도 위 (맨 위)
 const AV_TABS = [["eye", "눈"], ["mouth", "입"], ["cheek", "볼터치"], ["hair", "헤어"], ["top", "상의"], ["bottom", "하의"], ["full", "한벌"], ["shoes", "신발"], ["acc", "장신구"], ["pet", "펫"]];
 const AV_FULL = new Set(["top-78", "top-79", "top-80", "top-81", "top-82", "top-83", "top-84", "top-85", "top-86", "top-87", "top-88", "top-89", "top-90", "top-91", "top-92", "top-93", "top-94", "top-95", "top-50","top-51","top-52","top-45","top-47","top-48","top-49","top-17","top-18","top-19","top-20","top-21","top-22","top-23","top-24","top-25","top-26","top-27","top-28","top-29","top-30","top-31","top-32"]); // 위아래 한 벌 옷: 입으면 하의를 안 그림. 가게에서는 '한벌' 칸
-const AV_V = "?v=56"; // 그림을 고치면 숫자를 올림 (브라우저에 남은 옛 그림 대신 새로 받게)
+const AV_V = "?v=57"; // 그림을 고치면 숫자를 올림 (브라우저에 남은 옛 그림 대신 새로 받게)
 const AV_HAT = new Set(["hair-12", "hair-13", "hair-24", "hair-25", "hair-26", "hair-27", "hair-28", "hair-30", "hair-31", "hair-32", "hair-33", "hair-34", "hair-35"]); // 모자·헬멧 (헤어 칸): 머리색을 안 칠함, 귀도 안 올림
 const AV_HATBACK = new Set(["hair-32"]); // 뒷자락(av/hair-N-b.png)이 있어 몸 뒤에 까는 모자 (복건)
-const AV_HIDE = new Set(["shoes-0", "top-4", "top-7"]); // 가게에 안 보이는 것 (맨발: 그림 없음, 고양이 후드티·검정 프릴 블라우스: 뺌. 이미 산 학생은 그대로 입음)
+const AV_HIDE = new Set(["shoes-0", "acc-0", "top-4", "top-7"]); // 가게에 안 보이는 것 (맨발: 그림 없음, 장신구 없음: 왼쪽 입은 것 목록에서 뺌, 고양이 후드티·검정 프릴 블라우스: 뺌. 이미 산 학생은 그대로 입음)
 const avInTab = (it, k) => !AV_HIDE.has(it.id) && (k === "acc" ? AV_ACC.includes(it.slot) : k === "full" ? AV_FULL.has(it.id) : k === "top" ? it.slot === "top" && !AV_FULL.has(it.id) : it.slot === k); // 가게 칸에 보일 물건
 // 단위에 맞춘 글: "3 으쓱이 모자라요", "3으쓱으로 바꾸기" (이/가, 으로/로)
 const avBat = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 ? c % 28 : 0; }; // 받침 (0 없음, 8 ㄹ)
 const avShort = (n, unit) => `${n} ${unit}${avBat(unit) ? "이" : "가"} 모자라요`;
 const avPay = (n, unit) => `${n}${unit}${[0, 8].includes(avBat(unit)) ? "로" : "으로"} 바꾸기`;
 const avItem = id => AV_ITEMS.find(x => x.id === id);
-// 입은 것 중 지금 있는 물건만 (예전 픽셀 그림 물건 id는 버리고 기본으로)
-const avWear = (wear = {}) => ({ ...AV_REQ, ...Object.fromEntries(Object.entries(wear).filter(([sl, id]) => avItem(id)?.slot === sl)) });
+// 입은 것 중 지금 있는 물건만 (예전 픽셀 그림 물건 id는 버리고 기본으로). 장신구는 늘 목록으로
+const avAccs = w => [...new Set([].concat(w?.acc ?? []))].filter(id => id !== "acc-0" && avItem(id)?.slot === "acc");
+const avClean = (wear = {}) => { const o = Object.fromEntries(Object.entries(wear).filter(([sl, id]) => sl !== "acc" && avItem(id)?.slot === sl)), a = avAccs(wear); if (a.length) o.acc = a; return o; };
+const avWear = (wear = {}) => ({ ...AV_REQ, acc: [], ...avClean(wear) });
+const avIds = w => Object.values(w).flat(); // 입은 물건 id 모두 (장신구 목록은 펼침)
+const avHas = (w, it) => it.slot === "acc" ? avAccs(w).includes(it.id) : (w[it.slot] || AV_REQ[it.slot]) === it.id;
+const avPut = (w, it, on = true) => it.slot === "acc" ? { ...w, acc: [...avAccs(w).filter(id => id !== it.id), ...(on ? [it.id] : [])] } : { ...w, [it.slot]: it.id }; // 장신구는 더하기·빼기, 나머지는 바꿔 입기
+// 입고 있는 것 목록 (왼쪽에 작은 그림으로): 머리·상의·하의(한 벌이면 빼고)·신발·장신구들·펫
+const avWorn = wear => { const w = avWear(wear); return [w.hair, w.top, AV_FULL.has(w.top) ? null : w.bottom, w.shoes === "shoes-0" ? null : w.shoes, ...w.acc, w.pet === "pet-0" ? null : w.pet].map(avItem).filter(Boolean); };
+// 작은 그림: 물건이 있는 자리만 잘라 크게. 장신구·펫은 그림마다 자리(AV_BOX), 나머지는 칸마다 (아바타 칸 258×386 기준, 펫은 펫 칸 378×426)
+const AV_BOX = {"acc-1":[17,187,236,307],"acc-2":[51,208,212,287],"acc-3":[132,203,233,292],"acc-4":[53,236,86,293],"acc-5":[29,200,82,256],"acc-6":[44,278,87,326],"acc-7":[167,214,243,296],"acc-8":[38,254,90,296],"acc-9":[15,179,245,304],"acc-10":[33,172,226,315],"acc-11":[17,166,239,286],"acc-12":[10,147,247,284],"acc-13":[101,213,167,283],"acc-14":[43,321,95,385],"acc-15":[42,329,86,384],"acc-16":[100,213,178,303],"acc-17":[101,212,150,290],"acc-18":[37,333,87,384],"acc-19":[8,341,85,386],"acc-20":[13,187,93,290],"acc-21":[173,255,233,316],"acc-22":[39,248,90,301],"acc-23":[24,219,91,298],"acc-24":[113,208,147,232],"acc-25":[87,259,211,382],"acc-26":[21,225,101,288],"acc-27":[62,4,199,92],"acc-28":[78,8,185,83],"pet-1":[64,330,145,426],"pet-2":[65,332,137,426],"pet-3":[56,334,152,426],"pet-4":[68,330,140,426],"pet-5":[67,332,141,424],"pet-6":[68,330,140,426],"pet-7":[283,13,373,101],"pet-8":[284,12,371,100],"pet-9":[283,16,373,96],"pet-10":[286,12,371,100],"pet-11":[286,11,367,101],"pet-12":[286,11,371,101],"pet-13":[66,331,142,424],"pet-14":[73,330,136,426],"pet-15":[71,330,137,426],"pet-16":[65,330,143,426],"pet-17":[62,330,147,426],"pet-18":[65,330,143,426],"pet-19":[284,14,372,99],"pet-20":[67,332,142,426],"pet-21":[96,356,154,422],"pet-22":[101,351,149,422]};
+const AV_SLOTBOX = { hair: [14, -30, 244, 230], top: [36, 168, 222, 338], bottom: [56, 248, 202, 386], shoes: [58, 318, 200, 400], eye: [50, 120, 208, 200], mouth: [90, 170, 168, 230] };
+function avThumb(it, T = 44) {
+  const [x0, y0, x1, y1] = AV_BOX[it.id] || AV_SLOTBOX[it.slot] || [0, -34, 258, 386], k = T / (Math.max(x1 - x0, y1 - y0) + 10);
+  const l = T / 2 - (x0 + x1) / 2 * k, t = T / 2 - (y0 + y1) / 2 * k, src = it.img + AV_V;
+  return `<span class="avthumb" style="width:${T}px;height:${T}px">` + (it.slot === "pet" ? `<img src="${src}" alt="" draggable="false" style="left:${l}px;top:${t}px;width:${378 * k}px">`
+    : `<span class="avb" style="left:${l}px;top:${t}px;width:${258 * k}px;height:${386 * k}px"><img src="${src}" alt="" draggable="false"${it.slot === "shoes" ? ' class="low"' : ""}></span>`) + "</span>";
+}
 // av = { skin, hc(머리색 번호), cc(볼색 번호) }, wear = { pet, cheek, eye, mouth, hair, top, bottom } → 겹친 그림 (div 하나)
 // 처음 그릴 때 모든 그림을 미리 받아 풀어 둠: 색·옷을 바꿀 때 새 <img>가 잠깐 비었다가 뜨지 않게 (Image를 잡아 둬야 풀린 채로 남음)
 let avPre = null;
@@ -63,6 +79,6 @@ function avPic(av, wear = {}) {
   const ck = avItem(w.cheek).img, cn = +w.cheek.split("-")[1];
   const cheekL = !cn ? "" : `<i style="background:${AV_CHEEK[cc][0]};-webkit-mask-image:url(${ck}${AV_V});mask-image:url(${ck}${AV_V})"></i>` + (AV_FRECK.includes(cn) ? img(ck.replace(".png", "-f.png")) : "");
   // .avp = 펫 칸(378×426), 그 안의 .avb = 아바타 칸(258×386을 98% 크기로, 발밑 14·위 34 여백). 신발 그림은 258×400(아래 14가 발밑 여백까지 내려감, class="low"). 펫 그림은 펫 칸 크기. 아바타 칸 그림은 아래끝에 맞춰 놓아 키 큰 그림(420)은 위 여백으로 올라감
-  const acc = w.acc !== "acc-0" && avItem(w.acc)?.img;
-  return `<div class="avp" aria-hidden="true"><div class="avb">${acc && AV_BACK.has(w.acc) ? img(acc) : ""}${AV_HATBACK.has(w.hair) ? img(hair.replace(".png", "-b.png")) : ""}${w.shoes !== "shoes-0" ? img(`av/base-${skin}.png`).replace("<img", '<img style="clip-path:inset(0 0 2.6% 0)"') : img(`av/base-${skin}.png`)}${cheekL}${w.shoes !== "shoes-0" ? img(avItem(w.shoes).img).replace("<img", '<img class="low"') : ""}${[avItem(w.eye).img, avItem(w.mouth).img, !AV_FULL.has(w.top) && avItem(w.bottom).img, avItem(w.top).img, acc && !AV_BACK.has(w.acc) && !AV_OVER.has(w.acc) && acc].filter(Boolean).map(img).join("")}${hairL}${AV_EAR.has(+w.hair.split("-")[1]) ? img(`av/ear-${skin}.png`) : ""}${acc && AV_OVER.has(w.acc) ? img(acc) : ""}</div>${w.pet !== "pet-0" ? img(avItem(w.pet).img) : ""}</div>`;
+  const accs = w.acc.map(id => avItem(id).img), back = w.acc.filter(id => AV_BACK.has(id)).map(id => avItem(id).img), front = accs.filter(s => !back.includes(s));
+  return `<div class="avp" aria-hidden="true"><div class="avb">${back.map(img).join("")}${AV_HATBACK.has(w.hair) ? img(hair.replace(".png", "-b.png")) : ""}${w.shoes !== "shoes-0" ? img(`av/base-${skin}.png`).replace("<img", '<img style="clip-path:inset(0 0 2.6% 0)"') : img(`av/base-${skin}.png`)}${cheekL}${w.shoes !== "shoes-0" ? img(avItem(w.shoes).img).replace("<img", '<img class="low"') : ""}${[avItem(w.eye).img, avItem(w.mouth).img, !AV_FULL.has(w.top) && avItem(w.bottom).img, avItem(w.top).img].filter(Boolean).map(img).join("")}${hairL}${AV_EAR.has(+w.hair.split("-")[1]) ? img(`av/ear-${skin}.png`) : ""}${front.map(img).join("")}</div>${w.pet !== "pet-0" ? img(avItem(w.pet).img) : ""}</div>`;
 }

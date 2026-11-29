@@ -47,6 +47,9 @@
   .sw span { width: 46px; flex: none; text-align: left; line-height: 32px; } .sw > div { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; } /* 줄이 넘쳐도 색은 이름 오른쪽에 맞춰 */
   .sw button { width: 32px; height: 32px; padding: 0; border-radius: 50%; } .sw button.on { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--accent); }
   .save { display: flex; gap: 8px; justify-content: center; margin-top: 12px; } .save .main { flex: 1; min-width: 0; } .save button { font-size: 17px; padding: 10px 8px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* 글이 바뀌어도 크기 그대로 */
+  .avthumb { position: relative; display: block; overflow: hidden; border-radius: 8px; background: #f3f5f8; flex: none; } .avthumb img { position: absolute; display: block; } .avthumb .avb { position: absolute; } .avthumb .avb img { left: 0; width: 100%; bottom: 0; } .avthumb .avb img.low { bottom: -3.627%; } /* 입고 있는 것 작은 그림 */
+  .worn { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 0 0 10px; } .worn .wi { position: relative; padding: 0; border: 0; background: none; border-radius: 8px; cursor: pointer; }
+  .worn .wi i { position: absolute; right: -4px; top: -4px; width: 18px; height: 18px; border-radius: 50%; background: #868e96; color: #fff; font: 700 13px/18px sans-serif; font-style: normal; } .worn .wi:hover i { background: var(--warn); } .worn .wi.fix { cursor: default; }
   .note { margin: 8px 0 0; font-size: 15px; color: var(--muted); min-height: 1.2em; }
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
   .tabs button { border-radius: 999px; font-size: 19px; padding: 6px 18px; } .tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -147,6 +150,7 @@
   <div class="main-grid" id="dress" hidden>
     <div class="stage">
       <div class="me" id="me-av"></div>
+      <div class="worn" id="worn" aria-label="입고 있는 것"></div>
       <div class="sw" id="sw-skin"></div>
       <div class="sw" id="sw-hair"></div>
       <div class="sw" id="sw-cheek"></div>
@@ -159,7 +163,7 @@
     </div>
   </div>
 </div>
-<script src="avatar.js?v=53"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
+<script src="avatar.js?v=57"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script type="module">
 // 서버: classes/{반 코드} = { unit, prices } · classes/{반 코드}/kids/{번호}-{비밀번호} = { n, pt, av, wear, own, buys, kidAt } (이름 없음)
 // 점수는 선생님 보드만 바꿈. 가게 물건은 입어 보기만 하다가 저장할 때 삼(buys에 남김). 선생님 보드가 받아서 점수를 뺌
@@ -187,7 +191,7 @@ const price = it => cls.prices?.[it.id] ?? it.price;
 const pending = () => (me.buys || []).reduce((a, b) => a + (avItem(b.id) ? price(avItem(b.id)) : 0), 0); // 샀지만 선생님 보드가 아직 안 뺀 점수
 const left = () => me.pt - pending();
 const owns = it => !price(it) || (me.own || []).includes(it.id);
-const cart = () => [...new Set(Object.values(d.wear))].map(avItem).filter(it => it && !owns(it)); // 입어 보는 중인 가게 물건 (저장할 때 삼)
+const cart = () => [...new Set(avIds(d.wear))].map(avItem).filter(it => it && !owns(it)); // 입어 보는 중인 가게 물건 (저장할 때 삼)
 const cartCost = () => cart().reduce((a, it) => a + price(it), 0);
 const login = () => { try { return JSON.parse(localStorage.getItem("kid-login")); } catch (e) { return null; } };
 const kidRef = l => fs.doc(db, "classes", l.code, "kids", l.key);
@@ -197,6 +201,12 @@ function draw() {
   const cost = cartCost(), after = left() - cost;
   $("me-pt").replaceChildren(String(left()), el("small", {}, unit()), ...(cost ? [el("small", { class: after < 0 ? "short" : "" }, ` → 저장하면 ${after}`)] : []));
   $("me-av").innerHTML = avPic(d.av, d.wear);
+  // 입고 있는 것: 작은 그림을 누르면 벗기 (장신구·펫은 빼고, 옷·신발은 기본 옷으로). 머리는 못 벗음. 다시 입으려면 가게에서 누름 (산 건 그대로 내 것)
+  $("worn").replaceChildren(...avWorn(d.wear).map(it => {
+    const fix = it.slot === "hair" || AV_REQ[it.slot] === it.id, b = el("button", { class: "wi" + (fix ? " fix" : ""), title: fix ? it.name : `${it.name} · 누르면 벗기`, "aria-label": fix ? it.name : `${it.name} 벗기`,
+      onclick: () => { if (fix) return; d.wear = it.slot === "acc" ? avPut(d.wear, it, false) : it.slot === "pet" ? { ...d.wear, pet: "pet-0" } : { ...d.wear, [it.slot]: AV_REQ[it.slot] }; dirty = true; draw(); } });
+    b.innerHTML = avThumb(it) + (fix ? "" : "<i>×</i>"); return b;
+  }));
   const sw = (box, list, key, label) => $(box).replaceChildren(el("span", {}, label), el("div", {}, ...list.map((c, i) => el("button", { class: (d.av[key] || 0) === i ? "on" : "", style: `background:${c[0]}`, "aria-label": label, onclick: () => { d.av = { ...d.av, [key]: i }; dirty = true; draw(); } }))));
   sw("sw-skin", AV_SKIN, "skin", "피부"); sw("sw-hair", AV_HAIR, "hc", "머리색"); sw("sw-cheek", AV_CHEEK, "cc", "볼색");
   // 살 게 있으면 저장 버튼이 "3으쓱으로 바꾸기", 모자라면 아래에 "3 으쓱이 모자라요"
@@ -206,13 +216,13 @@ function draw() {
   $("tabs").replaceChildren(...AV_TABS.map(([k, t]) => el("button", { class: tab === k ? "on" : "", onclick: () => { tab = k; draw(); } }, t)));
   const items = AV_ITEMS.filter(it => avInTab(it, tab)).sort((a, b) => price(a) - price(b)); // 무료부터 비싼 것까지
   $("shop").replaceChildren(...items.map(it => {
-    const has = owns(it), must = it.slot in AV_REQ, worn = (d.wear[it.slot] || AV_REQ[it.slot]) === it.id, cost = price(it);
-    const pic = el("div"); pic.innerHTML = avPic(d.av, { ...d.wear, [it.slot]: it.id });
-    const off = () => { const w = { ...d.wear }; if (must) { const was = avWear(me.wear)[it.slot]; w[it.slot] = owns(avItem(was)) ? was : AV_REQ[it.slot]; } else delete w[it.slot]; return w; }; // 가게 물건을 벗으면 원래 것으로
+    const has = owns(it), multi = it.slot === "acc", must = !multi && it.slot in AV_REQ, worn = avHas(d.wear, it), cost = price(it);
+    const pic = el("div"); pic.innerHTML = avPic(d.av, avPut(d.wear, it));
+    const off = () => { if (multi) return avPut(d.wear, it, false); const w = { ...d.wear }; if (must) { const was = avWear(me.wear)[it.slot]; w[it.slot] = owns(avItem(was)) ? was : AV_REQ[it.slot]; } else delete w[it.slot]; return w; }; // 가게 물건을 벗으면 원래 것으로
     // 누르면 입기 (안 가진 건 입어 보기, 다시 누르면 벗기). 아래 칸은 가격만, 무료·가진 건 비워 둠
     return el("button", { class: "it" + (worn ? " worn" : "") + (!has && worn ? " try" : ""), "aria-label": it.name, onclick: () => {
       if (worn && (has && must)) return;
-      d.wear = worn ? off() : { ...d.wear, [it.slot]: it.id }; dirty = true; draw();
+      d.wear = worn ? off() : avPut(d.wear, it); dirty = true; draw(); // 장신구는 여러 개: 누를 때마다 더하고 빼기
     } }, pic.firstChild, el("small", {}, has ? "" : `${cost} ${unit()}`));
   }));
 }

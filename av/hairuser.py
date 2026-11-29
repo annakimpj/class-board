@@ -4,15 +4,17 @@ import os, numpy as np; from PIL import Image; from scipy import ndimage; from o
 # 그림판: 516×832(예전) 또는 516×900(위로 더 큰 판). 아래 60은 잘라 쓰고 절반으로 → 258×386 또는 258×420. 아래끝을 맞춰 겹침 (avatar.js)
 CUT = lambda im, b=60: im.crop((0, 0, im.width, im.height - b)); HALF = lambda h, b=60: (258, (h - b) // 2)
 LOW = 32  # 신발은 아래를 덜 잘라(32) 바닥까지 그린 신발이 안 잘림 → 258×400(또는 434). avatar.js에서 아래로 14 더 내려 놓음
+OPAQUE = {29}  # 은발 웨이브
 for k in sorted(int(f[5:-7]) for f in os.listdir('raw_user') if f.startswith('hair-') and f.endswith('-2x.png')):  # raw_user/hair-N-2x.png 모두
   src = Image.open(f'raw_user/hair-{k}-2x.png'); a = np.array(CUT(src.convert('RGBA'))).astype(float)  # 아래 여백이 있는 기본형(516×832)에 그려도 위 772만
   w = np.clip((a[..., :3].min(-1) - 215) / 30, 0, 1); a[..., 3] *= 1 - w  # 흰색일수록 투명
+  if k in OPAQUE: a[ndimage.binary_erosion(ndimage.binary_fill_holes(a[..., 3] > 10), iterations=4), 3] = 255  # 흰머리: 머리 안쪽 흰 부분까지 투명해져 피부·옷이 비치지 않게 (바깥 흰 배경만 투명)
   im = Image.fromarray(a.round().astype(np.uint8)).resize(HALF(src.height), Image.LANCZOS); im.save(f'hair-{k}.png', optimize=True)
   b = np.array(im).astype(float) / 255; l = b[..., :3] @ [.299, .587, .114]; g = .12 + np.clip((l - .15) / .4, 0, 1) ** .6 * .88
   Image.fromarray((np.dstack([g, g, g, b[..., 3]]) * 255).round().astype(np.uint8)).save(f'hair-{k}-g.png', optimize=True)
 # 옷·신발: 흰 옷이 있어서 테두리 바깥(그림 밖과 이어진) 흰색만 지우고 절반으로
 import glob, os
-HOLES = {'shoes-11'}  # 흰 구멍을 비울 그림 (메리제인 구두 입구)
+HOLES = {'shoes-11', 'acc-16'}  # 흰 구멍을 비울 그림 (메리제인 구두 입구, 크로스백 끈 안쪽 세모)
 GLASS = {'shoes-36'}  # 유리 구두: 신발 테두리 안은 흰색까지 모두 신발 (안쪽 흰색은 비치는 하늘색 유리로)
 for f in glob.glob('raw_user/*-2x.png'):
   n = os.path.basename(f)[:-7]
