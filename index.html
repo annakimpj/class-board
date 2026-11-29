@@ -1677,7 +1677,7 @@
     <button class="danger" onclick="resetEverything()">모든 데이터 초기화</button>
   </section>
 </div>
-<script src="avatar.js?v=71"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
+<script src="avatar.js?v=72"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script>
 setTimeout(() => document.body.classList.add("ready"), 2000); // 혹시 아래에서 오류가 나도 2초 뒤엔 카드를 보여 줌
 // 다른 창(듀얼 모니터)으로 뗀 카드: { 카드: { w: 창, c: 카드, mark: 보드에 돌아올 자리, np: 글자 도구 창 } }
@@ -4358,7 +4358,7 @@ function rwAvatar(p) {
       // 누르면 입기. 안 가진 건 입어 보기, 다시 누르면 원래 것으로. 아래 칸은 가격만, 무료·가진 건 비워 둠
       const bought = price > 0 && s.own.includes(it.id); // 산 것: 초록 테두리
       return h("button", { class: "rw-item" + (worn ? " worn" : "") + (worn && !has ? " try" : "") + (bought ? " own" : ""), "aria-label": it.name, onclick: () => {
-        if (it.slot === "acc") d.wear = avPut(d.wear, it, !worn); // 장신구는 여러 개: 누를 때마다 더하고 빼기
+        if (avMulti(it)) d.wear = avPut(d.wear, it, !worn); // 장신구·펫은 여러 개: 누를 때마다 더하고 빼기 (펫은 같은 자리 펫과 바꿈)
         else if (!worn) d.wear[it.slot] = it.id; else if (!has) d.wear[it.slot] = owns(avItem(was[it.slot])) ? was[it.slot] : AV_REQ[it.slot]; else return;
         draw();
       } }, pic.firstChild, h("small", {}, bought ? "산 것" : has ? "" : `${price} ${unit}`));

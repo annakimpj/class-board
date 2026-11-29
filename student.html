@@ -169,7 +169,7 @@
     </div>
   </div>
 </div>
-<script src="avatar.js?v=71"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
+<script src="avatar.js?v=72"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script type="module">
 // 서버: classes/{반 코드} = { unit, prices } · classes/{반 코드}/kids/{번호}-{비밀번호} = { n, pt, av, wear, own, buys, kidAt } (이름 없음)
 // 점수는 선생님 보드만 바꿈. 가게 물건은 입어 보기만 하다가 저장할 때 삼(buys에 남김). 선생님 보드가 받아서 점수를 뺌
@@ -223,7 +223,7 @@ function draw() {
   $("tabs").replaceChildren(...[...AV_TABS, ["mine", "내 아이템"]].map(([k, t]) => el("button", { class: (tab === k ? "on" : "") + (k === "mine" ? " mine" : ""), onclick: () => { tab = k; draw(); } }, t)));
   const items = AV_ITEMS.filter(it => avInTab(it, tab)).sort((a, b) => price(a) - price(b)); // 무료부터 비싼 것까지
   const card = it => {
-    const has = owns(it), multi = it.slot === "acc", must = !multi && it.slot in AV_REQ, worn = avHas(d.wear, it), cost = price(it);
+    const has = owns(it), multi = avMulti(it), must = !multi && it.slot in AV_REQ, worn = avHas(d.wear, it), cost = price(it);
     const pic = el("div"); pic.innerHTML = avPic(d.av, avPut(d.wear, it));
     const off = () => { if (multi) return avPut(d.wear, it, false); const w = { ...d.wear }; if (must) { const was = avWear(me.wear)[it.slot]; w[it.slot] = owns(avItem(was)) ? was : AV_REQ[it.slot]; } else delete w[it.slot]; return w; }; // 가게 물건을 벗으면 원래 것으로
     // 누르면 입기 (안 가진 건 입어 보기, 다시 누르면 벗기). 아래 칸은 가격만, 무료·가진 건 비워 둠
