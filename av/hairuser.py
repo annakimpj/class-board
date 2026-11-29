@@ -15,7 +15,10 @@ for k in sorted(int(f[5:-7]) for f in os.listdir('raw_user') if f.startswith('ha
 # 옷·신발: 흰 옷이 있어서 테두리 바깥(그림 밖과 이어진) 흰색만 지우고 절반으로
 import glob, os
 NOCUT = {'acc-4', 'acc-20'} | {f'acc-{k}' for k in range(29, 300)}  # 2026-11-29부터 받은 장신구: 작은 것(귀걸이·스티커)이 많아 '가는 선 지우기'를 안 함 (흰 배경째 받아 오린 자국이 없음)
-HOLES = {'shoes-11', 'acc-16', 'acc-52', 'acc-81', 'acc-64'}  # 흰 구멍을 비울 그림 (메리제인 구두 입구, 크로스백 끈 안쪽 세모, 동그란 안경 알)
+HOLES = {'shoes-11', 'acc-16', 'acc-64'}  # 흰 구멍을 비울 그림 (메리제인 구두 입구, 크로스백 끈 안쪽 세모, 헤드셋 띠 안쪽)
+LENS = {'acc-52', 'acc-81'}  # 안경알: 막힌 흰 칸을 비치는 유리로 (반투명 하늘빛)
+MOUTHHOLE = {'acc-29', 'acc-69', 'acc-72'}  # 턱수염 가운데 입 자리(2배 판 x257·y394)의 흰 칸은 비움 (입이 보이게)
+NUDGE = {'acc-73': 6, 'acc-45': 10, 'mouth-17': 18}  # 얼굴 장식·입 자리 맞추기: 아래로 옮길 줄 수 (2배 판). 콧수염은 입 바로 위, 루돌프 코는 눈과 입 사이, 삐죽 입은 다른 입 높이(y≈200)로
 INHOLE = {'acc-38', 'cap-18'}  # 테두리에 막힌 가장 큰 흰 칸만 비움 (헤드폰·헤드셋 띠 안쪽, 논라 모자 끈 안쪽 = 얼굴 자리)
 SOLID = {'cap-17'}  # 아주 흰색(248↑)만 배경으로 보고, 선 안쪽은 다 채움 (산타 모자 방울이 그림판 끝에 닿아 흰 속이 지워지던 것)
 GLASS = {'shoes-36'}  # 유리 구두: 신발 테두리 안은 흰색까지 모두 신발 (안쪽 흰색은 비치는 하늘색 유리로)
@@ -30,13 +33,16 @@ for f in glob.glob('raw_user/*-2x.png'):
     for y in range(ys[0], ys[0] + (ys[-1] - ys[0]) // 5):
       xs = np.nonzero(G[y])[0]
       if len(xs): wh[y, xs[0]:xs[-1] + 1] = False
-  if n in HOLES:  # 신발 입구처럼 테두리로 막힌 흰 구멍도 비움 (발이 보이게)
+  if n in HOLES or n in LENS:  # 신발 입구처럼 테두리로 막힌 흰 구멍도 비움 (발이 보이게)
     lab0, k0 = ndimage.label(wh); edge0 = set(np.unique(np.r_[lab0[0], lab0[-1], lab0[:, 0], lab0[:, -1]]))
     for i in range(1, k0 + 1):
-      if i not in edge0 and (lab0 == i).sum() > 150: a[lab0 == i, 3] = 0
+      if i not in edge0 and (lab0 == i).sum() > 150:
+        if n in LENS: a[lab0 == i] = [232, 242, 252, 90]  # 반투명 안경알
+        else: a[lab0 == i, 3] = 0
   if n in SOLID: wh = (a[..., 3] < 30) | (a[..., :3].min(-1) > 248)
   lab, nl = ndimage.label(wh); out = np.isin(lab, np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) & (lab > 0)  # 그림 가장자리와 이어진 것 = 테두리 바깥
   if n in SOLID: out &= ~ndimage.binary_fill_holes(~out)  # 선 안쪽 흰색은 남김
+  if n in MOUTHHOLE and lab[394, 257] and lab[394, 257] not in np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]]): out |= lab == lab[394, 257]
   if n in INHOLE:
     edge1 = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])); inn = [i for i in range(1, nl + 1) if i not in edge1]
     if inn: out |= lab == max(inn, key=lambda i: (lab == i).sum())
@@ -54,6 +60,7 @@ for f in glob.glob('raw_user/*-2x.png'):
     M = a[..., 3] > 60; core = ndimage.binary_opening(M, iterations=3); a[M & ~ndimage.binary_dilation(core, iterations=4), 3] = 0
   if n.startswith(('top-', 'bottom-', 'cap-')): # 옷·모자: 테두리를 매끈하고 같은 굵기로 다시 그림 (outline.py, 다른 옷과 같게)
     col, al = uniform(a[..., 3] > 128, a[..., :3], 2); a = np.dstack([col, al * 255])
+  if n in NUDGE: a = np.roll(a, NUDGE[n], 0)
   Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(src.height, cut), Image.LANCZOS).save(f'{n}.png', optimize=True)
 # 몸(raw_user/base-2x.png): 흰 배경 지우고 테두리 4px로 고르게 → base-0, 피부색 4개 더(base-1~4: 예전 피부색 비율로), 귀만 떼어 ear-0~4 (귀 보이는 머리 위에 그림)
 SKIN = [[248, 225, 221], [246, 210, 198], [229, 186, 169], [201, 152, 139], [143, 103, 96]]  # 피부 평균색 (예전 base-0~4에서 잼)
@@ -81,7 +88,7 @@ if os.path.exists('raw_user/base-2x.png'):
     Image.fromarray(bk.round().astype(np.uint8)).save(f'base-{k}.png', optimize=True)
     ek = bk.copy(); ek[~ear, 3] = 0; Image.fromarray(ek.round().astype(np.uint8)).save(f'ear-{k}.png', optimize=True)
 # 모자·헬멧(raw_user/hat-N-2x.png → hair-N.png, 헤어 칸): 흰 털·이빨이 있어서 그림 밖과 이어진 흰색 + 얼굴 구멍(가운데 가장 큰 흰 덩어리)만 지우고 테두리 정리. 머리색은 안 칠함
-HAT_HOLES, THIN = {30, 31, 46}, {26}  # 46: 양 갈래와 얼굴 사이 갇힌 흰 배경
+HAT_HOLES, THIN = {28, 30, 31, 46}, {26}  # 28: 관자놀이·귀 앞에 갇힌 흰 배경, 46: 양 갈래와 얼굴 사이
 LIGHT = {41, 42, 43, 44, 45, 46, 47, 48, 49}  # 밝은 머리(아이돌·티아라 웨이브): 거의 흰 하이라이트가 있어 아주 흰색(250↑)만 배경, 막힌 칸은 안 비움  # 한복 머리(귀 구멍이 흰 칸), 면류관
 SPLIT = {32: 228}
 SIDE = lambda a_, y0: (lambda m: np.where((np.arange(m.shape[0])[:, None] < y0 + 110) & ((np.arange(m.shape[1]) < 175) | (np.arange(m.shape[1]) > 340))[None, :], m, False))(ndimage.binary_dilation(hairy(a_), iterations=4))  # 챙 아래 얼굴 양옆 머리카락만 (턱 둘레 무늬는 빼고)  # 한 장으로 그린 모자: 이 줄(2배 판) 아래 자락은 몸 뒤로(hair-N-b.png), 머리카락(갈색)만 앞에 남김 (복건)
@@ -126,6 +133,7 @@ for f in glob.glob('raw_user/eye-*-2x.png') + glob.glob('raw_user/mouth-*-2x.png
   lab, _ = ndimage.label(wh); out = np.isin(lab, np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) & (lab > 0)
   a[..., 3] *= np.clip((255 - a[..., :3].min(-1)) / 40, 0, 1)  # 옅은 흰 번짐은 흰 만큼 투명하게
   a[out, 3] = 0
+  if n in NUDGE: a = np.roll(a, NUDGE[n], 0)
   Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(src.height), Image.LANCZOS).save(f'{n}.png', optimize=True)
 # 긴 머리 길이 줄이기: 턱(y=205) 아래만 세로 75%로 (얼굴·귀 구멍은 그대로). 회색본도 같이
 SHORT = [14, 15, 17, 18]  # 양 갈래 땋은 머리·양 갈래 웨이브·긴 생머리·앞머리 웨이브
@@ -135,9 +143,9 @@ for k in SHORT:
     if not bb: continue
     bot = bot.crop((0, 0, 258, bb[3])).resize((258, int(bb[3] * .75)), Image.LANCZOS); o = Image.new('RGBA', (258, 386)); o.paste(top, (0, 0)); o.alpha_composite(bot, (0, 205)); o.save(f'hair-{k}{suf}.png', optimize=True)
 # 정수리 높이 맞추기: 정수리(가운데 열에서 가장 위) ~ y=110(이마 위) 사이만 세로로 늘이거나 줄여 정수리를 y=CROWN에 (얼굴 둘레·귀 구멍은 그대로)
-# 똥머리(0·1)·모자(12·13)·까까머리(16)·모히칸(23)은 빼고
+# 똥머리(0·1)·모자(12·13)·까까머리(16)·모히칸(23)·왕관·티아라 머리·모자 머리는 빼고
 CROWN, PIN = 38, 110  # 정수리 = 양 갈래 웨이브 높이
-for k in [k for k in range(24) if k not in (0, 1, 12, 13, 16, 23)]:
+for k in [k for k in range(24) if k not in (0, 1, 12, 13, 16, 23)] + [29, 40, 41, 44, 45, 46, 47, 48, 49]:  # 29~: 은발 웨이브·댕기·리본 웨이브·아이돌 머리 (왕관·티아라 머리, 모자 머리는 빼고)
   for suf in ('', '-g'):
     f = f'hair-{k}{suf}.png'
     if not os.path.exists(f): continue

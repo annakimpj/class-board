@@ -163,7 +163,7 @@
     </div>
   </div>
 </div>
-<script src="avatar.js?v=58"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
+<script src="avatar.js?v=59"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script type="module">
 // 서버: classes/{반 코드} = { unit, prices } · classes/{반 코드}/kids/{번호}-{비밀번호} = { n, pt, av, wear, own, buys, kidAt } (이름 없음)
 // 점수는 선생님 보드만 바꿈. 가게 물건은 입어 보기만 하다가 저장할 때 삼(buys에 남김). 선생님 보드가 받아서 점수를 뺌
@@ -201,16 +201,16 @@ function draw() {
   const cost = cartCost(), after = left() - cost;
   $("me-pt").replaceChildren(String(left()), el("small", {}, unit()), ...(cost ? [el("small", { class: after < 0 ? "short" : "" }, ` → 저장하면 ${after}`)] : []));
   $("me-av").innerHTML = avPic(d.av, d.wear);
-  // 입고 있는 것: 작은 그림을 누르면 벗기 (장신구·펫은 빼고, 옷·신발은 기본 옷으로). 머리는 못 벗음. 다시 입으려면 가게에서 누름 (산 건 그대로 내 것)
+  // 입고 있는 것: 작은 그림을 누르면 벗기 (장신구·모자·펫은 빼고, 머리·옷·신발은 기본으로). 다시 입으려면 가게에서 누름 (산 건 그대로 내 것)
   $("worn").replaceChildren(...avWorn(d.wear).map(it => {
-    const fix = it.slot === "hair" || AV_REQ[it.slot] === it.id, b = el("button", { class: "wi" + (fix ? " fix" : ""), title: fix ? it.name : `${it.name} · 누르면 벗기`, "aria-label": fix ? it.name : `${it.name} 벗기`,
-      onclick: () => { if (fix) return; d.wear = it.slot === "acc" ? avPut(d.wear, it, false) : it.slot === "pet" ? { ...d.wear, pet: "pet-0" } : { ...d.wear, [it.slot]: AV_REQ[it.slot] }; dirty = true; draw(); } });
+    const fix = it.id === (it.slot === "hair" ? me.hair0 || AV_REQ.hair : AV_REQ[it.slot]), b = el("button", { class: "wi" + (fix ? " fix" : ""), title: fix ? it.name : `${it.name} · 누르면 벗기`, "aria-label": fix ? it.name : `${it.name} 벗기`,
+      onclick: () => { if (fix) return; d.wear = avOff(d.wear, it, me.hair0); dirty = true; draw(); } }); // 기본인 것(기본 머리·옷·신발)은 못 벗음
     b.innerHTML = avThumb(it) + (fix ? "" : "<i>×</i>"); return b;
   }));
   const sw = (box, list, key, label) => $(box).replaceChildren(el("span", {}, label), el("div", {}, ...list.map((c, i) => el("button", { class: (d.av[key] || 0) === i ? "on" : "", style: `background:${c[0]}`, "aria-label": label, onclick: () => { d.av = { ...d.av, [key]: i }; dirty = true; draw(); } }))));
   sw("sw-skin", AV_SKIN, "skin", "피부"); sw("sw-hair", AV_HAIR, "hc", "머리색"); sw("sw-cheek", AV_CHEEK, "cc", "볼색");
   // 살 게 있으면 저장 버튼이 "3으쓱으로 바꾸기", 모자라면 아래에 "3 으쓱이 모자라요"
-  $("save").disabled = !dirty || after < 0; $("save").textContent = cost && after >= 0 ? avPay(cost, unit()) : "저장하기"; $("undo").disabled = d.wear.top === AV_REQ.top && d.wear.bottom === AV_REQ.bottom && !cost;
+  $("save").disabled = !dirty || after < 0; $("save").textContent = cost && after >= 0 ? avPay(cost, unit()) : "저장하기"; $("undo").disabled = avSame(d.wear, avBare(d.wear, me.hair0));
   $("note").textContent = !dirty ? "" : after < 0 ? avShort(-after, unit()) : !cost ? "저장하기를 눌러야 바뀌어요." : "";
   $("note").classList.toggle("short", !!cost && after < 0);
   $("tabs").replaceChildren(...AV_TABS.map(([k, t]) => el("button", { class: tab === k ? "on" : "", onclick: () => { tab = k; draw(); } }, t)));
@@ -464,9 +464,8 @@ $("login-back").onclick = () => { err(""); stepTo(1); };
 try { const c = new URLSearchParams(location.search).get("c"); if (c) $("in-code").value = c.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10); } catch (e) {} // QR로 들어오면 반 코드가 채워짐
 $("in-code").oninput = e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
 $("save").onclick = save;
-$("undo").onclick = () => { // 원래대로: 기본 옷(흰 셔츠·카키 반바지)으로. 머리는 그대로, 단 입어 보던(안 산) 머리는 원래 머리로 → 살 것이 없음
-  const was = avWear(me.wear).hair, hair = owns(avItem(d.wear.hair)) ? d.wear.hair : owns(avItem(was)) ? was : AV_REQ.hair;
-  d = { ...d, wear: { ...d.wear, hair, top: AV_REQ.top, bottom: AV_REQ.bottom } }; dirty = true; draw();
+$("undo").onclick = () => { // 원래대로: 입은 것 다 벗기 (기본 머리·옷·신발만, 얼굴은 그대로) → 살 것이 없음
+  d = { ...d, wear: avBare(d.wear, me.hair0) }; dirty = true; draw();
 };
 $("out").onclick = async () => { if (await ask(dirty ? "저장하지 않은 것이 있어요.\n그래도 나갈까요?" : "정말 나갈까요?\n다시 들어오려면 번호와 비밀번호를 써야 해요.", "나가기")) logout(); }; // 과제·꾸미기 버튼과 헷갈려 잘못 누를 수 있어서 늘 물어봄
 addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });

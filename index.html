@@ -1671,7 +1671,7 @@
     <button class="danger" onclick="resetEverything()">모든 데이터 초기화</button>
   </section>
 </div>
-<script src="avatar.js?v=58"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
+<script src="avatar.js?v=59"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script>
 setTimeout(() => document.body.classList.add("ready"), 2000); // 혹시 아래에서 오류가 나도 2초 뒤엔 카드를 보여 줌
 // 다른 창(듀얼 모니터)으로 뗀 카드: { 카드: { w: 창, c: 카드, mark: 보드에 돌아올 자리, np: 글자 도구 창 } }
@@ -4333,16 +4333,15 @@ function rwAvatar(p) {
     saveB.textContent = cost && after >= 0 ? avPay(cost, unit) : "저장"; saveB.disabled = after < 0;
     const me = h("div", { class: "rw-me" }); me.innerHTML = avPic(d.av, d.wear);
     const sw = (list, key, label) => h("div", { class: "rw-pick" }, h("span", {}, label), ...list.map((c, i) => h("button", { class: "sw" + ((d.av[key] || 0) === i ? " on" : ""), style: `background:${c[0]}`, "aria-label": label, onclick: () => { d.av[key] = i; draw(); } })));
-    const reset = () => { // 원래대로: 기본 옷(흰 셔츠·카키 반바지)으로. 머리는 그대로, 입어 보던(안 산) 머리는 원래 머리로
-      if (!owns(avItem(d.wear.hair))) d.wear.hair = owns(avItem(was.hair)) ? was.hair : AV_REQ.hair;
-      d.wear.top = AV_REQ.top; d.wear.bottom = AV_REQ.bottom; draw();
+    const reset = () => { // 원래대로: 입은 것 다 벗기 (기본 머리·옷·신발만, 얼굴(눈·입·볼)은 그대로)
+      d.wear = avBare(d.wear, rwWear(p, {}).hair); draw();
     };
     me.append(h("div", {}, h("b", {}, seName(p)), h("br"), h("span", { class: "rw-pt" }, `${s.pt} ${unit}`), sw(AV_SKIN, "skin", "피부"), sw(AV_HAIR, "hc", "머리색"), sw(AV_CHEEK, "cc", "볼색"),
-      h("div", { class: "rw-worn", title: "입고 있는 것: 누르면 벗기" }, avWorn(d.wear).map(it => { // 장신구·펫은 빼고, 옷·신발은 기본 옷으로. 머리는 못 벗음
-        const fix = it.slot === "hair" || AV_REQ[it.slot] === it.id, b = h("button", { class: fix ? "fix" : "", title: fix ? it.name : `${it.name} · 누르면 벗기`,
-          onclick: () => { if (fix) return; d.wear = it.slot === "acc" ? avPut(d.wear, it, false) : it.slot === "pet" ? { ...d.wear, pet: "pet-0" } : { ...d.wear, [it.slot]: AV_REQ[it.slot] }; draw(); } });
+      h("div", { class: "rw-worn", title: "입고 있는 것: 누르면 벗기" }, avWorn(d.wear).map(it => { // 장신구·모자·펫은 빼고, 머리·옷·신발은 기본으로
+        const hair0 = rwWear(p, {}).hair, fix = it.id === (it.slot === "hair" ? hair0 : AV_REQ[it.slot]), b = h("button", { class: fix ? "fix" : "", title: fix ? it.name : `${it.name} · 누르면 벗기`,
+          onclick: () => { if (fix) return; d.wear = avOff(d.wear, it, hair0); draw(); } }); // 기본인 것은 못 벗음
         b.innerHTML = avThumb(it, 38) + (fix ? "" : "<i>×</i>"); return b; })),
-      Object.assign(h("button", { class: "rw-reset", onclick: reset }, "원래대로"), { disabled: d.wear.top === AV_REQ.top && d.wear.bottom === AV_REQ.bottom && !cost }),
+      Object.assign(h("button", { class: "rw-reset", onclick: reset }, "원래대로"), { disabled: avSame(d.wear, avBare(d.wear, rwWear(p, {}).hair)) }),
       after < 0 ? h("p", { class: "rw-short" }, avShort(-after, unit)) : null));
     const tabs = h("div", { class: "rw-tabs" }, AV_TABS.map(([k, t]) => h("button", { class: rwTab === k ? "on" : "", onclick: () => { rwTab = k; draw(); } }, t)));
     const items = AV_ITEMS.filter(it => avInTab(it, rwTab)).sort((a, b) => avPrice(a) - avPrice(b)); // 무료부터 비싼 것까지
@@ -7702,7 +7701,7 @@ async function kidPush() { // 교사 쪽에서 바뀐 것만 올림 (서버에 �
     }
     const s = rwSt(p), key = kidKey(p), was = kidSeen[key] || {}; live.add(key);
     if (kidBusy.has(key)) continue; // 학생 것을 받는 중
-    const now = { n: kidNum(p), pt: s.pt, av: s.av, wear: rwWear(p, s.wear), own: s.own }; // 이름은 서버에 안 올림 (번호만)
+    const now = { n: kidNum(p), pt: s.pt, av: s.av, wear: rwWear(p, s.wear), own: s.own, hair0: rwWear(p, {}).hair }; // 이름은 서버에 안 올림 (번호만). hair0: 기본 머리 (학생 화면 '원래대로'용)
     const diff = Object.fromEntries(Object.entries(now).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(was[k])));
     if ("name" in was || "p" in was) { diff.name = fb.deleteField(); diff.p = fb.deleteField(); } // 예전에 올린 이름 지우기
     if (Object.keys(diff).length) { await fb.setDoc(kidDoc("kids", key), diff, { merge: true }); const nw = { ...was, ...diff }; delete nw.name; delete nw.p; kidSeen[key] = nw; }
