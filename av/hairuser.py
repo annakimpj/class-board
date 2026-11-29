@@ -275,3 +275,14 @@ if os.path.exists(BG_SHEET[0]):
       if w / h > R: d = round((w - h * R) / 2); x0, x1 = x0 + d, x1 - d
       else: d = round((h - w / R) / 2); y0, y1 = y0 + d, y1 - d
       sh.crop((x0, y0, x1, y1)).resize((770, 868), Image.LANCZOS).quantize(256, dither=Image.Dither.NONE).save(f'bg-{n}.png', optimize=True); n += 1
+# 배경 더(raw_user/bg-sheet-2~5.webp): 시트마다 칸 경계, 고른 칸 → 번호. fx = 가로로 자를 때 가운데 자리(0~1, 기본 .5). 같은 그림이 여러 장이면 더 예쁜 것만
+BG_GRID = {2: ([0, 325, 651, 976], [0, 270, 544, 818, 1088]), 3: ([0, 325, 651, 976], [0, 270, 544, 818, 1088]), 4: ([0, 606, 1219], [0, 253, 516, 776, 1031, 1290]), 5: ([0, 593, 1183], [0, 258, 526, 799, 1051, 1330])}
+BG_PICK = [(6, 5, 0, 1), (7, 3, 0, 0), (8, 2, 0, 1), (9, 2, 0, 2), (10, 3, 1, 0), (11, 2, 1, 2), (12, 3, 1, 2), (13, 2, 2, 0), (14, 2, 2, 1), (15, 2, 2, 2), (16, 2, 3, 1), (17, 3, 3, 0), (18, 2, 3, 2),
+           (19, 5, 0, 0), (20, 5, 1, 0), (21, 4, 1, 1), (22, 5, 2, 0), (23, 5, 1, 1), (24, 5, 2, 1), (25, 5, 3, 0, .8), (26, 5, 4, 0), (27, 4, 4, 1), (28, 5, 4, 1)]  # (배경 번호, 시트, 줄, 칸[, fx]). 6 궁궐은 더 나은 새 그림으로
+for n, sh_k, r, c, *fx in BG_PICK:
+  XS, YS = BG_GRID[sh_k]; sh = Image.open(f'raw_user/bg-sheet-{sh_k}.webp').convert('RGB'); fx = fx[0] if fx else .5
+  x0, x1 = XS[c] + (6 if c else 0), XS[c + 1] - (6 if c < len(XS) - 2 else 0); y0, y1 = YS[r] + (6 if r else 0), YS[r + 1] - (6 if r < len(YS) - 2 else 0)
+  w, h = x1 - x0, y1 - y0; R = 770 / 868
+  if w / h > R: cw = round(h * R); x0 = x0 + round(min(max(fx * w - cw / 2, 0), w - cw)); x1 = x0 + cw
+  else: ch = round(w / R); y0 = y0 + (h - ch) // 2; y1 = y0 + ch
+  sh.crop((x0, y0, x1, y1)).resize((770, 868), Image.LANCZOS).quantize(256, dither=Image.Dither.NONE).save(f'bg-{n}.png', optimize=True)
