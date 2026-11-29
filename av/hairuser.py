@@ -1,10 +1,12 @@
 # 선생님이 그린 머리·옷·신발 (raw_user/*-2x.png, 516×772) → hair-N.png(절반) + hair-N-g.png(머리색 칠하기용 회색)
 # 흰색으로 칠해진 빈 곳(이마·귀 구멍 둘레)은 투명하게
 import os, numpy as np; from PIL import Image; from scipy import ndimage; from outline import uniform
+# 그림판: 516×832(예전) 또는 516×900(위로 더 큰 판). 아래 60은 잘라 쓰고 절반으로 → 258×386 또는 258×420. 아래끝을 맞춰 겹침 (avatar.js)
+CUT = lambda im: im.crop((0, 0, im.width, im.height - 60)); HALF = lambda h: (258, (h - 60) // 2)
 for k in sorted(int(f[5:-7]) for f in os.listdir('raw_user') if f.startswith('hair-') and f.endswith('-2x.png')):  # raw_user/hair-N-2x.png 모두
-  a = np.array(Image.open(f'raw_user/hair-{k}-2x.png').convert('RGBA').crop((0, 0, 516, 772))).astype(float)  # 아래 여백이 있는 기본형(516×832)에 그려도 위 772만
+  src = Image.open(f'raw_user/hair-{k}-2x.png'); a = np.array(CUT(src.convert('RGBA'))).astype(float)  # 아래 여백이 있는 기본형(516×832)에 그려도 위 772만
   w = np.clip((a[..., :3].min(-1) - 215) / 30, 0, 1); a[..., 3] *= 1 - w  # 흰색일수록 투명
-  im = Image.fromarray(a.round().astype(np.uint8)).resize((258, 386), Image.LANCZOS); im.save(f'hair-{k}.png', optimize=True)
+  im = Image.fromarray(a.round().astype(np.uint8)).resize(HALF(src.height), Image.LANCZOS); im.save(f'hair-{k}.png', optimize=True)
   b = np.array(im).astype(float) / 255; l = b[..., :3] @ [.299, .587, .114]; g = .12 + np.clip((l - .15) / .4, 0, 1) ** .6 * .88
   Image.fromarray((np.dstack([g, g, g, b[..., 3]]) * 255).round().astype(np.uint8)).save(f'hair-{k}-g.png', optimize=True)
 # 옷·신발: 흰 옷이 있어서 테두리 바깥(그림 밖과 이어진) 흰색만 지우고 절반으로
@@ -13,7 +15,7 @@ HOLES = {'shoes-11'}  # 흰 구멍을 비울 그림 (메리제인 구두 입구)
 for f in glob.glob('raw_user/*-2x.png'):
   n = os.path.basename(f)[:-7]
   if n.startswith(('hair-', 'hatback-')): continue
-  a = np.array(Image.open(f).convert('RGBA').crop((0, 0, 516, 772))).astype(float)  # shortcut: 772 아래(신발을 더 내려 그린 것)는 잘림, 신발을 그렇게 그려 오면 신발만 따로 키워 그리기
+  src = Image.open(f); a = np.array(CUT(src.convert('RGBA'))).astype(float)  # shortcut: 772 아래(신발을 더 내려 그린 것)는 잘림, 신발을 그렇게 그려 오면 신발만 따로 키워 그리기
   wh = (a[..., 3] < 30) | (a[..., :3].min(-1) > 200)  # 빈 곳 또는 흰색
   G = ~wh; ys = np.nonzero(G.any(1))[0]
   if len(ys):  # 목 트임으로 바깥과 이어진 흰 옷 안쪽(가운 속 셔츠 등)이 지워지지 않게: 옷 맨 위 1/5은 줄마다 양끝 사이를 막음
@@ -36,7 +38,7 @@ for f in glob.glob('raw_user/*-2x.png'):
     M = a[..., 3] > 60; core = ndimage.binary_opening(M, iterations=3); a[M & ~ndimage.binary_dilation(core, iterations=4), 3] = 0
   if n.startswith(('top-', 'bottom-')): # 옷: 테두리를 매끈하고 같은 굵기로 다시 그림 (outline.py, 다른 옷과 같게)
     col, al = uniform(a[..., 3] > 128, a[..., :3], 2); a = np.dstack([col, al * 255])
-  Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize((258, 386), Image.LANCZOS).save(f'{n}.png', optimize=True)
+  Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(src.height), Image.LANCZOS).save(f'{n}.png', optimize=True)
 # 몸(raw_user/base-2x.png): 흰 배경 지우고 테두리 4px로 고르게 → base-0, 피부색 4개 더(base-1~4: 예전 피부색 비율로), 귀만 떼어 ear-0~4 (귀 보이는 머리 위에 그림)
 SKIN = [[248, 225, 221], [246, 210, 198], [229, 186, 169], [201, 152, 139], [143, 103, 96]]  # 피부 평균색 (예전 base-0~4에서 잼)
 if os.path.exists('raw_user/base-2x.png'):
@@ -68,7 +70,7 @@ HAIRY = {32}  # 모자 밑으로 애교머리·구레나룻이 가늘게 나온 
 hairy = lambda a_: (a_[..., 0] > a_[..., 2] + 10) & (a_[..., 0] >= a_[..., 1]) & (a_[..., 3] > 128)
 for f in glob.glob('raw_user/hat-*-2x.png'):
   k = int(os.path.basename(f)[4:-7])
-  a = np.array(Image.open(f).convert('RGBA').crop((0, 0, 516, 772))).astype(float)
+  src = Image.open(f); a = np.array(CUT(src.convert('RGBA'))).astype(float)
   wh = (a[..., 3] < 30) | (a[..., :3].min(-1) > 225)
   lab, n = ndimage.label(wh); edge = np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])
   inner = [i for i in range(1, n + 1) if i not in edge]; face = max(inner, key=lambda i: (lab == i).sum()) if inner and k not in HAIRY else -1  # 복건은 얼굴 자리가 아래로 트여 있음
@@ -78,26 +80,32 @@ for f in glob.glob('raw_user/hat-*-2x.png'):
   a[out, 3] = 0
   if k not in THIN:  # 가는 줄(면류관 구슬 줄)이 있는 그림은 테두리를 다시 그리지 않음 (다시 그리면 가는 선이 지워짐)
     col, al = uniform(a[..., 3] > 128, a[..., :3], 2, keep=hairy(a) if k in HAIRY else None); a = np.dstack([col, al * 255])
-  Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize((258, 386), Image.LANCZOS).save(f'hair-{k}.png', optimize=True)
+  Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(src.height), Image.LANCZOS).save(f'hair-{k}.png', optimize=True)
 # 모자 뒷자락(raw_user/hatback-N-2x.png → hair-N-b.png): 몸 뒤에 깔리는 부분 (복건 아래 자락). 그림 밖과 이어진 흰색만 지우고 테두리 정리
+HATBACK_JOIN = {32: (280, 396, (90, 52), (426, 464))}  # 2배 캔버스: 채울 줄(위·아래), 왼쪽 바깥선(위→아래), 오른쪽 바깥선
 for f in glob.glob('raw_user/hatback-*-2x.png'):
   k = int(os.path.basename(f)[8:-7])
-  a = np.array(Image.open(f).convert('RGBA').crop((0, 0, 516, 772))).astype(float)
+  src = Image.open(f); a = np.array(CUT(src.convert('RGBA'))).astype(float)
   wh = (a[..., 3] < 30) | (a[..., :3].min(-1) > 225)
   lab, _ = ndimage.label(wh); out = np.isin(lab, np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) & (lab > 0)
   for _ in range(2): out |= ndimage.binary_dilation(out) & (a[..., :3].min(-1) > 170) & (a[..., 3] > 0)
   a[out, 3] = 0
+  if k in HATBACK_JOIN:  # 귀 바깥: 모자 챙 아래에서 자락 위까지 비어(지운 자국에 잘려) 있으면 챙 바깥선에서 자락 바깥선까지 곧게 이어 채움 (가운데는 머리에 가려짐)
+    y0, y1, (l0, l1), (r0, r1) = HATBACK_JOIN[k]; navy = np.median(a[(a[..., 3] > 200) & (a[..., 2] > a[..., 0] + 25)][:, :3], 0)
+    for y in range(y0, y1):
+      t = (y - y0) / (y1 - y0); L, R = round(l0 + (l1 - l0) * t), round(r0 + (r1 - r0) * t)
+      gap = a[y, L:R + 1, 3] < 200; a[y, L:R + 1][gap] = [*navy, 255]
   col, al = uniform(a[..., 3] > 128, a[..., :3], 2); a = np.dstack([col, al * 255])
-  Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize((258, 386), Image.LANCZOS).save(f'hair-{k}-b.png', optimize=True)
+  Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(src.height), Image.LANCZOS).save(f'hair-{k}-b.png', optimize=True)
 # 눈·입(raw_user/eye-N-2x.png, mouth-N-2x.png): 그림 밖과 이어진 흰색만 지우고(눈 속 반짝이는 그대로) 절반으로. 가는 선이라 테두리는 안 다시 그림
 for f in glob.glob('raw_user/eye-*-2x.png') + glob.glob('raw_user/mouth-*-2x.png'):
   n = os.path.basename(f)[:-7]
-  a = np.array(Image.open(f).convert('RGBA').crop((0, 0, 516, 772))).astype(float)
+  src = Image.open(f); a = np.array(CUT(src.convert('RGBA'))).astype(float)
   wh = (a[..., 3] < 30) | (a[..., :3].min(-1) > 200)
   lab, _ = ndimage.label(wh); out = np.isin(lab, np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) & (lab > 0)
   a[..., 3] *= np.clip((255 - a[..., :3].min(-1)) / 40, 0, 1)  # 옅은 흰 번짐은 흰 만큼 투명하게
   a[out, 3] = 0
-  Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize((258, 386), Image.LANCZOS).save(f'{n}.png', optimize=True)
+  Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(src.height), Image.LANCZOS).save(f'{n}.png', optimize=True)
 # 긴 머리 길이 줄이기: 턱(y=205) 아래만 세로 75%로 (얼굴·귀 구멍은 그대로). 회색본도 같이
 SHORT = [14, 15, 17, 18]  # 양 갈래 땋은 머리·양 갈래 웨이브·긴 생머리·앞머리 웨이브
 for k in SHORT:
