@@ -5,7 +5,7 @@
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-EYE_DX, EYE_Y, MOUTH_Y, SCALE, MOUTH_SCALE = 39, 162, 191, .55, .5  # 선생님이 보내 준 참고 그림 비율 (눈 폭·간격, 눈과 입 사이)
+EYE_DX, EYE_Y, MOUTH_Y, SCALE, MOUTH_SCALE, AXIS = 38, 169, 192, .55, .5, 127.5  # 선생님이 우리 아바타 위에 직접 정해 준 자리 (2026-11-29)  # 선생님이 보내 준 참고 그림 비율 (눈 폭·간격, 눈과 입 사이)
 
 def hull(m):  # 볼록 껍질 (열마다 위·아래를 이어 채우고, 줄마다 왼·오를 이어 채움을 두 번 → 오목한 곳을 메움)
   out = m.copy()
@@ -71,7 +71,7 @@ def cut(tile):
     ys, xs = np.nonzero(a[..., 3] > 0); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     piece = Image.fromarray(a[y0:y1, x0:x1].astype(np.uint8)); w, h = piece.size
     piece = piece.resize((max(1, round(w * SCALE)), max(1, round(h * SCALE))), Image.LANCZOS)
-    px = round(129 - OUT - (bx0 - x0) * SCALE) if side == 'L' else round(129 + OUT - (bx1 - x0) * SCALE)
+    px = round(AXIS - OUT - (bx0 - x0) * SCALE) if side == 'L' else round(AXIS + OUT - (bx1 - x0) * SCALE)
     out.alpha_composite(piece, (px, round(EYE_Y - (ccy - y0) * SCALE)))
   mo = None
   if mouthm.any():
@@ -79,7 +79,7 @@ def cut(tile):
     ys, xs = np.nonzero(m); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     piece = Image.fromarray(a[y0:y1, x0:x1].astype(np.uint8)); w, h = piece.size
     piece = piece.resize((max(1, round(w * MOUTH_SCALE)), max(1, round(h * MOUTH_SCALE))), Image.LANCZOS)
-    mo = Image.new('RGBA', (258, 386)); mo.alpha_composite(piece, (round(128.5 - w * MOUTH_SCALE / 2), round(MOUTH_Y - h * MOUTH_SCALE / 2)))
+    mo = Image.new('RGBA', (258, 386)); mo.alpha_composite(piece, (round(AXIS + .5 - w * MOUTH_SCALE / 2), round(MOUTH_Y - h * MOUTH_SCALE / 2)))
   return out, mo
 
 def tiles(path, cols, rows):
