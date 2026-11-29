@@ -38,10 +38,10 @@ const AV_OVER = new Set(["acc-27", "acc-28"]); // 머리 위에 그리는 장신
 const AV_BACK = new Set(["acc-1", "acc-3", "acc-9", "acc-10", "acc-11", "acc-12"]); // 몸보다 뒤에 그리는 장신구 (날개·꼬리). 나머지(망토)는 상의 위
 const AV_TABS = [["eye", "눈"], ["mouth", "입"], ["cheek", "볼터치"], ["hair", "헤어"], ["top", "상의"], ["bottom", "하의"], ["full", "한벌"], ["shoes", "신발"], ["acc", "장신구"], ["pet", "펫"]];
 const AV_FULL = new Set(["top-78", "top-79", "top-80", "top-81", "top-82", "top-83", "top-84", "top-85", "top-86", "top-87", "top-88", "top-89", "top-90", "top-91", "top-92", "top-93", "top-94", "top-95", "top-50","top-51","top-52","top-45","top-47","top-48","top-49","top-17","top-18","top-19","top-20","top-21","top-22","top-23","top-24","top-25","top-26","top-27","top-28","top-29","top-30","top-31","top-32"]); // 위아래 한 벌 옷: 입으면 하의를 안 그림. 가게에서는 '한벌' 칸
-const AV_V = "?v=55"; // 그림을 고치면 숫자를 올림 (브라우저에 남은 옛 그림 대신 새로 받게)
+const AV_V = "?v=56"; // 그림을 고치면 숫자를 올림 (브라우저에 남은 옛 그림 대신 새로 받게)
 const AV_HAT = new Set(["hair-12", "hair-13", "hair-24", "hair-25", "hair-26", "hair-27", "hair-28", "hair-30", "hair-31", "hair-32", "hair-33", "hair-34", "hair-35"]); // 모자·헬멧 (헤어 칸): 머리색을 안 칠함, 귀도 안 올림
 const AV_HATBACK = new Set(["hair-32"]); // 뒷자락(av/hair-N-b.png)이 있어 몸 뒤에 까는 모자 (복건)
-const AV_HIDE = new Set(["shoes-0"]); // 가게에 안 보이는 것 (맨발: 그림 없음)
+const AV_HIDE = new Set(["shoes-0", "top-4", "top-7"]); // 가게에 안 보이는 것 (맨발: 그림 없음, 고양이 후드티·검정 프릴 블라우스: 뺌. 이미 산 학생은 그대로 입음)
 const avInTab = (it, k) => !AV_HIDE.has(it.id) && (k === "acc" ? AV_ACC.includes(it.slot) : k === "full" ? AV_FULL.has(it.id) : k === "top" ? it.slot === "top" && !AV_FULL.has(it.id) : it.slot === k); // 가게 칸에 보일 물건
 // 단위에 맞춘 글: "3 으쓱이 모자라요", "3으쓱으로 바꾸기" (이/가, 으로/로)
 const avBat = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 ? c % 28 : 0; }; // 받침 (0 없음, 8 ㄹ)
@@ -62,7 +62,7 @@ function avPic(av, wear = {}) {
   const hairL = !hc || AV_HAT.has(w.hair) ? img(hair) : (g => img(g) + `<i style="background:${AV_HAIR[hc][0]};-webkit-mask-image:url(${g}${AV_V});mask-image:url(${g}${AV_V})"></i>`)(hair.replace(".png", "-g.png"));
   const ck = avItem(w.cheek).img, cn = +w.cheek.split("-")[1];
   const cheekL = !cn ? "" : `<i style="background:${AV_CHEEK[cc][0]};-webkit-mask-image:url(${ck}${AV_V});mask-image:url(${ck}${AV_V})"></i>` + (AV_FRECK.includes(cn) ? img(ck.replace(".png", "-f.png")) : "");
-  // .avp = 펫 칸(378×426), 그 안의 .avb = 아바타 칸(258×386, 위 40·왼쪽 60 띄움). 펫 그림은 펫 칸 크기. 아바타 칸 그림은 아래끝에 맞춰 놓아 키 큰 그림(420)은 위 여백으로 올라감
+  // .avp = 펫 칸(378×426), 그 안의 .avb = 아바타 칸(258×386을 98% 크기로, 발밑 14·위 34 여백). 신발 그림은 258×400(아래 14가 발밑 여백까지 내려감, class="low"). 펫 그림은 펫 칸 크기. 아바타 칸 그림은 아래끝에 맞춰 놓아 키 큰 그림(420)은 위 여백으로 올라감
   const acc = w.acc !== "acc-0" && avItem(w.acc)?.img;
-  return `<div class="avp" aria-hidden="true"><div class="avb">${acc && AV_BACK.has(w.acc) ? img(acc) : ""}${AV_HATBACK.has(w.hair) ? img(hair.replace(".png", "-b.png")) : ""}${w.shoes !== "shoes-0" ? img(`av/base-${skin}.png`).replace("<img", '<img style="clip-path:inset(0 0 2.6% 0)"') : img(`av/base-${skin}.png`)}${cheekL}${w.shoes !== "shoes-0" ? img(avItem(w.shoes).img) : ""}${[avItem(w.eye).img, avItem(w.mouth).img, !AV_FULL.has(w.top) && avItem(w.bottom).img, avItem(w.top).img, acc && !AV_BACK.has(w.acc) && !AV_OVER.has(w.acc) && acc].filter(Boolean).map(img).join("")}${hairL}${AV_EAR.has(+w.hair.split("-")[1]) ? img(`av/ear-${skin}.png`) : ""}${acc && AV_OVER.has(w.acc) ? img(acc) : ""}</div>${w.pet !== "pet-0" ? img(avItem(w.pet).img) : ""}</div>`;
+  return `<div class="avp" aria-hidden="true"><div class="avb">${acc && AV_BACK.has(w.acc) ? img(acc) : ""}${AV_HATBACK.has(w.hair) ? img(hair.replace(".png", "-b.png")) : ""}${w.shoes !== "shoes-0" ? img(`av/base-${skin}.png`).replace("<img", '<img style="clip-path:inset(0 0 2.6% 0)"') : img(`av/base-${skin}.png`)}${cheekL}${w.shoes !== "shoes-0" ? img(avItem(w.shoes).img).replace("<img", '<img class="low"') : ""}${[avItem(w.eye).img, avItem(w.mouth).img, !AV_FULL.has(w.top) && avItem(w.bottom).img, avItem(w.top).img, acc && !AV_BACK.has(w.acc) && !AV_OVER.has(w.acc) && acc].filter(Boolean).map(img).join("")}${hairL}${AV_EAR.has(+w.hair.split("-")[1]) ? img(`av/ear-${skin}.png`) : ""}${acc && AV_OVER.has(w.acc) ? img(acc) : ""}</div>${w.pet !== "pet-0" ? img(avItem(w.pet).img) : ""}</div>`;
 }

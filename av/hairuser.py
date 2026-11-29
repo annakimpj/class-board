@@ -2,7 +2,8 @@
 # 흰색으로 칠해진 빈 곳(이마·귀 구멍 둘레)은 투명하게
 import os, numpy as np; from PIL import Image; from scipy import ndimage; from outline import uniform
 # 그림판: 516×832(예전) 또는 516×900(위로 더 큰 판). 아래 60은 잘라 쓰고 절반으로 → 258×386 또는 258×420. 아래끝을 맞춰 겹침 (avatar.js)
-CUT = lambda im: im.crop((0, 0, im.width, im.height - 60)); HALF = lambda h: (258, (h - 60) // 2)
+CUT = lambda im, b=60: im.crop((0, 0, im.width, im.height - b)); HALF = lambda h, b=60: (258, (h - b) // 2)
+LOW = 32  # 신발은 아래를 덜 잘라(32) 바닥까지 그린 신발이 안 잘림 → 258×400(또는 434). avatar.js에서 아래로 14 더 내려 놓음
 for k in sorted(int(f[5:-7]) for f in os.listdir('raw_user') if f.startswith('hair-') and f.endswith('-2x.png')):  # raw_user/hair-N-2x.png 모두
   src = Image.open(f'raw_user/hair-{k}-2x.png'); a = np.array(CUT(src.convert('RGBA'))).astype(float)  # 아래 여백이 있는 기본형(516×832)에 그려도 위 772만
   w = np.clip((a[..., :3].min(-1) - 215) / 30, 0, 1); a[..., 3] *= 1 - w  # 흰색일수록 투명
@@ -12,10 +13,12 @@ for k in sorted(int(f[5:-7]) for f in os.listdir('raw_user') if f.startswith('ha
 # 옷·신발: 흰 옷이 있어서 테두리 바깥(그림 밖과 이어진) 흰색만 지우고 절반으로
 import glob, os
 HOLES = {'shoes-11'}  # 흰 구멍을 비울 그림 (메리제인 구두 입구)
+GLASS = {'shoes-36'}  # 유리 구두: 신발 테두리 안은 흰색까지 모두 신발 (안쪽 흰색은 비치는 하늘색 유리로)
 for f in glob.glob('raw_user/*-2x.png'):
   n = os.path.basename(f)[:-7]
   if n.startswith(('hair-', 'hatback-')): continue
-  src = Image.open(f); a = np.array(CUT(src.convert('RGBA'))).astype(float)  # shortcut: 772 아래(신발을 더 내려 그린 것)는 잘림, 신발을 그렇게 그려 오면 신발만 따로 키워 그리기
+  cut = LOW if n.startswith('shoes-') else 60
+  src = Image.open(f); a = np.array(CUT(src.convert('RGBA'), cut)).astype(float)
   wh = (a[..., 3] < 30) | (a[..., :3].min(-1) > 200)  # 빈 곳 또는 흰색
   G = ~wh; ys = np.nonzero(G.any(1))[0]
   if len(ys):  # 목 트임으로 바깥과 이어진 흰 옷 안쪽(가운 속 셔츠 등)이 지워지지 않게: 옷 맨 위 1/5은 줄마다 양끝 사이를 막음
@@ -33,12 +36,15 @@ for f in glob.glob('raw_user/*-2x.png'):
       y = ys[0]
       while y < ys[-1] and W0[y, x]: out[y, x] = True; y += 1
   for _ in range(2): out |= ndimage.binary_dilation(out) & (a[..., :3].min(-1) > 170) & (a[..., 3] > 0)  # 바깥 흰색에 붙은 옅은 테두리 번짐도
+  if n in GLASS:  # 테두리(흰색 아닌 선)를 닫아 속을 채운 모양 바깥만 지움
+    sil = ndimage.binary_fill_holes(ndimage.binary_closing(G, iterations=6)); out = ~sil
+    inside = sil & wh & (a[..., 3] > 0); a[inside] = [222, 238, 252, 140]
   a[out, 3] = 0
   if n.startswith(('shoes-', 'acc-')):  # 오려 낸 자국(신발 사이·둘레의 가는 선)은 지움: 굵은 덩어리에서 이어진 것만 남김
     M = a[..., 3] > 60; core = ndimage.binary_opening(M, iterations=3); a[M & ~ndimage.binary_dilation(core, iterations=4), 3] = 0
   if n.startswith(('top-', 'bottom-')): # 옷: 테두리를 매끈하고 같은 굵기로 다시 그림 (outline.py, 다른 옷과 같게)
     col, al = uniform(a[..., 3] > 128, a[..., :3], 2); a = np.dstack([col, al * 255])
-  Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(src.height), Image.LANCZOS).save(f'{n}.png', optimize=True)
+  Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(src.height, cut), Image.LANCZOS).save(f'{n}.png', optimize=True)
 # 몸(raw_user/base-2x.png): 흰 배경 지우고 테두리 4px로 고르게 → base-0, 피부색 4개 더(base-1~4: 예전 피부색 비율로), 귀만 떼어 ear-0~4 (귀 보이는 머리 위에 그림)
 SKIN = [[248, 225, 221], [246, 210, 198], [229, 186, 169], [201, 152, 139], [143, 103, 96]]  # 피부 평균색 (예전 base-0~4에서 잼)
 if os.path.exists('raw_user/base-2x.png'):
