@@ -49,7 +49,7 @@
   .save { display: flex; gap: 8px; justify-content: center; margin-top: 12px; } .save .main { flex: 1; min-width: 0; } .save button { font-size: 17px; padding: 10px 8px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* 글이 바뀌어도 크기 그대로 */
   .avthumb { position: relative; display: block; overflow: hidden; border-radius: 8px; background: #f3f5f8; flex: none; } .avthumb img { position: absolute; display: block; } .avthumb .avb { position: absolute; } .avthumb .avb img { left: 0; width: 100%; bottom: 0; } .avthumb .avb img.low { bottom: -3.627%; } /* 입고 있는 것 작은 그림 */
   .worn { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 0 0 10px; } .worn .wi { position: relative; padding: 0; border: 0; background: none; border-radius: 8px; cursor: pointer; }
-  .worn .wi i { position: absolute; right: -4px; top: -4px; width: 18px; height: 18px; border-radius: 50%; background: #868e96; color: #fff; font: 700 13px/18px sans-serif; font-style: normal; } .worn .wi:hover i { background: var(--warn); } .worn .wi.fix { cursor: default; }
+  .worn .wi i { position: absolute; right: -4px; top: -4px; width: 18px; height: 18px; border-radius: 50%; background: #868e96; color: #fff; font: 700 13px/18px sans-serif; font-style: normal; } .worn .wi:hover i { background: var(--warn); } .worn .wi.saved i { display: none; } .worn .wi.saved:hover i { display: block; } .worn .wi.fix { cursor: default; }
   .note { margin: 8px 0 0; font-size: 15px; color: var(--muted); min-height: 1.2em; }
   .tabs { display: flex; gap: 3px; flex-wrap: wrap; margin-bottom: 10px; border-bottom: 3px solid var(--accent); } /* 칸: 인덱스 탭 (아래 파란 줄에 붙음) */
   .tabs button { border: 0; border-radius: 12px 12px 0 0; font-size: 18px; padding: 7px 16px 6px; background: #efe5d6; color: var(--muted); } .tabs button:hover { color: var(--ink); } .tabs button.on { background: var(--accent); color: #fff; font-weight: 600; }
@@ -169,7 +169,7 @@
     </div>
   </div>
 </div>
-<script src="avatar.js?v=69"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
+<script src="avatar.js?v=70"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script type="module">
 // 서버: classes/{반 코드} = { unit, prices } · classes/{반 코드}/kids/{번호}-{비밀번호} = { n, pt, av, wear, own, buys, kidAt } (이름 없음)
 // 점수는 선생님 보드만 바꿈. 가게 물건은 입어 보기만 하다가 저장할 때 삼(buys에 남김). 선생님 보드가 받아서 점수를 뺌
@@ -209,7 +209,8 @@ function draw() {
   $("me-av").innerHTML = avPic(d.av, d.wear);
   // 입고 있는 것: 작은 그림을 누르면 벗기 (장신구·모자·펫은 빼고, 머리·옷·신발은 기본으로). 다시 입으려면 가게에서 누름 (산 건 그대로 내 것)
   $("worn").replaceChildren(...avWorn(d.wear).map(it => {
-    const fix = it.id === (it.slot === "hair" ? me.hair0 || AV_REQ.hair : AV_REQ[it.slot]), b = el("button", { class: "wi" + (fix ? " fix" : ""), title: fix ? it.name : `${it.name} · 누르면 벗기`, "aria-label": fix ? it.name : `${it.name} 벗기`,
+    const fix = it.id === (it.slot === "hair" ? me.hair0 || AV_REQ.hair : AV_REQ[it.slot]), saved = avIds(avWear(me.wear)).includes(it.id); // 저장한 것은 ×를 숨김 (올려 두면 보임): 새로 입은 것만 ×
+    const b = el("button", { class: "wi" + (fix ? " fix" : "") + (saved ? " saved" : ""), title: fix ? it.name : `${it.name} · 누르면 벗기`, "aria-label": fix ? it.name : `${it.name} 벗기`,
       onclick: () => { if (fix) return; d.wear = avOff(d.wear, it, me.hair0); dirty = true; draw(); } }); // 기본인 것(기본 머리·옷·신발)은 못 벗음
     b.innerHTML = avThumb(it) + (fix ? "" : "<i>×</i>"); return b;
   }));

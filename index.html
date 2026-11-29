@@ -924,7 +924,7 @@
   .tool-card .rw-item { display: block; width: 100%; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px; text-align: center; font: inherit; font-size: 13px; cursor: pointer; } .tool-card .rw-item:hover { border-color: var(--accent); }
   .rw-item .avp { height: 84px; margin-bottom: 2px; }
  .avthumb { position: relative; display: block; overflow: hidden; border-radius: 8px; background: #f3f5f8; flex: none; } .avthumb img { position: absolute; display: block; } .avthumb .avb { position: absolute; } .avthumb .avb img { left: 0; width: 100%; bottom: 0; } .avthumb .avb img.low { bottom: -3.627%; } /* 입고 있는 것 작은 그림 */
-  .rw-worn { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; } .rw-worn button { position: relative; padding: 0; border: 0; background: none; border-radius: 8px; cursor: pointer; } .rw-worn i { position: absolute; right: -4px; top: -4px; width: 16px; height: 16px; border-radius: 50%; background: #868e96; color: #fff; font: 700 12px/16px sans-serif; font-style: normal; text-align: center; } .rw-worn button:hover i { background: #e03131; } .rw-worn .fix { cursor: default; }
+  .rw-worn { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; } .rw-worn button { position: relative; padding: 0; border: 0; background: none; border-radius: 8px; cursor: pointer; } .rw-worn i { position: absolute; right: -4px; top: -4px; width: 16px; height: 16px; border-radius: 50%; background: #868e96; color: #fff; font: 700 12px/16px sans-serif; font-style: normal; text-align: center; } .rw-worn button:hover i { background: #e03131; } .rw-worn .saved i { display: none; } .rw-worn .saved:hover i { display: block; } .rw-worn .fix { cursor: default; }
 
   .rw-item small { display: block; min-height: 1.4em; color: var(--muted); font-weight: 600; }
   .rw-me { display: flex; gap: 14px; align-items: center; } .rw-me > .avp { flex: none; height: 150px; margin: 0; background: var(--card); border-radius: 12px; }
@@ -1677,7 +1677,7 @@
     <button class="danger" onclick="resetEverything()">모든 데이터 초기화</button>
   </section>
 </div>
-<script src="avatar.js?v=69"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
+<script src="avatar.js?v=70"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script>
 setTimeout(() => document.body.classList.add("ready"), 2000); // 혹시 아래에서 오류가 나도 2초 뒤엔 카드를 보여 줌
 // 다른 창(듀얼 모니터)으로 뗀 카드: { 카드: { w: 창, c: 카드, mark: 보드에 돌아올 자리, np: 글자 도구 창 } }
@@ -4344,7 +4344,8 @@ function rwAvatar(p) {
     };
     me.append(h("div", {}, h("b", {}, seName(p)), h("br"), h("span", { class: "rw-pt" }, `${s.pt} ${unit}`), sw(AV_SKIN, "skin", "피부"), sw(AV_HAIR, "hc", "머리색"), sw(AV_CHEEK, "cc", "볼색"),
       h("div", { class: "rw-worn", title: "입고 있는 것: 누르면 벗기" }, avWorn(d.wear).map(it => { // 장신구·모자·펫은 빼고, 머리·옷·신발은 기본으로
-        const hair0 = rwWear(p, {}).hair, fix = it.id === (it.slot === "hair" ? hair0 : AV_REQ[it.slot]), b = h("button", { class: fix ? "fix" : "", title: fix ? it.name : `${it.name} · 누르면 벗기`,
+        const hair0 = rwWear(p, {}).hair, fix = it.id === (it.slot === "hair" ? hair0 : AV_REQ[it.slot]), saved = avIds(avWear(was)).includes(it.id); // 저장한 것은 × 숨김 (올려 두면 보임)
+        const b = h("button", { class: (fix ? "fix" : "") + (saved ? " saved" : ""), title: fix ? it.name : `${it.name} · 누르면 벗기`,
           onclick: () => { if (fix) return; d.wear = avOff(d.wear, it, hair0); draw(); } }); // 기본인 것은 못 벗음
         b.innerHTML = avThumb(it, 38) + (fix ? "" : "<i>×</i>"); return b; })),
       Object.assign(h("button", { class: "rw-reset", onclick: reset }, "원래대로"), { disabled: avSame(d.wear, avBare(d.wear, rwWear(p, {}).hair)) }),
