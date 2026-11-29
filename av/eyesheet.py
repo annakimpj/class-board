@@ -24,7 +24,8 @@ def masks(t):
   blush = (r > 200) & (r - g > 12) & (r - b > 12) & (g > 140) & (np.abs(g - b) < 30) & (mx - mn < 110)  # 옅은 분홍·빗금
   return bg, blush
 
-def cut(tile, pad=0):  # pad: 칸 양옆에 더 붙여 자른 폭 (옆 칸까지 뻗은 속눈썹 끝이 안 잘리게). 덩어리는 가운데가 원래 칸 안에 있는 것만
+CLOSED_SIDE = {(1, 2): 'R', (2, 5): 'R'}  # 윙크: 감은 쪽은 흰자를 채우지 않음 (찡긋 윙크·눈물 윙크의 '<')
+def cut(tile, pad=0, closed=None):  # pad: 칸 양옆에 더 붙여 자른 폭 (옆 칸까지 뻗은 속눈썹 끝이 안 잘리게). 덩어리는 가운데가 원래 칸 안에 있는 것만
   t = tile.astype(int); H, W = t.shape[:2]; bg, blush = masks(t); mx, mn = t.max(-1), t.min(-1)
   fg = ((mn < 200) | (mx - mn > 45)) & ~(blush & (t[..., 1] > 130))  # 진하거나 색이 뚜렷한 것만 (옅은 볼터치·체크무늬는 빼고). 진한 분홍(하트)은 둠
   shade = (t[..., 2] > t[..., 0] + 6) & (mn > 175)  # 속눈썹 아래 연보라 그늘
@@ -59,7 +60,7 @@ def cut(tile, pad=0):  # pad: 칸 양옆에 더 붙여 자른 폭 (옆 칸까지
     keep |= (lab > 0) & (sz[np.maximum(lab - 1, 0)] < 25) & ndimage.binary_dilation(e, iterations=3) & ~blush  # 눈에 붙은 작은 조각(반짝임 등)
     eye_pts = t[e]; iris = ((eye_pts[:, 0] > eye_pts[:, 2] + 15) & (eye_pts.max(-1) < 200) & (eye_pts.max(-1) > 110)).sum() + ((eye_pts[:, 0] > 200) & (eye_pts[:, 1] < 150)).sum()
     white = np.zeros_like(e)
-    if iris > 60 and (ys.max() - ys.min()) > 18:  # 뜬 눈: 껍질 안 빈 곳 = 흰자
+    if iris > 60 and (ys.max() - ys.min()) > 18 and side != closed:  # 뜬 눈: 껍질 안 빈 곳 = 흰자
       core = ndimage.binary_opening(e, iterations=1) if ndimage.binary_opening(e, iterations=1).sum() > e.sum() * .6 else e
       white = hull(core) & ~fg
     tt = t; iris_m = e & (((tt[..., 0] > tt[..., 2] + 15) & (tt.max(-1) > 90) & (tt.max(-1) < 215) & (tt[..., 1] < 170)) | ((tt[..., 0] > 200) & (tt[..., 1] < 160) & (tt[..., 2] > 120)))  # 홍채(갈색)·하트
@@ -100,7 +101,7 @@ MOUTH_PICK = [((0, 0), '방긋 입'), ((0, 1), '활짝 입'), ((0, 2), '점 입'
 if __name__ == '__main__' and not __import__('sys').argv[1:]:
   T = dict(tiles(SHEET, 6, 6))
   for n, (rc, name) in enumerate(EYE_PICK, 22):
-    e, _ = cut(*T[rc]); e.save(f'eye-{n}.png', optimize=True) if e else print('눈 없음', rc)
+    e, _ = cut(*T[rc], closed=CLOSED_SIDE.get(rc)); e.save(f'eye-{n}.png', optimize=True) if e else print('눈 없음', rc)
   for n, (rc, name) in enumerate(MOUTH_PICK, 18):
     _, m = cut(*T[rc]); m.save(f'mouth-{n}.png', optimize=True) if m else print('입 없음', rc)
   print('eye 22 ~', 21 + len(EYE_PICK), '/ mouth 18 ~', 17 + len(MOUTH_PICK))
@@ -118,8 +119,8 @@ def body_box(a):  # 한쪽 반(RGBA) → 눈 모양 상자 (x0, x1, y0, y1) 또�
 def normalize(ks=range(40)):
   for k in ks:
     a = np.array(Image.open(f'eye-{k}.png').convert('RGBA')); out = Image.new('RGBA', (258, 386)); m0, m1 = round(AXIS) - BAND, round(AXIS) + BAND
-    keep = np.zeros_like(a); keep[:, m0:m1] = a[:, m0:m1]; lab, n = ndimage.label(keep[..., 3] > 30); keep[np.isin(lab, [i for i in range(1, n + 1) if (lab == i).sum() < 20 or np.ptp(keep[lab == i][:, :3].astype(int), axis=1).mean() < 20])] = 0;  # 작은 부스러기·회색 얼룩(체크무늬 조각)은 버림
-    out.alpha_composite(Image.fromarray(keep))  # 가운데 띠(코·입 장식)는 그대로, 작은 부스러기는 버림
+    lab, n = ndimage.label(a[..., 3] > 30); cxs = ndimage.mean(np.indices(a.shape[:2])[1], lab, range(1, n + 1)) if n else []
+    a[np.isin(lab, [i + 1 for i, c in enumerate(cxs) if abs(c - AXIS) < 18])] = 0  # 얼굴 가운데 것(눈에 붙어 온 입·코·회색 얼룩)은 지움 → 입은 입 칸에서만
     for side, (x0, x1) in (('L', (0, m0)), ('R', (m1, 258))):
       half = np.zeros_like(a); half[:, x0:x1] = a[:, x0:x1]; b = body_box(half)
       if b is None: continue
