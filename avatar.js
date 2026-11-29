@@ -50,7 +50,7 @@ const AV_FALL = { 18: 9, 19: 10, 20: 1.4, 21: 14, 22: 11, 23: 9 }; // 날씨가 
 const AV_BACK = new Set(["acc-1", "acc-3", "acc-9", "acc-10", "acc-11", "acc-12"]); // 몸보다 뒤에 그리는 장신구 (날개·꼬리). 나머지는 머리카락보다도 위 (맨 위)
 const AV_TABS = [["eye", "눈"], ["mouth", "입"], ["cheek", "볼터치"], ["hair", "헤어"], ["cap", "모자"], ["top", "상의"], ["bottom", "하의"], ["full", "한벌"], ["shoes", "신발"], ["acc", "장신구"], ["pet", "펫"], ["deco", "소품"], ["bg", "배경"]];
 const AV_FULL = new Set(["top-78", "top-79", "top-80", "top-81", "top-82", "top-83", "top-84", "top-85", "top-86", "top-87", "top-88", "top-89", "top-90", "top-91", "top-92", "top-93", "top-94", "top-95", "top-50","top-51","top-52","top-45","top-47","top-48","top-49","top-17","top-18","top-19","top-20","top-21","top-22","top-23","top-24","top-25","top-26","top-27","top-28","top-29","top-30","top-31","top-32", "top-96", "top-97", "top-98", "top-99", "top-100", "top-101", "top-102", "top-103", "top-104", "top-105", "top-106", "top-107", "top-108", "top-109", "top-110", "top-111", "top-112", "top-113", "top-114", "top-115", "top-116", "top-117", "top-118", "top-122"]); // 위아래 한 벌 옷: 입으면 하의를 안 그림. 가게에서는 '한벌' 칸
-const AV_V = "?v=77"; // 그림을 고치면 숫자를 올림 (브라우저에 남은 옛 그림 대신 새로 받게)
+const AV_V = "?v=78"; // 그림을 고치면 숫자를 올림 (브라우저에 남은 옛 그림 대신 새로 받게)
 const AV_HAT = new Set(["hair-12", "hair-13", "hair-24", "hair-29", "hair-25", "hair-26", "hair-27", "hair-28", "hair-30", "hair-31", "hair-32", "hair-33", "hair-34", "hair-35", "hair-36", "hair-37", "hair-38", "hair-39", "hair-40", "hair-41", "hair-42", "hair-43", "hair-44", "hair-45", "hair-46", "hair-47", "hair-48", "hair-49", "hair-50", "hair-51", "hair-52", "hair-53", "hair-54", "hair-55", "hair-56", "hair-57", "hair-58", "hair-59"]); // 36~: 머리카락이 같이 그려진 새 그림 (머리색 안 칠함) // 모자·헬멧 (헤어 칸): 머리색을 안 칠함, 귀도 안 올림
 const AV_HATBACK = new Set(["hair-32"]); // 뒷자락(av/hair-N-b.png)이 있어 몸 뒤에 까는 모자 (복건)
 const AV_CAPMASK = new Set(AV_NAMES.cap.map((_, i) => `cap-${i}`).filter(id => id !== "cap-0" && id !== "cap-13")); // 쓰면 챙 위로 머리카락이 안 보이게 가리는 모자 (av/cap-N-m.png). 베일 모자처럼 작게 얹는 건 빼고
@@ -137,6 +137,20 @@ function avCss() {
 @media (prefers-reduced-motion:reduce){.avp img.avneon{animation:none}.avp .avw b{animation-duration:calc(var(--d) * 3)}}`;
   document.head.append(st);
 }
+// 옛 버전 감지: 화면을 오래 켜 둔 사이 새 버전(AV_V)이 올라오면 한 번 알림 (옛 코드는 새 물건을 몰라서 저장하면 지워 버림)
+function avStaleWatch(onStale) {
+  let done = false;
+  const check = async () => {
+    if (done || document.hidden) return;
+    try { const t = await (await fetch("avatar.js?t=" + Date.now(), { cache: "no-store" })).text(), v = t.match(/AV_V = "([^"]+)"/)?.[1]; if (v && v !== AV_V) { done = true; onStale(); } } catch (e) {}
+  };
+  setInterval(check, 5 * 60 * 1000); document.addEventListener("visibilitychange", check); setTimeout(check, 20 * 1000);
+}
+const avStaleBar = (msg = "새 버전이 나왔어요. 새로고침해 주세요.") => { // 화면 위 알림 줄 + 새로고침 단추
+  if (document.getElementById("avstale")) return;
+  const b = document.createElement("div"); b.id = "avstale"; b.style.cssText = "position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#2b1d14;color:#fff;padding:10px 14px;border-radius:12px;font:15px sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.25)";
+  b.append(msg); const r = document.createElement("button"); r.textContent = "새로고침"; r.style.cssText = "border:0;border-radius:8px;padding:5px 12px;font:inherit;font-weight:700;background:#ffd43b;color:#2b1d14;cursor:pointer"; r.onclick = () => location.reload(); b.append(r); document.body.append(b);
+};
 function avPic(av, wear = {}) {
   avPreload();
   const w = avWear(wear), skin = AV_SKIN[av?.skin] ? av.skin : 0, hc = AV_HAIR[av?.hc] && av.hc, cc = AV_CHEEK[av?.cc] ? av.cc : 0;

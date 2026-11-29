@@ -38,14 +38,14 @@ def scroll(text):
   return im
 
 def neon(text, col):
-  im = Image.new('RGBA', (W, H)); f = ImageFont.truetype(BOLD, 58); cx = 76
-  ImageDraw.Draw(im).rounded_rectangle((cx - 52, 24, cx + 52, 268), 16, fill=(14, 12, 24, 215), outline=(60, 60, 80, 255), width=2)  # 검은 판
+  im = Image.new('RGBA', (W, H)); f = ImageFont.truetype(BOLD, 84); cx = 84
+  ImageDraw.Draw(im).rounded_rectangle((cx - 68, 18, cx + 68, 348), 20, fill=(14, 12, 24, 215), outline=(60, 60, 80, 255), width=2)  # 검은 판
   t = Image.new('RGBA', (W, H)); td = ImageDraw.Draw(t)
-  for i, ch in enumerate(text): td.text((cx, 66 + i * 76), ch, font=f, fill=col + (255,), anchor='mm', stroke_width=3, stroke_fill=col + (255,))
-  for r, a in ((14, .9), (6, 1.0)): g = t.filter(ImageFilter.GaussianBlur(r)); g.putalpha(g.split()[3].point(lambda v: int(min(255, v * a * 1.6)))); im.alpha_composite(g)  # 빛 번짐
+  for i, ch in enumerate(text): td.text((cx, 76 + i * 104), ch, font=f, fill=col + (255,), anchor='mm', stroke_width=4, stroke_fill=col + (255,))
+  for r, a in ((18, .9), (8, 1.0)): g = t.filter(ImageFilter.GaussianBlur(r)); g.putalpha(g.split()[3].point(lambda v: int(min(255, v * a * 1.6)))); im.alpha_composite(g)  # 빛 번짐
   im.alpha_composite(t)
   core = Image.new('RGBA', (W, H)); cd = ImageDraw.Draw(core); light = tuple(min(255, c + (255 - c) * 7 // 10) for c in col)
-  for i, ch in enumerate(text): cd.text((cx, 66 + i * 76), ch, font=f, fill=light + (255,), anchor='mm')
+  for i, ch in enumerate(text): cd.text((cx, 76 + i * 104), ch, font=f, fill=light + (255,), anchor='mm')
   im.alpha_composite(core); return im
 
 def weather(kind):

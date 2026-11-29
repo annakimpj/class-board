@@ -1677,7 +1677,7 @@
     <button class="danger" onclick="resetEverything()">모든 데이터 초기화</button>
   </section>
 </div>
-<script src="avatar.js?v=77"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
+<script src="avatar.js?v=78"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script>
 setTimeout(() => document.body.classList.add("ready"), 2000); // 혹시 아래에서 오류가 나도 2초 뒤엔 카드를 보여 줌
 // 다른 창(듀얼 모니터)으로 뗀 카드: { 카드: { w: 창, c: 카드, mark: 보드에 돌아올 자리, np: 글자 도구 창 } }
@@ -7706,8 +7706,10 @@ const kidBusy = new Set();
 const kidOn = () => !!(reward.cls?.code && fbUser);
 function kidSay(t) { kidStatus = t; const el = rwCard.querySelector(".kid-status"); if (el) el.textContent = t; }
 function kidSoon() { if (kidOn()) { clearTimeout(kidT); kidT = setTimeout(() => kidPush().catch(e => kidSay("⚠︎ 서버에 올리지 못했어요. 인터넷 연결이나 Firestore 규칙을 확인해 주세요.")), 1500); } }
+let kidStale = false; // 새 버전이 올라옴: 옛 코드로 학생 것을 받거나 올리면 새 물건(여러 펫·소품 등)이 지워지므로 멈춤
+avStaleWatch(() => { kidStale = true; avStaleBar("새 버전이 나왔어요. 학생 화면과 맞추려면 새로고침해 주세요. (그 전까지 학생 꾸미기는 서버에 안 올려요)"); });
 async function kidPush() { // 교사 쪽에서 바뀐 것만 올림 (서버에 있는 것과 같으면 안 씀)
-  if (!kidOn() || kidReady < 2) return; // kids·claim 두 목록을 한 번씩 받은 뒤에만 (학생이 바꾼 걸 덮지 않게)
+  if (!kidOn() || kidReady < 2 || kidStale) return; // kids·claim 두 목록을 한 번씩 받은 뒤에만 (학생이 바꾼 걸 덮지 않게)
   const pins = reward.cls.pins ||= {};
   const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, dress: !!reward.dress }, cj = JSON.stringify(cls);
   if (kidClsSent !== cj) { await fb.setDoc(fb.doc(fb.db, "classes", reward.cls.code), { ...cls, at: Date.now() }); kidClsSent = cj; }
@@ -7721,7 +7723,9 @@ async function kidPush() { // 교사 쪽에서 바뀐 것만 올림 (서버에 �
     const s = rwSt(p), key = kidKey(p), was = kidSeen[key] || {}; live.add(key);
     if (kidBusy.has(key)) continue; // 학생 것을 받는 중
     const now = { n: kidNum(p), pt: s.pt, av: s.av, wear: rwWear(p, s.wear), own: s.own, hair0: rwWear(p, {}).hair }; // 이름은 서버에 안 올림 (번호만). hair0: 기본 머리 (학생 화면 '원래대로'용)
-    const diff = Object.fromEntries(Object.entries(now).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(was[k])));
+    const same = (k, v) => k === "wear" ? JSON.stringify(v) === JSON.stringify(rwWear(p, was.wear || {})) : k === "own" ? (v || []).every(id => (was.own || []).includes(id)) && (was.own || []).every(id => v.includes(id)) : JSON.stringify(v) === JSON.stringify(was[k]); // 입은 것은 같은 모양으로 맞춰 비교, 가진 것은 순서 상관없이
+    now.own = [...new Set([...s.own, ...(was.own || []).filter(id => !avItem(id))])]; // 이 보드가 모르는 물건(새 버전에서 산 것)은 지우지 않음
+    const diff = Object.fromEntries(Object.entries(now).filter(([k, v]) => !same(k, v)));
     if ("name" in was || "p" in was) { diff.name = fb.deleteField(); diff.p = fb.deleteField(); } // 예전에 올린 이름 지우기
     if (Object.keys(diff).length) { await fb.setDoc(kidDoc("kids", key), diff, { merge: true }); const nw = { ...was, ...diff }; delete nw.name; delete nw.p; kidSeen[key] = nw; }
   }
@@ -7766,14 +7770,14 @@ async function kidListen() { // 학생이 정한 비밀번호, 꾸미거나 산 
   }, fail));
 }
 async function kidTake(p, ref) { // 학생이 산 것: 교사 보드 가격으로 점수를 빼고 기록. 꾸민 것: 그대로 받음
-  if (kidBusy.has(ref.id)) return;
+  if (kidBusy.has(ref.id) || kidStale) return;
   kidBusy.add(ref.id);
   try {
     const s = rwSt(p), base = s.pt;
     const got = await fb.runTransaction(fb.db, async tx => {
       const v = (await tx.get(ref)).data(); if (!v) return null;
       const buys = (v.buys || []).filter(b => avItem(b.id)), spent = buys.reduce((a, b) => a + avPrice(avItem(b.id)), 0);
-      const own = [...new Set([...s.own, ...buys.map(b => b.id)])]; // 산 기록(buys)이 있는 것만 가짐
+      const own = [...new Set([...s.own, ...(v.buys || []).map(b => b.id)])]; // 산 기록(buys)이 있는 것만 가짐 (이 보드가 모르는 새 물건도 지우지 않음)
       tx.update(ref, { buys: [], pt: base - spent, own });
       return { v, buys, spent, own };
     });
