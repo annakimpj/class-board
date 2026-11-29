@@ -1,7 +1,7 @@
 # 눈 흰자: 눈마다(왼·오) 가장 큰 덩어리(속눈썹+눈동자) 아래, 양 눈꼬리에서 둥글게 내려가 눈동자 밑까지를 흰색으로 (눈썹은 따로 떨어져 있어서 빠짐)
 import sys, numpy as np; from PIL import Image; from scipy import ndimage
 SRC = sys.argv[1] if len(sys.argv) > 1 else './'; OUT = sys.argv[2] if len(sys.argv) > 2 else './'  # SRC: 흰자 없는 원본 눈 그림 폴더.
-KS = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else [k for k in range(16) if k not in (3, 15)] + [16, 17, 20]  # 감은 눈(^^)·점 눈·질끈 눈 등은 흰자 없음. 셋째 값: 고칠 번호만 (예: 16,17,20)
+KS = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else [k for k in range(16) if k not in (3, 13, 15)] + [16, 17, 20]  # 13(빙글빙글)은 새 그림이라 흰자 그려 옴  # 감은 눈(^^)·점 눈·질끈 눈 등은 흰자 없음. 셋째 값: 고칠 번호만 (예: 16,17,20)
 for k in KS:
   im = np.array(Image.open(f'{SRC}eye-{k}.png').convert('RGBA')).astype(float); a = im[..., 3] > 90
   white = np.zeros(a.shape, bool)
