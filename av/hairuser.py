@@ -21,7 +21,8 @@ MOUTHHOLE = {'acc-29', 'acc-69', 'acc-72'}  # 턱수염 가운데 입 자리(2�
 NUDGE = {'acc-73': 6, 'acc-45': 10, 'mouth-17': 18}  # 얼굴 장식·입 자리 맞추기: 아래로 옮길 줄 수 (2배 판). 콧수염은 입 바로 위, 루돌프 코는 눈과 입 사이, 삐죽 입은 다른 입 높이(y≈200)로
 INHOLE = {'acc-38', 'cap-18'}  # 테두리에 막힌 가장 큰 흰 칸만 비움 (헤드폰·헤드셋 띠 안쪽, 논라 모자 끈 안쪽 = 얼굴 자리)
 SOLID = {'cap-17'}  # 아주 흰색(248↑)만 배경으로 보고, 선 안쪽은 다 채움 (산타 모자 방울이 그림판 끝에 닿아 흰 속이 지워지던 것)
-CAPFIT = {'cap-1': (1.25, -8), 'cap-2': (1.25, -8), 'cap-3': (1.3, -10), 'cap-5': (1.05, -14), 'cap-6': (1.4, -8), 'cap-8': (1.4, -8), 'cap-12': (1.12, -8)}  # 작은 모자: (키울 배수, 위로 올릴 줄 수(2배 판, 음수=위)). 아래 가운데를 잡고 키워 머리를 덮게. 위로 넘치지 않게 그림판을 516×900으로
+CAPFIT = {'cap-1': (1.25, -8), 'cap-2': (1.25, -8), 'cap-3': (1.3, -10), 'cap-5': (1.05, -14), 'cap-6': (1.4, -8), 'cap-8': (1.4, -8), 'cap-12': (1.12, -8), 'cap-9': (1, -60), 'cap-10': (1, -16), 'cap-13': (1, -22), 'cap-14': (1, -16), 'cap-15': (1, -32)}  # 작은 모자: (키울 배수, 위로 올릴 줄 수(2배 판, 음수=위)). 9~15: 꼭대기가 양 갈래 정수리(y38)보다 위(y≈22)로 오게 올리기만. 아래 가운데를 잡고 키워 머리를 덮게. 위로 넘치지 않게 그림판을 516×900으로
+FILL = {'shoes-25'}  # 흰 신발인데 테두리가 살짝 끊겨 속이 배경째 지워지던 것: 테두리를 닫아 속을 모두 신발로 (색은 그대로)
 GLASS = {'shoes-36'}  # 유리 구두: 신발 테두리 안은 흰색까지 모두 신발 (안쪽 흰색은 비치는 하늘색 유리로)
 for f in glob.glob('raw_user/*-2x.png'):
   n = os.path.basename(f)[:-7]
@@ -53,9 +54,11 @@ for f in glob.glob('raw_user/*-2x.png'):
       y = ys[0]
       while y < ys[-1] and W0[y, x]: out[y, x] = True; y += 1
   for _ in range(2): out |= ndimage.binary_dilation(out) & (a[..., :3].min(-1) > 170) & (a[..., 3] > 0)  # 바깥 흰색에 붙은 옅은 테두리 번짐도
-  if n in GLASS:  # 테두리(흰색 아닌 선)를 닫아 속을 채운 모양 바깥만 지움
+  if n in GLASS or n in FILL:  # 테두리(흰색 아닌 선)를 닫아 속을 채운 모양 바깥만 지움
     sil = ndimage.binary_fill_holes(ndimage.binary_closing(G, iterations=6)); out = ~sil
-    inside = sil & wh & (a[..., 3] > 0); a[inside] = [222, 238, 252, 140]
+    inside = sil & wh & (a[..., 3] > 0)
+    if n in GLASS: a[inside] = [222, 238, 252, 140]
+    else: a[inside & (a[..., 3] < 200)] = [255, 255, 255, 255]
   a[out, 3] = 0
   if n.startswith(('shoes-', 'acc-')) and n not in NOCUT:  # 오려 낸 자국(신발 사이·둘레의 가는 선)은 지움: 굵은 덩어리에서 이어진 것만 남김
     M = a[..., 3] > 60; core = ndimage.binary_opening(M, iterations=3); a[M & ~ndimage.binary_dilation(core, iterations=4), 3] = 0
@@ -97,7 +100,7 @@ if os.path.exists('raw_user/base-2x.png'):
 # 모자·헬멧(raw_user/hat-N-2x.png → hair-N.png, 헤어 칸): 흰 털·이빨이 있어서 그림 밖과 이어진 흰색 + 얼굴 구멍(가운데 가장 큰 흰 덩어리)만 지우고 테두리 정리. 머리색은 안 칠함
 HAT_HOLES, THIN = {28, 30, 31, 46}, {26, 44}  # 44: 검은 곱슬 끝이 테두리 다시 그리면 방울처럼 됨. 28: 관자놀이·귀 앞에 갇힌 흰 배경, 46: 양 갈래와 얼굴 사이
 LIGHT = {41, 42, 43, 44, 45, 46, 47, 48, 49}  # 밝은 머리(아이돌·티아라 웨이브): 거의 흰 하이라이트가 있어 아주 흰색(250↑)만 배경, 막힌 칸은 안 비움  # 한복 머리(귀 구멍이 흰 칸), 면류관
-SPLIT = {32: 228}
+SPLIT = {}  # 예전: 한 장 그림을 이 줄에서 잘라 아래는 몸 뒤로. 복건은 이제 WRAP(아래)으로 나눔
 SIDE = lambda a_, y0: (lambda m: np.where((np.arange(m.shape[0])[:, None] < y0 + 110) & ((np.arange(m.shape[1]) < 175) | (np.arange(m.shape[1]) > 340))[None, :], m, False))(ndimage.binary_dilation(hairy(a_), iterations=4))  # 챙 아래 얼굴 양옆 머리카락만 (턱 둘레 무늬는 빼고)  # 한 장으로 그린 모자: 이 줄(2배 판) 아래 자락은 몸 뒤로(hair-N-b.png), 머리카락(갈색)만 앞에 남김 (복건)
 HAIRY = {32}  # 모자 밑으로 애교머리·구레나룻이 가늘게 나온 그림 (복건): 갈색 머리카락은 선으로 보고 벗기지 않음
 hairy = lambda a_: (a_[..., 0] > a_[..., 2] + 10) & (a_[..., 0] >= a_[..., 1]) & (a_[..., 3] > 128)
@@ -210,3 +213,23 @@ for f in glob.glob('cap-*.png'):
   B = ndimage.minimum_filter1d(B, 3)
   m = (np.arange(420)[:, None] >= B[None, :]).astype(float); m = ndimage.gaussian_filter(m, (0.8, 0))
   Image.fromarray(np.dstack([np.zeros((420, 258, 3)), m * 255]).astype(np.uint8)).save(f.replace('.png', '-m.png'), optimize=True)
+# 한 장으로 그린 두건(복건): 얼굴(귀 빼고, 챙 아래)과 목 아래 몸에 겹친 자락만 몸 뒤(hair-N-b.png)로, 나머지는 앞(hair-N.png). 옆 자락이 귀·관자놀이를 그린 대로 꽉 덮음
+WRAP = {}  # 예) {32: 112}. 복건은 선생님이 나눠 그린 두 장을 그대로 씀 (아래 AS_IS)  # 챙 아래끝 (1배 판 y)
+BODY = np.array(Image.open('base-0.png'))[..., 3] > 128; EARM = np.array(Image.open('ear-0.png'))[..., 3] > 0; Y = np.arange(386)[:, None]
+for k, y0 in WRAP.items():
+  if os.path.exists(f'hair-{k}-b.png') and not np.array(Image.open(f'hair-{k}.png'))[..., 3][300:].any() is False: pass
+  h = np.array(Image.open(f'hair-{k}.png').convert('RGBA')); b0 = np.array(Image.open(f'hair-{k}-b.png').convert('RGBA')) if os.path.exists(f'hair-{k}-b.png') else 0 * h
+  h = np.where((b0[..., 3:] > h[..., 3:]), b0, h)  # 여러 번 돌려도 같게: 앞·뒤를 다시 합친 뒤 나눔
+  back = (BODY & ~EARM & (Y >= y0) & (Y < 212) | BODY & (Y >= 212)) & ~ndimage.binary_dilation(hairy(h.astype(float)) & (h[..., :3].max(-1) < 170) & (Y < 180) & ((np.arange(258) < 100) | (np.arange(258) > 158))[None, :], iterations=2)  # 관자놀이 애교머리(진한 갈색)는 앞에
+  fr = h.copy(); fr[back, 3] = 0; bk = h.copy(); bk[~back, 3] = 0
+  lab, n = ndimage.label(fr[..., 3] > 0); small = np.isin(lab, [i for i in range(1, n + 1) if (lab == i).sum() < 40]); bk[small] = fr[small]; fr[small, 3] = 0  # 얼굴 위에 남은 작은 부스러기는 뒤로
+  Image.fromarray(fr).save(f'hair-{k}.png', optimize=True); Image.fromarray(bk).save(f'hair-{k}-b.png', optimize=True)
+# 선생님이 나눠 그린 그림을 그대로 씀(누끼만): 흰 배경만 지우고 절반으로. 테두리 다시 그리기·자르기 없음. 위 모자 처리보다 나중이라 덮어씀
+AS_IS = {'hair-32': 'raw_user/bokgeon-front-2x.png', 'hair-32-b': 'raw_user/bokgeon-back-2x.png'}  # 복건: 모자(헤어 칸) · 아래 천(몸 뒤)
+for n, f in AS_IS.items():
+  src = Image.open(f); a = np.array(CUT(src.convert('RGBA'))).astype(float)
+  wh = (a[..., 3] < 30) | (a[..., :3].min(-1) > 225)
+  lab, _ = ndimage.label(wh); out = np.isin(lab, np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) & (lab > 0)
+  for _ in range(2): out |= ndimage.binary_dilation(out) & (a[..., :3].min(-1) > 170) & (a[..., 3] > 0)
+  a[out, 3] = 0
+  Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(src.height), Image.LANCZOS).save(f'{n}.png', optimize=True)
