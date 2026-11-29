@@ -40,8 +40,8 @@ const AV_ACC = ["acc"]; // 장신구 칸 (여러 개 같이)
 const AV_BACK = new Set(["acc-1", "acc-3", "acc-9", "acc-10", "acc-11", "acc-12"]); // 몸보다 뒤에 그리는 장신구 (날개·꼬리). 나머지는 머리카락보다도 위 (맨 위)
 const AV_TABS = [["eye", "눈"], ["mouth", "입"], ["cheek", "볼터치"], ["hair", "헤어"], ["cap", "모자"], ["top", "상의"], ["bottom", "하의"], ["full", "한벌"], ["shoes", "신발"], ["acc", "장신구"], ["pet", "펫"]];
 const AV_FULL = new Set(["top-78", "top-79", "top-80", "top-81", "top-82", "top-83", "top-84", "top-85", "top-86", "top-87", "top-88", "top-89", "top-90", "top-91", "top-92", "top-93", "top-94", "top-95", "top-50","top-51","top-52","top-45","top-47","top-48","top-49","top-17","top-18","top-19","top-20","top-21","top-22","top-23","top-24","top-25","top-26","top-27","top-28","top-29","top-30","top-31","top-32", "top-96", "top-97", "top-98", "top-99", "top-100", "top-101", "top-102", "top-103", "top-104", "top-105", "top-106", "top-107", "top-108", "top-109", "top-110", "top-111", "top-112", "top-113", "top-114", "top-115", "top-116", "top-117", "top-118"]); // 위아래 한 벌 옷: 입으면 하의를 안 그림. 가게에서는 '한벌' 칸
-const AV_V = "?v=62"; // 그림을 고치면 숫자를 올림 (브라우저에 남은 옛 그림 대신 새로 받게)
-const AV_HAT = new Set(["hair-12", "hair-13", "hair-24", "hair-25", "hair-26", "hair-27", "hair-28", "hair-30", "hair-31", "hair-32", "hair-33", "hair-34", "hair-35", "hair-36", "hair-37", "hair-38", "hair-39", "hair-40", "hair-41", "hair-42", "hair-43", "hair-44", "hair-45", "hair-46", "hair-47", "hair-48", "hair-49", "hair-50", "hair-51", "hair-52"]); // 36~: 머리카락이 같이 그려진 새 그림 (머리색 안 칠함) // 모자·헬멧 (헤어 칸): 머리색을 안 칠함, 귀도 안 올림
+const AV_V = "?v=63"; // 그림을 고치면 숫자를 올림 (브라우저에 남은 옛 그림 대신 새로 받게)
+const AV_HAT = new Set(["hair-12", "hair-13", "hair-24", "hair-29", "hair-25", "hair-26", "hair-27", "hair-28", "hair-30", "hair-31", "hair-32", "hair-33", "hair-34", "hair-35", "hair-36", "hair-37", "hair-38", "hair-39", "hair-40", "hair-41", "hair-42", "hair-43", "hair-44", "hair-45", "hair-46", "hair-47", "hair-48", "hair-49", "hair-50", "hair-51", "hair-52"]); // 36~: 머리카락이 같이 그려진 새 그림 (머리색 안 칠함) // 모자·헬멧 (헤어 칸): 머리색을 안 칠함, 귀도 안 올림
 const AV_HATBACK = new Set(["hair-32"]); // 뒷자락(av/hair-N-b.png)이 있어 몸 뒤에 까는 모자 (복건)
 const AV_CAPMASK = new Set(AV_NAMES.cap.map((_, i) => `cap-${i}`).filter(id => id !== "cap-0" && id !== "cap-13")); // 쓰면 챙 위로 머리카락이 안 보이게 가리는 모자 (av/cap-N-m.png). 베일 모자처럼 작게 얹는 건 빼고
 const AV_HIDE = new Set(["shoes-0", "acc-0", "top-4", "top-7", "cap-0"]); // 가게에 안 보이는 것 (맨발: 그림 없음, 장신구 없음: 왼쪽 입은 것 목록에서 뺌, 고양이 후드티·검정 프릴 블라우스: 뺌. 이미 산 학생은 그대로 입음)
@@ -53,15 +53,15 @@ const AV_COLOF = Object.fromEntries(Object.entries({
   세계: [...avR("hair", 33, 50), ...avR("top", "107-121"), ...avR("cap", "2-10", 12, 18)],
   아이돌: [...avR("hair", "44-49"), ...avR("top", "98-105"), ...avR("cap", 1)],
   "직업·운동": avR("top", 15, "25-29", "31-32", "34-42", "44-46", "48-52"),
-  판타지: [...avR("hair", 13, 24, 25, 27, 28, 42, 43), ...avR("top", 33, 47, 58, 59, "86-93"), ...avR("pet", "7-12", 22)],
+  판타지: [...avR("hair", 13, 24, 25, 27, 28, 29, 41, 42, 43), ...avR("top", 33, 47, 58, 59, "86-93"), ...avR("pet", "7-12", 22)],
   크리스마스: [...avR("hair", 12), ...avR("top", "17-24"), ...avR("cap", 17), ...avR("pet", "13-21")],
 }).flatMap(([c, ids]) => ids.map(id => [id, c])));
-const AV_COLS = ["일상복", "동물", "운동화", "구두·부츠", "슬리퍼·샌들", "치마", "반바지", "긴바지", "수염", "안경", "머리 장식", "귀걸이·목걸이", "얼굴 장식", "날개·망토", "손에 드는 것", "한복", "세계", "아이돌", "직업·운동", "판타지", "크리스마스"]; // 보여 주는 순서
+const AV_COLS = ["짧은 머리", "긴 머리", "일상복", "동물", "운동화", "구두·부츠", "슬리퍼·샌들", "치마", "반바지", "긴바지", "수염", "안경", "머리 장식", "귀걸이·목걸이", "얼굴 장식", "날개·망토", "손에 드는 것", "한복", "세계", "아이돌", "직업·운동", "판타지", "크리스마스"]; // 보여 주는 순서
 const avCol = it => { const n = it.name; // 장신구·하의·신발은 이름으로 종류를 나눔
   if (it.slot === "acc") return /수염/.test(n) ? "수염" : /안경|선글라스/.test(n) ? "안경" : AV_BACK.has(it.id) || /망토/.test(n) ? "날개·망토" : /귀$|머리띠|왕관|티아라|헤드폰|헤드셋|머리 장식/.test(n) ? "머리 장식" : /귀걸이|초커|목도리|숄/.test(n) ? "귀걸이·목걸이" : /스티커|반짝이|반창고|코$|가면/.test(n) ? "얼굴 장식" : "손에 드는 것";
   if (it.slot === "bottom") return /치마/.test(n) ? "치마" : [2, 3, 8, 12, 13, 21, 22, 33].includes(+it.id.split("-")[1]) ? "반바지" : "긴바지"; // 그림 길이로 (이름이 반바지여도 종아리까지 오면 긴바지)
   if (it.slot === "shoes") return /꽃신|목화/.test(n) ? "한복" : /산타/.test(n) ? "크리스마스" : /슬리퍼|샌들|실내화|장화/.test(n) ? "슬리퍼·샌들" : /구두|부츠|로퍼|워커|메리제인/.test(n) ? "구두·부츠" : "운동화";
-  return AV_COLOF[it.id] || (it.slot === "pet" ? "동물" : "일상복");
+  return AV_COLOF[it.id] || (it.slot === "pet" ? "동물" : it.slot === "hair" ? ([5, 6, 8, 9, 10, 11, 16, 19, 20, 21, 22, 23].includes(+it.id.split("-")[1]) ? "짧은 머리" : "긴 머리") : "일상복"); // 머리: 짧은 머리(보통 남자 머리) / 긴 머리(보통 여자 머리)
 };
 // 묶음 단추 줄(bar)과 묶음 제목(heads): 누르면 그 묶음으로 가고, 내려 보는 동안 지금 보이는 묶음 단추에 표시 (sc: 스크롤되는 것, window도 됨)
 let avSpyOff = null;
