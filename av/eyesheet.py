@@ -105,23 +105,25 @@ if __name__ == '__main__' and not __import__('sys').argv[1:]:
     _, m = cut(*T[rc]); m.save(f'mouth-{n}.png', optimize=True) if m else print('입 없음', rc)
   print('eye 22 ~', 21 + len(EYE_PICK), '/ mouth 18 ~', 17 + len(MOUTH_PICK))
 
-# 모든 눈(eye-0~39)을 한쪽씩 같은 자리로: 눈동자 가운데(감은 눈은 눈 모양 가운데)를 (AXIS∓EYE_DX, EYE_Y)에. 몇 번 돌려도 같음
-# 예전 입(mouth-0~17)은 새 입 높이(가운데 MOUTH_Y)로 7줄 올림 (LIFT_MOUTH, 한 번만)
-def anchor(a):  # a: 한쪽 반(RGBA) → 기준점 (x, y) 또는 None
+# 모든 눈(eye-0~39)을 같은 규칙으로 (선생님이 정해 준 그림 기준): 눈 모양(속눈썹+흰자+눈동자, 눈썹·눈물 빼고)의
+#  안쪽 끝을 얼굴 가운데(AXIS)에서 GAP/2씩 → 눈 크기와 상관없이 미간이 같고 안 치우침. 두 눈 모양의 가운데 높이는 BODY_Y로 같게 → 짝짝이 없음
+#  가운데 띠(코·입 장식 등)는 그대로 둠. 몇 번 돌려도 같음
+GAP, BODY_Y, BAND = 33, 168.5, 8
+def body_box(a):  # 한쪽 반(RGBA) → 눈 모양 상자 (x0, x1, y0, y1) 또는 None
   op = (a[..., 3] > 100) & ~(a[..., 2] > a[..., 0] + 15)  # 눈물·방울(하늘색) 빼고
   lab, n = ndimage.label(op)
   if not n: return None
-  sz = ndimage.sum(op, lab, range(1, n + 1)); body = lab == 1 + int(np.argmax(sz))  # 가장 큰 덩어리 = 눈 (눈썹·표시는 작아서 빠짐)
-  t = a[..., :3].astype(int); iris = body & (((t[..., 0] > t[..., 2] + 15) & (t.max(-1) > 90) & (t.max(-1) < 215) & (t[..., 1] < 170)) | ((t[..., 0] > 200) & (t[..., 1] < 160) & (t[..., 2] > 120)))
-  ys, xs = np.nonzero(iris if iris.sum() > 30 else body)
-  return (xs.mean(), ys.mean()) if iris.sum() > 30 else ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2)
+  sz = ndimage.sum(op, lab, range(1, n + 1)); ys, xs = np.nonzero(lab == 1 + int(np.argmax(sz)))  # 가장 큰 덩어리 = 눈
+  return xs.min(), xs.max(), ys.min(), ys.max()
 def normalize(ks=range(40)):
   for k in ks:
-    a = np.array(Image.open(f'eye-{k}.png').convert('RGBA')); out = Image.new('RGBA', (258, 386)); mid = round(AXIS)
-    for side, (x0, x1) in (('L', (0, mid)), ('R', (mid, 258))):
-      half = np.zeros_like(a); half[:, x0:x1] = a[:, x0:x1]; p = anchor(half)
-      if p is None: continue
-      tx = AXIS - EYE_DX if side == 'L' else AXIS + EYE_DX
-      dx, dy = int(round(tx - p[0])), int(round(EYE_Y - p[1])); o = Image.new('RGBA', (258, 386)); o.paste(Image.fromarray(half), (dx, dy)); out.alpha_composite(o)  # 마스크 없이 그대로 옮김 (투명도가 겹으로 곱해지지 않게)
+    a = np.array(Image.open(f'eye-{k}.png').convert('RGBA')); out = Image.new('RGBA', (258, 386)); m0, m1 = round(AXIS) - BAND, round(AXIS) + BAND
+    keep = np.zeros_like(a); keep[:, m0:m1] = a[:, m0:m1]; lab, n = ndimage.label(keep[..., 3] > 30); keep[np.isin(lab, [i for i in range(1, n + 1) if (lab == i).sum() < 20 or np.ptp(keep[lab == i][:, :3].astype(int), axis=1).mean() < 20])] = 0;  # 작은 부스러기·회색 얼룩(체크무늬 조각)은 버림
+    out.alpha_composite(Image.fromarray(keep))  # 가운데 띠(코·입 장식)는 그대로, 작은 부스러기는 버림
+    for side, (x0, x1) in (('L', (0, m0)), ('R', (m1, 258))):
+      half = np.zeros_like(a); half[:, x0:x1] = a[:, x0:x1]; b = body_box(half)
+      if b is None: continue
+      dx = round((AXIS - GAP / 2) - (b[1] + 1)) if side == 'L' else round((AXIS + GAP / 2) - b[0]); dy = round(BODY_Y - (b[2] + b[3]) / 2)
+      o = Image.new('RGBA', (258, 386)); o.paste(Image.fromarray(half), (dx, dy)); out.alpha_composite(o)  # 마스크 없이 그대로 옮김
     out.save(f'eye-{k}.png', optimize=True)
-if __name__ == '__main__' and __import__('sys').argv[1:] == ['normalize']: normalize()
+if __name__ == '__main__' and __import__('sys').argv[1:] in (['normalize'], []): normalize()  # 새 눈을 만든 뒤에도 40개 모두 같은 규칙으로
