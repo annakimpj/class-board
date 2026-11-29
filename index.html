@@ -917,6 +917,8 @@
   .rw-cols { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 3px; padding: 4px 0; margin: -4px 0 4px; background: #fff; }
   .tool-card .rw-cols button { font-size: 13px; padding: 2px 1px; margin-right: 9px; border: 0; border-bottom: 2.5px solid transparent; border-radius: 0; background: none; color: var(--muted); } .tool-card .rw-cols button:hover { color: var(--ink); } .tool-card .rw-cols button.on { color: var(--ink); font-weight: 700; border-bottom-color: var(--accent); } /* 묶음: 밑줄 글자 */
   .rw-tabs.idx { gap: 2px; border-bottom: 2.5px solid var(--accent); } .tool-card .rw-tabs.idx button { border: 0; border-radius: 9px 9px 0 0; background: #eef1f5; color: var(--muted); padding: 5px 11px 4px; } .tool-card .rw-tabs.idx button.on { background: var(--accent); color: #fff; font-weight: 600; } /* 아바타 칸: 인덱스 탭 */
+  .tool-card .rw-item.own { border-color: #8fd19e; } .rw-item.own small { color: #2f9e44; } .tool-card .rw-item.own.worn { border-color: var(--accent); } /* 산 것: 초록 테두리 */
+  .rw-tabs.idx .mine { margin-left: auto; } /* 내 아이템함: 탭 줄 오른쪽 끝 */
   .rw-colh { grid-column: 1 / -1; margin: 8px 0 0; font-size: 13px; color: var(--muted); scroll-margin-top: 34px; } .rw-colh:first-child { margin-top: 0; }
   .rw-shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
   .tool-card .rw-item { display: block; width: 100%; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px; text-align: center; font: inherit; font-size: 13px; cursor: pointer; } .tool-card .rw-item:hover { border-color: var(--accent); }
@@ -1675,7 +1677,7 @@
     <button class="danger" onclick="resetEverything()">모든 데이터 초기화</button>
   </section>
 </div>
-<script src="avatar.js?v=68"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
+<script src="avatar.js?v=69"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script>
 setTimeout(() => document.body.classList.add("ready"), 2000); // 혹시 아래에서 오류가 나도 2초 뒤엔 카드를 보여 줌
 // 다른 창(듀얼 모니터)으로 뗀 카드: { 카드: { w: 창, c: 카드, mark: 보드에 돌아올 자리, np: 글자 도구 창 } }
@@ -4324,7 +4326,7 @@ function rwDressPick(btn) { // 한 명을 골라 두었으면 바로, 아니면 
   popAt(btn, m, true);
 }
 // 아바타 꾸미기: 피부·머리색은 마음대로. 머리 모양·상의·하의는 입어 볼 수 있고, 안 가진 건 저장할 때 점수로 삼 (학생 화면 student.html과 같은 방식)
-let rwTab = "hair";
+let rwTab = "hair", rwMine = ""; // rwMine: 내 아이템에서 보는 칸 (빈 값 = 전체)
 function rwAvatar(p) {
   rwCard.querySelector(".card-ed")?.remove();
   const s = rwSt(p), unit = reward.unit.trim() || "점", body = h("div", { class: "card-ed-list" });
@@ -4347,18 +4349,26 @@ function rwAvatar(p) {
         b.innerHTML = avThumb(it, 38) + (fix ? "" : "<i>×</i>"); return b; })),
       Object.assign(h("button", { class: "rw-reset", onclick: reset }, "원래대로"), { disabled: avSame(d.wear, avBare(d.wear, rwWear(p, {}).hair)) }),
       after < 0 ? h("p", { class: "rw-short" }, avShort(-after, unit)) : null));
-    const tabs = h("div", { class: "rw-tabs idx" }, AV_TABS.map(([k, t]) => h("button", { class: rwTab === k ? "on" : "", onclick: () => { rwTab = k; body.scrollTop = 0; draw(); } }, t)));
+    const tabs = h("div", { class: "rw-tabs idx" }, [...AV_TABS, ["mine", "내 아이템"]].map(([k, t]) => h("button", { class: (rwTab === k ? "on" : "") + (k === "mine" ? " mine" : ""), onclick: () => { rwTab = k; body.scrollTop = 0; draw(); } }, t)));
     const items = AV_ITEMS.filter(it => avInTab(it, rwTab)).sort((a, b) => avPrice(a) - avPrice(b)); // 무료부터 비싼 것까지
     const card = it => {
       const price = avPrice(it), has = owns(it), worn = avHas(d.wear, it);
       const pic = h("div"); pic.innerHTML = avPic(d.av, avPut(d.wear, it));
       // 누르면 입기. 안 가진 건 입어 보기, 다시 누르면 원래 것으로. 아래 칸은 가격만, 무료·가진 건 비워 둠
-      return h("button", { class: "rw-item" + (worn ? " worn" : "") + (worn && !has ? " try" : ""), "aria-label": it.name, onclick: () => {
+      const bought = price > 0 && s.own.includes(it.id); // 산 것: 초록 테두리
+      return h("button", { class: "rw-item" + (worn ? " worn" : "") + (worn && !has ? " try" : "") + (bought ? " own" : ""), "aria-label": it.name, onclick: () => {
         if (it.slot === "acc") d.wear = avPut(d.wear, it, !worn); // 장신구는 여러 개: 누를 때마다 더하고 빼기
         else if (!worn) d.wear[it.slot] = it.id; else if (!has) d.wear[it.slot] = owns(avItem(was[it.slot])) ? was[it.slot] : AV_REQ[it.slot]; else return;
         draw();
-      } }, pic.firstChild, h("small", {}, has ? "" : `${price} ${unit}`));
+      } }, pic.firstChild, h("small", {}, bought ? "산 것" : has ? "" : `${price} ${unit}`));
     };
+    if (rwTab === "mine") { // 내 아이템함: 위 단추로 전체·칸 고르기
+      const mt = avMineTabs(s.own); if (rwMine && !mt.some(([k]) => k === rwMine)) rwMine = "";
+      const groups = avMine(s.own, rwMine);
+      const cols = mt.length ? h("div", { class: "rw-cols" }, [["", "전체"], ...mt].map(([k, t]) => h("button", { class: rwMine === k ? "on" : "", onclick: () => { rwMine = k; body.scrollTop = 0; draw(); } }, t))) : null;
+      const shop = h("div", { class: "rw-shop" }, groups.length ? groups.flatMap(([c, l]) => [h("h4", { class: "rw-colh" }, c), ...l.map(card)]) : [h("p", { class: "rw-colh" }, "아직 산 물건이 없어요.")]);
+      body.replaceChildren(me, tabs, ...(cols ? [cols] : []), shop); return avSpy(body, null, []);
+    }
     // 묶음(한복·세계… / 수염·안경…)별로 모아 보여 줌. 위 단추를 누르면 그 묶음으로 감
     const groups = avGroups(items), many = groups.length > 1, heads = groups.map(([c]) => h("h4", { class: "rw-colh" }, c));
     const cols = many ? h("div", { class: "rw-cols" }, groups.map(([c]) => h("button", {}, c))) : null;

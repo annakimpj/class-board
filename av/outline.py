@@ -10,6 +10,8 @@ def uniform(a, rgb, S, R=3.0, D=3.0, keep=None, minarea=0):
   inner=ndimage.gaussian_filter(ndimage.binary_opening(a&~strip,iterations=1).astype(float),1.2*S)>.5  # 계단 진 가장자리를 매끈하게
   if minarea:  # 가는 가닥 끝에 남은 작은 조각은 버림 (조각마다 테두리 고리가 생겨 방울처럼 보임)
     lab,n=ndimage.label(inner); sz=ndimage.sum(inner,lab,range(1,n+1)); inner&=np.isin(lab,1+np.nonzero(sz>=minarea)[0])
+    ho=ndimage.binary_fill_holes(inner)&~inner; lab,n=ndimage.label(ho); sz=ndimage.sum(ho,lab,range(1,n+1)); fill=np.isin(lab,1+np.nonzero(sz<minarea)[0]); inner|=fill  # 작은 구멍도 메움 (구멍 둘레에도 고리가 생김)
+    if fill.any(): _,ix=ndimage.distance_transform_edt(fill|~a,return_indices=True); rgb=rgb.copy(); rgb[fill]=rgb[ix[0][fill],ix[1][fill]]  # 메운 곳은 둘레 색으로
   sil=ndimage.distance_transform_edt(~inner)<=R*S  # 안쪽 + 고른 굵기 선
   _,idx=ndimage.distance_transform_edt(~inner,return_indices=True); col=rgb[idx[0],idx[1]]
   body=ramp(inner)[...,None]
