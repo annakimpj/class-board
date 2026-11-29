@@ -924,6 +924,7 @@
   .tool-card .rw-item { display: block; width: 100%; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px; text-align: center; font: inherit; font-size: 13px; cursor: pointer; } .tool-card .rw-item:hover { border-color: var(--accent); }
   .rw-item .avp { height: 84px; margin-bottom: 2px; }
  .avthumb { position: relative; display: block; overflow: hidden; border-radius: 8px; background: #f3f5f8; flex: none; } .avthumb img { position: absolute; display: block; } .avthumb .avb { position: absolute; } .avthumb .avb img { left: 0; width: 100%; bottom: 0; } .avthumb .avb img.low { bottom: -3.627%; } /* 입고 있는 것 작은 그림 */
+  .kid-sws { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 4px 0 14px; padding: 10px 12px; background: #f6f9ff; border: 1.5px solid #dbe6fb; border-radius: 10px; } .kid-sw { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; cursor: pointer; } .kid-sw input { width: 18px; height: 18px; } /* 설정 → 학생 페이지: 켜고 끄기 */
   .rw-worn { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; } .rw-worn button { position: relative; padding: 0; border: 0; background: none; border-radius: 8px; cursor: pointer; } .rw-worn i { position: absolute; right: -4px; top: -4px; width: 16px; height: 16px; border-radius: 50%; background: #868e96; color: #fff; font: 700 12px/16px sans-serif; font-style: normal; text-align: center; } .rw-worn button:hover i { background: #e03131; } .rw-worn .saved i { display: none; } .rw-worn .saved:hover i { display: block; } .rw-worn .fix { cursor: default; }
 
   .rw-item small { display: block; min-height: 1.4em; color: var(--muted); font-weight: 600; }
@@ -1600,7 +1601,7 @@
     <button data-tab="time" onclick="openTab('time')">시간표</button>
     <button data-tab="roster" onclick="openTab('roster')">명단</button>
     <button data-tab="history" onclick="openTab('history')">주제 찾기·기록</button>
-    <button data-tab="kids" onclick="openTab('kids')">학생 입장</button>
+    <button data-tab="kids" onclick="openTab('kids')">학생 페이지</button>
     <button data-tab="share" onclick="openTab('share')">링크 공유</button>
     <button data-tab="help" onclick="openTab('help')">사용 방법</button>
     <button data-tab="account" onclick="openTab('account')">로그인</button>
@@ -1677,7 +1678,7 @@
     <button class="danger" onclick="resetEverything()">모든 데이터 초기화</button>
   </section>
 </div>
-<script src="avatar.js?v=80"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
+<script src="avatar.js?v=81"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script>
 setTimeout(() => document.body.classList.add("ready"), 2000); // 혹시 아래에서 오류가 나도 2초 뒤엔 카드를 보여 줌
 // 다른 창(듀얼 모니터)으로 뗀 카드: { 카드: { w: 창, c: 카드, mark: 보드에 돌아올 자리, np: 글자 도구 창 } }
@@ -4339,8 +4340,8 @@ function rwAvatar(p) {
     saveB.textContent = cost && after >= 0 ? avPay(cost, unit) : "저장"; saveB.disabled = after < 0;
     const me = h("div", { class: "rw-me" }); me.innerHTML = avPic(d.av, d.wear);
     const sw = (list, key, label) => h("div", { class: "rw-pick" }, h("span", {}, label), ...list.map((c, i) => h("button", { class: "sw" + ((d.av[key] || 0) === i ? " on" : ""), style: `background:${c[0]}`, "aria-label": label, onclick: () => { d.av[key] = i; draw(); } })));
-    const reset = () => { // 원래대로: 입은 것 다 벗기 (기본 머리·옷·신발만, 얼굴(눈·입·볼)은 그대로)
-      d.wear = avBare(d.wear, rwWear(p, {}).hair); draw();
+    const reset = () => { // 원래대로: 마지막으로 저장한 모습으로 (입어 본 것·바꾼 색 모두 되돌림)
+      Object.assign(d, JSON.parse(start)); draw();
     };
     me.append(h("div", {}, h("b", {}, seName(p)), h("br"), h("span", { class: "rw-pt" }, `${s.pt} ${unit}`), sw(AV_SKIN, "skin", "피부"), sw(AV_HAIR, "hc", "머리색"), sw(AV_CHEEK, "cc", "볼색"),
       h("div", { class: "rw-worn", title: "입고 있는 것: 누르면 벗기" }, avWorn(d.wear).map(it => { // 장신구·모자·펫은 빼고, 머리·옷·신발은 기본으로
@@ -4348,7 +4349,7 @@ function rwAvatar(p) {
         const b = h("button", { class: (fix ? "fix" : "") + (saved ? " saved" : ""), title: fix ? it.name : `${it.name} · 누르면 벗기`,
           onclick: () => { if (fix) return; d.wear = avOff(d.wear, it, hair0); draw(); } }); // 기본인 것은 못 벗음
         b.innerHTML = avThumb(it, 38) + (fix ? "" : "<i>×</i>"); return b; })),
-      Object.assign(h("button", { class: "rw-reset", onclick: reset }, "원래대로"), { disabled: avSame(d.wear, avBare(d.wear, rwWear(p, {}).hair)) }),
+      Object.assign(h("button", { class: "rw-reset", onclick: reset }, "원래대로"), { disabled: JSON.stringify(d) === start }),
       after < 0 ? h("p", { class: "rw-short" }, avShort(-after, unit)) : null));
     const tabs = h("div", { class: "rw-tabs idx" }, [...AV_TABS, ["mine", "내 아이템"]].map(([k, t]) => h("button", { class: (rwTab === k ? "on" : "") + (k === "mine" ? " mine" : ""), onclick: () => { rwTab = k; body.scrollTop = 0; draw(); } }, t)));
     const items = AV_ITEMS.filter(it => avInTab(it, rwTab)).sort((a, b) => avPrice(a) - avPrice(b)); // 무료부터 비싼 것까지
@@ -7711,7 +7712,7 @@ avStaleWatch(() => { kidStale = true; avStaleBar("새 버전이 나왔어요. �
 async function kidPush() { // 교사 쪽에서 바뀐 것만 올림 (서버에 있는 것과 같으면 안 씀)
   if (!kidOn() || kidReady < 2 || kidStale) return; // kids·claim 두 목록을 한 번씩 받은 뒤에만 (학생이 바꾼 걸 덮지 않게)
   const pins = reward.cls.pins ||= {};
-  const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, dress: !!reward.dress }, cj = JSON.stringify(cls);
+  const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, dress: !!reward.dress, off: !!reward.kidOff, topic: reward.kidTopic !== false, nb: reward.kidNb !== false }, cj = JSON.stringify(cls);
   if (kidClsSent !== cj) { await fb.setDoc(fb.doc(fb.db, "classes", reward.cls.code), { ...cls, at: Date.now() }); kidClsSent = cj; }
   const live = new Set(), open = new Set();
   for (const p of people()) {
@@ -7816,7 +7817,16 @@ let rwSettingsRedraw = null;
 // ⚙ 설정 → 학생 입장 (반 코드·비밀번호 관리, 들어오는 방법 안내)
 function kidTab() {
   const sec = document.getElementById("tab-kids"); if (sec.hidden) return;
-  sec.replaceChildren(h("h3", {}, "학생 입장"), kidPanel(sec, kidTab));
+  sec.replaceChildren(h("h3", {}, "학생 페이지"), ...(fbUser && reward.cls?.code ? [kidSwitches()] : []), kidPanel(sec, kidTab));
+}
+// 학생 페이지에 보일 것 켜고 끄기 (반 문서에 올림 → 학생 화면이 바로 따름). 없으면 켜진 것으로 (꾸미기만 처음엔 꺼짐)
+function kidSwitches() {
+  const sw = (label, get, set, tip) => { const i = h("input", { type: "checkbox" }); i.checked = get(); i.onchange = () => { set(i.checked); rwStore(); kidSoon(); }; return h("label", { class: "kid-sw", title: tip }, i, label); };
+  return h("div", { class: "kid-sws" },
+    sw("학생 페이지 열기", () => !reward.kidOff, v => reward.kidOff = !v, "끄면 학생이 들어와도 '닫혀 있어요'만 보여요 (비밀번호·꾸민 것은 그대로)"),
+    sw("아바타 꾸미기", () => !!reward.dress, v => reward.dress = v, "학생이 자기 아바타를 꾸미고 물건을 살 수 있어요"),
+    sw("오늘의 주제 글쓰기", () => reward.kidTopic !== false, v => reward.kidTopic = v, "학생 홈에 오늘의 주제가 보이고 글을 쓸 수 있어요"),
+    sw("알림장", () => reward.kidNb !== false, v => reward.kidNb = v, "학생 홈에 알림장이 보여요"));
 }
 // 반 코드 칩 (우리반 점수 설정·과제함에 보임). 누르면 🚪 우리반 입장 카드를 보드에 (코드가 없으면 ⚙ 설정 → 학생 입장)
 function kidCodeChip() {

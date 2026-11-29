@@ -5,7 +5,7 @@
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-EYE_DX, EYE_Y, MOUTH_Y, SCALE, MOUTH_SCALE = 36, 172, 194, .62, .5  # 선생님이 보내 준 참고 그림 비율 (눈 폭·간격, 눈과 입 사이)
+EYE_DX, EYE_Y, MOUTH_Y, SCALE, MOUTH_SCALE = 39, 162, 191, .55, .5  # 선생님이 보내 준 참고 그림 비율 (눈 폭·간격, 눈과 입 사이)
 
 def hull(m):  # 볼록 껍질 (열마다 위·아래를 이어 채우고, 줄마다 왼·오를 이어 채움을 두 번 → 오목한 곳을 메움)
   out = m.copy()
@@ -62,15 +62,17 @@ def cut(tile):
     if iris > 60 and (ys.max() - ys.min()) > 18:  # 뜬 눈: 껍질 안 빈 곳 = 흰자
       core = ndimage.binary_opening(e, iterations=1) if ndimage.binary_opening(e, iterations=1).sum() > e.sum() * .6 else e
       white = hull(core) & ~fg
-    res[side] = (keep, white, shade & white, ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2))
+    res[side] = (keep, white, shade & white, ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2), (xs.min(), xs.max()))
   img = np.zeros((H, W, 4));
   out = Image.new('RGBA', (258, 386))
-  for side, (keep, white, sh, (ccx, ccy)) in res.items():
+  wavg = np.mean([(r[4][1] - r[4][0]) * SCALE for r in res.values()]); OUT = EYE_DX + wavg / 2  # 눈 바깥 끝을 얼굴 가운데(129)에서 같은 거리에 → 양쪽 눈꼬리~관자놀이 간격이 같음
+  for side, (keep, white, sh, (ccx, ccy), (bx0, bx1)) in res.items():
     a = np.zeros((H, W, 4)); a[keep, :3] = t[keep]; a[keep, 3] = 255; a[white] = [255, 255, 255, 255]; a[sh, :3] = t[sh]
     ys, xs = np.nonzero(a[..., 3] > 0); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     piece = Image.fromarray(a[y0:y1, x0:x1].astype(np.uint8)); w, h = piece.size
     piece = piece.resize((max(1, round(w * SCALE)), max(1, round(h * SCALE))), Image.LANCZOS)
-    tx = 129 + (-EYE_DX if side == 'L' else EYE_DX); out.alpha_composite(piece, (round(tx - (ccx - x0) * SCALE), round(EYE_Y - (ccy - y0) * SCALE)))
+    px = round(129 - OUT - (bx0 - x0) * SCALE) if side == 'L' else round(129 + OUT - (bx1 - x0) * SCALE)
+    out.alpha_composite(piece, (px, round(EYE_Y - (ccy - y0) * SCALE)))
   mo = None
   if mouthm.any():
     m = mouthm; a = np.zeros((H, W, 4)); a[m, :3] = t[m]; a[m, 3] = 255
