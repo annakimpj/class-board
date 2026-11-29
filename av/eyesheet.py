@@ -1,0 +1,101 @@
+# 표정 시트(체크무늬 가짜 투명 배경)에서 눈·눈썹·입을 오려 eye-N.png·mouth-N.png(258×386, 1배)로
+# - 배경: 밝은 무채색(체크무늬). 볼터치(옅은 분홍·빗금)는 뺌 (볼터치는 따로)
+# - 흰자: 흰자가 배경과 같은 흰색이라 색으로는 못 가름 → 눈(속눈썹+눈동자+아랫선)을 감싼 볼록 껍질 안 빈 곳을 흰색으로 채움 (뜬 눈만)
+# - 자리: 눈은 왼·오 따로 가운데를 (129∓EYE_DX, EYE_Y)에, 입은 (128.5, MOUTH_Y)에. 크기는 SCALE배
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+EYE_DX, EYE_Y, MOUTH_Y, SCALE, MOUTH_SCALE = 36, 172, 194, .62, .5  # 선생님이 보내 준 참고 그림 비율 (눈 폭·간격, 눈과 입 사이)
+
+def hull(m):  # 볼록 껍질 (열마다 위·아래를 이어 채우고, 줄마다 왼·오를 이어 채움을 두 번 → 오목한 곳을 메움)
+  out = m.copy()
+  for _ in range(2):
+    for axis in (0, 1):
+      a = out if axis == 0 else out.T
+      idx = np.arange(a.shape[0])[:, None]; any_ = a.any(0)
+      top = np.where(any_, a.argmax(0), 0); bot = np.where(any_, a.shape[0] - 1 - a[::-1].argmax(0), -1)
+      f = (idx >= top) & (idx <= bot)
+      out = f if axis == 0 else f.T
+  return out
+
+def masks(t):
+  mx, mn = t.max(-1), t.min(-1); r, g, b = t[..., 0], t[..., 1], t[..., 2]
+  bg = (mx - mn < 16) & (mn > 214)
+  blush = (r > 200) & (r - g > 12) & (r - b > 12) & (g > 140) & (np.abs(g - b) < 30) & (mx - mn < 110)  # 옅은 분홍·빗금
+  return bg, blush
+
+def cut(tile):
+  t = tile.astype(int); H, W = t.shape[:2]; bg, blush = masks(t); mx, mn = t.max(-1), t.min(-1)
+  fg = ((mn < 200) | (mx - mn > 45)) & ~(blush & (t[..., 1] > 130))  # 진하거나 색이 뚜렷한 것만 (옅은 볼터치·체크무늬는 빼고). 진한 분홍(하트)은 둠
+  shade = (t[..., 2] > t[..., 0] + 6) & (mn > 175)  # 속눈썹 아래 연보라 그늘
+  lab, n = ndimage.label(fg); idx = range(1, n + 1)
+  if not n: return None, None
+  sz = ndimage.sum(fg, lab, idx); cy = ndimage.mean(np.indices((H, W))[0], lab, idx); cx = ndimage.mean(np.indices((H, W))[1], lab, idx)
+  big = [i for i in idx if sz[i - 1] >= 25]
+  # 눈 몸통: 왼·오 반쪽에서 가장 큰 덩어리
+  eyes = {}
+  for side, sel in (('L', lambda x: x < W / 2), ('R', lambda x: x >= W / 2)):
+    c = [i for i in big if sel(cx[i - 1]) and not (blush[lab == i].mean() > .6)]
+    if c: eyes[side] = max(c, key=lambda i: sz[i - 1])
+  if len(eyes) < 2: return None, None
+  ey = np.mean([cy[eyes[s] - 1] for s in eyes])
+  mx_ = np.mean([cx[eyes[s] - 1] for s in eyes])  # 두 눈 사이 가운데 (칸 가운데와 다를 수 있음)
+  # 입: 가운데 띠, 눈보다 아래
+  fgm = ~bg & ~((t[..., 1] > 185) & (t[..., 0] > 215))  # 입: 분홍 속까지 (아주 옅은 볼터치만 빼고)
+  labm, nm = ndimage.label(fgm); im_ = range(1, nm + 1); szm = ndimage.sum(fgm, labm, im_); cym = ndimage.mean(np.indices((H, W))[0], labm, im_); cxm = ndimage.mean(np.indices((H, W))[1], labm, im_)
+  mouthm = np.isin(labm, [i for i in im_ if szm[i - 1] >= 10 and abs(cxm[i - 1] - mx_) < W * .12 and cym[i - 1] > ey + 12])
+  mouth = [i for i in big if (lab == i)[mouthm].any()]
+  res = {}
+  for side in ('L', 'R'):
+    e = lab == eyes[side]; ys, xs = np.nonzero(e)
+    keep = e.copy()
+    for i in big:  # 같은 쪽의 다른 것: 눈썹(위), 눈물·화남·반짝이·방울 (볼터치·입은 빼고)
+      if i == eyes[side] or i in mouth or (cx[i - 1] < W / 2) != (side == 'L'): continue
+      m = lab == i; p = t[m]; mr, mg, mb = p[:, 0].mean(), p[:, 1].mean(), p[:, 2].mean()
+      above = cy[i - 1] < ys.min() + 2  # 눈썹·화남 표시 (눈보다 위)
+      blue, yellow, dark = mb > mr + 15, mr > 200 and mg > 160 and mb < 150, p.max(-1).mean() < 150  # 눈물·방울 / 반짝이 / 진한 선
+      if blush[m].mean() > .5 or not (above or blue or yellow or dark): continue  # 눈 아래 옅은 볼터치는 뺌
+      keep |= m
+    keep |= (lab > 0) & (sz[np.maximum(lab - 1, 0)] < 25) & ndimage.binary_dilation(e, iterations=3) & ~blush  # 눈에 붙은 작은 조각(반짝임 등)
+    eye_pts = t[e]; iris = ((eye_pts[:, 0] > eye_pts[:, 2] + 15) & (eye_pts.max(-1) < 200) & (eye_pts.max(-1) > 110)).sum() + ((eye_pts[:, 0] > 200) & (eye_pts[:, 1] < 150)).sum()
+    white = np.zeros_like(e)
+    if iris > 60 and (ys.max() - ys.min()) > 18:  # 뜬 눈: 껍질 안 빈 곳 = 흰자
+      core = ndimage.binary_opening(e, iterations=1) if ndimage.binary_opening(e, iterations=1).sum() > e.sum() * .6 else e
+      white = hull(core) & ~fg
+    res[side] = (keep, white, shade & white, ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2))
+  img = np.zeros((H, W, 4));
+  out = Image.new('RGBA', (258, 386))
+  for side, (keep, white, sh, (ccx, ccy)) in res.items():
+    a = np.zeros((H, W, 4)); a[keep, :3] = t[keep]; a[keep, 3] = 255; a[white] = [255, 255, 255, 255]; a[sh, :3] = t[sh]
+    ys, xs = np.nonzero(a[..., 3] > 0); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    piece = Image.fromarray(a[y0:y1, x0:x1].astype(np.uint8)); w, h = piece.size
+    piece = piece.resize((max(1, round(w * SCALE)), max(1, round(h * SCALE))), Image.LANCZOS)
+    tx = 129 + (-EYE_DX if side == 'L' else EYE_DX); out.alpha_composite(piece, (round(tx - (ccx - x0) * SCALE), round(EYE_Y - (ccy - y0) * SCALE)))
+  mo = None
+  if mouthm.any():
+    m = mouthm; a = np.zeros((H, W, 4)); a[m, :3] = t[m]; a[m, 3] = 255
+    ys, xs = np.nonzero(m); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    piece = Image.fromarray(a[y0:y1, x0:x1].astype(np.uint8)); w, h = piece.size
+    piece = piece.resize((max(1, round(w * MOUTH_SCALE)), max(1, round(h * MOUTH_SCALE))), Image.LANCZOS)
+    mo = Image.new('RGBA', (258, 386)); mo.alpha_composite(piece, (round(128.5 - w * MOUTH_SCALE / 2), round(MOUTH_Y - h * MOUTH_SCALE / 2)))
+  return out, mo
+
+def tiles(path, cols, rows):
+  im = np.array(Image.open(path).convert('RGB')); H, W = im.shape[:2]
+  for r in range(rows):
+    for c in range(cols):
+      yield (r, c), im[round(r * H / rows):round((r + 1) * H / rows), round(c * W / cols):round((c + 1) * W / cols)]
+
+# 고른 표정 (시트 85: 6×6). 비슷한 눈매는 뺌. 새 번호: 눈 eye-22~, 입 mouth-18~
+SHEET = 'raw_user/face-sheet-1.webp'
+EYE_PICK = [((0, 0), '반짝 큰 눈'), ((1, 0), '꺄 눈'), ((1, 1), '방긋 감은 눈'), ((1, 2), '찡긋 윙크'), ((1, 4), '삐질 눈'), ((2, 0), '글썽 눈'), ((2, 2), '펑펑 눈물'),
+            ((2, 3), '꾹 감은 눈'), ((2, 5), '눈물 윙크'), ((3, 0), '화난 큰 눈'), ((3, 2), '버럭 눈'), ((3, 3), '시큰둥 큰 눈'), ((4, 4), '수줍은 눈'), ((5, 0), '쿨쿨 눈'),
+            ((5, 2), '하트 큰 눈'), ((5, 3), '별빛 눈'), ((5, 4), '뱅글 눈'), ((5, 5), 'X 눈')]
+MOUTH_PICK = [((0, 0), '방긋 입'), ((0, 1), '활짝 입'), ((0, 2), '점 입'), ((0, 3), '냥 입'), ((0, 4), '오 입'), ((1, 4), '삐죽 작은 입'), ((2, 0), '물결 입'), ((2, 1), '엉엉 입'), ((3, 0), '뾰로통 입')]
+if __name__ == '__main__':
+  T = dict(tiles(SHEET, 6, 6))
+  for n, (rc, name) in enumerate(EYE_PICK, 22):
+    e, _ = cut(T[rc]); e.save(f'eye-{n}.png', optimize=True) if e else print('눈 없음', rc)
+  for n, (rc, name) in enumerate(MOUTH_PICK, 18):
+    _, m = cut(T[rc]); m.save(f'mouth-{n}.png', optimize=True) if m else print('입 없음', rc)
+  print('eye 22 ~', 21 + len(EYE_PICK), '/ mouth 18 ~', 17 + len(MOUTH_PICK))
