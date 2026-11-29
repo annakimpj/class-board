@@ -254,3 +254,23 @@ for n, f in AS_IS.items():
   for _ in range(2): out |= ndimage.binary_dilation(out) & (a[..., :3].min(-1) > 170) & (a[..., 3] > 0)
   a[out, 3] = 0
   Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(src.height), Image.LANCZOS).save(f'{n}.png', optimize=True)
+# 따로 그린 헬멧(배경 없음, 크기 제각각 raw_user/helmet-N-src.png → hair-N.png): 가운데 흰 얼굴 구멍만 지우고, 그 구멍이 레이싱 헬멧(hair-55) 구멍과 같은 자리·폭이 되게 줄여 놓음 (귀가 안 나오게)
+HOLE = (64, 193, 124)  # 얼굴 구멍: 왼쪽·오른쪽 x, 위 y (1배 판 258×386)
+for f in glob.glob('raw_user/helmet-*-src.png'):
+  k = int(os.path.basename(f).split('-')[1]); a = np.array(Image.open(f).convert('RGBA')).astype(float)
+  lab, _ = ndimage.label((a[..., 3] > 0) & (a[..., :3].min(-1) > 225)); c = lab[a.shape[0] // 2, a.shape[1] // 2]
+  hole = ndimage.binary_dilation(lab == c, iterations=1) & (a[..., :3].min(-1) > 170) if c else np.zeros(a.shape[:2], bool); a[hole, 3] = 0
+  ys, xs = np.nonzero(lab == c); sc = (HOLE[1] - HOLE[0]) / (xs.max() - xs.min())
+  im = Image.fromarray(a.round().astype(np.uint8)); im = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS)
+  o = Image.new('RGBA', (258, 386)); o.alpha_composite(im, (round(HOLE[0] - xs.min() * sc), round(HOLE[2] - ys.min() * sc))); o.save(f'hair-{k}.png', optimize=True)
+# 배경(raw_user/bg-sheet-1.webp: 3×2 한 장) → bg-1~6.png (770×868 = 펫 칸 378×426과 같은 비율, 2배). 칸 사이 번진 줄(3px)은 빼고 잘라 비율 맞춰 키움. 256색으로 줄여 가볍게
+BG_SHEET = ('raw_user/bg-sheet-1.webp', [0, 666, 1333, 2000], [0, 751, 1503], 1)  # 파일, 세로 칸 경계 x, 가로 칸 경계 y, 첫 번호
+if os.path.exists(BG_SHEET[0]):
+  sh = Image.open(BG_SHEET[0]).convert('RGB'); XS, YS, n = BG_SHEET[1], BG_SHEET[2], BG_SHEET[3]
+  for r in range(len(YS) - 1):
+    for c in range(len(XS) - 1):
+      x0, x1, y0, y1 = XS[c] + (3 if c else 0), XS[c + 1] - (3 if c < len(XS) - 2 else 0), YS[r] + (3 if r else 0), YS[r + 1] - (3 if r < len(YS) - 2 else 0)
+      w, h = x1 - x0, y1 - y0; R = 770 / 868
+      if w / h > R: d = round((w - h * R) / 2); x0, x1 = x0 + d, x1 - d
+      else: d = round((h - w / R) / 2); y0, y1 = y0 + d, y1 - d
+      sh.crop((x0, y0, x1, y1)).resize((770, 868), Image.LANCZOS).quantize(256, dither=Image.Dither.NONE).save(f'bg-{n}.png', optimize=True); n += 1
