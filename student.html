@@ -53,6 +53,9 @@
   .note { margin: 8px 0 0; font-size: 15px; color: var(--muted); min-height: 1.2em; }
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
   .tabs button { border-radius: 999px; font-size: 19px; padding: 6px 18px; } .tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .cols { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 0; margin: -6px 0 6px; background: var(--bg); } .cols:empty { display: none; }
+  .cols button { font-size: 15px; padding: 3px 12px; border-radius: 999px; background: #fff; border: 1.5px solid #e3dcd3; color: var(--muted); } .cols button:hover { color: var(--accent); border-color: var(--accent); }
+  .colh { grid-column: 1 / -1; margin: 10px 0 0; font-size: 17px; color: var(--muted); scroll-margin-top: 56px; } .colh:first-child { margin-top: 0; }
   .shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .it { display: block; width: 100%; background: #fff; border: 2px solid transparent; border-radius: 16px; padding: 10px; text-align: center; font: inherit; color: inherit; cursor: pointer; box-shadow: 0 1px 4px rgba(60, 40, 20, .08); }
   .it.worn { border: 3px solid var(--accent); } .it.try { border-color: #f59f00; }
@@ -159,11 +162,12 @@
     </div>
     <div>
       <div class="tabs" id="tabs"></div>
+      <div class="cols" id="cols"></div>
       <div class="shop" id="shop"></div>
     </div>
   </div>
 </div>
-<script src="avatar.js?v=59"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
+<script src="avatar.js?v=60"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script type="module">
 // 서버: classes/{반 코드} = { unit, prices } · classes/{반 코드}/kids/{번호}-{비밀번호} = { n, pt, av, wear, own, buys, kidAt } (이름 없음)
 // 점수는 선생님 보드만 바꿈. 가게 물건은 입어 보기만 하다가 저장할 때 삼(buys에 남김). 선생님 보드가 받아서 점수를 뺌
@@ -215,7 +219,7 @@ function draw() {
   $("note").classList.toggle("short", !!cost && after < 0);
   $("tabs").replaceChildren(...AV_TABS.map(([k, t]) => el("button", { class: tab === k ? "on" : "", onclick: () => { tab = k; draw(); } }, t)));
   const items = AV_ITEMS.filter(it => avInTab(it, tab)).sort((a, b) => price(a) - price(b)); // 무료부터 비싼 것까지
-  $("shop").replaceChildren(...items.map(it => {
+  const card = it => {
     const has = owns(it), multi = it.slot === "acc", must = !multi && it.slot in AV_REQ, worn = avHas(d.wear, it), cost = price(it);
     const pic = el("div"); pic.innerHTML = avPic(d.av, avPut(d.wear, it));
     const off = () => { if (multi) return avPut(d.wear, it, false); const w = { ...d.wear }; if (must) { const was = avWear(me.wear)[it.slot]; w[it.slot] = owns(avItem(was)) ? was : AV_REQ[it.slot]; } else delete w[it.slot]; return w; }; // 가게 물건을 벗으면 원래 것으로
@@ -224,7 +228,11 @@ function draw() {
       if (worn && (has && must)) return;
       d.wear = worn ? off() : avPut(d.wear, it); dirty = true; draw(); // 장신구는 여러 개: 누를 때마다 더하고 빼기
     } }, pic.firstChild, el("small", {}, has ? "" : `${cost} ${unit()}`));
-  }));
+  };
+  // 묶음(한복·세계… / 수염·안경…)별로 모아 보여 줌. 위 단추를 누르면 그 묶음으로 감 (그냥 내려 봐도 됨)
+  const groups = avGroups(items), heads = groups.map(([c]) => el("h4", { class: "colh" }, c));
+  $("cols").replaceChildren(...(groups.length > 1 ? groups.map(([c], i) => el("button", { onclick: () => heads[i].scrollIntoView({ behavior: "smooth", block: "start" }) }, c)) : []));
+  $("shop").replaceChildren(...groups.flatMap(([c, l], i) => [...(groups.length > 1 ? [heads[i]] : []), ...l.map(card)]));
 }
 async function save() { // 입어 본 가게 물건은 이때 삼. 점수가 모자라면 저장 안 함
   const items = cart(), cost = cartCost(), after = left() - cost;

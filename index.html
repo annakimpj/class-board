@@ -914,6 +914,9 @@
   .rw-rows { display: grid; grid-template-columns: minmax(0, 1fr) 70px auto; gap: 4px 6px; align-items: center; font-size: 13px; }
   .rw-rows input, .rw-unit { font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 6px; padding: 3px 6px; min-width: 0; }
   .rw-rows .h { color: var(--muted); } .rw-h { margin: 12px 0 6px; font-size: 13px; color: var(--muted); }
+  .rw-cols { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 3px; padding: 4px 0; margin: -4px 0 4px; background: #fff; }
+  .tool-card .rw-cols button { font-size: 12.5px; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--muted); } .tool-card .rw-cols button:hover { color: var(--accent); border-color: var(--accent); }
+  .rw-colh { grid-column: 1 / -1; margin: 8px 0 0; font-size: 13px; color: var(--muted); scroll-margin-top: 34px; } .rw-colh:first-child { margin-top: 0; }
   .rw-shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
   .tool-card .rw-item { display: block; width: 100%; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px; text-align: center; font: inherit; font-size: 13px; cursor: pointer; } .tool-card .rw-item:hover { border-color: var(--accent); }
   .rw-item .avp { height: 84px; margin-bottom: 2px; }
@@ -1671,7 +1674,7 @@
     <button class="danger" onclick="resetEverything()">모든 데이터 초기화</button>
   </section>
 </div>
-<script src="avatar.js?v=59"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
+<script src="avatar.js?v=60"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script>
 setTimeout(() => document.body.classList.add("ready"), 2000); // 혹시 아래에서 오류가 나도 2초 뒤엔 카드를 보여 줌
 // 다른 창(듀얼 모니터)으로 뗀 카드: { 카드: { w: 창, c: 카드, mark: 보드에 돌아올 자리, np: 글자 도구 창 } }
@@ -4345,7 +4348,7 @@ function rwAvatar(p) {
       after < 0 ? h("p", { class: "rw-short" }, avShort(-after, unit)) : null));
     const tabs = h("div", { class: "rw-tabs" }, AV_TABS.map(([k, t]) => h("button", { class: rwTab === k ? "on" : "", onclick: () => { rwTab = k; draw(); } }, t)));
     const items = AV_ITEMS.filter(it => avInTab(it, rwTab)).sort((a, b) => avPrice(a) - avPrice(b)); // 무료부터 비싼 것까지
-    const shop = h("div", { class: "rw-shop" }, items.map(it => {
+    const card = it => {
       const price = avPrice(it), has = owns(it), worn = avHas(d.wear, it);
       const pic = h("div"); pic.innerHTML = avPic(d.av, avPut(d.wear, it));
       // 누르면 입기. 안 가진 건 입어 보기, 다시 누르면 원래 것으로. 아래 칸은 가격만, 무료·가진 건 비워 둠
@@ -4354,8 +4357,12 @@ function rwAvatar(p) {
         else if (!worn) d.wear[it.slot] = it.id; else if (!has) d.wear[it.slot] = owns(avItem(was[it.slot])) ? was[it.slot] : AV_REQ[it.slot]; else return;
         draw();
       } }, pic.firstChild, h("small", {}, has ? "" : `${price} ${unit}`));
-    }));
-    body.replaceChildren(me, tabs, shop);
+    };
+    // 묶음(한복·세계… / 수염·안경…)별로 모아 보여 줌. 위 단추를 누르면 그 묶음으로 감
+    const groups = avGroups(items), many = groups.length > 1, heads = groups.map(([c]) => h("h4", { class: "rw-colh" }, c));
+    const cols = many ? h("div", { class: "rw-cols" }, groups.map(([c], i) => h("button", { onclick: () => heads[i].scrollIntoView({ behavior: "smooth", block: "start" }) }, c))) : null;
+    const shop = h("div", { class: "rw-shop" }, groups.flatMap(([c, l], i) => [...(many ? [heads[i]] : []), ...l.map(card)]));
+    body.replaceChildren(me, tabs, ...(cols ? [cols] : []), shop);
   };
   draw();
   const save = () => {
