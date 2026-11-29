@@ -5,7 +5,7 @@
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-EYE_DX, EYE_Y, MOUTH_Y, SCALE, MOUTH_SCALE, AXIS = 36, 169, 192, .55, .5, 128.5  # 선생님이 우리 아바타 위에 직접 정해 준 자리 (2026-11-29)  # 선생님이 보내 준 참고 그림 비율 (눈 폭·간격, 눈과 입 사이)
+EYE_DX, EYE_Y, MOUTH_Y, SCALE, MOUTH_SCALE, AXIS = 32, 169.5, 192, .55, .5, 128  # 눈동자 가운데를 (AXIS∓EYE_DX, EYE_Y)에: 선생님이 정해 준 그림의 눈동자 자리.  # 선생님이 우리 아바타 위에 직접 정해 준 자리 (2026-11-29)  # 선생님이 보내 준 참고 그림 비율 (눈 폭·간격, 눈과 입 사이)
 
 def hull(m):  # 볼록 껍질 (열마다 위·아래를 이어 채우고, 줄마다 왼·오를 이어 채움을 두 번 → 오목한 곳을 메움)
   out = m.copy()
@@ -62,17 +62,19 @@ def cut(tile, pad=0):  # pad: 칸 양옆에 더 붙여 자른 폭 (옆 칸까지
     if iris > 60 and (ys.max() - ys.min()) > 18:  # 뜬 눈: 껍질 안 빈 곳 = 흰자
       core = ndimage.binary_opening(e, iterations=1) if ndimage.binary_opening(e, iterations=1).sum() > e.sum() * .6 else e
       white = hull(core) & ~fg
-    res[side] = (keep, white, shade & white, ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2), (xs.min(), xs.max()))
+    tt = t; iris_m = e & (((tt[..., 0] > tt[..., 2] + 15) & (tt.max(-1) > 90) & (tt.max(-1) < 215) & (tt[..., 1] < 170)) | ((tt[..., 0] > 200) & (tt[..., 1] < 160) & (tt[..., 2] > 120)))  # 홍채(갈색)·하트
+    if iris_m.sum() > 30: iy_, ix_ = np.nonzero(iris_m); anchor = (ix_.mean(), iy_.mean())  # 눈동자 가운데
+    else: body = e & ~(tt[..., 2] > tt[..., 0] + 15); by_, bx_ = np.nonzero(body if body.any() else e); anchor = ((bx_.min() + bx_.max()) / 2, (by_.min() + by_.max()) / 2)  # 감은 눈 등: 눈물 뺀 모양 가운데
+    res[side] = (keep, white, shade & white, anchor)
   img = np.zeros((H, W, 4));
   out = Image.new('RGBA', (258, 386))
-  wavg = np.mean([(r[4][1] - r[4][0]) * SCALE for r in res.values()]); OUT = EYE_DX + wavg / 2  # 눈 바깥 끝을 얼굴 가운데(129)에서 같은 거리에 → 양쪽 눈꼬리~관자놀이 간격이 같음
-  for side, (keep, white, sh, (ccx, ccy), (bx0, bx1)) in res.items():
+  for side, (keep, white, sh, (ax, ay)) in res.items():
     a = np.zeros((H, W, 4)); a[keep, :3] = t[keep]; a[keep, 3] = 255; a[white] = [255, 255, 255, 255]; a[sh, :3] = t[sh]
     ys, xs = np.nonzero(a[..., 3] > 0); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     piece = Image.fromarray(a[y0:y1, x0:x1].astype(np.uint8)); w, h = piece.size
     piece = piece.resize((max(1, round(w * SCALE)), max(1, round(h * SCALE))), Image.LANCZOS)
-    px = round(AXIS - OUT - (bx0 - x0) * SCALE) if side == 'L' else round(AXIS + OUT - (bx1 - x0) * SCALE)
-    out.alpha_composite(piece, (px, round(EYE_Y - (ccy - y0) * SCALE)))
+    tx = AXIS - EYE_DX if side == 'L' else AXIS + EYE_DX
+    out.alpha_composite(piece, (round(tx - (ax - x0) * SCALE), round(EYE_Y - (ay - y0) * SCALE)))
   mo = None
   if mouthm.any():
     m = mouthm; a = np.zeros((H, W, 4)); a[m, :3] = t[m]; a[m, 3] = 255
@@ -95,10 +97,19 @@ EYE_PICK = [((0, 0), '반짝 큰 눈'), ((1, 0), '꺄 눈'), ((1, 1), '방긋 �
             ((2, 3), '꾹 감은 눈'), ((2, 5), '눈물 윙크'), ((3, 0), '화난 큰 눈'), ((3, 2), '버럭 눈'), ((3, 3), '시큰둥 큰 눈'), ((4, 4), '수줍은 눈'), ((5, 0), '쿨쿨 눈'),
             ((5, 2), '하트 큰 눈'), ((5, 3), '별빛 눈'), ((5, 4), '뱅글 눈'), ((5, 5), 'X 눈')]
 MOUTH_PICK = [((0, 0), '방긋 입'), ((0, 1), '활짝 입'), ((0, 2), '점 입'), ((0, 3), '냥 입'), ((0, 4), '오 입'), ((1, 4), '삐죽 작은 입'), ((2, 0), '물결 입'), ((2, 1), '엉엉 입'), ((3, 0), '뾰로통 입')]
-if __name__ == '__main__':
+if __name__ == '__main__' and __import__('sys').argv[1:] != ['lift']:
   T = dict(tiles(SHEET, 6, 6))
   for n, (rc, name) in enumerate(EYE_PICK, 22):
     e, _ = cut(*T[rc]); e.save(f'eye-{n}.png', optimize=True) if e else print('눈 없음', rc)
   for n, (rc, name) in enumerate(MOUTH_PICK, 18):
     _, m = cut(*T[rc]); m.save(f'mouth-{n}.png', optimize=True) if m else print('입 없음', rc)
   print('eye 22 ~', 21 + len(EYE_PICK), '/ mouth 18 ~', 17 + len(MOUTH_PICK))
+
+# 예전 눈(eye-0~21)·입(mouth-0~17)을 새 기준 높이로: 눈동자 y≈180 → 170, 입 가운데 y≈199 → 192 (2026-11-29 한 번 올림)
+# hairuser.py·eyewhite.py로 예전 눈·입을 다시 만들면 옛 높이로 돌아가니 그 뒤에 python eyesheet.py lift 를 한 번 더
+LIFT = {'eye': (range(22), -10), 'mouth': (range(18), -7)}
+def lift():
+  for sl, (ks, dy) in LIFT.items():
+    for k in ks:
+      im = Image.open(f'{sl}-{k}.png').convert('RGBA'); o = Image.new('RGBA', im.size); o.alpha_composite(im, (0, dy) if dy >= 0 else (0, 0), (0, -dy) if dy < 0 else (0, 0)); o.save(f'{sl}-{k}.png', optimize=True)
+if __name__ == '__main__' and __import__('sys').argv[1:] == ['lift']: lift()
