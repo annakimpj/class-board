@@ -2165,7 +2165,7 @@ const CARDS = [["topic", "✏︎ 오늘의 주제", "board", "2", [340, 200]], [
   ["check", "✅ 체크표", "popup", "2", [340, 300]], ["bracket", "🏆 토너먼트", "popup", "4", [420, 320]], ["dict", "🗣︎ 받아쓰기", "popup", "4", [420, 340]],
   ["youtube", "📺 유튜브", "popup", "4", [420, 320]], ["doccam", "📷︎ 실물화상기", "popup", "4", [380, 300]]];
 const FITS = ["rules", "notice"]; // 글이 넘치면 카드가 아래로 커지는 카드
-const minOf = k => { const m = CARDS.find(c => c[0] === k)[4]; return FITS.includes(k) ? [m[0], Math.max(m[1], noteNeed(k))] : m; };
+const minOf = k => { const m = CARDS.find(c => c[0] === k)[4]; return FITS.includes(k) && !layout[k]?.pinned ? [m[0], Math.max(m[1], noteNeed(k))] : m; }; // 고정한 카드는 글 길이로 안 커짐
 function noteNeed(k) { // 글이 스크롤 없이 다 보이는 카드 높이(px)
   const c = card(k), n = c.querySelector(".note");
   if (c.hidden || !c.offsetHeight) return 0;
@@ -2175,7 +2175,7 @@ function noteNeed(k) { // 글이 스크롤 없이 다 보이는 카드 높이(px
 function noteFit(k) {
   const l = layout[k], c = card(k), B = board.clientHeight, need = noteNeed(k);
   if (!l?.rect || l.mode !== "board" || pops[k] || !board.classList.contains("free") || !need || !B) return;
-  c.style.minHeight = need + "px";
+  if (l.pinned) { c.style.minHeight = ""; return; } // 고정한 카드는 크기를 안 바꿈 (넘치는 글은 카드 안에서 스크롤)
   if (l.rect.h * B < need - 1) { l.rect.h = Math.min(1, need / B); l.rect.y = Math.min(l.rect.y, 1 - l.rect.h); c.style.top = l.rect.y * 100 + "%"; c.style.height = l.rect.h * 100 + "%"; saveLayout(); }
 }
 const board = document.querySelector(".board");
@@ -2568,7 +2568,6 @@ function initNote(el) {
   } catch (e) {}
   fill();
   el.addEventListener("input", () => { fill(); try { localStorage.setItem(key, el.innerHTML); } catch (e) {} if (FITS.includes(k)) noteFit(k); if (k.startsWith("memo")) memoLinkSync(k, el); });
-  if (FITS.includes(k)) new ResizeObserver(() => noteFit(k)).observe(el.closest(".card"));
   el.addEventListener("paste", e => { e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); }); // 붙여넣기는 글자만
   el.addEventListener("drop", e => e.preventDefault());
 }
