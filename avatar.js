@@ -6,7 +6,7 @@ const AV_SKIN = [["#fff0f1"], ["#ffddd7"], ["#efc7b8"], ["#cea095"], ["#906a68"]
 // 머리색: 0은 그림 원래 색. 나머지는 회색 머리(av/hair-N-g.png, av/hairuser.py로 만듦)에 색을 곱해서 칠함
 const AV_HAIR = [["#6b4a3f"], ["#3a3a46"], ["#ffe066"], ["#ffb347"], ["#ff6b6b"], ["#ff9ccf"], ["#c39bff"], ["#6fa8ff"], ["#7fe3ff"], ["#6ee7b7"], ["#9be36b"], ["#eef1f6"]];
 // 볼색: 볼터치 그림(av/cheek-N.png, av/cheek.py로 만듦)은 모양만 있어서 이 색을 곱해서 칠함. 주근깨(av/cheek-N-f.png)는 그림 색 그대로
-const AV_CHEEK = [["#ff8fa3"], ["#ffab91"], ["#ff5c8a"], ["#ff6b6b"], ["#ffb36b"], ["#c9a0ff"]];
+const AV_CHEEK = [["#ff9aaa"], ["#ffa48e"], ["#f28a9e"], ["#ff8f80"], ["#ffb08a"], ["#e090a6"], ["#ffb2c0"], ["#f09a8c"], ["#d98a96"]]; // 자연스러운 볼색: 연분홍·피치·로즈·코랄·살구·말린 장미·아주 연한 분홍·누드 코랄·더스티 로즈
 const AV_FRECK = [2, 3]; // 주근깨가 같이 있는 볼터치 번호
 const AV_EAR = new Set([5, 6, 8, 9, 10, 11, 16, 19, 20, 23, 29]); // 귀를 머리 위에 다시 그리는 머리(짧은 머리). 옆 더듬이 머리가 귀 앞으로 내려오는 긴 머리는 안 올림 (머리카락이 잘려 보여서)
 const AV_NAMES = {
@@ -42,7 +42,7 @@ const AV_ACC = ["acc"]; // 장신구 칸 (여러 개 같이)
 const AV_BACK = new Set(["acc-1", "acc-3", "acc-9", "acc-10", "acc-11", "acc-12"]); // 몸보다 뒤에 그리는 장신구 (날개·꼬리). 나머지는 머리카락보다도 위 (맨 위)
 const AV_TABS = [["eye", "눈"], ["mouth", "입"], ["cheek", "볼터치"], ["hair", "헤어"], ["cap", "모자"], ["top", "상의"], ["bottom", "하의"], ["full", "한벌"], ["shoes", "신발"], ["acc", "장신구"], ["pet", "펫"], ["bg", "배경"]];
 const AV_FULL = new Set(["top-78", "top-79", "top-80", "top-81", "top-82", "top-83", "top-84", "top-85", "top-86", "top-87", "top-88", "top-89", "top-90", "top-91", "top-92", "top-93", "top-94", "top-95", "top-50","top-51","top-52","top-45","top-47","top-48","top-49","top-17","top-18","top-19","top-20","top-21","top-22","top-23","top-24","top-25","top-26","top-27","top-28","top-29","top-30","top-31","top-32", "top-96", "top-97", "top-98", "top-99", "top-100", "top-101", "top-102", "top-103", "top-104", "top-105", "top-106", "top-107", "top-108", "top-109", "top-110", "top-111", "top-112", "top-113", "top-114", "top-115", "top-116", "top-117", "top-118", "top-122"]); // 위아래 한 벌 옷: 입으면 하의를 안 그림. 가게에서는 '한벌' 칸
-const AV_V = "?v=70"; // 그림을 고치면 숫자를 올림 (브라우저에 남은 옛 그림 대신 새로 받게)
+const AV_V = "?v=71"; // 그림을 고치면 숫자를 올림 (브라우저에 남은 옛 그림 대신 새로 받게)
 const AV_HAT = new Set(["hair-12", "hair-13", "hair-24", "hair-29", "hair-25", "hair-26", "hair-27", "hair-28", "hair-30", "hair-31", "hair-32", "hair-33", "hair-34", "hair-35", "hair-36", "hair-37", "hair-38", "hair-39", "hair-40", "hair-41", "hair-42", "hair-43", "hair-44", "hair-45", "hair-46", "hair-47", "hair-48", "hair-49", "hair-50", "hair-51", "hair-52", "hair-53", "hair-54", "hair-55", "hair-56", "hair-57", "hair-58", "hair-59"]); // 36~: 머리카락이 같이 그려진 새 그림 (머리색 안 칠함) // 모자·헬멧 (헤어 칸): 머리색을 안 칠함, 귀도 안 올림
 const AV_HATBACK = new Set(["hair-32"]); // 뒷자락(av/hair-N-b.png)이 있어 몸 뒤에 까는 모자 (복건)
 const AV_CAPMASK = new Set(AV_NAMES.cap.map((_, i) => `cap-${i}`).filter(id => id !== "cap-0" && id !== "cap-13")); // 쓰면 챙 위로 머리카락이 안 보이게 가리는 모자 (av/cap-N-m.png). 베일 모자처럼 작게 얹는 건 빼고
