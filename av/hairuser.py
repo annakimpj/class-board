@@ -98,10 +98,11 @@ if os.path.exists('raw_user/base-2x.png'):
     Image.fromarray(bk.round().astype(np.uint8)).save(f'base-{k}.png', optimize=True)
     ek = bk.copy(); ek[~ear, 3] = 0; Image.fromarray(ek.round().astype(np.uint8)).save(f'ear-{k}.png', optimize=True)
 # 모자·헬멧(raw_user/hat-N-2x.png → hair-N.png, 헤어 칸): 흰 털·이빨이 있어서 그림 밖과 이어진 흰색 + 얼굴 구멍(가운데 가장 큰 흰 덩어리)만 지우고 테두리 정리. 머리색은 안 칠함
-HAT_HOLES, THIN = {28, 30, 31, 46}, {26, 44}  # 44: 검은 곱슬 끝이 테두리 다시 그리면 방울처럼 됨. 28: 관자놀이·귀 앞에 갇힌 흰 배경, 46: 양 갈래와 얼굴 사이
+HAT_HOLES, THIN = {28, 30, 31, 46}, {26}  # (44~47은 MINAREA로 방울 막음) 테두리 다시 그리면 방울처럼 됨. 28: 관자놀이·귀 앞에 갇힌 흰 배경, 46: 양 갈래와 얼굴 사이
 LIGHT = {41, 42, 43, 44, 45, 46, 47, 48, 49}  # 밝은 머리(아이돌·티아라 웨이브): 거의 흰 하이라이트가 있어 아주 흰색(250↑)만 배경, 막힌 칸은 안 비움  # 한복 머리(귀 구멍이 흰 칸), 면류관
 SPLIT = {}  # 예전: 한 장 그림을 이 줄에서 잘라 아래는 몸 뒤로. 복건은 이제 WRAP(아래)으로 나눔
 SIDE = lambda a_, y0: (lambda m: np.where((np.arange(m.shape[0])[:, None] < y0 + 110) & ((np.arange(m.shape[1]) < 175) | (np.arange(m.shape[1]) > 340))[None, :], m, False))(ndimage.binary_dilation(hairy(a_), iterations=4))  # 챙 아래 얼굴 양옆 머리카락만 (턱 둘레 무늬는 빼고)  # 한 장으로 그린 모자: 이 줄(2배 판) 아래 자락은 몸 뒤로(hair-N-b.png), 머리카락(갈색)만 앞에 남김 (복건)
+MINAREA = {44, 45, 46, 47}  # 뾰족한 가닥 끝이 많은 머리: 작은 조각 버리고 테두리 (방울 안 생기게)
 KEEPTHIN = {30, 31, 37, 40}  # 궁중 여자 머리: 얼굴 옆 가는 애교머리 가닥은 테두리 다시 그리기에서 지워지므로 원래 그림에서 되살림
 HAIRY = {32}  # 모자 밑으로 애교머리·구레나룻이 가늘게 나온 그림 (복건): 갈색 머리카락은 선으로 보고 벗기지 않음
 hairy = lambda a_: (a_[..., 0] > a_[..., 2] + 10) & (a_[..., 0] >= a_[..., 1]) & (a_[..., 3] > 128)
@@ -114,10 +115,18 @@ for f in glob.glob('raw_user/hat-*-2x.png'):
   inner = [i for i in range(1, n + 1) if i not in edge]; face = max(inner, key=lambda i: (lab == i).sum()) if inner and k not in SPLIT and k not in LIGHT else -1  # 나눈 모자(복건)는 얼굴 자리가 아래로 트여 있음
   out = np.isin(lab, edge) & (lab > 0) | (lab == face)
   if k in HAT_HOLES: out |= np.isin(lab, [i for i in inner if (lab == i).sum() > 300])  # 귀 구멍처럼 막힌 흰 칸도 모두 비움
+  if k in LIGHT:  # 밝은 머리: 막힌 흰 칸 중 둘레가 어두운 테두리인 것(가닥 사이에 갇힌 배경)만 비움. 둘레가 밝은 머리색이면 하이라이트라 둠
+    lab2, n2 = ndimage.label((a[..., 3] < 30) | (a[..., :3].min(-1) > 235)); e2 = set(np.unique(np.r_[lab2[0], lab2[-1], lab2[:, 0], lab2[:, -1]]))
+    for i in range(1, n2 + 1):
+      if i in e2: continue
+      m = lab2 == i; ring = ndimage.binary_dilation(m, iterations=2) & ~m
+      if m.sum() >= 4 and a[ring, :3].mean() < 150: out |= m
+  if k in MINAREA: out |= (a[..., :3].min(-1) > 235) & ndimage.binary_dilation(out, iterations=16 if k == 46 else 8)  # 가닥 끝 사이에 갇힌 흰 배경 (바깥 가까이만)
   for _ in range(2): out |= ndimage.binary_dilation(out) & (a[..., :3].min(-1) > 170) & (a[..., 3] > 0)
   a[out, 3] = 0
   if k not in THIN:  # 가는 줄(면류관 구슬 줄)이 있는 그림은 테두리를 다시 그리지 않음 (다시 그리면 가는 선이 지워짐)
-    a0 = a.copy(); col, al = uniform(a[..., 3] > 128, a[..., :3], 2, keep=hairy(a) if k in HAIRY else None); a = np.dstack([col, al * 255])
+    a0 = a.copy(); col, al = uniform(a[..., 3] > 128, a[..., :3], 2, keep=hairy(a) if k in HAIRY else None, minarea=300 if k in MINAREA else 0); a = np.dstack([col, al * 255])
+    if k in LIGHT: lab3, n3 = ndimage.label(a[..., 3] > 20); a[np.isin(lab3, [i for i in range(1, n3 + 1) if (lab3 == i).sum() < 120]), 3] = 0  # 머리에서 떨어진 작은 점(오린 자국)은 지움
     if k in KEEPTHIN: lost = (a0[..., 3] > 100) & ~ndimage.binary_dilation(a[..., 3] > 128, iterations=2); a[lost] = a0[lost]  # 새 테두리 밖으로 남은 가는 가닥은 원래 그림 그대로
   Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(src.height), Image.LANCZOS).save(f'hair-{k}.png', optimize=True)
 # 모자 뒷자락(raw_user/hatback-N-2x.png → hair-N-b.png): 몸 뒤에 깔리는 부분 (복건 아래 자락). 그림 밖과 이어진 흰색만 지우고 테두리 정리

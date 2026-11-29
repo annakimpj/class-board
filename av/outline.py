@@ -2,12 +2,14 @@
 import numpy as np; from scipy import ndimage
 INK=np.array([45,34,38.])
 def ramp(m,s=1.0): return np.clip((ndimage.gaussian_filter(m.astype(float),s)-.5)*3+.5,0,1)
-def uniform(a, rgb, S, R=3.0, D=3.0, keep=None):
+def uniform(a, rgb, S, R=3.0, D=3.0, keep=None, minarea=0):
   # a: 옷 자리(bool), rgb: 색. 2배 캔버스. R: 새 선 굵기, D: 벗길 원래 선 두께 (둘 다 출력 px). keep: 선으로 보고 벗기면 안 되는 곳 (가는 머리카락 등)
   din=ndimage.distance_transform_edt(a)
   strip=a&(rgb.max(-1)<120)&(din<=D*S)          # 가장자리의 어두운 픽셀 = 원래 선
   if keep is not None: strip&=~keep
   inner=ndimage.gaussian_filter(ndimage.binary_opening(a&~strip,iterations=1).astype(float),1.2*S)>.5  # 계단 진 가장자리를 매끈하게
+  if minarea:  # 가는 가닥 끝에 남은 작은 조각은 버림 (조각마다 테두리 고리가 생겨 방울처럼 보임)
+    lab,n=ndimage.label(inner); sz=ndimage.sum(inner,lab,range(1,n+1)); inner&=np.isin(lab,1+np.nonzero(sz>=minarea)[0])
   sil=ndimage.distance_transform_edt(~inner)<=R*S  # 안쪽 + 고른 굵기 선
   _,idx=ndimage.distance_transform_edt(~inner,return_indices=True); col=rgb[idx[0],idx[1]]
   body=ramp(inner)[...,None]
