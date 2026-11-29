@@ -5,7 +5,7 @@
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-EYE_DX, EYE_Y, MOUTH_Y, SCALE, MOUTH_SCALE, AXIS = 38, 169, 192, .55, .5, 127.5  # 선생님이 우리 아바타 위에 직접 정해 준 자리 (2026-11-29)  # 선생님이 보내 준 참고 그림 비율 (눈 폭·간격, 눈과 입 사이)
+EYE_DX, EYE_Y, MOUTH_Y, SCALE, MOUTH_SCALE, AXIS = 36, 169, 192, .55, .5, 128.5  # 선생님이 우리 아바타 위에 직접 정해 준 자리 (2026-11-29)  # 선생님이 보내 준 참고 그림 비율 (눈 폭·간격, 눈과 입 사이)
 
 def hull(m):  # 볼록 껍질 (열마다 위·아래를 이어 채우고, 줄마다 왼·오를 이어 채움을 두 번 → 오목한 곳을 메움)
   out = m.copy()
@@ -24,14 +24,14 @@ def masks(t):
   blush = (r > 200) & (r - g > 12) & (r - b > 12) & (g > 140) & (np.abs(g - b) < 30) & (mx - mn < 110)  # 옅은 분홍·빗금
   return bg, blush
 
-def cut(tile):
+def cut(tile, pad=0):  # pad: 칸 양옆에 더 붙여 자른 폭 (옆 칸까지 뻗은 속눈썹 끝이 안 잘리게). 덩어리는 가운데가 원래 칸 안에 있는 것만
   t = tile.astype(int); H, W = t.shape[:2]; bg, blush = masks(t); mx, mn = t.max(-1), t.min(-1)
   fg = ((mn < 200) | (mx - mn > 45)) & ~(blush & (t[..., 1] > 130))  # 진하거나 색이 뚜렷한 것만 (옅은 볼터치·체크무늬는 빼고). 진한 분홍(하트)은 둠
   shade = (t[..., 2] > t[..., 0] + 6) & (mn > 175)  # 속눈썹 아래 연보라 그늘
   lab, n = ndimage.label(fg); idx = range(1, n + 1)
   if not n: return None, None
   sz = ndimage.sum(fg, lab, idx); cy = ndimage.mean(np.indices((H, W))[0], lab, idx); cx = ndimage.mean(np.indices((H, W))[1], lab, idx)
-  big = [i for i in idx if sz[i - 1] >= 25]
+  big = [i for i in idx if sz[i - 1] >= 25 and pad <= cx[i - 1] < W - pad]
   # 눈 몸통: 왼·오 반쪽에서 가장 큰 덩어리
   eyes = {}
   for side, sel in (('L', lambda x: x < W / 2), ('R', lambda x: x >= W / 2)):
@@ -82,11 +82,12 @@ def cut(tile):
     mo = Image.new('RGBA', (258, 386)); mo.alpha_composite(piece, (round(AXIS + .5 - w * MOUTH_SCALE / 2), round(MOUTH_Y - h * MOUTH_SCALE / 2)))
   return out, mo
 
-def tiles(path, cols, rows):
+def tiles(path, cols, rows, pad=28):  # → (줄, 칸), (그림, pad). 칸 양옆을 pad만큼 더 (그림 끝에서는 흰색으로 채움)
   im = np.array(Image.open(path).convert('RGB')); H, W = im.shape[:2]
+  im = np.pad(im, ((0, 0), (pad, pad), (0, 0)), constant_values=255)
   for r in range(rows):
     for c in range(cols):
-      yield (r, c), im[round(r * H / rows):round((r + 1) * H / rows), round(c * W / cols):round((c + 1) * W / cols)]
+      yield (r, c), (im[round(r * H / rows):round((r + 1) * H / rows), round(c * W / cols):round((c + 1) * W / cols) + 2 * pad], pad)
 
 # 고른 표정 (시트 85: 6×6). 비슷한 눈매는 뺌. 새 번호: 눈 eye-22~, 입 mouth-18~
 SHEET = 'raw_user/face-sheet-1.webp'
@@ -97,7 +98,7 @@ MOUTH_PICK = [((0, 0), '방긋 입'), ((0, 1), '활짝 입'), ((0, 2), '점 입'
 if __name__ == '__main__':
   T = dict(tiles(SHEET, 6, 6))
   for n, (rc, name) in enumerate(EYE_PICK, 22):
-    e, _ = cut(T[rc]); e.save(f'eye-{n}.png', optimize=True) if e else print('눈 없음', rc)
+    e, _ = cut(*T[rc]); e.save(f'eye-{n}.png', optimize=True) if e else print('눈 없음', rc)
   for n, (rc, name) in enumerate(MOUTH_PICK, 18):
-    _, m = cut(T[rc]); m.save(f'mouth-{n}.png', optimize=True) if m else print('입 없음', rc)
+    _, m = cut(*T[rc]); m.save(f'mouth-{n}.png', optimize=True) if m else print('입 없음', rc)
   print('eye 22 ~', 21 + len(EYE_PICK), '/ mouth 18 ~', 17 + len(MOUTH_PICK))
