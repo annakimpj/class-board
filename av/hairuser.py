@@ -102,6 +102,7 @@ HAT_HOLES, THIN = {28, 30, 31, 46}, {26, 44}  # 44: 검은 곱슬 끝이 테두�
 LIGHT = {41, 42, 43, 44, 45, 46, 47, 48, 49}  # 밝은 머리(아이돌·티아라 웨이브): 거의 흰 하이라이트가 있어 아주 흰색(250↑)만 배경, 막힌 칸은 안 비움  # 한복 머리(귀 구멍이 흰 칸), 면류관
 SPLIT = {}  # 예전: 한 장 그림을 이 줄에서 잘라 아래는 몸 뒤로. 복건은 이제 WRAP(아래)으로 나눔
 SIDE = lambda a_, y0: (lambda m: np.where((np.arange(m.shape[0])[:, None] < y0 + 110) & ((np.arange(m.shape[1]) < 175) | (np.arange(m.shape[1]) > 340))[None, :], m, False))(ndimage.binary_dilation(hairy(a_), iterations=4))  # 챙 아래 얼굴 양옆 머리카락만 (턱 둘레 무늬는 빼고)  # 한 장으로 그린 모자: 이 줄(2배 판) 아래 자락은 몸 뒤로(hair-N-b.png), 머리카락(갈색)만 앞에 남김 (복건)
+KEEPTHIN = {30, 31, 37, 40}  # 궁중 여자 머리: 얼굴 옆 가는 애교머리 가닥은 테두리 다시 그리기에서 지워지므로 원래 그림에서 되살림
 HAIRY = {32}  # 모자 밑으로 애교머리·구레나룻이 가늘게 나온 그림 (복건): 갈색 머리카락은 선으로 보고 벗기지 않음
 hairy = lambda a_: (a_[..., 0] > a_[..., 2] + 10) & (a_[..., 0] >= a_[..., 1]) & (a_[..., 3] > 128)
 for f in glob.glob('raw_user/hat-*-2x.png'):
@@ -116,7 +117,8 @@ for f in glob.glob('raw_user/hat-*-2x.png'):
   for _ in range(2): out |= ndimage.binary_dilation(out) & (a[..., :3].min(-1) > 170) & (a[..., 3] > 0)
   a[out, 3] = 0
   if k not in THIN:  # 가는 줄(면류관 구슬 줄)이 있는 그림은 테두리를 다시 그리지 않음 (다시 그리면 가는 선이 지워짐)
-    col, al = uniform(a[..., 3] > 128, a[..., :3], 2, keep=hairy(a) if k in HAIRY else None); a = np.dstack([col, al * 255])
+    a0 = a.copy(); col, al = uniform(a[..., 3] > 128, a[..., :3], 2, keep=hairy(a) if k in HAIRY else None); a = np.dstack([col, al * 255])
+    if k in KEEPTHIN: lost = (a0[..., 3] > 100) & ~ndimage.binary_dilation(a[..., 3] > 128, iterations=2); a[lost] = a0[lost]  # 새 테두리 밖으로 남은 가는 가닥은 원래 그림 그대로
   Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(src.height), Image.LANCZOS).save(f'hair-{k}.png', optimize=True)
 # 모자 뒷자락(raw_user/hatback-N-2x.png → hair-N-b.png): 몸 뒤에 깔리는 부분 (복건 아래 자락). 그림 밖과 이어진 흰색만 지우고 테두리 정리
 HATBACK_JOIN = {}  # 예) {32: (280, 396, (90, 52), (426, 464))} (예전 복건, 지금은 한 장짜리 새 그림). 2배 캔버스: 채울 줄(위·아래), 왼쪽 바깥선(위→아래), 오른쪽 바깥선
