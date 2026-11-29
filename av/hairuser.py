@@ -22,6 +22,8 @@ NUDGE = {'acc-73': 6, 'acc-45': 10, 'mouth-17': 18}  # 얼굴 장식·입 자리
 INHOLE = {'acc-38', 'cap-18'}  # 테두리에 막힌 가장 큰 흰 칸만 비움 (헤드폰·헤드셋 띠 안쪽, 논라 모자 끈 안쪽 = 얼굴 자리)
 SOLID = {'cap-17'}  # 아주 흰색(248↑)만 배경으로 보고, 선 안쪽은 다 채움 (산타 모자 방울이 그림판 끝에 닿아 흰 속이 지워지던 것)
 CAPFIT = {'cap-1': (1.25, -8), 'cap-2': (1.25, -8), 'cap-3': (1.3, -10), 'cap-5': (1.05, -14), 'cap-6': (1.4, -8), 'cap-8': (1.4, -8), 'cap-12': (1.12, -8), 'cap-9': (1, -60), 'cap-10': (1, -16), 'cap-13': (1, -22), 'cap-14': (1, -16), 'cap-15': (1, -32)}  # 작은 모자: (키울 배수, 위로 올릴 줄 수(2배 판, 음수=위)). 9~15: 꼭대기가 양 갈래 정수리(y38)보다 위(y≈22)로 오게 올리기만. 아래 가운데를 잡고 키워 머리를 덮게. 위로 넘치지 않게 그림판을 516×900으로
+PUREHOLE = {'acc-21'}  # 막힌 칸 중 아주 흰 것(235↑)만 비움: 금 외알 안경 알 안쪽
+SOLIDTOP = {'top-122'}  # 켄테 숄 한 벌: 어깨 끈 가리려고 칠한 살색까지 살림 (아주 흰색만 배경)
 FILL = {'shoes-25'}  # 흰 신발인데 테두리가 살짝 끊겨 속이 배경째 지워지던 것: 테두리를 닫아 속을 모두 신발로 (색은 그대로)
 GLASS = {'shoes-36'}  # 유리 구두: 신발 테두리 안은 흰색까지 모두 신발 (안쪽 흰색은 비치는 하늘색 유리로)
 for f in glob.glob('raw_user/*-2x.png'):
@@ -41,14 +43,18 @@ for f in glob.glob('raw_user/*-2x.png'):
       if i not in edge0 and (lab0 == i).sum() > 150:
         if n in LENS: a[lab0 == i] = [232, 242, 252, 90]  # 반투명 안경알
         else: a[lab0 == i, 3] = 0
-  if n in SOLID: wh = (a[..., 3] < 30) | (a[..., :3].min(-1) > 248)
+  if n in SOLID or n in SOLIDTOP: wh = (a[..., 3] < 30) | (a[..., :3].min(-1) > 248)
+  if n in PUREHOLE:
+    labp, kp = ndimage.label((a[..., 3] < 30) | (a[..., :3].min(-1) > 235)); ep = set(np.unique(np.r_[labp[0], labp[-1], labp[:, 0], labp[:, -1]]))
+    for i in range(1, kp + 1):
+      if i not in ep and (labp == i).sum() >= 6: a[labp == i, 3] = 0
   lab, nl = ndimage.label(wh); out = np.isin(lab, np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) & (lab > 0)  # 그림 가장자리와 이어진 것 = 테두리 바깥
-  if n in SOLID: out &= ~ndimage.binary_fill_holes(~out)  # 선 안쪽 흰색은 남김
+  if n in SOLID or n in SOLIDTOP: out &= ~ndimage.binary_fill_holes(~out)  # 선 안쪽 흰색은 남김
   if n in MOUTHHOLE and lab[394, 257] and lab[394, 257] not in np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]]): out |= lab == lab[394, 257]
   if n in INHOLE:
     edge1 = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])); inn = [i for i in range(1, nl + 1) if i not in edge1]
     if inn: out |= lab == max(inn, key=lambda i: (lab == i).sum())
-  if len(ys):  # 목 구멍: 열마다 옷 맨 위에서 아래로, 깃 선(흰색 아닌 곳)을 만날 때까지의 흰색
+  if len(ys) and n not in SOLIDTOP:  # 목 구멍: 열마다 옷 맨 위에서 아래로, 깃 선(흰색 아닌 곳)을 만날 때까지의 흰색
     W0 = (a[..., 3] < 30) | (a[..., :3].min(-1) > 200)
     for x in range(a.shape[1]):
       y = ys[0]
@@ -102,6 +108,7 @@ HAT_HOLES, THIN = {28, 30, 31, 46}, {26}  # (44~47은 MINAREA로 방울 막음) 
 LIGHT = {41, 42, 43, 44, 45, 46, 47, 48, 49}  # 밝은 머리(아이돌·티아라 웨이브): 거의 흰 하이라이트가 있어 아주 흰색(250↑)만 배경, 막힌 칸은 안 비움  # 한복 머리(귀 구멍이 흰 칸), 면류관
 SPLIT = {}  # 예전: 한 장 그림을 이 줄에서 잘라 아래는 몸 뒤로. 복건은 이제 WRAP(아래)으로 나눔
 SIDE = lambda a_, y0: (lambda m: np.where((np.arange(m.shape[0])[:, None] < y0 + 110) & ((np.arange(m.shape[1]) < 175) | (np.arange(m.shape[1]) > 340))[None, :], m, False))(ndimage.binary_dilation(hairy(a_), iterations=4))  # 챙 아래 얼굴 양옆 머리카락만 (턱 둘레 무늬는 빼고)  # 한 장으로 그린 모자: 이 줄(2배 판) 아래 자락은 몸 뒤로(hair-N-b.png), 머리카락(갈색)만 앞에 남김 (복건)
+WHITEHAT = {56, 58}  # 흰 헬멧(닭·눈사람): 흰 몸이 배경과 같은 색이라 모양으로 오림 (아래)
 MINAREA = {44, 45, 46, 47}  # 뾰족한 가닥 끝이 많은 머리: 작은 조각 버리고 테두리 (방울 안 생기게)
 KEEPTHIN = {30, 31, 37, 40}  # 궁중 여자 머리: 얼굴 옆 가는 애교머리 가닥은 테두리 다시 그리기에서 지워지므로 원래 그림에서 되살림
 HAIRY = {32}  # 모자 밑으로 애교머리·구레나룻이 가늘게 나온 그림 (복건): 갈색 머리카락은 선으로 보고 벗기지 않음
@@ -123,6 +130,9 @@ for f in glob.glob('raw_user/hat-*-2x.png'):
       if m.sum() >= 4 and a[ring, :3].mean() < 150: out |= m
   if k in MINAREA: out |= (a[..., :3].min(-1) > 235) & ndimage.binary_dilation(out, iterations=16 if k == 46 else 8)  # 가닥 끝 사이에 갇힌 흰 배경 (바깥 가까이만)
   for _ in range(2): out |= ndimage.binary_dilation(out) & (a[..., :3].min(-1) > 170) & (a[..., 3] > 0)
+  if k in WHITEHAT:  # 배경과 헬멧 흰색이 같아서 색 대신 모양으로: 테두리를 닫아 채운 실루엣 바깥 + 가운데 얼굴 구멍(2배 판 y330·x258이 든 칸)을 지움
+    G = a[..., :3].min(-1) < 150; sil = ndimage.binary_fill_holes(ndimage.binary_closing(G, iterations=3))
+    labw, _ = ndimage.label(~G & sil); out = ~sil | ((labw == labw[330, 258]) & (labw[330, 258] > 0))
   a[out, 3] = 0
   if k not in THIN:  # 가는 줄(면류관 구슬 줄)이 있는 그림은 테두리를 다시 그리지 않음 (다시 그리면 가는 선이 지워짐)
     a0 = a.copy(); col, al = uniform(a[..., 3] > 128, a[..., :3], 2, keep=hairy(a) if k in HAIRY else None, minarea=300 if k in MINAREA else 0); a = np.dstack([col, al * 255])
