@@ -109,20 +109,27 @@ if __name__ == '__main__' and not __import__('sys').argv[1:]:
 # 모든 눈(eye-0~39)을 같은 규칙으로 (선생님이 정해 준 그림 기준): 눈 모양(속눈썹+흰자+눈동자, 눈썹·눈물 빼고)의
 #  안쪽 끝을 얼굴 가운데(AXIS)에서 GAP/2씩 → 눈 크기와 상관없이 미간이 같고 안 치우침. 두 눈 모양의 가운데 높이는 BODY_Y로 같게 → 짝짝이 없음
 #  가운데 띠(코·입 장식 등)는 그대로 둠. 몇 번 돌려도 같음
-GAP, BODY_Y, BAND = 33, 168.5, 8
+GAP_K, GAP_MIN, GAP_MAX, BODY_Y, BAND = .8, 24, 33, 168.5, 8  # 미간 = 눈 폭 × 0.8 (선생님 그림: 폭 41·미간 33), 큰 눈도 33까지
 def body_box(a):  # 한쪽 반(RGBA) → 눈 모양 상자 (x0, x1, y0, y1) 또는 None
-  op = (a[..., 3] > 100) & ~(a[..., 2] > a[..., 0] + 15)  # 눈물·방울(하늘색) 빼고
+  t = a[..., :3].astype(int); blue = (a[..., 3] > 60) & (t[..., 2] > t[..., 0] + 8)
+  op = (a[..., 3] > 100) & ~ndimage.binary_dilation(blue, iterations=2)  # 눈물·방울(하늘색)과 그 둘레(속 흰 반짝임)는 빼고
   lab, n = ndimage.label(op)
   if not n: return None
-  sz = ndimage.sum(op, lab, range(1, n + 1)); ys, xs = np.nonzero(lab == 1 + int(np.argmax(sz)))  # 가장 큰 덩어리 = 눈
+  sz = ndimage.sum(op, lab, range(1, n + 1)); cy_ = ndimage.mean(np.indices(op.shape)[0], lab, range(1, n + 1)); cand = [i for i in range(n) if sz[i] >= sz.max() * .35]; big = lab == 1 + max(cand, key=lambda i: cy_[i])  # 눈 = 큰 덩어리 중 가장 아래 (눈썹은 눈 위에 있음)
+  core = ndimage.binary_opening(big, iterations=2); core = core if core.sum() > big.sum() * .5 else big  # 가는 눈썹이 붙어 있으면 떼어 냄
+  lab2, n2 = ndimage.label(core); core = lab2 == 1 + int(np.argmax(ndimage.sum(core, lab2, range(1, n2 + 1)))) if n2 else core
+  ys, xs = np.nonzero(big & ndimage.binary_dilation(core, iterations=2))
   return xs.min(), xs.max(), ys.min(), ys.max()
 def normalize(ks=range(40)):
   for k in ks:
     a = np.array(Image.open(f'eye-{k}.png').convert('RGBA')); out = Image.new('RGBA', (258, 386)); m0, m1 = round(AXIS) - BAND, round(AXIS) + BAND
     lab, n = ndimage.label(a[..., 3] > 30); cxs = ndimage.mean(np.indices(a.shape[:2])[1], lab, range(1, n + 1)) if n else []
-    a[np.isin(lab, [i + 1 for i, c in enumerate(cxs) if abs(c - AXIS) < 18])] = 0  # 얼굴 가운데 것(눈에 붙어 온 입·코·회색 얼룩)은 지움 → 입은 입 칸에서만
+    a[np.isin(lab, [i + 1 for i, c in enumerate(cxs) if abs(c - AXIS) < 10])] = 0  # 얼굴 가운데 것(눈에 붙어 온 입·코·회색 얼룩)은 지움 → 입은 입 칸에서만
+    halves = {}
     for side, (x0, x1) in (('L', (0, m0)), ('R', (m1, 258))):
-      half = np.zeros_like(a); half[:, x0:x1] = a[:, x0:x1]; b = body_box(half)
+      half = np.zeros_like(a); half[:, x0:x1] = a[:, x0:x1]; halves[side] = (half, body_box(half))
+    ws = [b[1] - b[0] + 1 for _, b in halves.values() if b]; GAP = min(GAP_MAX, max(GAP_MIN, GAP_K * max(ws))) if ws else GAP_MAX  # 작은 눈은 미간도 좁게
+    for side, (half, b) in halves.items():
       if b is None: continue
       dx = round((AXIS - GAP / 2) - (b[1] + 1)) if side == 'L' else round((AXIS + GAP / 2) - b[0]); dy = round(BODY_Y - (b[2] + b[3]) / 2)
       o = Image.new('RGBA', (258, 386)); o.paste(Image.fromarray(half), (dx, dy)); out.alpha_composite(o)  # 마스크 없이 그대로 옮김
