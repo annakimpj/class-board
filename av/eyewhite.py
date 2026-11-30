@@ -5,7 +5,7 @@ KS = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else [k for k
 for k in KS:
   im = np.array(Image.open(f'{SRC}eye-{k}.png').convert('RGBA')).astype(float); a = (im[..., 3] > 90) & ~(im[..., 2] > im[..., 0] + 20)  # 눈물(하늘색)은 눈에서 뺌 (눈물 둘레까지 흰자가 내려가지 않게)
   white = np.zeros(a.shape, bool)
-  for half in (slice(0, 129),) if k in (4, 20) else (slice(0, 129), slice(129, None)):  # 윙크: 감은 오른쪽 눈은 빼고
+  for half in (slice(0, 129),) if k in (4, 20, 25, 30) else (slice(0, 129), slice(129, None)):  # 윙크: 감은 오른쪽 눈은 빼고
     m = np.zeros_like(a); m[:, half] = a[:, half]
     lab, n = ndimage.label(m)
     if not n: continue
