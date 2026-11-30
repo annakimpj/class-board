@@ -114,7 +114,7 @@ if os.path.exists(BASE_NEW) or os.path.exists('raw_user/base-2x.png'):
   ear = ndimage.binary_dilation(ear, iterations=1) & (b0[..., 3] > 0)
   for k, sc in enumerate(SKIN):
     bk = b0.copy(); f = np.array(sc) / np.array(SKIN[0]); bk[skin, :3] = (rgb[skin] * f).clip(0, 255)
-    nose(bk, sc)  # 코: 있는 듯 없는 듯한 작은 점
+    # 코는 입 그림에 같이 (av/mouthnose.py, 2026-11-30) — 입마다 간격을 맞추려고 몸에서는 뺌
     Image.fromarray(bk.round().astype(np.uint8)).save(f'base-{k}.png', optimize=True)
     ek = bk.copy(); ek[~ear, 3] = 0; Image.fromarray(ek.round().astype(np.uint8)).save(f'ear-{k}.png', optimize=True)
 # 모자·헬멧(raw_user/hat-N-2x.png → hair-N.png, 헤어 칸): 흰 털·이빨이 있어서 그림 밖과 이어진 흰색 + 얼굴 구멍(가운데 가장 큰 흰 덩어리)만 지우고 테두리 정리. 머리색은 안 칠함

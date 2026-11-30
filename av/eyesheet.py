@@ -24,7 +24,7 @@ def masks(t):
   blush = (r > 200) & (r - g > 12) & (r - b > 12) & (g > 140) & (np.abs(g - b) < 30) & (mx - mn < 110)  # 옅은 분홍·빗금
   return bg, blush
 
-CLOSED_SIDE = {(1, 2): 'R', (2, 5): 'R'}  # 윙크: 감은 쪽은 흰자를 채우지 않음 (찡긋 윙크·눈물 윙크의 '<')
+CLOSED_SIDE = {(1, 2): 'R', (2, 5): 'R', (1, 1): 'LR', (2, 3): 'LR', (4, 4): 'LR', (5, 0): 'LR', (1, 0): 'LR'}  # 감은 쪽은 흰자를 채우지 않음: 윙크의 '<', 방긋·꾹 감은 눈·수줍은 눈·쿨쿨·꺄 (LR = 양쪽)
 def cut(tile, pad=0, closed=None):  # pad: 칸 양옆에 더 붙여 자른 폭 (옆 칸까지 뻗은 속눈썹 끝이 안 잘리게). 덩어리는 가운데가 원래 칸 안에 있는 것만
   t = tile.astype(int); H, W = t.shape[:2]; bg, blush = masks(t); mx, mn = t.max(-1), t.min(-1)
   fg = ((mn < 200) | (mx - mn > 45)) & ~(blush & (t[..., 1] > 130))  # 진하거나 색이 뚜렷한 것만 (옅은 볼터치·체크무늬는 빼고). 진한 분홍(하트)은 둠
@@ -60,8 +60,8 @@ def cut(tile, pad=0, closed=None):  # pad: 칸 양옆에 더 붙여 자른 폭 (
     keep |= (lab > 0) & (sz[np.maximum(lab - 1, 0)] < 25) & ndimage.binary_dilation(e, iterations=3) & ~blush  # 눈에 붙은 작은 조각(반짝임 등)
     eye_pts = t[e]; iris = ((eye_pts[:, 0] > eye_pts[:, 2] + 15) & (eye_pts.max(-1) < 200) & (eye_pts.max(-1) > 110)).sum() + ((eye_pts[:, 0] > 200) & (eye_pts[:, 1] < 150)).sum()
     white = np.zeros_like(e)
-    if iris > 60 and (ys.max() - ys.min()) > 18 and side != closed:  # 뜬 눈: 껍질 안 빈 곳 = 흰자
-      core = ndimage.binary_opening(e, iterations=1) if ndimage.binary_opening(e, iterations=1).sum() > e.sum() * .6 else e
+    if iris > 60 and (ys.max() - ys.min()) > 18 and side not in (closed or ''):  # 뜬 눈: 껍질 안 빈 곳 = 흰자
+      core = next((c for it in (3, 2, 1) for c in [ndimage.binary_opening(e, iterations=it)] if c.sum() > e.sum() * .6), e)  # 눈꼬리 속눈썹 끝(가는 부분)은 빼고 껍질을 잡음 → 흰자가 눈꼬리 밖으로 안 삐져나감
       white = hull(core) & ~fg
     tt = t; iris_m = e & (((tt[..., 0] > tt[..., 2] + 15) & (tt.max(-1) > 90) & (tt.max(-1) < 215) & (tt[..., 1] < 170)) | ((tt[..., 0] > 200) & (tt[..., 1] < 160) & (tt[..., 2] > 120)))  # 홍채(갈색)·하트
     if iris_m.sum() > 30: iy_, ix_ = np.nonzero(iris_m); anchor = (ix_.mean(), iy_.mean())  # 눈동자 가운데
@@ -103,7 +103,7 @@ if __name__ == '__main__' and not __import__('sys').argv[1:]:
   for n, (rc, name) in enumerate(EYE_PICK, 22):
     e, _ = cut(*T[rc], closed=CLOSED_SIDE.get(rc)); e.save(f'eye-{n}.png', optimize=True) if e else print('눈 없음', rc)
   for n, (rc, name) in enumerate(MOUTH_PICK, 18):
-    _, m = cut(*T[rc]); m.save(f'mouth-{n}.png', optimize=True) if m else print('입 없음', rc)
+    _, m = cut(*T[rc]); m.save(f'raw_user/mouth-src/mouth-{n}.png', optimize=True) if m else print('입 없음', rc)  # 입은 원본 폴더로 → mouthink.py(연한 갈색) → mouthnose.py(코 붙여 mouth-N.png)
   print('eye 22 ~', 21 + len(EYE_PICK), '/ mouth 18 ~', 17 + len(MOUTH_PICK))
 
 # 모든 눈(eye-0~39)을 같은 규칙으로 (선생님이 정해 준 그림 기준): 눈 모양(속눈썹+흰자+눈동자, 눈썹·눈물 빼고)의
