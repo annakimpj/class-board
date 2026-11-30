@@ -295,7 +295,7 @@ for n, sh_k, r, c, *fx in BG_PICK:
   sh.crop((x0, y0, x1, y1)).resize((770, 868), Image.LANCZOS).quantize(256, dither=Image.Dither.NONE).save(f'bg-{n}.png', optimize=True)
 # 그림에 귀까지 그려 온 머리(hair-38 옥 장식 흑건): 분홍 귀와 그 테두리는 지움 (피부색마다 귀는 몸 그림이 그림). 떨어진 작은 점도 지움
 EARCUT = {38: 175, 30: 175, 31: 175}
-EARSOFT = {30, 31}  # 귀 위로 애교머리 가닥이 지나가는 머리: 분홍 속만 지우고 진한 선(가닥·귀 테두리)은 둠  # 이 줄(1배 판, 아래끝 맞춘 420 높이) 아래의 분홍만
+EARSOFT = {30, 31, 38}  # 귀 위로 애교머리 가닥이 지나가는 머리: 분홍 속만 지우고 진한 선(가닥·귀 테두리)은 둠  # 이 줄(1배 판, 아래끝 맞춘 420 높이) 아래의 분홍만
 for k, y0 in EARCUT.items():
   a = np.array(Image.open(f'hair-{k}.png').convert('RGBA')).astype(int)
   pink = (a[..., 3] > 100) & (a[..., 0] > 170) & (a[..., 0] - a[..., 2] > 15) & (a[..., 1] > 110) & (a[..., 1] < 215) & (a[..., 0] - a[..., 1] > 15) & (a[..., 2] > a[..., 1] - 20); pink[:y0] = False  # 금색(파랑이 훨씬 낮음)은 빼고
