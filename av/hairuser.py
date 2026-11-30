@@ -78,6 +78,13 @@ for f in glob.glob('raw_user/*-2x.png'):
     col, al = uniform(a[..., 3] > 128, a[..., :3], 2); a = np.dstack([col, al * 255])
   if n in NUDGE: a = np.roll(a, NUDGE[n], 0)
   Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(H, cut), Image.LANCZOS).save(f'{n}.png', optimize=True)
+# 코 (2026-11-30): 눈과 입 사이(가운데 128.5, y 182)에 아주 작은 점. 피부색보다 살짝 붉고 진하게, 가장자리는 흐리게 (선생님 사진처럼 있는 듯 없는 듯)
+NOSE = (128.5, 182.0, 2.0, 1.4, .5)  # x, y, 가로 반지름, 세로 반지름, 진하기
+def nose(bk, skin_rgb):
+  x, y, rx, ry, al = NOSE; k = 8; Y, X = np.mgrid[0:12 * k, 0:16 * k] / k; X += int(x) - 8; Y += int(y) - 6
+  d = np.hypot((X - x) / rx, (Y - y) / ry); m = np.clip(1.4 - d, 0, 1) ** 1.5 * al  # 가운데 진하고 바깥으로 흐림
+  m = m.reshape(12, k, 16, k).mean((1, 3)); col = np.array(skin_rgb) * np.array([.9, .74, .74])
+  sub = bk[int(y) - 6:int(y) + 6, int(x) - 8:int(x) + 8]; sub[..., :3] = sub[..., :3] * (1 - m[..., None]) + col * m[..., None]
 # 몸(raw_user/base-2x.png): 흰 배경 지우고 테두리 4px로 고르게 → base-0, 피부색 4개 더(base-1~4: 예전 피부색 비율로), 귀만 떼어 ear-0~4 (귀 보이는 머리 위에 그림)
 SKIN = [[248, 225, 221], [246, 210, 198], [229, 186, 169], [201, 152, 139], [143, 103, 96]]  # 피부 평균색 (예전 base-0~4에서 잼)
 BASE_NEW = 'raw_user/base-new.webp'  # 2026-11-30 선생님이 새로 그린 기본 몸 (연한 갈색 테두리 그대로 씀): 예전 몸과 비율이 같아 크기만 줄여 같은 자리(머리 위 62, 발 383)에
@@ -107,6 +114,7 @@ if os.path.exists(BASE_NEW) or os.path.exists('raw_user/base-2x.png'):
   ear = ndimage.binary_dilation(ear, iterations=1) & (b0[..., 3] > 0)
   for k, sc in enumerate(SKIN):
     bk = b0.copy(); f = np.array(sc) / np.array(SKIN[0]); bk[skin, :3] = (rgb[skin] * f).clip(0, 255)
+    nose(bk, sc)  # 코: 있는 듯 없는 듯한 작은 점
     Image.fromarray(bk.round().astype(np.uint8)).save(f'base-{k}.png', optimize=True)
     ek = bk.copy(); ek[~ear, 3] = 0; Image.fromarray(ek.round().astype(np.uint8)).save(f'ear-{k}.png', optimize=True)
 # 모자·헬멧(raw_user/hat-N-2x.png → hair-N.png, 헤어 칸): 흰 털·이빨이 있어서 그림 밖과 이어진 흰색 + 얼굴 구멍(가운데 가장 큰 흰 덩어리)만 지우고 테두리 정리. 머리색은 안 칠함
