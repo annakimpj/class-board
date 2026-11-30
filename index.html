@@ -1689,7 +1689,7 @@
     <button class="danger" onclick="resetEverything()">모든 데이터 초기화</button>
   </section>
 </div>
-<script src="avatar.js?v=107"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
+<script src="avatar.js?v=108"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script>
 setTimeout(() => document.body.classList.add("ready"), 2000); // 혹시 아래에서 오류가 나도 2초 뒤엔 카드를 보여 줌
 // 다른 창(듀얼 모니터)으로 뗀 카드: { 카드: { w: 창, c: 카드, mark: 보드에 돌아올 자리, np: 글자 도구 창 } }
@@ -4351,7 +4351,7 @@ function rwAvatar(p) {
   rwCard.querySelector(".card-ed")?.remove();
   const s = rwSt(p), unit = reward.unit.trim() || "점", body = h("div", { class: "card-ed-list" });
   const was = rwWear(p, s.wear), d = { av: { ...s.av }, wear: { ...was } }, start = JSON.stringify(d); // 저장 전까지는 여기서만 바꿈
-  const owns = it => !avPrice(it) || s.own.includes(it.id);
+  const owns = it => !avPrice(it) || avOwned(s.own).includes(it.id);
   const cart = () => [...new Set(avIds(d.wear))].map(avItem).filter(it => it && !owns(it)); // 입어 보는 중인 안 가진 물건
   const saveB = h("button", { class: "main", onclick: () => save() }, "저장");
   const draw = () => {
@@ -4376,7 +4376,7 @@ function rwAvatar(p) {
       const price = avPrice(it), has = owns(it), worn = avHas(d.wear, it);
       const pic = h("div"); pic.innerHTML = avPic(d.av, avPut(d.wear, it));
       // 누르면 입기. 안 가진 건 입어 보기, 다시 누르면 원래 것으로. 아래 칸은 가격만, 무료·가진 건 비워 둠
-      const bought = price > 0 && s.own.includes(it.id); // 산 것: 초록 테두리
+      const bought = price > 0 && avOwned(s.own).includes(it.id); // 산 것: 초록 테두리
       return h("button", { class: "rw-item" + (worn ? " worn" : "") + (worn && !has ? " try" : "") + (bought ? " own" : ""), "aria-label": it.name, onclick: () => {
         if (avMulti(it)) d.wear = avPut(d.wear, it, !worn); // 장신구·펫은 여러 개: 누를 때마다 더하고 빼기 (펫은 같은 자리 펫과 바꿈)
         else if (!worn) d.wear[it.slot] = it.id; else if (!has) d.wear[it.slot] = owns(avItem(was[it.slot])) ? was[it.slot] : AV_REQ[it.slot]; else return;
@@ -4384,8 +4384,8 @@ function rwAvatar(p) {
       } }, pic.firstChild, h("small", {}, bought ? "산 것" : has ? "" : `${price} ${unit}`));
     };
     if (rwTab === "mine") { // 내 아이템함: 위 단추로 전체·칸 고르기
-      const mt = avMineTabs(s.own); if (rwMine && !mt.some(([k]) => k === rwMine)) rwMine = "";
-      const groups = avMine(s.own, rwMine);
+      const mt = avMineTabs(avOwned(s.own)); if (rwMine && !mt.some(([k]) => k === rwMine)) rwMine = "";
+      const groups = avMine(avOwned(s.own), rwMine);
       const cols = mt.length ? h("div", { class: "rw-cols" }, [["", "전체"], ...mt].map(([k, t]) => h("button", { class: rwMine === k ? "on" : "", onclick: () => { rwMine = k; body.scrollTop = 0; draw(); } }, t))) : null;
       const shop = h("div", { class: "rw-shop" }, groups.length ? groups.flatMap(([c, l]) => [h("h4", { class: "rw-colh" }, c), ...l.map(card)]) : [h("p", { class: "rw-colh" }, "아직 산 물건이 없어요.")]);
       body.replaceChildren(me, tabs, ...(cols ? [cols] : []), shop); return avSpy(body, null, []);

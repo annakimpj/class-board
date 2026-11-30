@@ -56,7 +56,7 @@ const AV_FALL = { 18: 9, 19: 10, 20: 1.4, 21: 14, 22: 11, 23: 9 }; // 날씨가 
 const AV_BACK = new Set(["acc-1", "acc-3", "acc-9", "acc-10", "acc-11", "acc-12"]); // 몸보다 뒤에 그리는 장신구 (날개·꼬리). 나머지는 머리카락보다도 위 (맨 위)
 const AV_TABS = [["eye", "눈"], ["mouth", "입"], ["cheek", "볼터치"], ["hair", "헤어"], ["cap", "모자"], ["top", "상의"], ["bottom", "하의"], ["full", "한벌"], ["shoes", "신발"], ["acc", "장신구"], ["pet", "펫"], ["deco", "소품"], ["bg", "배경"]];
 const AV_FULL = new Set(["top-124", "top-123", "top-78", "top-79", "top-80", "top-81", "top-82", "top-83", "top-84", "top-85", "top-86", "top-87", "top-88", "top-89", "top-90", "top-91", "top-92", "top-93", "top-94", "top-95", "top-50","top-51","top-52","top-45","top-47","top-48","top-49","top-17","top-18","top-19","top-20","top-21","top-22","top-23","top-24","top-25","top-26","top-27","top-28","top-29","top-30","top-31","top-32", "top-96", "top-97", "top-98", "top-99", "top-100", "top-101", "top-102", "top-103", "top-104", "top-105", "top-106", "top-107", "top-108", "top-109", "top-110", "top-111", "top-112", "top-113", "top-114", "top-115", "top-116", "top-117", "top-118", "top-122"]); // 위아래 한 벌 옷: 입으면 하의를 안 그림. 가게에서는 '한벌' 칸
-const AV_V = "?v=107"; // 그림을 고치면 숫자를 올림 (브라우저에 남은 옛 그림 대신 새로 받게)
+const AV_V = "?v=108"; // 그림을 고치면 숫자를 올림 (브라우저에 남은 옛 그림 대신 새로 받게)
 const AV_HAT = new Set(["hair-60", "hair-12", "hair-13", "hair-24", "hair-29", "hair-25", "hair-26", "hair-27", "hair-28", "hair-30", "hair-31", "hair-32", "hair-33", "hair-34", "hair-35", "hair-36", "hair-37", "hair-38", "hair-39", "hair-40", "hair-41", "hair-42", "hair-43", "hair-44", "hair-45", "hair-46", "hair-47", "hair-48", "hair-49", "hair-50", "hair-51", "hair-52", "hair-53", "hair-54", "hair-55", "hair-56", "hair-57", "hair-58", "hair-59"]); // 36~: 머리카락이 같이 그려진 새 그림 (머리색 안 칠함) // 모자·헬멧 (헤어 칸): 머리색을 안 칠함, 귀도 안 올림
 const AV_HATBACK = new Set(["hair-32"]); // 뒷자락(av/hair-N-b.png)이 있어 몸 뒤에 까는 모자 (복건)
 const AV_CAPMASK = new Set(AV_NAMES.cap.map((_, i) => `cap-${i}`).filter(id => id !== "cap-0" && id !== "cap-13")); // 쓰면 챙 위로 머리카락이 안 보이게 가리는 모자 (av/cap-N-m.png). 베일 모자처럼 작게 얹는 건 빼고
@@ -95,6 +95,9 @@ function avSpy(sc, bar, heads) {
 }
 // 내 아이템함: 산 물건(own)을 칸별로. sel = 칸 이름(빈 값이면 전체). 전체는 칸 이름으로 묶고, 한 칸만 볼 때는 가게처럼 묶음(한복·세계…)으로 → [[제목, 물건들]]
 const avTabOf = it => it.slot === "top" && AV_FULL.has(it.id) ? "full" : it.slot;
+// 칸을 옮긴 물건: 예전 것을 산 사람은 새 자리의 것도 가진 것으로 (예전 것은 가게에서 숨김)
+const AV_MOVED = { "acc-76": "top-122", "cap-0": "hair-52", "cap-4": "hair-53" }; // 켄테 숄→켄테 천 옷(한벌), 곰 귀 검정 모자→익선관(헤어), 터번(모자)→터번(헤어)
+const avOwned = own => { const o = [...(own || [])]; for (const [a, b] of Object.entries(AV_MOVED)) if (o.includes(a) && !o.includes(b)) o.push(b); return o; };
 const avMine = (own, sel) => { const l = AV_ITEMS.filter(it => (own || []).includes(it.id) && (!sel || avTabOf(it) === sel)); return sel ? avGroups(l) : AV_TABS.map(([k, t]) => [t, l.filter(it => avTabOf(it) === k)]).filter(g => g[1].length); };
 const avMineTabs = own => AV_TABS.filter(([k]) => (own || []).some(id => avItem(id) && avTabOf(avItem(id)) === k)); // 산 물건이 있는 칸만
 const avGroups = items => { const m = new Map(); items.forEach(it => { const c = ["eye", "mouth", "cheek"].includes(it.slot) ? "" : avCol(it); if (!m.has(c)) m.set(c, []); m.get(c).push(it); }); return [...m].sort((a, b) => AV_COLS.indexOf(a[0]) - AV_COLS.indexOf(b[0])); }; // [[묶음 이름, 물건들]] (값 순서 그대로)
