@@ -7750,15 +7750,17 @@ async function kidListen() { // 학생이 정한 비밀번호, 꾸미거나 산 
     if (!snap.exists()) await fb.setDoc(fb.doc(fb.db, "classes", code), { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, at: Date.now() });
   } catch (e) { return fail(); }
   if (code !== reward.cls?.code || !fbUser) return; // 그사이 바뀜
-  let gotK = false, gotC = false;
+  let gotK = false, gotC = false, mergedOwn = false;
   kidUnsubs.push(fb.onSnapshot(fb.collection(fb.db, "classes", reward.cls.code, "kids"), snap => {
     const who = new Map(people().filter(p => reward.cls.pins?.[p]).map(p => [kidKey(p), p]));
     kidSeen = {};
     snap.docs.forEach(d => {
       const v = d.data(), p = who.get(d.id);
       kidSeen[d.id] = v;
+      if (p) { const s = rwSt(p), add = (v.own || []).filter(id => !s.own.includes(id)); if (add.length) { s.own = [...s.own, ...add]; mergedOwn = true; } } // 서버의 가진 것을 이 보드에도 합침 (다른 컴퓨터·기기에서 산 것)
       if (p && ((v.buys || []).length || (v.kidAt || 0) > (rwSt(p).kidAt || 0))) kidTake(p, d.ref);
     });
+    if (mergedOwn) { mergedOwn = false; rwStore(); rwDraw(); }
     if (!gotK) { gotK = true; kidReady++; } kidSoon();
   }, fail));
   kidUnsubs.push(fb.onSnapshot(fb.collection(fb.db, "classes", reward.cls.code, "claim"), snap => {
