@@ -1678,7 +1678,7 @@
     <button class="danger" onclick="resetEverything()">모든 데이터 초기화</button>
   </section>
 </div>
-<script src="avatar.js?v=89"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
+<script src="avatar.js?v=90"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script>
 setTimeout(() => document.body.classList.add("ready"), 2000); // 혹시 아래에서 오류가 나도 2초 뒤엔 카드를 보여 줌
 // 다른 창(듀얼 모니터)으로 뗀 카드: { 카드: { w: 창, c: 카드, mark: 보드에 돌아올 자리, np: 글자 도구 창 } }
@@ -8176,13 +8176,13 @@ document.getElementById("cam-dev").onchange = e => { camOpt.dev = e.target.value
 function camFit() { // 돌림·뒤집기·크게·옮기기를 한 번에. 90°로 돌리면 가로세로를 바꿔 맞춤
   const v = camVid(), box = document.getElementById("cam-view"), vw = v.videoWidth, vh = v.videoHeight;
   if (!vw || !box.clientWidth) return;
-  const side = camOpt.turn % 180, ew = side ? vh : vw, eh = side ? vw : vh, base = Math.min(box.clientWidth / ew, box.clientHeight / eh);
+  const side = camOpt.turn % 180, ew = side ? vh : vw, eh = side ? vw : vh, base = Math.max(box.clientWidth / ew, box.clientHeight / eh); // 빈 곳 없이 칸을 꽉 채움 (넘치는 가장자리는 끌어서 봄)
   const maxX = Math.max(0, (ew * base * camZ - box.clientWidth) / 2), maxY = Math.max(0, (eh * base * camZ - box.clientHeight) / 2);
   camPan = [Math.max(-maxX, Math.min(maxX, camPan[0])), Math.max(-maxY, Math.min(maxY, camPan[1]))];
   v.style.width = vw * base + "px"; v.style.height = vh * base + "px";
   v.style.transform = `translate(-50%, -50%) translate(${camPan[0]}px, ${camPan[1]}px) rotate(${camOpt.turn}deg) scale(${camOpt.mirror ? -camZ : camZ}, ${camZ})`;
   document.getElementById("cam-z").textContent = Math.round(camZ * 100) + "%";
-  box.classList.toggle("zoomed", camZ > 1);
+  box.classList.toggle("zoomed", maxX > 0 || maxY > 0);
 }
 function camZoom(d) { camZ = Math.max(1, Math.min(5, Math.round((camZ + d * .25) * 100) / 100)); camFit(); }
 function camTurn() { camOpt.turn = (camOpt.turn + 90) % 360; camPan = [0, 0]; camSave(); camFit(); }
@@ -8207,7 +8207,7 @@ async function camShot(toBoard) { // 지금 화면(돌림·뒤집기 그대로, 
   const box = document.getElementById("cam-view");
   box.addEventListener("wheel", e => { if (!camStream) return; e.preventDefault(); camZoom(e.deltaY < 0 ? 1 : -1); }, { passive: false });
   box.addEventListener("pointerdown", e => {
-    if (camZ <= 1 || e.target.closest("button")) return;
+    if (!box.classList.contains("zoomed") || e.target.closest("button")) return; // 넘치는 가장자리가 있을 때만
     const sx = e.clientX - camPan[0], sy = e.clientY - camPan[1], W = box.ownerDocument.defaultView;
     const mv = ev => { camPan = [ev.clientX - sx, ev.clientY - sy]; camFit(); };
     const up = () => { W.removeEventListener("pointermove", mv); W.removeEventListener("pointerup", up); };
