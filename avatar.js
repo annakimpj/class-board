@@ -59,7 +59,7 @@ const avInTab = (it, k) => !AV_HIDE.has(it.id) && (k === "acc" ? AV_ACC.includes
 // 가게 묶음(컬렉션): 칸 안에서 묶음별로 모아 보여 주고, 위 단추로 그 묶음으로 바로 감. 목록에 없는 머리·옷·모자는 "일상복", 펫은 "동물"
 const avR = (slot, ...ns) => ns.flatMap(n => { const [a, b = a] = String(n).split("-").map(Number); return Array.from({ length: b - a + 1 }, (_, i) => `${slot}-${a + i}`); });
 const AV_COLOF = Object.fromEntries(Object.entries({
-  한복: [...avR("hair", 25, 26, "30-32", "34-40", 51, 52), ...avR("top", "78-85", "94-97", 106, 123), ...avR("shoes", "43-46", "49-56")],
+  한복: [...avR("hair", 25, 26, "30-32", "34-40", 51, 52), ...avR("top", "78-85", "94-97", 106, 123)],
   세계: [...avR("hair", 33, 50, 53), ...avR("top", "107-122"), ...avR("cap", "2-10", 12, 18)],
   아이돌: [...avR("hair", "44-49"), ...avR("top", "98-105"), ...avR("cap", 1)],
   "직업·운동": avR("top", 15, "25-29", "31-32", "34-42", "44-46", "48-52"),
@@ -73,7 +73,7 @@ const avCol = it => { const n = it.name; // 장신구·하의·신발은 이름�
   if (it.slot === "deco") return avDecoN(it.id) >= 18 ? "날씨" : avDecoN(it.id) >= 11 ? "네온사인" : "족자";
   if (it.slot === "acc") return /수염/.test(n) ? "수염" : /안경|선글라스/.test(n) ? "안경" : AV_BACK.has(it.id) || /망토/.test(n) ? "날개·망토" : /귀$|머리띠|왕관|티아라|헤드폰|헤드셋|머리 장식/.test(n) ? "머리 장식" : /귀걸이|초커|목도리|숄/.test(n) ? "귀걸이·목걸이" : /스티커|반짝이|반창고|코$|가면/.test(n) ? "얼굴 장식" : "손에 드는 것";
   if (it.slot === "bottom") return /치마/.test(n) ? "치마" : [2, 3, 8, 12, 13, 21, 22, 33].includes(+it.id.split("-")[1]) ? "반바지" : "긴바지"; // 그림 길이로 (이름이 반바지여도 종아리까지 오면 긴바지)
-  if (it.slot === "shoes") return /꽃신|목화/.test(n) ? "한복" : /산타/.test(n) ? "크리스마스" : /슬리퍼|샌들|실내화|장화/.test(n) ? "슬리퍼·샌들" : /구두|부츠|로퍼|워커|메리제인/.test(n) ? "구두·부츠" : "운동화";
+  if (it.slot === "shoes") return /꽃신|목화|고무신|짚|흑혜|미투리|나막신/.test(n) ? "한복" : /산타/.test(n) ? "크리스마스" : /슬리퍼|샌들|실내화|장화/.test(n) ? "슬리퍼·샌들" : /구두|부츠|로퍼|워커|메리제인/.test(n) ? "구두·부츠" : "운동화";
   return AV_COLOF[it.id] || (it.slot === "pet" ? "동물" : it.slot === "hair" ? ([5, 6, 8, 9, 10, 11, 16, 19, 20, 21, 22, 23].includes(+it.id.split("-")[1]) ? "짧은 머리" : "긴 머리") : "일상복"); // 머리: 짧은 머리(보통 남자 머리) / 긴 머리(보통 여자 머리)
 };
 // 묶음 단추 줄(bar)과 묶음 제목(heads): 누르면 그 묶음으로 가고, 내려 보는 동안 지금 보이는 묶음 단추에 표시 (sc: 스크롤되는 것, window도 됨)
