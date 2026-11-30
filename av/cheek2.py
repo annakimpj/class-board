@@ -10,6 +10,7 @@ src = np.array(Image.open('raw_user/cheek-sheet-2.png').convert('RGBA')).astype(
 ROWS, COLS = [(0, 290), (290, 580), (580, 870), (870, 1160)], [(0, 552), (552, 1104)]
 OUT = {1: (0, 0), 2: (1, 0), 3: (2, 0), 4: (2, 1), 6: (1, 0), 7: (3, 1), 8: (0, 1), 9: (1, 1), 10: (3, 0)}  # 볼터치 번호: (줄, 열)
 SPARK = {10}
+ARCH, ARCH_UP = {2, 6}, 12  # 이어진 볼터치: 코 쪽으로 12px 위로
 def cell(r, c):
   (y0, y1), (x0, x1) = ROWS[r], COLS[c]; a = src[y0:y1, x0:x1]; A = a[..., 3]
   ys, xs = np.nonzero(A > 30); cy = (ys.min() + ys.max()) / 2; cx = (xs.min() + xs.max()) / 2
@@ -30,7 +31,14 @@ for n, (r, c) in OUT.items():
     w, h = round(im.width * s), round(im.height * s); im = im.resize((w, h), Image.LANCZOS)
     out = Image.new('L', (W, H), 0); out.paste(im, (round((LC + RC) / 2 - cx * s), round(CY - cy * s)))
     return Image.fromarray((np.array(out) * FACE).astype(np.uint8), 'L')
-  sh = Image.new('RGBA', (W, H), (255, 255, 255, 0)); sh.putalpha(place(m)); sh.save(f'cheek-{n}.png', optimize=True)
+  pm = place(m)
+  if n in ARCH:  # 콧잔등을 지나는 띠: 가운데(코)로 갈수록 위로 휘게
+    v = np.array(pm).astype(float); w = (RC - LC) / 2
+    for x in range(W):
+      t = abs(x - (LC + RC) / 2) / w
+      if t < 1: v[:, x] = ndimage.shift(v[:, x], -ARCH_UP * np.cos(t * np.pi / 2) ** 2, order=1)
+    pm = Image.fromarray(np.clip(v, 0, 255).astype(np.uint8), 'L')
+  sh = Image.new('RGBA', (W, H), (255, 255, 255, 0)); sh.putalpha(pm); sh.save(f'cheek-{n}.png', optimize=True)
   if n in SPARK:
     f = Image.new('RGBA', (W, H), (255, 255, 255, 0)); f.putalpha(place(np.clip(wh * 1.6, 0, 1))); f.save(f'cheek-{n}-f.png', optimize=True)
   print(n, 'ok')
