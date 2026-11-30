@@ -1018,6 +1018,8 @@
   .tool-card .sc-grid button { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border-radius: 10px; background: #fff; font-size: 15px; }
   .sc-grid button small { font-size: 11px; color: var(--accent); }
   .tool-card .sc-grid button.seen { opacity: .45; }
+  .sc-foot { display: flex; align-items: center; gap: 6px; } .sc-foot .sub { flex: 1; margin: 0; }
+  .tool-card .sc-foot .sc-reset { padding: 2px 8px; font-size: 16px; line-height: 1.2; }
   .tool-card .sc-grid button.none { border-style: dashed; color: var(--muted); }
   .sc-show { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: #fff; border-radius: inherit;
              font-family: "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; cursor: pointer; container-type: size; }
@@ -1466,7 +1468,7 @@
     <p class="label">📊 성적 알리미</p>
     <div class="sc-top"><select id="sc-test" aria-label="평가 고르기"></select><button onclick="scFiles()">✎ 점수 넣기</button></div>
     <div class="sc-grid" id="sc-grid"></div>
-    <p class="sub" id="sc-hint">이름을 누르면 그 학생 점수만 크게 보여요</p>
+    <div class="sc-foot"><p class="sub" id="sc-hint">이름을 누르면 그 학생 점수만 크게 보여요</p><button class="sc-reset" title="확인한 기록 모두 지우기" aria-label="확인한 기록 초기화" onclick="scSeen.clear(); scDraw()">↻</button></div>
   </section>
   <section class="card tool-card" data-card="reward" id="rw-card">
     <p class="label">🏅 우리반 점수</p>
@@ -5210,7 +5212,6 @@ async function scImport(f, body, after) { // PDF 하나 → 과목·평가요소
     wait.replaceChildren(
       h("p", { class: "sc-file" }, h("b", {}, f.name), ` · ${r.rows.length}명${r.area ? " · 영역 " + r.area : ""}`),
       h("div", { class: "sc-fields" }, h("label", {}, "과목"), subj, h("label", {}, "평가요소"), task),
-      h("div", { class: "sc-chips" }, r.rows.map(x => h("span", { class: STEP[x.res.replace(/\s/g, "")] || "" }, h("small", {}, x.n), seName(keyOf(x)), h("b", {}, x.res || "—")))),
       h("div", { class: "sc-acts" },
         h("button", { onclick: () => { wait.remove(); done(); } }, "넣지 않기"),
         h("button", { class: "main", onclick: () => {
@@ -5218,7 +5219,8 @@ async function scImport(f, body, after) { // PDF 하나 → 과목·평가요소
           for (const x of r.rows) if (x.res) t.s[keyOf(x)] = x.res;
           scores.tests.push(t); scores.cur = ALL; scSave(); after?.();
           wait.replaceChildren(h("p", { class: "sc-file ok" }, `✓ '${t.name}' 평가를 넣었어요 (${Object.keys(t.s).length}명)`)); done();
-        } }, "이 평가 넣기")));
+        } }, "이 평가 넣기"))),
+      h("div", { class: "sc-chips" }, r.rows.map(x => h("span", { class: STEP[x.res.replace(/\s/g, "")] || "" }, h("small", {}, x.n), seName(keyOf(x)), h("b", {}, x.res || "—")))) // 버튼을 위에: 창이 작아도 안 내리고 바로 넣기;
     subj.focus(); subj.select();
   });
 }
