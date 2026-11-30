@@ -676,7 +676,7 @@ function occurs(e, d) { // 이 일정이 그날에 있나
 const isDone = (e, d) => e.rep ? !!e.dones?.[d] : !!e.done;
 function setDone(e, d) { if (e.rep) { e.dones ||= {}; if (e.dones[d]) delete e.dones[d]; else e.dones[d] = 1; } else e.done = !e.done; store(); }
 const evIcon = e => e.end ? ico("span") : e.rep ? ico("rep") : null;
-const evOf = d => J.events.filter(e => occurs(e, d)).sort((a, b) => (b.end ? 1 : 0) - (a.end ? 1 : 0) || (a.ord ?? 1e9) - (b.ord ?? 1e9)); // 연속 일정 먼저, 그다음 끌어서 정한 순서
+const evOf = d => J.events.filter(e => occurs(e, d)).sort((a, b) => (b.end ? 1 : 0) - (a.end ? 1 : 0) || isDone(a, d) - isDone(b, d) || (a.ord ?? 1e9) - (b.ord ?? 1e9)); // 연속 일정 먼저, 다 한 일정은 아래로, 그다음 끌어서 정한 순서
 const recOf = d => J.recs.filter(r => r.date === d).sort((a, b) => (a.ord ?? 1e9) - (b.ord ?? 1e9) || (a.at || 0) - (b.at || 0)), csOf = d => J.counsels.filter(c => c.date === d);
 const toggle = (e, d) => { setDone(e, d); calDraw(); };
 function addMenu(btn, date) { // 칸의 +: 무엇을 쓸지
