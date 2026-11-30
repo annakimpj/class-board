@@ -20,7 +20,7 @@ for k in KS:
     (xl, yl), (xr, yr) = cor; t = np.clip((X - xl) / max(1, xr - xl), 0, 1)
     bots = np.where(big.any(0), a.shape[0] - 1 - np.argmax(big[::-1], 0), -1); xi = int(np.median(np.nonzero(bots == bots.max())[0]))  # 눈동자 맨 아래 열
     xi = min(max(xi, xl + 2), xr - 2); yb = y1 + .5
-    q = lambda d, s: np.sqrt(np.clip(1 - (d / max(1, s)) ** 2, 0, 1))  # 사분 타원: 눈꼬리에서 세로로 내려가 눈동자 밑에서 눕게
+    q = lambda d, s: (lambda u: 1 - u ** 2)(np.clip(d / max(1, s), 0, 1))  # 눈꼬리에서 비스듬히 내려가 눈동자 밑에서 눕게 (사분 타원은 눈꼬리 바로 밑까지 흰자가 내려와서 바꿈)
     low = np.where(X <= xi, yl + (yb - yl) * q(xi - X, xi - xl), yr + (yb - yr) * q(X - xi, xr - xi))  # 아랫선: 양 눈꼬리에서 둥글게 부풀어 눈동자 밑까지
     white |= ndimage.binary_erosion((Y > top[None, :]) & (Y <= low) & (X >= xl) & (X <= xr), iterations=1)
   al = im[..., 3:] / 255; w = white[..., None]
