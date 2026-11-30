@@ -5680,7 +5680,9 @@ wbSelGrip.addEventListener("pointerdown", e => { // 고른 것 전체를 왼쪽 
       moved = start.map(([it, o]) => { if (!it.pts) return [it, o]; const n = { ...it }; wbData.strokes[wbData.strokes.indexOf(it)] = n; return [n, o]; });
       wbSet = new Set(moved.map(([it]) => it));
     }
+    const solo = moved.length === 1 && moved[0][0].type === "text"; // 글상자 하나만: 폭만 바꾸고 글씨 크기는 그대로 → 글이 넓어진 칸에 맞춰 다시 줄바꿈
     for (const [it, o] of moved) {
+      if (solo) { it.w = Math.max(.04, o.w * k); wbEl(it).style.width = it.w * 100 + "%"; continue; }
       if (it.pts) { it.pts = o.pts.map((v, j) => j % 2 ? by + (v - by) * k : bx + (v - bx) * k); it.w = o.w * k; continue; }
       it.x = bx + (o.x - bx) * k; it.y = by + (o.y - by) * k; it.w = o.w * k; it.h = o.h * k;
       const el = wbEl(it);
@@ -5823,7 +5825,7 @@ function wbDrag(e, r) { // 고른 것을 함께 옮김
   wbObjs.addEventListener("pointermove", move); wbObjs.addEventListener("pointerup", up);
   e.preventDefault();
 }
-function wbResize(e, el, o, r) { // 오른쪽 아래 파란 점: 사진은 비율 유지, 글상자는 글씨도 같이 커짐
+function wbResize(e, el, o, r) { // 오른쪽 아래 파란 점: 사진은 비율 유지, 글상자는 폭만
   const sx = e.clientX, o0 = { ...o };
   let moved = false;
   el.setPointerCapture(e.pointerId);
@@ -5831,8 +5833,8 @@ function wbResize(e, el, o, r) { // 오른쪽 아래 파란 점: 사진은 비�
     if (!moved) { moved = true; wbSnap(); }
     o.w = Math.max(.04, o0.w + (ev.clientX - sx) / r.width);
     if (o.type === "img") o.h = o.w * r.width / o.ar / r.height;
-    else { const k = o.w / o0.w; o.h = o0.h * k; o.fs = Math.max(2, Math.min(60, o0.fs * k)); el.style.fontSize = o.fs + "cqh"; }
-    el.style.width = o.w * 100 + "%"; el.style[o.type === "img" ? "height" : "minHeight"] = o.h * 100 + "%";
+    // 글상자: 폭만 바꿈 (글씨 크기는 A−·A+로). 넓히면 엔터 안 친 줄은 한 줄로 이어짐
+    el.style.width = o.w * 100 + "%"; if (o.type === "img") el.style.height = o.h * 100 + "%";
     wbBox();
   };
   const up = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); if (moved) wbSave(); };
@@ -5850,7 +5852,7 @@ function wbHit(s, x, y, r, px) {
   return false;
 }
 wbObjs.addEventListener("dblclick", e => {
-  const el = e.target.closest(".wb-obj.text");
+  const el = e.target.closest(".wb-obj.text") || document.elementsFromPoint(e.clientX, e.clientY).find(n => n.matches?.(".wb-obj.text")); // 끄는 중 포인터를 잡아서 target이 보드일 때도
   if (el && wbTool === "select") wbEditText(wbData.objs.find(x => x.id === el.dataset.id));
 });
 // 펜
