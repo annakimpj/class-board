@@ -109,8 +109,8 @@ LIGHT = {41, 42, 43, 44, 45, 46, 47, 48, 49}  # 밝은 머리(아이돌·티아�
 SPLIT = {}  # 예전: 한 장 그림을 이 줄에서 잘라 아래는 몸 뒤로. 복건은 이제 WRAP(아래)으로 나눔
 SIDE = lambda a_, y0: (lambda m: np.where((np.arange(m.shape[0])[:, None] < y0 + 110) & ((np.arange(m.shape[1]) < 175) | (np.arange(m.shape[1]) > 340))[None, :], m, False))(ndimage.binary_dilation(hairy(a_), iterations=4))  # 챙 아래 얼굴 양옆 머리카락만 (턱 둘레 무늬는 빼고)  # 한 장으로 그린 모자: 이 줄(2배 판) 아래 자락은 몸 뒤로(hair-N-b.png), 머리카락(갈색)만 앞에 남김 (복건)
 WHITEHAT = {56, 58}  # 흰 헬멧(닭·눈사람): 흰 몸이 배경과 같은 색이라 모양으로 오림 (아래)
-MINAREA = {30, 44, 45, 46, 47}  # 30: 관자놀이 콩알 같은 고리. 뾰족한 가닥 끝이 많은 머리: 작은 조각 버리고 테두리 (방울 안 생기게)
-KEEPTHIN = {31, 36, 37, 38, 40, 51}  # 궁중 여자 머리: 얼굴 옆 가는 애교머리 가닥은 테두리 다시 그리기에서 지워지므로 원래 그림에서 되살림
+MINAREA = {44, 45, 46, 47}  # 뾰족한 가닥 끝이 많은 머리: 작은 조각 버리고 테두리 (방울 안 생기게)
+KEEPTHIN = {30, 31, 36, 37, 38, 40, 51}  # 궁중 여자 머리: 얼굴 옆 가는 애교머리 가닥은 테두리 다시 그리기에서 지워지므로 원래 그림에서 되살림
 HAIRY = {32}  # 모자 밑으로 애교머리·구레나룻이 가늘게 나온 그림 (복건): 갈색 머리카락은 선으로 보고 벗기지 않음
 hairy = lambda a_: (a_[..., 0] > a_[..., 2] + 10) & (a_[..., 0] >= a_[..., 1]) & (a_[..., 3] > 128)
 for f in glob.glob('raw_user/hat-*-2x.png'):
@@ -129,7 +129,7 @@ for f in glob.glob('raw_user/hat-*-2x.png'):
       m = lab2 == i; ring = ndimage.binary_dilation(m, iterations=2) & ~m
       if m.sum() >= 4 and a[ring, :3].mean() < 150: out |= m
   if k in MINAREA: out |= (a[..., :3].min(-1) > 235) & ndimage.binary_dilation(out, iterations=16 if k == 46 else 8)  # 가닥 끝 사이에 갇힌 흰 배경 (바깥 가까이만)
-  if k == 30: out |= (a[..., :3].min(-1) > 120) & ndimage.binary_dilation(out, iterations=10) & (np.arange(a.shape[0])[:, None] < 320)  # 진한 갈색 머리: 관자놀이 가장자리 밝은 점(배경 번짐)은 배경으로 (비녀가 있는 아래쪽은 빼고)
+  if False: out |= (a[..., :3].min(-1) > 120)  # (예전 hair-30 그림의 관자놀이 점 지우기. 2026-11-30 새 그림은 애교머리를 살려야 해서 안 씀) & ndimage.binary_dilation(out, iterations=10) & (np.arange(a.shape[0])[:, None] < 320)  # 진한 갈색 머리: 관자놀이 가장자리 밝은 점(배경 번짐)은 배경으로 (비녀가 있는 아래쪽은 빼고)
   for _ in range(2): out |= ndimage.binary_dilation(out) & (a[..., :3].min(-1) > 170) & (a[..., 3] > 0)
   if k in WHITEHAT:  # 배경과 헬멧 흰색이 같아서 색 대신 모양으로: 테두리를 닫아 채운 실루엣 바깥 + 가운데 얼굴 구멍(2배 판 y330·x258이 든 칸)을 지움
     G = a[..., :3].min(-1) < 150; sil = ndimage.binary_fill_holes(ndimage.binary_closing(G, iterations=3))
@@ -288,10 +288,11 @@ for n, sh_k, r, c, *fx in BG_PICK:
   else: ch = round(w / R); y0 = y0 + (h - ch) // 2; y1 = y0 + ch
   sh.crop((x0, y0, x1, y1)).resize((770, 868), Image.LANCZOS).quantize(256, dither=Image.Dither.NONE).save(f'bg-{n}.png', optimize=True)
 # 그림에 귀까지 그려 온 머리(hair-38 옥 장식 흑건): 분홍 귀와 그 테두리는 지움 (피부색마다 귀는 몸 그림이 그림). 떨어진 작은 점도 지움
-EARCUT = {38: 175}  # 이 줄(1배 판, 아래끝 맞춘 420 높이) 아래의 분홍만
+EARCUT = {38: 175, 30: 175, 31: 175}
+EARSOFT = {30, 31}  # 귀 위로 애교머리 가닥이 지나가는 머리: 분홍 속만 지우고 진한 선(가닥·귀 테두리)은 둠  # 이 줄(1배 판, 아래끝 맞춘 420 높이) 아래의 분홍만
 for k, y0 in EARCUT.items():
   a = np.array(Image.open(f'hair-{k}.png').convert('RGBA')).astype(int)
-  pink = (a[..., 3] > 100) & (a[..., 0] > 170) & (a[..., 0] - a[..., 2] > 15) & (a[..., 1] > 110) & (a[..., 1] < 215) & (a[..., 0] - a[..., 1] > 15); pink[:y0] = False
-  a[ndimage.binary_dilation(pink, iterations=4) & (a[..., :3].max(-1) < 200) | ndimage.binary_dilation(pink, iterations=1), 3] = 0
+  pink = (a[..., 3] > 100) & (a[..., 0] > 170) & (a[..., 0] - a[..., 2] > 15) & (a[..., 1] > 110) & (a[..., 1] < 215) & (a[..., 0] - a[..., 1] > 15) & (a[..., 2] > a[..., 1] - 20); pink[:y0] = False  # 금색(파랑이 훨씬 낮음)은 빼고
+  a[(ndimage.binary_dilation(pink, iterations=4) & (a[..., :3].max(-1) < 200) if k not in EARSOFT else False) | ndimage.binary_dilation(pink, iterations=1) & (a[..., :3].max(-1) > 110), 3] = 0
   lab, n = ndimage.label(a[..., 3] > 20); a[np.isin(lab, [i for i in range(1, n + 1) if (lab == i).sum() < 12]), 3] = 0
   Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(f'hair-{k}.png', optimize=True)
