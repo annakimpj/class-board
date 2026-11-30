@@ -253,12 +253,14 @@ for k, y0 in WRAP.items():
   lab, n = ndimage.label(fr[..., 3] > 0); small = np.isin(lab, [i for i in range(1, n + 1) if (lab == i).sum() < 40]); bk[small] = fr[small]; fr[small, 3] = 0  # 얼굴 위에 남은 작은 부스러기는 뒤로
   Image.fromarray(fr).save(f'hair-{k}.png', optimize=True); Image.fromarray(bk).save(f'hair-{k}-b.png', optimize=True)
 # 선생님이 나눠 그린 그림을 그대로 씀(누끼만): 흰 배경만 지우고 절반으로. 테두리 다시 그리기·자르기 없음. 위 모자 처리보다 나중이라 덮어씀
-AS_IS = {'hair-32': 'raw_user/bokgeon-front-2x.png', 'hair-32-b': 'raw_user/bokgeon-back-2x.png'}  # 복건: 모자(헤어 칸) · 아래 천(몸 뒤)
+AS_IS = {'hair-32': 'raw_user/bokgeon-front-2x.png', 'hair-32-b': 'raw_user/bokgeon-back-2x.png', 'hair-31': 'raw_user/hat-31-2x.png'}  # 31: 진주 땋은 쪽머리 (애교머리가 가늘어 테두리를 다시 그리면 꼬부랑해짐 → 그림 그대로, 정수리는 crown31.py, 테두리 색은 inkcolor.py)
+AS_IS_HOLES = {'hair-31'}  # 막힌 큰 흰 칸(귀 자리)도 비움 (진주처럼 작은 흰 것은 둠)  # 복건: 모자(헤어 칸) · 아래 천(몸 뒤)
 for n, f in AS_IS.items():
   src = Image.open(f); a = np.array(CUT(src.convert('RGBA'))).astype(float)
   wh = (a[..., 3] < 30) | (a[..., :3].min(-1) > 225)
   lab, _ = ndimage.label(wh); out = np.isin(lab, np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) & (lab > 0)
   for _ in range(2): out |= ndimage.binary_dilation(out) & (a[..., :3].min(-1) > 170) & (a[..., 3] > 0)
+  if n in AS_IS_HOLES: out |= np.isin(lab, [i for i in range(1, lab.max() + 1) if (lab == i).sum() > 400])
   a[out, 3] = 0
   Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(src.height), Image.LANCZOS).save(f'{n}.png', optimize=True)
 # 따로 그린 헬멧(배경 없음, 크기 제각각 raw_user/helmet-N-src.png → hair-N.png): 가운데 흰 얼굴 구멍만 지우고, 그 구멍이 레이싱 헬멧(hair-55) 구멍과 같은 자리·폭이 되게 줄여 놓음 (귀가 안 나오게)
