@@ -304,3 +304,13 @@ for k, y0 in EARCUT.items():
   a[(ndimage.binary_dilation(pink, iterations=4) & (a[..., :3].max(-1) < 200) if k not in EARSOFT else False) | ndimage.binary_dilation(pink, iterations=1) & (a[..., :3].max(-1) > 110), 3] = 0
   lab, n = ndimage.label(a[..., 3] > 20); a[np.isin(lab, [i for i in range(1, n + 1) if (lab == i).sum() < 12]), 3] = 0
   Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(f'hair-{k}.png', optimize=True)
+# 한복 신발 버선 메우기 (shoes-N.png): 흰 버선·짚신 끈 사이가 비어 다리가 비치던 것 → 신발 모양(닫아서 채움) 안의 빈 곳·반투명한 곳을 흰 버선색으로. 몇 번 돌려도 같음
+SOCKFILL = {49, 50, 52, 54, 55, 56}
+for k in SOCKFILL:
+  f = f'shoes-{k}.png'
+  if not os.path.exists(f): continue
+  a = np.array(Image.open(f).convert('RGBA')).astype(float); m = a[..., 3] > 60
+  full = ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=4)); sil = full & ~ndimage.binary_dilation(~full, iterations=2)  # 바깥 2px(테두리 번짐)은 빼고 안쪽만
+  fill = sil & (a[..., 3] < 250); al = a[..., 3:] / 255
+  a[fill, :3] = (a[fill, :3] * al[fill] + np.array([248, 248, 250]) * (1 - al[fill])); a[fill, 3] = 255
+  Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).save(f, optimize=True)
