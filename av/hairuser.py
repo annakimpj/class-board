@@ -79,11 +79,11 @@ for f in glob.glob('raw_user/*-2x.png'):
   if n in NUDGE: a = np.roll(a, NUDGE[n], 0)
   Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(H, cut), Image.LANCZOS).save(f'{n}.png', optimize=True)
 # 코 (2026-11-30): 눈과 입 사이(가운데 128.5, y 182)에 아주 작은 점. 피부색보다 살짝 붉고 진하게, 가장자리는 흐리게 (선생님 사진처럼 있는 듯 없는 듯)
-NOSE = (128.5, 182.0, 2.0, 1.4, .5)  # x, y, 가로 반지름, 세로 반지름, 진하기
+NOSE = (128.5, 182.0, 2.9, 1.7, .62)  # x, y, 가로 반지름, 세로 반지름, 진하기 — 작은 단추처럼 (선생님 사진: 얼굴 폭의 약 4%, 가로로 살짝 긴 분홍 타원)
 def nose(bk, skin_rgb):
   x, y, rx, ry, al = NOSE; k = 8; Y, X = np.mgrid[0:12 * k, 0:16 * k] / k; X += int(x) - 8; Y += int(y) - 6
-  d = np.hypot((X - x) / rx, (Y - y) / ry); m = np.clip(1.4 - d, 0, 1) ** 1.5 * al  # 가운데 진하고 바깥으로 흐림
-  m = m.reshape(12, k, 16, k).mean((1, 3)); col = np.array(skin_rgb) * np.array([.9, .74, .74])
+  d = np.hypot((X - x) / rx, (Y - y) / ry); m = np.clip((1.15 - d) / .45, 0, 1) * al  # 속은 고르게 차고 가장자리만 흐림 (단추)
+  m = m.reshape(12, k, 16, k).mean((1, 3)); col = np.array(skin_rgb) * np.array([.96, .78, .78])
   sub = bk[int(y) - 6:int(y) + 6, int(x) - 8:int(x) + 8]; sub[..., :3] = sub[..., :3] * (1 - m[..., None]) + col * m[..., None]
 # 몸(raw_user/base-2x.png): 흰 배경 지우고 테두리 4px로 고르게 → base-0, 피부색 4개 더(base-1~4: 예전 피부색 비율로), 귀만 떼어 ear-0~4 (귀 보이는 머리 위에 그림)
 SKIN = [[248, 225, 221], [246, 210, 198], [229, 186, 169], [201, 152, 139], [143, 103, 96]]  # 피부 평균색 (예전 base-0~4에서 잼)
