@@ -32,12 +32,13 @@ def tidy(h):  # 눈썹: 회색 → 진한 갈색(투명도 그대로) / 쌍꺼�
   big = lab == 1 + int(np.argmax(sz)); ys, _ = np.nonzero(big & m); top = ys.min(); hh = ys.max() - top
   for i in range(1, n + 1):
     c = lab == i; yy, xx = np.nonzero(c & m)
-    if len(yy) and i != 1 + int(np.argmax(sz)) and yy.max() < top - .05 * hh and np.ptp(yy) < np.ptp(xx) * .8: rgb[c & (A > 0)] = BROW  # 눈 위에 떨어진 가로로 긴 것 = 눈썹
-  lash = (A > .6) & (lum < 90); has = lash.any(0); col_top = np.where(has, lash.argmax(0), -1)  # 칸마다 속눈썹 맨 위 (속눈썹 없는 칸은 안 건드림: 눈꼬리 끝이 옅어지지 않게)
+    if len(yy) and i != 1 + int(np.argmax(sz)) and yy.min() < top - .1 * hh and yy.mean() < top and np.ptp(yy) < np.ptp(xx) * 1.2: rgb[c & (A > 0)] = BROW  # 눈 위에 떨어진 가로로 긴 것 = 눈썹
+  lash = (A > .6) & (lum < 90) & big; has = lash.any(0);  # 눈썹(진하게 칠한 것)은 속눈썹으로 치지 않음
+  col_top = np.where(has, lash.argmax(0), -1)  # 칸마다 속눈썹 맨 위 (속눈썹 없는 칸은 안 건드림: 눈꼬리 끝이 옅어지지 않게)
   yy = np.indices(A.shape)[0]; pink = (A > 0) & (lum > 150) & ((rgb[..., 0] - rgb[..., 2] > 12) | (lum > 200)) & (yy <= col_top[None, :] + 1)
   far = ndimage.binary_dilation(lash, iterations=1) & ~ndimage.binary_dilation(lash & (yy <= col_top[None, :] + 3), iterations=1)
   pink &= ~far  # 속눈썹 꼬리 둘레(아래쪽)는 쌍꺼풀선이 아님
-  lid = np.zeros_like(h); lid[pink] = h[pink]; h[..., 3][pink] = 0  # 쌍꺼풀선은 따로 (eye-N-l.png: 입처럼 피부가 어두우면 진하게 칠함)
+  lid = np.zeros_like(h); lid[pink] = h[pink]; lid[pink, :3] = (214, 150, 148); h[..., 3][pink] = 0  # 속눈썹 위 흰 윤기도 쌍꺼풀 색 하나로 (어두운 피부에서 회색 줄로 남지 않게)  # 쌍꺼풀선은 따로 (eye-N-l.png: 입처럼 피부가 어두우면 진하게 칠함)
   A = h[..., 3] / 255; lum = rgb @ [.3, .59, .11]; ch = rgb.max(-1) - rgb.min(-1)
   white = (A > .9) & (lum > 228) & (ch < 28); dark = (A > .6) & (lum < 120)
   for y in np.nonzero(white.any(1))[0]:  # 흰자를 눈꼬리 속눈썹까지 끝까지 (사이가 비면 피부가 비쳐 보여서)
