@@ -163,6 +163,7 @@
       <div class="sw" id="sw-skin"></div>
       <div class="sw" id="sw-hair"></div>
       <div class="sw" id="sw-cheek"></div>
+      <div class="sw" id="sw-eye"></div>
       <div class="save"><button id="undo">원래대로</button><button class="main" id="save">저장하기</button></div>
       <p class="note" id="note"></p>
     </div>
@@ -173,7 +174,7 @@
     </div>
   </div>
 </div>
-<script src="avatar.js?v=115"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
+<script src="avatar.js?v=116"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script type="module">
 // 서버: classes/{반 코드} = { unit, prices } · classes/{반 코드}/kids/{번호}-{비밀번호} = { n, pt, av, wear, own, buys, kidAt } (이름 없음)
 // 점수는 선생님 보드만 바꿈. 가게 물건은 입어 보기만 하다가 저장할 때 삼(buys에 남김). 선생님 보드가 받아서 점수를 뺌
@@ -220,7 +221,7 @@ function draw() {
     b.innerHTML = avThumb(it) + (fix ? "" : "<i>×</i>"); return b;
   }));
   const sw = (box, list, key, label) => $(box).replaceChildren(el("span", {}, label), el("div", {}, ...list.map((c, i) => el("button", { class: (d.av[key] || 0) === i ? "on" : "", style: `background:${c[0]}`, "aria-label": label, onclick: () => { d.av = { ...d.av, [key]: i }; dirty = true; draw(); } }))));
-  sw("sw-skin", AV_SKIN, "skin", "피부"); sw("sw-hair", AV_HAIR, "hc", "머리색"); sw("sw-cheek", AV_CHEEK, "cc", "볼색");
+  sw("sw-skin", AV_SKIN, "skin", "피부"); sw("sw-hair", AV_HAIR, "hc", "머리색"); sw("sw-cheek", AV_CHEEK, "cc", "볼색"); sw("sw-eye", AV_EYEC, "ec", "눈색");
   // 살 게 있으면 저장 버튼이 "3으쓱으로 바꾸기", 모자라면 아래에 "3 으쓱이 모자라요"
   $("save").disabled = !dirty || after < 0; $("save").textContent = cost && after >= 0 ? avPay(cost, unit()) : "저장하기"; $("undo").disabled = !dirty;
   $("note").textContent = !dirty ? "" : after < 0 ? avShort(-after, unit()) : !cost ? "저장하기를 눌러야 바뀌어요." : "";
