@@ -226,6 +226,7 @@
   .note-pop .weights button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
   .motto:empty::before { content: "여기를 눌러 급훈을 쓰세요"; font: 16px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: #b9a98f; }
   /* 우리반 규칙: 한 줄씩 번호 붙은 목록. Enter를 치면 다음 번호 */
+  .card.pinned .rule-list { overflow: hidden; } /* 고정한 규칙: 스크롤 대신 글씨를 줄여 다 보이게 (noteFit) */
   .rule-list { margin: 0; padding: 0; list-style: none; counter-reset: rule; }
   .rule-list li { counter-increment: rule; padding: .25em 0; border-bottom: 2px dashed var(--line); line-height: 1.4; }
   .rule-list li::before { content: counter(rule); display: inline-block; width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 50%; margin-right: .45em;
@@ -2175,7 +2176,12 @@ function noteNeed(k) { // 글이 스크롤 없이 다 보이는 카드 높이(px
 function noteFit(k) {
   const l = layout[k], c = card(k), B = board.clientHeight, need = noteNeed(k);
   if (!l?.rect || l.mode !== "board" || pops[k] || !board.classList.contains("free") || !need || !B) return;
-  if (l.pinned) { c.style.minHeight = ""; return; } // 고정한 카드는 크기를 안 바꿈 (넘치는 글은 카드 안에서 스크롤)
+  if (l.pinned) { // 고정한 카드는 크기를 안 바꾸고, 넘치면 글씨를 줄여 다 보이게 (스크롤 없이)
+    c.style.minHeight = ""; const n = c.querySelector(".note"); if (document.activeElement === n) return; // 쓰는 중에는 글씨가 바뀌지 않게 (다 쓰고 나가면 맞춤)
+    n.style.fontSize = n.dataset.fs ? n.dataset.fs + "px" : ""; let f = parseFloat(getComputedStyle(n).fontSize);
+    while (n.scrollHeight > n.clientHeight + 1 && f > 5) n.style.fontSize = (f -= .5) + "px";
+    return;
+  }
   if (l.rect.h * B < need - 1) { l.rect.h = Math.min(1, need / B); l.rect.y = Math.min(l.rect.y, 1 - l.rect.h); c.style.top = l.rect.y * 100 + "%"; c.style.height = l.rect.h * 100 + "%"; saveLayout(); }
 }
 const board = document.querySelector(".board");
@@ -2567,6 +2573,7 @@ function initNote(el) {
     else if (old) el.textContent = old;
   } catch (e) {}
   fill();
+  if (FITS.includes(k)) { el.addEventListener("blur", () => noteFit(k)); new ResizeObserver(() => layout[k]?.pinned && noteFit(k)).observe(el.closest(".card")); } // 고정한 카드: 다 쓰거나 창 크기가 바뀌면 글씨 맞춤
   el.addEventListener("input", () => { fill(); try { localStorage.setItem(key, el.innerHTML); } catch (e) {} if (FITS.includes(k)) noteFit(k); if (k.startsWith("memo")) memoLinkSync(k, el); });
   el.addEventListener("paste", e => { e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); }); // 붙여넣기는 글자만
   el.addEventListener("drop", e => e.preventDefault());
@@ -2617,7 +2624,7 @@ function initNoteTools(ta) {
   let st = {};
   try { st = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
   const apply = () => {
-    ta.style.fontSize = st.fs ? st.fs + "px" : ""; ta.style.color = st.color || ""; ta.style.fontWeight = st.bold ? "700" : "";
+    ta.style.fontSize = st.fs ? st.fs + "px" : ""; ta.dataset.fs = st.fs || ""; ta.style.color = st.color || ""; ta.style.fontWeight = st.bold ? "700" : "";
     if (FITS.includes(ta.dataset.key)) noteFit(ta.dataset.key); // 글씨가 커지면 카드도
     pop.querySelectorAll(".dot").forEach(d => d.classList.toggle("on", d.dataset.c === (st.color || COLORS[0])));
     try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) {}
