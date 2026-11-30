@@ -1,6 +1,6 @@
 # 옷 테두리 통일: 시트마다 다른 원래 바깥 선을 벗기고, 같은 굵기의 검정 선을 새로 그림 (tops.py, bottoms.py가 씀)
 import numpy as np; from scipy import ndimage
-INK=np.array([45,34,38.])
+INK=np.array([98,65,69.])  # 테두리 색: 새 기본 몸과 같은 연한 갈색 (2026-11-30, 예전 45,34,38)
 def ramp(m,s=1.0): return np.clip((ndimage.gaussian_filter(m.astype(float),s)-.5)*3+.5,0,1)
 def uniform(a, rgb, S, R=3.0, D=3.0, keep=None, minarea=0):
   # a: 옷 자리(bool), rgb: 색. 2배 캔버스. R: 새 선 굵기, D: 벗길 원래 선 두께 (둘 다 출력 px). keep: 선으로 보고 벗기면 안 되는 곳 (가는 머리카락 등)

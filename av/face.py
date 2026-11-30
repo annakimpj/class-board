@@ -1,7 +1,7 @@
 # 새 몸(raw/1.webp)·눈(raw/2.webp)·입(raw/3.webp) 시트를 잘라 av/에 맞춤. 흰 테두리 빼고 검정 테두리 새로 부드럽게
 from PIL import Image; import numpy as np; from scipy import ndimage
 OUT='./'  # av/ 안에서 실행. 원본 시트 raw/1.webp(몸) raw/2.webp(눈) raw/3.webp(입)는 저장소에 없음
-INK=np.array([45,34,38.])
+INK=np.array([98,65,69.])  # 새 테두리 색 (outline.py와 같음)
 def ramp(m,s): return np.clip((ndimage.gaussian_filter(m.astype(float),s)-.5)*3+.5,0,1)
 def clean(a, th, near_px, ring, soft):
   # a: RGB(float) 흰 배경. th: 배경과 나눌 밝기. near_px: 바깥에서 이만큼 안쪽까지의 밝은 픽셀은 흰 테두리로 보고 뺌

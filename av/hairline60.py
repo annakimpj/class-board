@@ -3,7 +3,7 @@
 from PIL import Image; import numpy as np; from scipy import ndimage
 import sys
 AV,OUT=sys.argv[1],sys.argv[2]
-INK=np.array([45,34,38.])
+INK=np.array([98,65,69.])  # 새 테두리 색 (outline.py와 같음)
 a=np.array(Image.open(AV+'hair-60.png')).astype(float); H,W=a.shape[:2]   # 420 (위로 34 큼)
 face=np.vstack([np.zeros((H-386,W),bool),np.array(Image.open(AV+'base-0.png'))[...,3]>128])
 yy,xx=np.mgrid[:H,:W]

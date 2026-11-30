@@ -80,7 +80,12 @@ for f in glob.glob('raw_user/*-2x.png'):
   Image.fromarray(a.round().clip(0, 255).astype(np.uint8)).resize(HALF(H, cut), Image.LANCZOS).save(f'{n}.png', optimize=True)
 # 몸(raw_user/base-2x.png): 흰 배경 지우고 테두리 4px로 고르게 → base-0, 피부색 4개 더(base-1~4: 예전 피부색 비율로), 귀만 떼어 ear-0~4 (귀 보이는 머리 위에 그림)
 SKIN = [[248, 225, 221], [246, 210, 198], [229, 186, 169], [201, 152, 139], [143, 103, 96]]  # 피부 평균색 (예전 base-0~4에서 잼)
-if os.path.exists('raw_user/base-2x.png'):
+BASE_NEW = 'raw_user/base-new.webp'  # 2026-11-30 선생님이 새로 그린 기본 몸 (연한 갈색 테두리 그대로 씀): 예전 몸과 비율이 같아 크기만 줄여 같은 자리(머리 위 62, 발 383)에
+if os.path.exists(BASE_NEW):
+  src = Image.open(BASE_NEW).convert('RGBA'); sa = np.array(src)[..., 3] > 128; ys_, xs_ = np.nonzero(sa); sc_ = (383 - 62) / (ys_.max() - ys_.min())
+  nb = src.resize((round(src.width * sc_), round(src.height * sc_)), Image.LANCZOS); b0i = Image.new('RGBA', (258, 386))
+  b0i.alpha_composite(nb, (round(128.5 - (xs_.min() + xs_.max()) / 2 * sc_), round(62 - ys_.min() * sc_))); b0 = np.array(b0i).astype(float)
+elif os.path.exists('raw_user/base-2x.png'):
   a = np.array(Image.open('raw_user/base-2x.png').convert('RGBA').crop((0, 0, 516, 772))).astype(float)
   wh = (a[..., 3] < 30) | (a[..., :3].min(-1) > 200)
   lab, _ = ndimage.label(wh); out = np.isin(lab, np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) & (lab > 0)
@@ -88,6 +93,7 @@ if os.path.exists('raw_user/base-2x.png'):
   a[out, 3] = 0
   col, al = uniform(a[..., 3] > 128, a[..., :3], 2, R=4.0, D=4.5)  # 몸 테두리는 옷(3px)보다 조금 굵게 4px
   b0 = np.array(Image.fromarray(np.dstack([col, al * 255]).round().clip(0, 255).astype(np.uint8)).resize((258, 386), Image.LANCZOS)).astype(float)
+if os.path.exists(BASE_NEW) or os.path.exists('raw_user/base-2x.png'):
   rgb = b0[..., :3]; pale = (b0[..., 3] > 0) & (rgb.min(-1) > 175) & (rgb[..., 0] - rgb[..., 2] < 14)  # 흰·회색
   lab, n = ndimage.label(pale); big = np.isin(lab, 1 + np.nonzero(ndimage.sum(pale, lab, range(1, n + 1)) > 60)[0])
   under = ndimage.binary_dilation(big, iterations=1) & (b0[..., 3] > 0) & (rgb.min(-1) > 120)  # 속옷(큰 흰 덩어리)만 그대로
@@ -188,7 +194,7 @@ for k in [k for k in range(24) if k not in (0, 1, 12, 13, 16, 23)] + [29, 40, 41
     sc = (PIN - CROWN) / (PIN - top); seg = h.crop((0, y0, 258, PIN)); nh = max(1, round((PIN - y0) * sc))
     o = Image.new('RGBA', (258, 386)); o.paste(h.crop((0, PIN, 258, 386)), (0, PIN)); o.alpha_composite(seg.resize((258, nh), Image.LANCZOS), (0, PIN - nh)); o.save(f, optimize=True)
 # 옷깃이 얼굴(턱 위)을 덮지 않게: 모든 상의에서 머리(몸 그림의 y<214 부분)와 겹친 곳을 지우고, 잘린 가장자리를 2px 테두리로 마무리 (여러 번 돌려도 같음)
-INK_C = [45, 34, 38]  # 테두리 색 (outline.py와 같음)
+INK_C = [98, 65, 69]  # 테두리 색 (outline.py와 같음)
 HEAD = np.array(Image.open('base-0.png'))[..., 3] > 128; HEAD[214:] = False
 for f in glob.glob('top-*.png'):
   a = np.array(Image.open(f).convert('RGBA')).astype(float); al = a[..., 3] > 20; cut = al & HEAD
