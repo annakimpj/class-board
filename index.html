@@ -5178,13 +5178,13 @@ function scEdit() { // 넣기·고치기 한 창: 위는 결과지 PDF 넣기, �
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove("on"); take([...e.dataTransfer.files]); };
   const draw = () => {
     const ppl = people(), t = scTest();
-    const add = h("button", { onclick: () => { const n = { id: String(Date.now()), name: `수행평가 ${scores.tests.length + 1}`, max: t?.max || "", s: {} }; scores.tests.push(n); scores.cur = n.id; scSave(); draw(); } }, "+ 새 평가");
+    const add = h("button", { onclick: () => { const n = { id: String(Date.now()), name: `수행평가 ${scores.tests.length + 1}`, max: t?.max || "", s: {} }; scores.tests.push(n); scores.cur = n.id; scSave(); draw(); } }, "✎ 직접 입력");
     const list = h("div", { class: "sc-list" }, scores.tests.length ? scores.tests.map(x => h("div", { class: "sc-row" + (x === t ? " on" : "") },
       h("button", { class: "sc-pick", onclick: () => { scores.cur = x.id; scSave(); draw(); } }, h("b", {}, x.name), h("span", { class: "sc-n" }, `${Object.keys(x.s).length}명`), h("span", { class: "sc-task" }, x.task || "")),
       h("button", { class: "sc-x", title: `'${x.name}' 지우기`, "aria-label": `'${x.name}' 지우기`, onclick: async () => {
         if (!await seConfirm(scCard, `'${x.name}' 평가와 결과를 지울까요?`, "지우기")) return;
         scores.tests = scores.tests.filter(y => y !== x); if (scores.cur === x.id) scores.cur = scores.tests[0]?.id || null; scSave(); draw();
-      } }, "✕"))) : [h("p", { class: "sc-empty" }, "아직 넣은 평가가 없어요. 결과지를 넣거나 '+ 새 평가'로 만들어요.")]);
+      } }, "✕"))) : [h("p", { class: "sc-empty" }, "아직 넣은 평가가 없어요. 결과지를 넣거나 '✎ 직접 입력'으로 만들어요.")]);
     const parts = [h("div", { class: "sc-list-head" }, h("b", {}, "넣은 평가"), h("span", { class: "sp" }), add), list];
     if (t && !ppl.length) parts.push(h("p", { class: "sc-empty" }, "설정 → 명단을 먼저 넣어 주세요."));
     else if (t) {
