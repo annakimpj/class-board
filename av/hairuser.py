@@ -253,8 +253,8 @@ for k, y0 in WRAP.items():
   lab, n = ndimage.label(fr[..., 3] > 0); small = np.isin(lab, [i for i in range(1, n + 1) if (lab == i).sum() < 40]); bk[small] = fr[small]; fr[small, 3] = 0  # 얼굴 위에 남은 작은 부스러기는 뒤로
   Image.fromarray(fr).save(f'hair-{k}.png', optimize=True); Image.fromarray(bk).save(f'hair-{k}-b.png', optimize=True)
 # 선생님이 나눠 그린 그림을 그대로 씀(누끼만): 흰 배경만 지우고 절반으로. 테두리 다시 그리기·자르기 없음. 위 모자 처리보다 나중이라 덮어씀
-AS_IS = {'hair-32': 'raw_user/bokgeon-front-2x.png', 'hair-32-b': 'raw_user/bokgeon-back-2x.png', 'hair-31': 'raw_user/hat-31-2x.png', 'hair-38': 'raw_user/hat-38-2x.png'}  # 38: 남바위도 같은 까닭. 31: 진주 땋은 쪽머리 (애교머리가 가늘어 테두리를 다시 그리면 꼬부랑해짐 → 그림 그대로, 정수리는 crown31.py, 테두리 색은 inkcolor.py)
-AS_IS_HOLES = {'hair-31', 'hair-38'}  # 막힌 큰 흰 칸(귀 자리)도 비움 (진주처럼 작은 흰 것은 둠)  # 복건: 모자(헤어 칸) · 아래 천(몸 뒤)
+AS_IS = {'hair-32': 'raw_user/bokgeon-front-2x.png', 'hair-32-b': 'raw_user/bokgeon-back-2x.png', 'hair-31': 'raw_user/hat-31-2x.png', 'hair-38': 'raw_user/hat-38-2x.png', 'hair-60': 'raw_user/hat-60-2x.png'}  # 38: 남바위·60: 대수머리도 같은 까닭. 31: 진주 땋은 쪽머리 (애교머리가 가늘어 테두리를 다시 그리면 꼬부랑해짐 → 그림 그대로, 정수리는 crown31.py, 테두리 색은 inkcolor.py)
+AS_IS_HOLES = {'hair-31', 'hair-38', 'hair-60'}  # 막힌 큰 흰 칸(귀 자리)도 비움 (진주처럼 작은 흰 것은 둠)  # 복건: 모자(헤어 칸) · 아래 천(몸 뒤)
 for n, f in AS_IS.items():
   src = Image.open(f); a = np.array(CUT(src.convert('RGBA'))).astype(float)
   wh = (a[..., 3] < 30) | (a[..., :3].min(-1) > 225)
