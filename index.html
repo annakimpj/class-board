@@ -5843,14 +5843,17 @@ function wbDrag(e, r) { // 고른 것을 함께 옮김
   wbObjs.addEventListener("pointermove", move); wbObjs.addEventListener("pointerup", up);
   e.preventDefault();
 }
-function wbResize(e, el, o, r) { // 오른쪽 아래 파란 점: 사진은 비율 유지, 글상자는 폭만
-  const sx = e.clientX, o0 = { ...o };
+function wbResize(e, el, o, r) { // 오른쪽 아래 파란 점: 사진은 가로·세로 마음대로 (Shift를 누르면 비율 그대로), 글상자는 폭만
+  const sx = e.clientX, sy = e.clientY, o0 = { ...o };
   let moved = false;
   el.setPointerCapture(e.pointerId);
   const move = ev => {
     if (!moved) { moved = true; wbSnap(); }
     o.w = Math.max(.04, o0.w + (ev.clientX - sx) / r.width);
-    if (o.type === "img") o.h = o.w * r.width / o.ar / r.height;
+    if (o.type === "img") {
+      if (ev.shiftKey) o.h = o.w * r.width / (o0.ar || o0.w * r.width / (o0.h * r.height)) / r.height; else o.h = Math.max(.04, o0.h + (ev.clientY - sy) / r.height);
+      o.ar = o.w * r.width / (o.h * r.height); // 바꾼 모양을 기억 (보드 크기가 바뀌어도 이 모양 그대로)
+    }
     // 글상자: 폭만 바꿈 (글씨 크기는 A−·A+로). 넓히면 엔터 안 친 줄은 한 줄로 이어짐
     el.style.width = o.w * 100 + "%"; if (o.type === "img") el.style.height = o.h * 100 + "%";
     wbBox();
