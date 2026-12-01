@@ -105,7 +105,7 @@
   .talk { border-top: 2px dashed var(--line); margin-top: 14px; padding-top: 12px; display: grid; gap: 8px; } .talk > b { font-size: 17px; }
   .talk p { margin: 0; padding: 8px 12px; border-radius: 14px; max-width: 85%; font-size: 17px; white-space: pre-line; } .talk p small { display: block; font-size: 12px; opacity: .7; }
   .talk .tch { background: #e7f5ff; justify-self: start; } .talk .me { background: #f1f3f5; justify-self: end; } .talk .row { align-items: flex-end; flex-wrap: nowrap; } .talk textarea { flex: 1; font: inherit; font-size: 17px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 12px; resize: vertical; }
-  .hw-card.topic { background: #fff5f0; } .hw-card em .rp { font-style: normal; color: #1971c2; display: block; white-space: nowrap; } /* 한마디는 다음 줄에 */
+  .hw-card.topic { background: #fff5f0; } .hw-card em .rp { font-style: normal; color: #1971c2; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* 한마디는 다음 줄에, 길면 …으로 (카드 밖으로 안 나가게) */
   .hw-me .cnt { justify-self: end; color: var(--muted); font-size: 13px; margin-top: -4px; }
   @media (max-width: 600px) { /* 휴대폰: 여백·글씨를 줄이고 한 줄씩 */
     .app { padding: 10px 10px 30px; } .top { gap: 6px; margin-bottom: 10px; } .top h1 { font-size: 20px; } .pt { font-size: 18px; padding: 3px 12px; } .pt small { font-size: 12px; }
@@ -116,6 +116,7 @@
   }
   .hw-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
   .hw-card { display: flex; flex-direction: column; gap: 4px; text-align: left; min-height: 130px; background: #fff; border: 2px solid transparent; border-radius: 18px; padding: 16px 18px; box-shadow: 0 2px 10px rgba(60, 40, 20, .06); }
+  .hw-card { min-width: 0; overflow: hidden; } .hw-card b, .hw-card span, .hw-card em { max-width: 100%; overflow-wrap: anywhere; } /* 띄어쓰기 없는 긴 글·주소도 카드 안에서 줄바꿈 */
   .hw-card b { font-size: 21px; } .hw-card span { font-size: 15px; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .hw-card small { margin-top: auto; font-size: 14px; color: var(--muted); } .hw-card em { font-style: normal; font-size: 16px; font-weight: 600; color: var(--warn); }
   .hw-card.done em { color: #2f9e44; } .hw-card:hover { border-color: var(--line); }
@@ -399,7 +400,7 @@ let nbV = null, nbLog = {}, nbAt = null; // nbV: 오늘 칠판(notice/board), nb
 function dzBtn(go, kinds) { const b = el("button", { class: "dz", onclick: go }, el("b", {}, "여기로 파일을 끌어다 놓거나"), el("u", {}, "눌러서 파일 고르기"), el("small", {}, kinds)); b.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8a4.5 4.5 0 0 1-.5 10"/><path d="M12 20v-9M8.5 14 12 10.5l3.5 3.5"/></svg>'); return b; } // 파일 넣는 점선 상자
 function havDraw() { // 홈에 내 아바타 (꾸미기가 꺼져 있어도 보임)
   const h = $("hav"); h.hidden = !hwOpen || !!hwSel || !me; if (h.hidden) return;
-  h.innerHTML = avPic(me.av || {}, me.wear);
+  h.innerHTML = avPic(me.av || {}, { hair: me.hair0, ...me.wear }); // 머리를 안 정했으면 선생님 보드의 기본 머리(남·여)로
 }
 function nbDraw() { // 오늘 알림장 (없으면 가장 최근 것). ◀ ▶로 지난 알림장
   const td = new Date().toLocaleDateString("sv-SE"), L = { ...nbLog, ...(nbV?.day === td && nbV.lines?.length ? { [td]: nbV.lines } : {}) };
@@ -445,7 +446,7 @@ function enter(l) { // 내 문서와 반 설정을 계속 들음 (점수가 바�
   unsubs.push(fs.onSnapshot(kidRef(l), s => {
     if (!s.exists()) return logout("비밀번호가 지워졌어요. 다시 들어와서 새 비밀번호를 정해요.");
     me = s.data();
-    if (!d || !dirty) d = { av: { skin: 0, ...me.av }, wear: avWear(me.wear) };
+    if (!d || !dirty) d = { av: { skin: 0, ...me.av }, wear: avWear({ hair: me.hair0, ...me.wear }) };
     show("app"); draw(); havDraw();
   }, () => logout("들어가지 못했어요. 다시 해 볼까요?")));
 }
@@ -499,7 +500,7 @@ try { const c = new URLSearchParams(location.search).get("c"); if (c) $("in-code
 $("in-code").oninput = e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
 $("save").onclick = save;
 $("undo").onclick = () => { // 원래대로: 마지막으로 저장한 모습으로 (입어 본 것·바꾼 색 모두 되돌림)
-  d = { av: { skin: 0, ...me.av }, wear: avWear(me.wear) }; dirty = false; draw();
+  d = { av: { skin: 0, ...me.av }, wear: avWear({ hair: me.hair0, ...me.wear }) }; dirty = false; draw();
 };
 // 앱으로 추가 (크롬·엣지): 설치할 수 있으면 단추가 보이고, 누르면 설치 창. 이미 앱으로 열었으면 안 보임
 let instEvt = null;

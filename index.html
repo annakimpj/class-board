@@ -814,7 +814,7 @@
   .kidin-host { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; }
   .kid-guide.kg-big { gap: 5cqw; flex-wrap: nowrap; margin: 0; } .kid-guide.kg-big .kid-qr { width: min(62cqh, 40cqw); height: min(62cqh, 40cqw); border: 0; }
   .kid-guide.kg-big .kg-c { font-size: min(4cqh, 2.6cqw); } .kid-guide.kg-big .kg-c b { font-size: min(15cqh, 9cqw); } .kid-guide.kg-big .kg-u { font-size: min(5cqh, 3.2cqw); color: var(--ink); font-weight: 600; } .kid-guide.kg-big ol { font-size: min(4.6cqh, 2.9cqw); line-height: 1.7; }
-  .hw-tcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; } .hw-tc { position: relative; }
+  .hw-tcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; } .hw-tc { position: relative; min-width: 0; } .hw-tc-b b, .hw-tc-b span, .hw-tt, .hw-it p { max-width: 100%; overflow-wrap: anywhere; } /* 띄어쓰기 없는 긴 글·주소도 칸 안에서 줄바꿈 */
   .hw-tc-b { width: 100%; height: 100%; min-height: 84px; display: flex; flex-direction: column; gap: 2px; text-align: left; align-items: flex-start; padding: 10px 28px 10px 12px !important; border-radius: 12px !important; background: #fff !important; }
   .hw-tc-b b { font-size: 16px; } .hw-tc-b small { color: var(--muted); font-size: 12px; } .hw-tc-b span { font-size: 13px; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .hw-tc .x { position: absolute; top: 4px; right: 4px; border: 0 !important; background: none !important; color: var(--muted); padding: 2px 6px !important; } .hw-tc .x:hover { color: #e03131; }
@@ -862,7 +862,7 @@
   .hw-view button { font: inherit; font-size: 16px; background: rgba(255, 255, 255, .15); color: #fff; border: 0; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
   .hw-view .stage { display: grid; place-items: center; min-height: 0; padding: 0 56px; position: relative; } .hw-view .stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
   .hw-view .stage a { color: #9cc5ff; font-size: 22px; word-break: break-all; } .hw-view .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%; border: 0; padding: 0; font-size: 20px; color: #fff; background: rgba(255, 255, 255, .16); cursor: pointer; } .hw-view .nav:hover { background: rgba(255, 255, 255, .3); } .hw-view .nav:disabled { opacity: .25; cursor: default; } .hw-view .nav.l { left: 6px; } .hw-view .nav.r { right: 6px; }
-  .hw-it { border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; background: #fff; } .hw-it p { margin: 0 0 6px; white-space: pre-line; font-size: 16px; } .hw-it a { word-break: break-all; }
+  .hw-it { border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; background: #fff; } .tool-card .hw-it .hw-edit { float: right; margin-left: 6px; } .hw-it p { margin: 0 0 6px; white-space: pre-line; font-size: 16px; } .hw-it a { word-break: break-all; }
   .tool-card .hw-it button, .tool-card .hw-new button { font-size: 13px; padding: 2px 10px; border-radius: 8px; } .hw-it .kid-tb { margin-top: 6px; font-size: 15px; }
   .tool-card .kid-tb button, .tool-card .kid-acts button, .tool-card .kid-url button { font-size: 13px; padding: 2px 10px; border-radius: 8px; } .kid-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
   .rw-bar, .rw-foot { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; } .rw-bar .sp, .rw-foot .sp { flex: 1; }
@@ -7989,7 +7989,7 @@ function hwAttBox(files, say) { // 첨부 칸: 여러 사진·PDF 한꺼번에, 
   inp.onchange = async () => { const L = [...inp.files]; inp.value = ""; say("파일 넣는 중…");
     for (const f of L) { try { const a = await hwAttach(f); if (files.reduce((n, x) => n + x.file.length, a.file.length) > 900000) { say("⚠︎ 용량이 넘쳐요. 사진은 4~5장, PDF는 작은 것만 돼요."); break; } files.push(a); say(""); } catch (e) { say(e.message === "big" ? `⚠︎ ${f.name}: 너무 커요 (600KB까지)` : `⚠︎ ${f.name}: 열 수 없어요`); } }
     draw(); };
-  draw(); return { box, pick: () => inp.click() };
+  draw(); return { box, pick: () => inp.click(), draw };
 }
 const hwSent = v => !!(v && (v.text || hwFiles(v).length || v.link)); // 냈음 (안 냈는데 문서가 있으면 열어 본 것: seen)
 const hwThread = (mine, rep) => [...(mine || []).map(m => ({ ...m, me: 1 })), ...(rep || []).map(m => ({ ...m, me: 0 }))].sort((a, b) => a.at - b.at); // 학생 글·선생님 답장을 시간 순으로
@@ -8051,12 +8051,19 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
   lkIn.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); lkGo(); } };
   lkRow.append(lkIn, h("button", { onclick: lkGo }, "달기"), h("button", { onclick: () => { lkRow.hidden = true; } }, "취소"));
   const files = [], att = hwAttBox(files, say);
-  const close = () => { form.hidden = true; addB.hidden = false; say(""); };
+  let editing = null; // 고치는 중인 과제 (없으면 새 과제)
+  const close = () => { form.hidden = true; addB.hidden = false; say(""); if (editing) { editing = null; t.value = title.value = ""; files.length = 0; att.draw(); go.textContent = "과제 내기"; } };
+  const edit = d => { // 이미 낸 과제 고치기: 같은 칸에 불러와 고치고 '고친 것 저장' (낸 날짜·학생이 낸 것은 그대로)
+    const v = d.data(); editing = d; title.value = v.title || ""; t.value = v.t || ""; files.splice(0, files.length, ...hwFiles(v)); att.draw();
+    go.textContent = "고친 것 저장"; form.hidden = false; addB.hidden = true; ntRow.hidden = true; say(""); form.scrollIntoView({ block: "nearest" }); title.focus();
+  };
   const go = h("button", { class: "main", onclick: async () => {
     const v = { title: title.value.trim(), t: t.value.trim(), files: [...files], at: Date.now() };
     if (!v.title) { title.focus(); return say("⚠︎ 제목을 써 주세요."); }
     go.disabled = true; say("올리는 중…");
-    try { await fb.addDoc(hwCol(code), v); t.value = title.value = ""; files.length = 0; att.box.replaceChildren(att.box.lastChild); close(); load(); }
+    try {
+      if (editing) { delete v.at; await fb.setDoc(editing.ref, { ...v, edited: Date.now() }, { merge: true }); close(); load(); return; } // files가 있으면 예전 file·img 칸은 안 씀
+      await fb.addDoc(hwCol(code), v); t.value = title.value = ""; files.length = 0; att.box.replaceChildren(att.box.lastChild); close(); load(); }
     catch (e) { say("⚠︎ 올리지 못했어요. 인터넷 연결이나 Firestore 규칙을 확인해 주세요."); } finally { go.disabled = false; }
   } }, "과제 내기");
   const form = h("div", { class: "hw-new", hidden: "" }, title, t,
@@ -8123,7 +8130,7 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
   const detail = d => {
     const v = d.data(), box = h("div", {}, h("p", { class: "rw-h" }, "불러오는 중…"));
     body.replaceChildren(h("button", { class: "hw-back", onclick: load }, "← 과제 목록"),
-      h("div", { class: "hw-it" }, h("h4", { class: "hw-tt" }, v.title || "과제"), v.t ? h("p", {}, ...hwText(v.t)) : null, hwLink(v.link) ? h("p", {}, "🔗 ", h("a", { href: v.link, target: "_blank", rel: "noopener noreferrer" }, v.link)) : null, hwFileView(v),
+      h("div", { class: "hw-it" }, h("button", { class: "hw-edit", onclick: () => edit(d) }, "✎ 고치기"), h("h4", { class: "hw-tt" }, v.title || "과제"), v.t ? h("p", {}, ...hwText(v.t)) : null, hwLink(v.link) ? h("p", {}, "🔗 ", h("a", { href: v.link, target: "_blank", rel: "noopener noreferrer" }, v.link)) : null, hwFileView(v),
         h("small", { class: "rw-h" }, new Date(v.at).toLocaleDateString("ko-KR"))), box);
     const run = () => box.querySelector(".hw-view") || document.querySelector(".hw-view") ? 0 : subs(d, box).catch(() => box.replaceChildren(h("p", { class: "rw-h" }, "⚠︎ 불러오지 못했어요.")));
     run(); const tick = setInterval(() => box.isConnected ? run() : clearInterval(tick), 20000); // 크게 보는 중에는 새로 고치지 않음
