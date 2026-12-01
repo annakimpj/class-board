@@ -959,7 +959,15 @@
   .vac-steps { padding-left: 20px; display: grid; gap: 8px; font-size: 14px; } .vac-steps input { width: 100%; margin: 4px 0; padding: 4px 8px; } .hw-big.on { background: #fff4e6 !important; border-color: #ffc078 !important; }
   .kid-top { display: flex; gap: 16px; align-items: flex-start; margin: 4px 0 10px; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; } .kid-top canvas { width: 130px; height: 130px; image-rendering: pixelated; flex: none; }
   .kid-topr { flex: 1; min-width: 0; display: grid; gap: 6px; } .kid-topr .kid-sw { font-size: 17px; font-weight: 700; } .kid-topr .kid-code, .kid-topr .kid-url { margin: 0; }
-  .kid-bigs { display: flex; gap: 10px; margin: 4px 0 8px; } .kid-big { flex: 1; font: 700 20px "Pretendard Variable", "Malgun Gothic", sans-serif; padding: 14px 10px; border: 2px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; }
+  .kid-bigs { display: flex; gap: 6px; margin: 4px 0 8px; } .kid-big { font: 600 14px "Pretendard Variable", "Malgun Gothic", sans-serif; padding: 6px 16px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
+  .kid-tabs { display: flex; gap: 4px; margin: 0 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  #panel .kid-tabs button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; font-size: 14px; color: var(--muted); cursor: pointer; } #panel .kid-tabs button.on { background: var(--card); color: var(--accent); font-weight: 700; }
+  #panel .kid-tog { display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; cursor: pointer; justify-self: start; font-size: 17px; color: var(--muted); }
+  .kid-tog i { position: relative; width: 46px; height: 26px; border-radius: 13px; background: #ced4da; transition: background .15s; flex: none; }
+  .kid-tog i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: left .15s; }
+  #panel .kid-tog.on { color: var(--ink); } .kid-tog.on i { background: #2f9e44; } .kid-tog.on i::after { left: 23px; } /* 켜고 끄는 스위치 */
+  .kid-acts .sp { flex: 1; } #panel .kid-acts .kid-del { border: 1.5px solid #e03131; background: #fff; color: #e03131; } #panel .kid-acts .kid-del:hover { background: #fff5f5; }
+  .kid-steps { margin: 4px 0 0; padding-left: 1.4em; font-size: 14px; line-height: 1.7; }
   #panel .kid-big.on, .kid-big.on { border-color: var(--accent); background: var(--accent); color: #fff; } /* 지금 상태(모두 열림·모두 닫힘) */
   .kid-sws { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 4px 0 14px; padding: 10px 12px; background: #f6f9ff; border: 1.5px solid #dbe6fb; border-radius: 10px; } .kid-sw { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; cursor: pointer; } .kid-sw input { width: 18px; height: 18px; } /* 설정 → 학생 페이지: 켜고 끄기 */
   .rw-worn { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; } .rw-worn button { position: relative; padding: 0; border: 0; background: none; border-radius: 8px; cursor: pointer; } .rw-worn i { position: absolute; right: -4px; top: -4px; width: 16px; height: 16px; border-radius: 50%; background: #868e96; color: #fff; font: 700 12px/16px sans-serif; font-style: normal; text-align: center; } .rw-worn button:hover i { background: #e03131; } .rw-worn .saved i { display: none; } .rw-worn .saved:hover i { display: block; } .rw-worn .fix { cursor: default; }
@@ -8018,7 +8026,7 @@ async function kidSetCode1(host, redraw, old) {
   reward.cls = { code, pins: {}, v: 2 }; // 비밀번호(입장)만 새로: 학생이 새 반 코드로 들어와 다시 정함
   rwStore(); kidListen(); redraw();
 }
-let rwSettingsRedraw = null, kidPinShow = false; // 비밀번호는 '비밀번호 보기'를 눌러야 보임 (화면을 띄워 둘 때 학생이 보지 않게)
+let rwSettingsRedraw = null, kidPinShow = false, kidSub = "main"; // kidSub: 설정 → 학생 페이지의 탭 (관리 · 비밀번호) // 비밀번호는 '비밀번호 보기'를 눌러야 보임 (화면을 띄워 둘 때 학생이 보지 않게)
 // ⚙ 설정 → 학생 입장 (반 코드·비밀번호 관리, 들어오는 방법 안내)
 function kidTab() {
   const sec = document.getElementById("tab-kids"); if (sec.hidden) return;
@@ -8184,22 +8192,26 @@ function kidPanel(host, redraw) { // ⚙ 설정 → 학생 입장
   if (!reward.cls?.code) return h("div", {}, h("p", { class: "rw-h" }, "학생이 태블릿·노트북에서 반 코드 + 번호 + 비밀번호(4자리)로 들어와 자기 아바타를 꾸미고, 모은 점수로 물건을 사요. 비밀번호는 학생이 처음 들어올 때 직접 정하고, 여기서 보고 지울 수 있어요."),
     h("button", { class: "main", onclick: () => kidSetCode(host, redraw) }, "반 코드 정하고 시작하기"));
   const pins = reward.cls.pins ||= {}, url = kidUrl(), copy = h("button", { onclick: () => { navigator.clipboard?.writeText(url); copy.textContent = "복사했어요"; setTimeout(() => copy.textContent = "주소 복사", 1500); } }, "주소 복사");
-  return h("div", {}, h("div", { class: "kid-top" }, kidQr(170), h("div", { class: "kid-topr" },
-      kidSw("학생 페이지 열기", () => !reward.kidOff, v => reward.kidOff = !v, "끄면 학생이 들어와도 '닫혀 있어요'만 보여요 (비밀번호·꾸민 것은 그대로)"),
-      h("div", { class: "kid-code" }, "반 코드", h("b", {}, reward.cls.code), h("button", { onclick: () => kidSetCode(host, redraw) }, "바꾸기")),
-      h("div", { class: "kid-url" }, "학생 주소", h("code", {}, url), copy),
-      h("div", { class: "kid-acts" }, h("button", { class: "main", onclick: () => { setLayout("kidin", { mode: "board" }); togglePanel(false); } }, "📌 보드에 띄우기"), h("button", { onclick: kidPrint }, "🖨︎ 입장 안내 출력"), h("button", { class: "danger", onclick: async () => {
-        if (!await seConfirm(host, "학생 페이지를 지울까요?\n학생 페이지가 사라지고, 지금 들어와 있는 학생도 나가져요.\n\n사라지는 것\n· 반 코드와 학생 주소 (학생 비밀번호도 다시 정해야 해요)\n· 과제, 학생이 낸 글·사진·파일, 답장\n\n남는 것\n· 우리반 점수와 아바타, 보드의 다른 내용\n· 구글 드라이브에 받아 둔 큰 파일\n\n잠깐만 막으려면 위의 '학생 페이지 열기'를 끄세요.", "지우기")) return;
-        await kidClear(reward.cls.code); reward.cls.code = ""; rwStore(); redraw();
-      } }, "학생 페이지 지우기")))),
-    h("p", { class: "kid-status rw-h" }, kidStatus), kidSwitches(),
-    h("p", { class: "sum" }, "학생 들어오는 방법"), kidGuide(false),
-    h("table", { class: "kid-tb" }, h("tr", {}, h("th", {}, "번호"), h("th", {}, "이름"), h("th", {}, "비밀번호 ", h("button", { class: "pin-eye", onclick: () => { kidPinShow = !kidPinShow; redraw(); } }, kidPinShow ? "숨기기" : "비밀번호 보기")), h("th")),
+  const tog = h("button", { class: "kid-tog" + (reward.kidOff ? "" : " on"), role: "switch", "aria-checked": String(!reward.kidOff), title: "닫으면 학생이 들어와도 '닫혀 있어요'만 보여요 (비밀번호·꾸민 것은 그대로)",
+    onclick: () => { reward.kidOff = !reward.kidOff; rwStore(); kidSoon(); redraw(); } }, h("i"), h("b", {}, reward.kidOff ? "학생 페이지 닫힘" : "학생 페이지 열림"));
+  const tabs = h("div", { class: "kid-tabs" }, ...[["main", "학생 페이지 관리"], ["pins", "학생 비밀번호 관리"]].map(([k, t]) => h("button", { class: kidSub === k ? "on" : "", onclick: () => { kidSub = k; redraw(); } }, t)));
+  if (kidSub === "pins") return h("div", {}, tabs,
+h("table", { class: "kid-tb" }, h("tr", {}, h("th", {}, "번호"), h("th", {}, "이름"), h("th", {}, "비밀번호 ", h("button", { class: "pin-eye", onclick: () => { kidPinShow = !kidPinShow; redraw(); } }, kidPinShow ? "숨기기" : "비밀번호 보기")), h("th")),
       ...people().map(p => h("tr", {}, h("td", {}, kidNum(p)), h("td", {}, seName(p)), h("td", { class: pins[p] ? "pin" : "none" }, pins[p] ? (kidPinShow ? pins[p] : "••••") : "아직 안 정함"),
         h("td", {}, pins[p] ? h("button", { title: "잊어버렸을 때: 지우면 학생이 다음에 들어올 때 새로 정해요", onclick: async () => {
           if (!await seConfirm(host, `${seName(p)}의 비밀번호를 지울까요?\n다음에 들어올 때 새로 정해요.`, "지우기")) return;
           delete pins[p]; rwStore(); redraw();
         } }, "지우기") : "")))));
+  return h("div", {}, tabs, h("div", { class: "kid-top" }, kidQr(170), h("div", { class: "kid-topr" }, tog,
+      h("div", { class: "kid-code" }, "반 코드", h("b", {}, reward.cls.code), h("button", { onclick: () => kidSetCode(host, redraw) }, "바꾸기")),
+      h("div", { class: "kid-url" }, "학생 주소", h("code", {}, url), copy),
+      h("div", { class: "kid-acts" }, h("button", { class: "main", onclick: () => { setLayout("kidin", { mode: "board" }); togglePanel(false); } }, "📌 보드에 띄우기"), h("button", { onclick: kidPrint }, "🖨︎ 입장 안내 출력"),
+        h("span", { class: "sp" }), h("button", { class: "kid-del", onclick: async () => {
+        if (!await seConfirm(host, "학생 페이지를 지울까요?\n학생 페이지가 사라지고, 지금 들어와 있는 학생도 나가져요.\n\n사라지는 것\n· 반 코드와 학생 주소 (학생 비밀번호도 다시 정해야 해요)\n· 과제, 학생이 낸 글·사진·파일, 답장\n\n남는 것\n· 우리반 점수와 아바타, 보드의 다른 내용\n· 구글 드라이브에 받아 둔 큰 파일\n\n잠깐만 막으려면 위의 '학생 페이지 열기'를 끄세요.", "지우기")) return;
+        await kidClear(reward.cls.code); reward.cls.code = ""; rwStore(); redraw();
+      } }, "학생 페이지 지우기")))),
+    h("p", { class: "kid-status rw-h" }, kidStatus), kidSwitches(),
+    h("p", { class: "sum" }, "학생 들어오는 방법"), h("ol", { class: "kid-steps" }, ...KID_STEPS.map(t => h("li", {}, t)))); // QR은 위에 한 번만
 }
 function kidPrint() { // A4 한 장: 학생 주소 + 반 코드 + 들어오는 방법 (칠판에 붙이거나 나눠 줌)
   const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"), url = kidUrl();
