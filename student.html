@@ -184,6 +184,7 @@ const CFG = { apiKey: "AIzaSyCEsOWNlfwrGdTKfbgL-C6JTPlc7Z3pUmo", authDomain: "cl
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) k.startsWith("on") ? e[k] = v : e.setAttribute(k, v); e.append(...kids.filter(x => x != null)); return e; };
 avStaleWatch(() => dirty ? avStaleBar() : location.reload()); // 새 버전이 올라오면: 꾸미던 중이 아니면 바로 새로 불러옴 (옛 코드로 저장하면 새 물건이 지워짐)
+const dressOk = () => !!cls.dress || (cls.dressKids || []).includes(String(parseInt(me?.n, 10))); // 선생님이 모두 또는 나만 허용했을 때
 let fs, db, unsubs = [], me = null, cls = { unit: "포인트", prices: {} }, d = null, dirty = false, tab = "hair", mineSel = ""; // mineSel: 내 아이템에서 보는 칸 (빈 값 = 전체)
 
 function show(which) { if (which === "app" && cls.off) which = "closed"; ["loading", "login", "app", "closed"].forEach(k => $(k).hidden = k !== which); } // 선생님이 학생 페이지를 닫으면 안내만 (로그인은 그대로)
@@ -313,7 +314,7 @@ let reps = {}, repUnsub = null; // reps: 과제마다 선생님의 한마디 { m
 const repRef = id => fs.doc(db, "classes", hwL.code, "hw", id, "reply", hwL.key);
 function hwDraw() {
   const todo = hws.filter(x => x.kind !== "topic" && !sent(mine[x.id])).length;
-  $("hw-btn").replaceChildren("🏠 홈", ...(todo ? [el("b", {}, String(todo))] : [])); $("hw-btn").hidden = hwOpen; $("dress-btn").hidden = !hwOpen || !cls.dress; // 꾸미기는 선생님이 허용했을 때만 // 홈(과제)은 왼쪽, 꾸미기는 오른쪽 위
+  $("hw-btn").replaceChildren("🏠 홈", ...(todo ? [el("b", {}, String(todo))] : [])); $("hw-btn").hidden = hwOpen; $("dress-btn").hidden = !hwOpen || !dressOk(); // 꾸미기는 선생님이 허용했을 때만 // 홈(과제)은 왼쪽, 꾸미기는 오른쪽 위
   $("hw").hidden = !hwOpen; $("dress").hidden = hwOpen; havDraw(); nbDraw(); tpDraw();
   if (!hwOpen) return;
   const hw = hws.filter(x => x.kind !== "topic");
@@ -437,7 +438,7 @@ function logout(msg) {
 function enter(l) { // 내 문서와 반 설정을 계속 들음 (점수가 바뀌면 바로 보임)
   unsubs.forEach(u => u()); unsubs = [];
   unsubs.push(hwListen(l), ntListen(l), nbListen(l));
-  unsubs.push(fs.onSnapshot(fs.doc(db, "classes", l.code), s => { if (!s.exists()) return logout("학생 입장이 꺼졌어요. 선생님께 물어보세요."); cls = s.data(); if (me) show("app"); if (!cls.dress && !hwOpen) { hwOpen = true; toast("선생님이 꾸미기를 닫았어요."); } if (me) { draw(); hwDraw(); } }, () => {}));
+  unsubs.push(fs.onSnapshot(fs.doc(db, "classes", l.code), s => { if (!s.exists()) return logout("학생 입장이 꺼졌어요. 선생님께 물어보세요."); cls = s.data(); if (me) show("app"); if (me && !dressOk() && !hwOpen) { hwOpen = true; toast("선생님이 꾸미기를 닫았어요."); } if (me) { draw(); hwDraw(); } }, () => {}));
   unsubs.push(fs.onSnapshot(kidRef(l), s => {
     if (!s.exists()) return logout("비밀번호가 지워졌어요. 다시 들어와서 새 비밀번호를 정해요.");
     me = s.data();

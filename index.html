@@ -881,7 +881,7 @@
   .rw-tabs.sm { margin: 0 0 8px; } .tool-card .rw-tabs.sm button { font-size: 13px; padding: 2px 10px; }
   .rw-unitrow { display: flex; align-items: center; gap: 8px; } .rw-bulk .sp { flex: 1; } .rw-bulk label { display: flex; gap: 4px; align-items: center; }
   .rw-code { margin-left: 8px; padding: 1px 8px; border-radius: 6px; background: #eef4ff; color: #3b82f6; font-size: 13px; font-weight: 700; letter-spacing: .5px; }
-  .rw-who { width: 300px; } .rw-who .g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; } .rw-menu.rw-who .g button { justify-content: center; padding: 6px 4px; }
+  .rw-who { width: 340px; } .rw-who-p { display: flex; min-width: 0; } .rw-who-p > button:first-child { flex: 1; min-width: 0; } .tool-card .rw-who-p .lk, .rw-menu .rw-who-p .lk { flex: none; width: auto; padding: 2px 3px; font-size: 13px; opacity: .45; } .rw-menu .rw-who-p .lk.on { opacity: 1; background: #d3f9d8; color: #2b8a3e; } .rw-who .g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; } .rw-menu.rw-who .g button { justify-content: center; padding: 6px 4px; }
   .rw-prices label { display: flex; align-items: center; gap: 6px; padding: 2px 6px; border-radius: 8px; } .rw-prices label.on { background: #eef4ff; }
   .card-ed-list .rw-prices label > span { flex: 1; width: auto; text-align: left; color: var(--ink); } .rw-prices label input[type=number] { flex: none; width: 52px; }
   .rw-prices input[type=checkbox] { flex: none; width: 16px; height: 16px; margin: 0; }
@@ -4336,13 +4336,22 @@ function popAt(btn, m, alignRight) { // 버튼 옆에 작은 팝업 (바깥을 �
   m.style.top = (r.bottom + 6 + m.offsetHeight < W.innerHeight ? r.bottom + 6 : Math.max(8, r.top - m.offsetHeight - 6)) + "px";
 }
 // 학생 화면 꾸미기 허용 (과제 시간에 꾸미기만 하지 않게): 켜면 학생 화면에 '꾸미기'가 생김
-const rwDressToggle = () => { const i = h("input", { type: "checkbox" }); i.checked = !!reward.dress; i.onchange = () => { reward.dress = i.checked; rwStore(); };
-  return h("label", { class: "rw-dress-ok", title: "켜면 학생 화면에서 아바타를 꾸밀 수 있어요" }, i, "학생 화면에서 꾸미기 허용"); };
+// 한 명씩도: reward.dressKids = 허용한 학생 번호들 (모두 허용이면 비움)
+const rwDressToggle = then => { const i = h("input", { type: "checkbox" }); i.checked = !!reward.dress; i.onchange = () => { reward.dress = i.checked; reward.dressKids = []; rwStore(); then?.(); };
+  return h("label", { class: "rw-dress-ok", title: "켜면 모든 학생이, 끄면 아무도 꾸밀 수 없어요 (한 명씩은 이름 옆 자물쇠)" }, i, "학생 화면에서 꾸미기 모두 허용"); };
+const rwDressOk = p => !!reward.dress || (reward.dressKids || []).includes(kidNum(p));
+function rwDressSet(p, on) { // 한 명만 허용·닫기. 모두 허용 중에 한 명을 닫으면 나머지는 한 명씩 허용으로 바뀜
+  const all = people().map(kidNum); let L = reward.dress ? all : reward.dressKids || [];
+  L = on ? [...new Set([...L, kidNum(p)])] : L.filter(n => n !== kidNum(p));
+  reward.dress = !!all.length && all.every(n => L.includes(n)); reward.dressKids = reward.dress ? [] : L; rwStore();
+}
 function rwDressPick(btn) { // 한 명을 골라 두었으면 바로, 아니면 누구를 꾸밀지 고르기
   if (rwPick.size === 1) return rwAvatar([...rwPick][0]);
   btn.ownerDocument.querySelector(".rw-menu")?.remove();
-  const m = h("div", { class: "rw-menu rw-who", popover: "auto" }, h("h4", {}, "누구를 꾸밀까요?", reward.cls?.code ? h("b", { class: "rw-code" }, `반 코드 ${reward.cls.code}`) : null), rwDressToggle(),
-    h("div", { class: "g" }, ...people().map(p => h("button", { onclick: () => { m.hidePopover(); rwAvatar(p); } }, seName(p)))));
+  const g = h("div", { class: "g" }), drawG = () => g.replaceChildren(...people().map(p => h("span", { class: "rw-who-p" }, h("button", { onclick: () => { m.hidePopover(); rwAvatar(p); } }, seName(p)),
+    h("button", { class: "lk" + (rwDressOk(p) ? " on" : ""), title: rwDressOk(p) ? "꾸미기 허용됨 · 누르면 닫기" : "꾸미기 닫힘 · 누르면 허용", "aria-label": `${seName(p)} 꾸미기 ${rwDressOk(p) ? "닫기" : "허용"}`, onclick: () => { rwDressSet(p, !rwDressOk(p)); drawG(); all.checked = !!reward.dress; } }, rwDressOk(p) ? "🔓" : "🔒"))));
+  const tg = rwDressToggle(() => drawG()), all = tg.querySelector("input"); drawG();
+  const m = h("div", { class: "rw-menu rw-who", popover: "auto" }, h("h4", {}, "누구를 꾸밀까요?", reward.cls?.code ? h("b", { class: "rw-code" }, `반 코드 ${reward.cls.code}`) : null), tg, g);
   popAt(btn, m, true);
 }
 // 아바타 꾸미기: 피부·머리색은 마음대로. 머리 모양·상의·하의는 입어 볼 수 있고, 안 가진 건 저장할 때 점수로 삼 (학생 화면 student.html과 같은 방식)
@@ -7716,7 +7725,7 @@ avStaleWatch(() => { kidStale = true; avStaleBar("새 버전이 나왔어요. �
 async function kidPush() { // 교사 쪽에서 바뀐 것만 올림 (서버에 있는 것과 같으면 안 씀)
   if (!kidOn() || kidReady < 2 || kidStale) return; // kids·claim 두 목록을 한 번씩 받은 뒤에만 (학생이 바꾼 걸 덮지 않게)
   const pins = reward.cls.pins ||= {};
-  const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, dress: !!reward.dress, off: !!reward.kidOff, topic: reward.kidTopic !== false, nb: reward.kidNb !== false }, cj = JSON.stringify(cls);
+  const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, dress: !!reward.dress, dressKids: reward.dress ? [] : reward.dressKids || [], off: !!reward.kidOff, topic: reward.kidTopic !== false, nb: reward.kidNb !== false }, cj = JSON.stringify(cls);
   if (kidClsSent !== cj) { await fb.setDoc(fb.doc(fb.db, "classes", reward.cls.code), { ...cls, at: Date.now() }); kidClsSent = cj; }
   const live = new Set(), open = new Set();
   for (const p of people()) {
@@ -7830,7 +7839,7 @@ function kidSwitches() {
   const sw = (label, get, set, tip) => { const i = h("input", { type: "checkbox" }); i.checked = get(); i.onchange = () => { set(i.checked); rwStore(); kidSoon(); }; return h("label", { class: "kid-sw", title: tip }, i, label); };
   return h("div", { class: "kid-sws" },
     sw("학생 페이지 열기", () => !reward.kidOff, v => reward.kidOff = !v, "끄면 학생이 들어와도 '닫혀 있어요'만 보여요 (비밀번호·꾸민 것은 그대로)"),
-    sw("아바타 꾸미기", () => !!reward.dress, v => reward.dress = v, "학생이 자기 아바타를 꾸미고 물건을 살 수 있어요"),
+    sw("아바타 꾸미기", () => !!reward.dress, v => { reward.dress = v; reward.dressKids = []; }, "학생이 자기 아바타를 꾸미고 물건을 살 수 있어요"),
     sw("오늘의 주제 글쓰기", () => reward.kidTopic !== false, v => reward.kidTopic = v, "학생 홈에 오늘의 주제가 보이고 글을 쓸 수 있어요"),
     sw("알림장", () => reward.kidNb !== false, v => reward.kidNb = v, "학생 홈에 알림장이 보여요"));
 }
