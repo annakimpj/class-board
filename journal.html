@@ -230,6 +230,22 @@
   .btag { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: #eee7dd; color: #6d6259; white-space: nowrap; margin-top: 2px; }
   .day .mk.bd { color: #e64980; width: 18px; height: 18px; } .bdline { display: flex; align-items: center; gap: 4px; color: #e64980 !important; } .bdline .i { width: 18px; height: 18px; }
   .print-title { display: none; }
+  /* 휴대폰: 일정·일지·학생 기록·상담·출결·학생 정보만 (보관함·공문 다듬기·설정·디데이는 'PC에서 해 주세요'). 칸을 위아래로 쌓고 화면이 스크롤 */
+  @media (max-width: 700px) {
+    html, body { height: auto; min-height: 100%; } body { display: block; }
+    header { flex-wrap: wrap; gap: 2px; padding: 8px 10px 0; padding-right: 10px; min-height: 0; app-region: none; -webkit-app-region: none; }
+    header h1 { display: none; } header .hright { margin-left: auto; align-self: center; } header .tab { padding: 5px 12px 6px; font-size: 14px; margin-bottom: 0; } header .tab.on { padding: 7px 14px 7px; }
+    header .today, #jinst, #dday, .cal-head .hint, #rec-copy, #rec-print, #cs-copy, #cs-print, #att-copy, #att-print, #info-xl, #info-up { display: none !important; }
+    main { overflow: visible; padding: 8px; } .subtabs { overflow-x: auto; }
+    .pane, #p-cal, #p-rec, #p-cs, #p-note, #p-info { height: auto; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .box { padding: 10px 12px; } .scroll { flex: none; overflow: visible; } .side { grid-template-rows: auto; }
+    #p-cal > .box:first-child { height: 68vh; } .cal-head b { font-size: 16px; min-width: 90px; } .cal { gap: 2px; }
+    .day { padding: 2px 3px; border-radius: 6px; } .day .n { font-size: 12px; } .day .ev, .spbar { font-size: 10px; padding: 0 3px; margin: 0 2px; } .day .holi { font-size: 9px; } .day .plus { display: none; }
+    .kids { display: flex; flex-wrap: nowrap; overflow-x: auto !important; gap: 2px; padding-bottom: 4px; } .kids .kid { width: auto; flex: none; white-space: nowrap; } .kids .kid.all { margin-bottom: 0; } /* 학생 고르기: 옆으로 넘기기 */
+    .dates { max-height: 130px; overflow-y: auto !important; } #note { min-height: 55vh; }
+    .rec { grid-template-columns: minmax(0, 1fr) !important; gap: 2px !important; } .bar input[type=search] { width: 120px; }
+    #att-wrap { overflow-x: auto !important; } .pop { left: 8px !important; right: 8px !important; width: auto !important; max-width: none; }
+  }
   @media print {
     body { display: block; background: #fff; } header, .subtabs, .kids, .bar, .rec .acts, #p-cal, #p-note, .pop-wrap { display: none !important; }
     main, .pane, .box, .scroll { display: block !important; overflow: visible !important; height: auto !important; border: 0; padding: 0; }
@@ -445,8 +461,11 @@ function subCenter() { // 작은 탭 줄의 가운데 = 고른 위 탭의 가운
   n.style.left = Math.max(0, Math.min(nr.width - w, br.left + br.width / 2 - nr.left - w / 2)) + "px";
 }
 addEventListener("resize", subCenter);
+const PHONE = matchMedia("(max-width: 700px)"), PC_ONLY = new Set(["box", "gm"]); // 휴대폰에서는 안 쓰는 칸
+const pcOnly = () => ask("이 기능은 PC에서 해 주세요.\n휴대폰에서는 일정·일지·학생 기록·상담 일지·출결·학생 정보만 쓸 수 있어요.", "확인", null);
 function showTab(t) {
   if (GROUPS[t] && !TABS.includes(t)) t = subLast[t] || GROUPS[t][0][0]; // '학생'처럼 묶음을 누름
+  if (PHONE.matches && PC_ONLY.has(t)) { if ($("p-" + tab) && !$("p-" + tab).hidden) return pcOnly(); t = "cal"; } // 처음 열 때 보관함이었으면 그냥 달력으로
   if (!TABS.includes(t)) t = "cal";
   tab = t; try { localStorage.setItem("journal-tab", t); } catch (e) {}
   const g = groupOf(t); subLast[g] = t; try { localStorage.setItem("journal-sub", JSON.stringify(subLast)); } catch (e) {}
@@ -457,8 +476,8 @@ function showTab(t) {
   draw();
 }
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => showTab(b.dataset.tab === "box" ? subLast.box || "box" : b.dataset.tab === "cal" ? subLast.cal || "cal" : b.dataset.tab));
-$("dday").onclick = e => ddayForm(e.currentTarget);
-$("jset").onclick = e => jrSettings(e.currentTarget);
+$("dday").onclick = e => PHONE.matches ? pcOnly() : ddayForm(e.currentTarget);
+$("jset").onclick = e => PHONE.matches ? pcOnly() : jrSettings(e.currentTarget);
 function draw() { ddayDraw(); $("today").textContent = (d => `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}(${"일월화수목금토"[d.getDay()]})`)(new Date()); ({ cal: calDraw, rec: recDraw, cs: csDraw, note: noteDraw, info: infoDraw, att: attDraw, gm: gmDraw, box: boxDraw })[tab](); }
 
 // ── 작은 팝업 (누른 곳 바로 옆). 바깥을 누르거나 Esc면 닫힘
