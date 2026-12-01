@@ -930,6 +930,7 @@
   .tool-card .rw-item { display: block; width: 100%; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px; text-align: center; font: inherit; font-size: 13px; cursor: pointer; } .tool-card .rw-item:hover { border-color: var(--accent); }
   .rw-item .avp { height: 84px; margin-bottom: 2px; }
  .avthumb { position: relative; display: block; overflow: hidden; border-radius: 8px; background: #f3f5f8; flex: none; } .avthumb img { position: absolute; display: block; } .avthumb .avb { position: absolute; } .avthumb .avb img { left: 0; width: 100%; bottom: 0; } .avthumb .avb img.low { bottom: -3.627%; } /* 입고 있는 것 작은 그림 */
+  .drive-box { margin: 0 0 14px; padding: 10px 12px; border: 1.5px solid #dbe6fb; border-radius: 10px; background: #fff; } .drive-box summary { cursor: pointer; font-weight: 600; } .drive-box summary b { color: var(--muted); font-weight: 500; font-size: 13px; } .drive-steps { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; } .drive-steps input { width: 100%; margin: 4px 0; padding: 4px 8px; }
   .kid-sws { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 4px 0 14px; padding: 10px 12px; background: #f6f9ff; border: 1.5px solid #dbe6fb; border-radius: 10px; } .kid-sw { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; cursor: pointer; } .kid-sw input { width: 18px; height: 18px; } /* 설정 → 학생 페이지: 켜고 끄기 */
   .rw-worn { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; } .rw-worn button { position: relative; padding: 0; border: 0; background: none; border-radius: 8px; cursor: pointer; } .rw-worn i { position: absolute; right: -4px; top: -4px; width: 16px; height: 16px; border-radius: 50%; background: #868e96; color: #fff; font: 700 12px/16px sans-serif; font-style: normal; text-align: center; } .rw-worn button:hover i { background: #e03131; } .rw-worn .saved i { display: none; } .rw-worn .saved:hover i { display: block; } .rw-worn .fix { cursor: default; }
 
@@ -7746,7 +7747,7 @@ avStaleWatch(() => { kidStale = true; avStaleBar("새 버전이 나왔어요. �
 async function kidPush() { // 교사 쪽에서 바뀐 것만 올림 (서버에 있는 것과 같으면 안 씀)
   if (!kidOn() || kidReady < 2 || kidStale) return; // kids·claim 두 목록을 한 번씩 받은 뒤에만 (학생이 바꾼 걸 덮지 않게)
   const pins = reward.cls.pins ||= {};
-  const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, dress: !!reward.dress, dressKids: reward.dress ? [] : reward.dressKids || [], off: !!reward.kidOff, topic: reward.kidTopic !== false, nb: reward.kidNb !== false }, cj = JSON.stringify(cls);
+  const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, drive: reward.drive || "", dress: !!reward.dress, dressKids: reward.dress ? [] : reward.dressKids || [], off: !!reward.kidOff, topic: reward.kidTopic !== false, nb: reward.kidNb !== false }, cj = JSON.stringify(cls);
   if (kidClsSent !== cj) { await fb.setDoc(fb.doc(fb.db, "classes", reward.cls.code), { ...cls, at: Date.now() }); kidClsSent = cj; }
   const live = new Set(), open = new Set();
   for (const p of people()) {
@@ -7868,7 +7869,7 @@ let rwSettingsRedraw = null;
 // ⚙ 설정 → 학생 입장 (반 코드·비밀번호 관리, 들어오는 방법 안내)
 function kidTab() {
   const sec = document.getElementById("tab-kids"); if (sec.hidden) return;
-  sec.replaceChildren(h("h3", {}, "학생 페이지"), ...(fbUser && reward.cls?.code ? [kidSwitches()] : []), kidPanel(sec, kidTab));
+  sec.replaceChildren(h("h3", {}, "학생 페이지"), ...(fbUser && reward.cls?.code ? [kidSwitches(), driveBox()] : []), kidPanel(sec, kidTab));
 }
 // 학생 페이지에 보일 것 켜고 끄기 (반 문서에 올림 → 학생 화면이 바로 따름). 없으면 켜진 것으로 (꾸미기만 처음엔 꺼짐)
 function kidSwitches() {
@@ -7881,6 +7882,37 @@ function kidSwitches() {
     sw("오늘의 주제 글쓰기", () => reward.kidTopic !== false, v => reward.kidTopic = v, "학생 홈에 오늘의 주제가 보이고 글을 쓸 수 있어요"),
     sw("알림장", () => reward.kidNb !== false, v => reward.kidNb = v, "학생 홈에 알림장이 보여요"),
     h("div", { class: "kid-locks" }, h("small", {}, "아바타 꾸미기 한 명씩 허용·닫기 (자물쇠: 초록 = 허용)"), locks));
+}
+// 큰 파일 받기: 선생님이 만든 구글 앱스 스크립트(웹 앱)가 학생이 보낸 큰 파일을 선생님 구글 드라이브에 저장 (서버에는 링크만)
+// 작은 사진·파일(합쳐 약 900KB)은 지금처럼 과제 안에. 그보다 큰 파일만 드라이브로 (한 개 30MB까지)
+const DRIVE_GS = `// 우리반 보드: 학생이 보낸 큰 파일을 이 구글 드라이브의 '우리반 보드 과제' 폴더에 저장해요
+function doPost(e) {
+  try {
+    var d = JSON.parse(e.postData.contents), bytes = Utilities.base64Decode(d.data);
+    if (bytes.length > 30 * 1024 * 1024) throw new Error('30MB까지만 돼요');
+    var dir = folder_(folder_(DriveApp.getRootFolder(), '우리반 보드 과제'), String(d.title || '과제').slice(0, 60));
+    var f = dir.createFile(Utilities.newBlob(bytes, d.mime || 'application/octet-stream', String(d.name || 'file').slice(0, 120)));
+    return out_({ ok: true, url: f.getUrl() });
+  } catch (err) { return out_({ ok: false, error: String(err) }); }
+}
+function doGet() { return out_({ ok: true, app: 'class-board-drive' }); }
+function folder_(p, n) { var it = p.getFoldersByName(n); return it.hasNext() ? it.next() : p.createFolder(n); }
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }`;
+function driveBox() {
+  const url = h("input", { value: reward.drive || "", placeholder: "https://script.google.com/macros/s/…/exec", "aria-label": "웹 앱 주소" }), msg = h("span", { class: "rw-h" });
+  const save = async () => {
+    const u = url.value.trim();
+    if (u && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)) return msg.textContent = "⚠︎ '배포'에서 받은 웹 앱 주소(…/exec)를 붙여 넣어 주세요.";
+    if (u) { msg.textContent = "연결 확인 중…"; try { const j = await (await fetch(u)).json(); if (j.app !== "class-board-drive") throw 0; } catch (e) { return msg.textContent = "⚠︎ 연결이 안 돼요. 배포할 때 '액세스 권한: 모든 사용자'로 했는지 확인해 주세요."; } }
+    reward.drive = u; rwStore(); kidSoon(); msg.textContent = u ? "✅ 연결됐어요. 이제 학생이 큰 파일을 내면 선생님 드라이브에 저장돼요." : "끔: 큰 파일은 안 받아요.";
+  };
+  const copy = h("button", { onclick: () => navigator.clipboard.writeText(DRIVE_GS).then(() => { copy.textContent = "✅ 복사했어요"; setTimeout(() => copy.textContent = "① 스크립트 복사", 2000); }) }, "① 스크립트 복사");
+  return h("details", { class: "drive-box" }, h("summary", {}, "📁 큰 파일 받기 (선생님 구글 드라이브) ", h("b", {}, reward.drive ? "켜짐" : "꺼짐")),
+    h("p", { class: "rw-h" }, "학생이 압축파일·큰 PDF처럼 큰 파일(한 개 30MB까지)을 내면 선생님 구글 드라이브의 '우리반 보드 과제' 폴더에 바로 저장돼요. 작은 사진·파일은 지금처럼 과제함에 보여요."),
+    h("ol", { class: "drive-steps" },
+      h("li", {}, copy, " 를 누르고 ", h("a", { href: "https://script.google.com/home/projects/create", target: "_blank", rel: "noopener" }, "script.google.com 새 프로젝트"), "를 열어 원래 글을 지우고 붙여 넣은 뒤 저장해요."),
+      h("li", {}, "오른쪽 위 '배포' → '새 배포' → 유형 '웹 앱' → 실행: '나', 액세스 권한: '모든 사용자' → 배포 (처음에 권한 허용을 물으면 허용)"),
+      h("li", {}, "받은 웹 앱 주소를 붙여 넣고 '연결': ", url, h("button", { class: "main", onclick: save }, "연결"), msg)));
 }
 // 반 코드 칩 (우리반 점수 설정·과제함에 보임). 누르면 🚪 우리반 입장 카드를 보드에 (코드가 없으면 ⚙ 설정 → 학생 입장)
 function kidCodeChip() {
@@ -7981,7 +8013,7 @@ async function hwSaveAll(title, cards, btn) {
   const safe = t => t.replace(/[\\/:*?"<>|]/g, "_").trim();
   const ext = f => { const m = (f.file.match(/^data:([^;,]+)/) || [, ""])[1], e = { "image/jpeg": ".jpg", "image/png": ".png", "image/gif": ".gif", "image/webp": ".webp", "application/pdf": ".pdf" }[m];
     return m.startsWith("image/") && e ? e : (f.fname || "").match(/\.[a-z0-9]{1,5}$/i)?.[0] || e || ".bin"; }; // 사진은 올릴 때 바뀌므로 실제 종류로, 나머지는 원래 이름의 확장자
-  const L = cards.flatMap(c => { const F = hwFiles(c.v); return F.map((f, k) => ({ f, name: safe(`${title}(${c.n}${c.name})`) + (F.length > 1 ? `-${k + 1}` : "") + ext(f) })); });
+  const L = cards.flatMap(c => { const F = hwFiles(c.v).filter(f => f.file); return F.map((f, k) => ({ f, name: safe(`${title}(${c.n}${c.name})`) + (F.length > 1 ? `-${k + 1}` : "") + ext(f) })); });
   const none = cards.filter(c => !hwFiles(c.v).length).length, label = btn.textContent;
   if (!L.length) return seConfirm(btn.closest(".card") || document.body, "낸 사진·파일이 없어요. (글이나 링크만 냈어요)", "확인", null);
   // 과제 모음 폴더: 처음 한 번 고르면 기억(IndexedDB) → 과제마다 그 안에 과제 이름 폴더를 만들어 저장. 바탕화면 '자체'는 브라우저가 막아서 그 안의 새 폴더를 고르게 안내
@@ -8010,14 +8042,15 @@ async function hwSaveAll(title, cards, btn) {
 }
 const hwFiles = v => v?.files || (v?.file || v?.img ? [{ file: v.file || v.img, fname: v.fname || "" }] : []); // 예전 file·img 하나짜리도
 const hwIsImg = f => f.file?.startsWith("data:image/");
-function hwOpenFile(f) { // PDF 등은 새 탭에서 (data: 주소는 브라우저가 바로 못 열어서 blob으로)
+function hwOpenFile(f) { // PDF 등은 새 탭에서 (data: 주소는 브라우저가 바로 못 열어서 blob으로). 큰 파일은 드라이브 링크
+  if (f.link) return open(f.link, "_blank", "noopener");
   const [h0, b64] = f.file.split(","), bin = atob(b64), u = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   const url = URL.createObjectURL(new Blob([u], { type: h0.slice(5).split(";")[0] }));
   if (!open(url, "_blank")) h("a", { href: url, download: f.fname || "파일" }).click();
 }
 const hwFileView = v => { const L = hwFiles(v); return L.length ? h("div", { class: "hw-files" }, ...L.map(f => hwIsImg(f) ? h("img", { class: "hw-img", src: f.file, alt: f.fname || "사진", onclick: e => e.target.classList.toggle("big") })
-  : h("button", { class: "hw-fl", onclick: () => hwOpenFile(f) }, iconEl("file-text"), f.fname || "파일"))) : null; };
+  : h("button", { class: "hw-fl", onclick: () => hwOpenFile(f) }, iconEl("file-text"), (f.fname || "파일") + (f.link ? " (드라이브)" : "")))) : null; };
 function hwAttBox(files, say) { // 첨부 칸: 여러 사진·PDF 한꺼번에, 오른쪽 위 ✕로 빼기 (끌어 놓기도 됨)
   const inp = h("input", { type: "file", multiple: "", hidden: "" }), box = h("div", { class: "hw-att" });
   const draw = () => box.replaceChildren(...files.map((f, i) => h("div", { class: "hw-th" }, hwIsImg(f) ? h("img", { src: f.file, alt: "" }) : h("span", {}, iconEl("file-text"), f.fname || "파일"),
