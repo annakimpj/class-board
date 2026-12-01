@@ -8,7 +8,6 @@
 <link rel="icon" href="icon-s-192.png">
 <link rel="manifest" href="student.webmanifest"><!-- 학생 컴퓨터 바탕화면에 '내 과제함' 앱으로 추가 -->
 <link rel="apple-touch-icon" href="icon-s-192.png">
-<meta name="apple-mobile-web-app-title" content="내 과제함">
 <style>
   /* 학생 화면: 반 코드 + 번호 + 비밀번호로 들어와 자기 아바타를 꾸미고 점수로 물건을 삼. 태블릿·노트북용, 글씨 크게 */
   @font-face { font-family: "Wanted Sans"; font-display: swap;
@@ -140,7 +139,6 @@
   <form id="login-form" autocomplete="off">
     <h1>📚 내 과제함</h1>
     <button type="button" class="hw-btn inst" hidden>⬇ 바탕화면에 앱으로 추가</button>
-    <p class="sub ios-tip" hidden>아이패드·아이폰: 사파리 아래(또는 위)의 공유 단추 → '홈 화면에 추가'</p>
     <p class="sub">반 코드와 내 번호를 써요</p>
     <div id="step1">
       <div class="row"><label>반 코드<input id="in-code" maxlength="10" autocapitalize="characters" spellcheck="false"></label>
@@ -506,7 +504,6 @@ $("undo").onclick = () => { // 원래대로: 마지막으로 저장한 모습으
 };
 // 앱으로 추가 (크롬·엣지): 설치할 수 있으면 단추가 보이고, 누르면 설치 창. 이미 앱으로 열었으면 안 보임
 let instEvt = null;
-if (/iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) document.querySelector(".ios-tip").hidden = matchMedia("(display-mode: standalone)").matches || navigator.standalone; // 아이패드는 설치 창이 없어서 방법만 알려 줌
 const instShow = on => document.querySelectorAll(".inst").forEach(b => b.hidden = !on);
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); instEvt = e; instShow(true); });
 addEventListener("appinstalled", () => { instEvt = null; instShow(false); });
