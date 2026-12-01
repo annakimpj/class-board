@@ -884,7 +884,7 @@
   .rw-tabs.sm { margin: 0 0 8px; } .tool-card .rw-tabs.sm button { font-size: 13px; padding: 2px 10px; }
   .rw-unitrow { display: flex; align-items: center; gap: 8px; } .rw-bulk .sp { flex: 1; } .rw-bulk label { display: flex; gap: 4px; align-items: center; }
   .rw-code { margin-left: 8px; padding: 1px 8px; border-radius: 6px; background: #eef4ff; color: #3b82f6; font-size: 13px; font-weight: 700; letter-spacing: .5px; }
-  .kid-locks { flex-basis: 100%; margin: 2px 0 6px; } .kid-locks small { color: var(--muted); font-size: 12px; } .kid-locks .g { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 2px 6px; } .kid-locks .rw-who-p button { border: 0; background: none; padding: 3px 4px; font: inherit; font-size: 13px; cursor: pointer; border-radius: 6px; text-align: left; } .kid-locks .rw-who-p .lk { flex: none; opacity: .45; } .kid-locks .rw-who-p .lk.on { opacity: 1; background: #d3f9d8; }
+  .kid-locks { flex-basis: 100%; margin: 2px 0 6px; } .kid-locks small { color: var(--muted); font-size: 12px; } .kid-locks-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .kid-locks-h small { flex: 1; } .kid-locks-h button { font-size: 12px; padding: 2px 10px; border: 1px solid var(--line, #ddd); border-radius: 8px; background: #fff; cursor: pointer; } .kid-locks .g { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 2px 6px; } .kid-locks .rw-who-p button { border: 0; background: none; padding: 3px 4px; font: inherit; font-size: 13px; cursor: pointer; border-radius: 6px; text-align: left; } .kid-locks .rw-who-p .lk { flex: none; opacity: .45; } .kid-locks .rw-who-p .lk.on { opacity: 1; background: #d3f9d8; }
   .rw-who { width: 340px; } .rw-who-p { display: flex; min-width: 0; } .rw-who-p > button:first-child { flex: 1; min-width: 0; } .tool-card .rw-who-p .lk, .rw-menu .rw-who-p .lk { flex: none; width: auto; padding: 2px 3px; font-size: 13px; opacity: .45; } .rw-menu .rw-who-p .lk.on { opacity: 1; background: #d3f9d8; color: #2b8a3e; } .rw-who .g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; } .rw-menu.rw-who .g button { justify-content: center; padding: 6px 4px; }
   .rw-prices label { display: flex; align-items: center; gap: 6px; padding: 2px 6px; border-radius: 8px; } .rw-prices label.on { background: #eef4ff; }
   .card-ed-list .rw-prices label > span { flex: 1; width: auto; text-align: left; color: var(--ink); } .rw-prices label input[type=number] { flex: none; width: 52px; }
@@ -7891,7 +7891,8 @@ function kidSwitches() {
     dress,
     sw("오늘의 주제 글쓰기", () => reward.kidTopic !== false, v => reward.kidTopic = v, "학생 홈에 오늘의 주제가 보이고 글을 쓸 수 있어요"),
     sw("알림장", () => reward.kidNb !== false, v => reward.kidNb = v, "학생 홈에 알림장이 보여요"),
-    h("div", { class: "kid-locks" }, h("small", {}, "아바타 꾸미기 한 명씩 허용·닫기 (자물쇠: 초록 = 허용)"), locks));
+    h("div", { class: "kid-locks" }, h("div", { class: "kid-locks-h" }, h("small", {}, "아바타 꾸미기 한 명씩 허용·닫기 (자물쇠: 초록 = 허용)"),
+      ...[["모두 열기", true], ["모두 닫기", false]].map(([t, on]) => h("button", { onclick: () => { reward.dress = on; reward.dressKids = []; rwStore(); kidSoon(); dress.querySelector("input").checked = on; locks.draw(); } }, t))), locks));
 }
 // 큰 파일(압축파일 등, 30MB까지): 학생이 낼 때 서버에 조각으로 올려 둠(classes/{코드}/big/{번호-비밀번호_시각} + /c/{0..}) →
 // 선생님 보드가 선생님 구글 드라이브 '우리반 보드 과제/과제 이름' 폴더로 옮기고 조각은 지움. 낸 것에는 드라이브 링크만 남김
