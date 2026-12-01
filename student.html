@@ -306,9 +306,9 @@ const sent = v => !!(v && (v.text || filesOf(v).length || v.link)); // 냈음 (s
 const BIG_MAX = 2 * 1024 ** 3;
 async function bigUp(f, hwId, taken) { // taken: 이번에 낼 것 중 이미 올린 것 (같은 자리를 또 쓰지 않게)
   if (f.size > BIG_MAX) throw new Error("huge");
-  const up = (await fs.getDoc(fs.doc(db, "classes", hwL.code, "hw", hwId, "up", hwL.key))).data();
+  const up = (await fs.getDoc(fs.doc(db, "classes", hwL.code, "up", hwL.key))).data(); // 내 '올릴 자리' (과제와 상관없이, 선생님 보드가 5일마다 새로)
   if (!up?.urls?.length) throw new Error("noslot");
-  const used = new Set([...filesOf(mine[hwId]), ...taken].filter(x => x.sv === up.at && x.s != null).map(x => x.s)); // 이 자리 묶음(up.at)에서 쓴 것
+  const used = new Set([...Object.values(mine).flatMap(filesOf), ...taken].filter(x => x.sv === up.at && x.s != null).map(x => x.s)); // 이 자리 묶음(up.at)에서 이미 쓴 것 (모든 과제)
   for (let i = 0; i < up.urls.length; i++) {
     if (used.has(i) || !up.urls[i]) continue;
     const r = await new Promise(ok => { const x = new XMLHttpRequest(); x.open("PUT", up.urls[i]); if (f.type) x.setRequestHeader("Content-Type", f.type);
