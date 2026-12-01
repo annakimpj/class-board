@@ -350,11 +350,11 @@ function hwDraw() {
     text.value = dr.text; text.oninput = () => { dr.text = text.value; fit(); }; requestAnimationFrame(fit);
     file.onchange = async () => { const L = [...file.files]; file.value = ""; if (!L.length) return; toast("파일 넣는 중…");
       for (const f of L) { if (dr.files.length >= 4) { toast("사진·파일은 4개까지 넣을 수 있어요."); break; } try {
-          let a = await attach(f).catch(e => { if (e.message === "big" && cls.big) return null; throw e; }); // 큰 파일은 선생님이 '용량 큰 파일 받기'를 켰을 때만
+          let a = await attach(f).catch(e => { if (e.message === "big" && cls.big) return null; throw e; }); // 큰 파일은 선생님이 '용량 업그레이드'를 켰을 때만
           if (a && dr.files.reduce((n, y) => n + (y.file || "").length, a.file.length) > 900000) { if (isImg(a) || !cls.big) { toast("용량이 넘쳐요. 사진은 4장까지, PDF는 작은 것만 돼요."); break; } a = null; }
           if (!a) { if (f.size > 30 * 1024 * 1024) throw new Error("huge"); a = { fname: f.name, size: f.size, up: f }; } // 큰 파일(압축파일 등): '선생님께 내기'를 누를 때 보냄 → 선생님 드라이브로
           dr.files.push(a);
-        } catch (e) { toast(e.message === "big" ? `${f.name}: 너무 커요 (600KB까지). 선생님이 '큰 파일 받기'를 켜면 30MB까지 돼요.` : e.message === "huge" ? `${f.name}: 너무 커요 (30MB까지)` : `${f.name}: 열 수 없어요`); } }
+        } catch (e) { toast(e.message === "big" ? `${f.name}: 너무 커요 (600KB까지). 선생님이 '용량 업그레이드'를 켜면 30MB까지 돼요.` : e.message === "huge" ? `${f.name}: 너무 커요 (30MB까지)` : `${f.name}: 열 수 없어요`); } }
       hwDraw(); };
     const go = el("button", { class: "main", onclick: () => hwSend(x.id, go) }, sent(s) ? "고친 것 내기" : "선생님께 내기");
     me = [text, cnt, el("div", { class: "atts" }, ...dr.files.map((f, i) => el("div", { class: "th" }, isImg(f) ? el("img", { src: f.file, alt: "" }) : el("span", {}, (f.link || f.up || f.big ? "☁️ " : "📄 ") + (f.fname || "파일") + (f.up ? " (낼 때 보내요)" : "")),

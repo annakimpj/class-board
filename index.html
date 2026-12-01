@@ -8337,16 +8337,16 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
     body.replaceChildren(ds.length ? h("div", { class: "hw-tcs" }, ...ds.map(card)) : h("p", { class: "rw-h" }, "아직 낸 과제가 없어요. '+ 과제 추가'로 내요."));
   }, () => body.replaceChildren(h("p", { class: "rw-h" }, "⚠︎ 과제를 불러오지 못했어요. Firestore 규칙을 새로 게시했는지 확인해 주세요.")));
   load();
-  // 📁 용량 큰 파일 받기: 처음엔 꺼짐. 누르면 구글 계정을 골라 드라이브 허락 → 켜지면 학생이 큰 파일(30MB까지)을 낼 수 있음. 기다리는 파일이 있으면 '옮기기'로
+  // 📁 용량 업그레이드: 처음엔 꺼짐. 누르면 구글 계정을 골라 드라이브 허락 → 켜지면 학생이 큰 파일(30MB까지)을 낼 수 있음. 기다리는 파일이 있으면 '옮기기'로
   const bigB = h("button", { class: "hw-big", onclick: async () => {
     if (!reward.bigOn) { const host = bigB.closest(".card") || document.body;
       try { await drvAuth(); } catch (e) { return seConfirm(host, "구글 드라이브 허락을 받지 못했어요. 다시 눌러 주세요.", "확인", null); }
       reward.bigOn = true; rwStore(); kidSoon(); bigDraw(); bigMove(false);
-      return seConfirm(host, "✅ 큰 파일 받기를 켰어요.\n학생이 압축파일·큰 PDF(30MB까지)를 낼 수 있어요.\n선생님 구글 드라이브 '우리반 보드 과제' 폴더에 저장돼요.", "확인", null); }
+      return seConfirm(host, "✅ 용량 업그레이드를 켰어요.\n학생이 압축파일·큰 PDF(30MB까지)를 낼 수 있어요.\n선생님 구글 드라이브 '우리반 보드 과제' 폴더에 저장돼요.", "확인", null); }
     if (bigN) return bigMove(true);
-    if (await seConfirm(bigB.closest(".card") || document.body, "큰 파일 받기를 끌까요?\n학생은 작은 사진·파일만 낼 수 있어요. (드라이브에 저장된 파일은 그대로)", "끄기")) { reward.bigOn = false; rwStore(); kidSoon(); bigDraw(); }
+    if (await seConfirm(bigB.closest(".card") || document.body, "용량 업그레이드를 끌까요?\n학생은 작은 사진·파일만 낼 수 있어요. (드라이브에 저장된 파일은 그대로)", "끄기")) { reward.bigOn = false; rwStore(); kidSoon(); bigDraw(); }
   } });
-  bigDraw = () => { bigB.textContent = !reward.bigOn ? "📁 용량 큰 파일 받기" : bigBusy ? "📁 드라이브로 옮기는 중…" : bigN ? `📁 큰 파일 ${bigN}개 드라이브로 옮기기` : "📁 큰 파일 받기 켜짐";
+  bigDraw = () => { bigB.textContent = !reward.bigOn ? "📁 용량 업그레이드" : bigBusy ? "📁 드라이브로 옮기는 중…" : bigN ? `📁 큰 파일 ${bigN}개 드라이브로 옮기기` : "📁 용량 업그레이드 켜짐";
     bigB.title = !reward.bigOn ? "누르면 구글 계정을 고르고 허용해요. 그다음부터 학생이 압축파일·큰 PDF(30MB까지)를 낼 수 있고, 선생님 드라이브 '우리반 보드 과제' 폴더에 저장돼요." : bigN ? "학생이 낸 큰 파일을 선생님 드라이브로 옮겨요" : "누르면 끌 수 있어요";
     bigB.classList.toggle("on", !!reward.bigOn); }; bigDraw();
   return h("div", {}, h("div", { class: "hw-head" }, h("b", {}, "과제"), kidCodeChip(), bigB, ntB, addB), ntRow, form, body);
