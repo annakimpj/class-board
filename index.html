@@ -120,6 +120,9 @@
   .wb-widths button { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: #f3f5f8; cursor: pointer; display: grid; place-items: center; }
   .wb-widths i { border-radius: 50%; background: #2b1d14; }
   .wb-hint { color: var(--muted); margin-left: auto; }
+  /* 화이트보드 판은 그린 때 모양(가로:세로 = --ar) 그대로, 카드 크기에 맞춰 통째로 줄고 늚 → 카드를 어떤 비율로 줄여도 사진·글·그림이 같이 줄어듦 */
+  .wb-slot { flex: 1; min-height: 0; min-width: 0; container-type: size; display: grid; place-items: center; }
+  .wb-slot > .wb { width: min(100cqw, calc(100cqh * var(--ar, 1.6))); aspect-ratio: var(--ar, 1.6); height: auto; flex: none; }
   .wb { flex: 1; min-height: 0; position: relative; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden;
         container-type: size; outline: none; }
   .wb canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
@@ -1514,7 +1517,7 @@
       <button onclick="wbClear()" title="모두 지우기">🗑︎</button>
       <span class="wb-hint">사진은 Ctrl+V 또는 끌어다 놓기</span>
     </div>
-    <div class="wb" id="wb" tabindex="0" aria-label="화이트보드. 사진은 Ctrl+V로 붙여넣기">
+    <div class="wb-slot" id="wb-slot"><div class="wb" id="wb" tabindex="0" aria-label="화이트보드. 사진은 Ctrl+V로 붙여넣기">
       <div class="wb-objs" id="wb-objs"></div>
       <canvas id="wb-canvas"></canvas>
       <div class="wb-selbox" id="wb-selbox" hidden>
@@ -1522,7 +1525,7 @@
         <span class="grip" id="wb-sel-grip" title="끌어서 크기 조절"></span>
         <button class="del" onclick="wbDelete()" title="지우기 (Delete)" aria-label="지우기">✕</button>
       </div>
-    </div>
+    </div></div>
     <div class="wb-pop" id="wb-pop" popover><div class="wb-sizes"></div><div class="wb-colors"></div><div class="wb-widths"></div></div>
   </section>
   <section class="card tool-card" data-card="timetable">
@@ -2170,7 +2173,7 @@ document.getElementById("today").textContent =
 const CARDS = [["topic", "✏︎ 오늘의 주제", "board", "2", [340, 200]], ["timetable", "🕘 시간표", "board", "2", [320, 190]],
   ["memo", "📝 메모", "board", "1", [210, 180]], ["rules", "📌 우리반 규칙", "board", "1", [260, 230]], ["motto", "🏫 급훈", "popup", "2", [320, 170]], ["seat", "🪑 자리배치", "popup", "4", [480, 380]],
   ["photo", "🖼︎ 사진", "popup", "1", [200, 170]], ["timer", "⏱︎ 타이머", "popup", "1", [240, 260]], ["clock", "🕰︎ 시계", "popup", "1", [200, 200]], ["picker", "🎲 뽑기", "popup", "1", [300, 260]],
-  ["whiteboard", "🖍︎ 화이트보드", "popup", "4", [420, 320]], ["dust", "😷 미세먼지·날씨", "board", "1", [190, 190]], ["noise", "🔉 소음 측정", "popup", "1", [240, 270]],
+  ["whiteboard", "🖍︎ 화이트보드", "popup", "4", [280, 200]], ["dust", "😷 미세먼지·날씨", "board", "1", [190, 190]], ["noise", "🔉 소음 측정", "popup", "1", [240, 270]],
   ["thermo", "🌡︎ 학급 온도계", "popup", "1", [240, 260]], ["qr", "🔳 QR 만들기", "popup", "1", [240, 280]],
   ["notice", "📋 알림장", "popup", "2", [340, 320]], ["hw", "📮 과제함", "popup", "4", [420, 380]], ["kidin", "🚪 우리반 입장", "popup", "4", [420, 280]],
   ["scores", "📊 성적 알리미", "popup", "2", [320, 280]], ["roles", "🧹 1인 1역", "popup", "2", [360, 360]], ["reward", "🏅 우리반 점수", "popup", "4", [470, 440]],
@@ -5587,7 +5590,7 @@ function wbUndo() {
   let s;
   do s = wbHist.pop(); while (s && wbSame(s, wbData));
   if (!s) return;
-  wbData = s; wbRender(); wbPick([]); wbSave();
+  wbData = { ...s, ar: wbData.ar }; wbRender(); wbPick([]); wbSave();
 }
 async function wbClear() {
   if (!await seConfirm(card("whiteboard"), "화이트보드를 모두 지울까요? (↶로 되돌릴 수 있어요)", "지우기")) return;
@@ -5646,6 +5649,10 @@ wbPages.append(...[0, 1, 2, 3].map(p => {
   b.textContent = p + 1; b.title = `화이트보드 ${p + 1}`; b.onclick = () => wbLoad(p);
   return b;
 }));
+function wbAr() { // 판 모양: 처음 그릴 때 카드 모양을 기억 (모두 지우면 지금 카드 모양으로 새로)
+  if (!wbData.ar) { const r = document.getElementById("wb-slot").getBoundingClientRect(); if (r.width > 50 && r.height > 50) { wbData.ar = +(r.width / r.height).toFixed(3); wbSave(); } }
+  wb.style.setProperty("--ar", wbData.ar || 1.6);
+}
 function wbLoad(p) {
   wbPage = p; wbData = { objs: [], strokes: [] }; wbHist = []; wbRender(); wbPick([]);
   try { localStorage.setItem("wb-page", p); } catch (e) {}
@@ -5894,7 +5901,7 @@ function wbSize() {
   for (const o of wbData.objs) if (o.type === "img" && o.ar) { o.h = o.w * r.width / o.ar / r.height; const el = wbEl(o); if (el) el.style.height = o.h * 100 + "%"; } // 보드 비율이 바뀌어도 사진 비율은 그대로 (가로 기준)
   wbBox();
 }
-new ResizeObserver(wbSize).observe(wb);
+new ResizeObserver(wbSize).observe(wb); new ResizeObserver(() => wbAr()).observe(document.getElementById("wb-slot"));
 wbCv.addEventListener("pointerdown", e => {
   if (e.button === 2) return; // 오른쪽 클릭은 선을 긋지 않음 (사진 메뉴)
   const r = wb.getBoundingClientRect(), pt = ev => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height];
@@ -7819,11 +7826,17 @@ async function kidClear(code) { // 서버에서 이 반 지우기
   await fb.deleteDoc(fb.doc(fb.db, "classes", code)).catch(() => {});
   kidSeen = {}; kidClaims = {};
 }
+// 한글 자판으로 친 것 → 같은 자리의 영어 대문자 (반 코드는 영어·숫자만: 한/영 상태와 상관없이 써지게)
+const KO_EN = (() => { const k = "ㅂqㅈwㄷeㄱrㅅtㅛyㅕuㅑiㅐoㅔpㅁaㄴsㅇdㄹfㅎgㅗhㅓjㅏkㅣlㅋzㅌxㅊcㅍvㅠbㅜnㅡmㅃqㅉwㄸeㄲrㅆtㅒoㅖpㅘhkㅙhoㅚhlㅝnjㅞnpㅟnlㅢmlㄳrtㄵswㄶsgㄺfrㄻfaㄼfqㄽftㄾfxㄿfvㅀfgㅄqt", m = {};
+  for (const [, j, e] of k.matchAll(/([ㄱ-ㅣ])([a-z]+)/g)) m[j] = e; return m; })();
+const toCode = s => [...(s || "")].map(c => { const n = c.charCodeAt(0) - 0xac00; if (n < 0 || n > 11171) return KO_EN[c] || c;
+  return ["ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"[n / 588 | 0], "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"[(n % 588) / 28 | 0], [..." ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ"][n % 28]].map(j => KO_EN[j] || "").join(""); })
+  .join("").toUpperCase().replace(/[^A-Z0-9]/g, "");
 async function kidSetCode(host, redraw) { // 반 코드 정하기·바꾸기 (4글자 이상, 겹치면 안 됨)
-  const v = await seAskText(host, "반 코드를 정해 주세요.\n영어·숫자 4~10글자 (예: HANUL3, 2026A)", reward.cls?.code || "", "정하기");
+  const v = await seAskText(host, "반 코드를 정해 주세요.\n영어 대문자·숫자 4~10글자 (예: HANUL3, 2026A)\n한글 자판으로 쳐도 영어 대문자로 바뀌어요.", reward.cls?.code || "", "정하기");
   if (v == null) return;
-  const code = v.trim().toUpperCase();
-  if (!/^[A-Z0-9]{4,10}$/.test(code)) { await seConfirm(host, "반 코드는 영어·숫자로 4~10글자예요.", "확인", null); return kidSetCode(host, redraw); }
+  const code = toCode(v); // 한글 자판으로 쳐도 같은 자리 영어 대문자로
+  if (!/^[A-Z0-9]{4,10}$/.test(code)) { await seConfirm(host, "반 코드는 영어 대문자·숫자로 4~10글자예요.", "확인", null); return kidSetCode(host, redraw); }
   if (code === reward.cls?.code) return;
   try {
     const snap = await fb.getDoc(fb.doc(fb.db, "classes", code));

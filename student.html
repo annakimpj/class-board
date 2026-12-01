@@ -8,6 +8,7 @@
 <link rel="icon" href="icon-s-192.png">
 <link rel="manifest" href="student.webmanifest"><!-- 학생 컴퓨터 바탕화면에 '내 과제함' 앱으로 추가 -->
 <link rel="apple-touch-icon" href="icon-s-192.png">
+<meta name="apple-mobile-web-app-title" content="내 과제함">
 <style>
   /* 학생 화면: 반 코드 + 번호 + 비밀번호로 들어와 자기 아바타를 꾸미고 점수로 물건을 삼. 태블릿·노트북용, 글씨 크게 */
   @font-face { font-family: "Wanted Sans"; font-display: swap;
@@ -139,9 +140,10 @@
   <form id="login-form" autocomplete="off">
     <h1>📚 내 과제함</h1>
     <button type="button" class="hw-btn inst" hidden>⬇ 바탕화면에 앱으로 추가</button>
+    <p class="sub ios-tip" hidden>아이패드·아이폰: 사파리의 공유 단추 → '홈 화면에 추가'</p>
     <p class="sub">반 코드와 내 번호를 써요</p>
     <div id="step1">
-      <div class="row"><label>반 코드<input id="in-code" maxlength="10" autocapitalize="characters" spellcheck="false"></label>
+      <div class="row"><label>반 코드<input id="in-code" maxlength="20" autocapitalize="characters" autocomplete="off" spellcheck="false" lang="en" style="text-transform:uppercase"></label>
       <label>번호<input id="in-num" inputmode="numeric" maxlength="3"></label></div>
     </div>
     <div id="step2" hidden>
@@ -473,7 +475,7 @@ $("login-form").onsubmit = async e => {
   $("login-go").disabled = true;
   try {
     if (step === 1) {
-      const code = $("in-code").value.trim().toUpperCase(), n = String(parseInt($("in-num").value, 10) || "");
+      const code = toCode($("in-code").value), n = String(parseInt($("in-num").value, 10) || "");
       if (code.length < 4 || !n) return err("반 코드와 번호를 써요.");
       if (!(await fs.getDoc(fs.doc(db, "classes", code))).exists()) return err("반 코드를 찾을 수 없어요. 다시 확인해 봐요.");
       let claim = null;
@@ -496,6 +498,14 @@ $("login-form").onsubmit = async e => {
   finally { $("login-go").disabled = false; }
 };
 $("login-back").onclick = () => { err(""); stepTo(1); };
+// 한글 자판으로 친 것 → 같은 자리의 영어 대문자 (반 코드는 영어·숫자만: 한/영 상태와 상관없이 써지게)
+const KO_EN = (() => { const k = "ㅂqㅈwㄷeㄱrㅅtㅛyㅕuㅑiㅐoㅔpㅁaㄴsㅇdㄹfㅎgㅗhㅓjㅏkㅣlㅋzㅌxㅊcㅍvㅠbㅜnㅡmㅃqㅉwㄸeㄲrㅆtㅒoㅖpㅘhkㅙhoㅚhlㅝnjㅞnpㅟnlㅢmlㄳrtㄵswㄶsgㄺfrㄻfaㄼfqㄽftㄾfxㄿfvㅀfgㅄqt", m = {};
+  for (const [, j, e] of k.matchAll(/([ㄱ-ㅣ])([a-z]+)/g)) m[j] = e; return m; })();
+const toCode = s => [...(s || "")].map(c => { const n = c.charCodeAt(0) - 0xac00; if (n < 0 || n > 11171) return KO_EN[c] || c;
+  return ["ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"[n / 588 | 0], "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"[(n % 588) / 28 | 0], [..." ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ"][n % 28]].map(j => KO_EN[j] || "").join(""); })
+  .join("").toUpperCase().replace(/[^A-Z0-9]/g, "");
+{ const c = $("in-code"), fix = () => { const v = toCode(c.value); if (v !== c.value) c.value = v; }; // 쓰는 중(조합 중)에는 두고, 다 치면 바꿈
+  c.addEventListener("input", e => { if (!e.isComposing) fix(); }); c.addEventListener("compositionend", () => setTimeout(fix)); c.addEventListener("blur", fix); }
 try { const c = new URLSearchParams(location.search).get("c"); if (c) $("in-code").value = c.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10); } catch (e) {} // QR로 들어오면 반 코드가 채워짐
 $("in-code").oninput = e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
 $("save").onclick = save;
@@ -504,6 +514,7 @@ $("undo").onclick = () => { // 원래대로: 마지막으로 저장한 모습으
 };
 // 앱으로 추가 (크롬·엣지): 설치할 수 있으면 단추가 보이고, 누르면 설치 창. 이미 앱으로 열었으면 안 보임
 let instEvt = null;
+if (/iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) document.querySelector(".ios-tip").hidden = matchMedia("(display-mode: standalone)").matches || !!navigator.standalone; // 아이패드는 설치 창이 없어서 방법만 알려 줌
 const instShow = on => document.querySelectorAll(".inst").forEach(b => b.hidden = !on);
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); instEvt = e; instShow(true); });
 addEventListener("appinstalled", () => { instEvt = null; instShow(false); });
