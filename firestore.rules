@@ -73,6 +73,11 @@ service cloud.firestore {
             && request.resource.data.get("msgs", []) is list && request.resource.data.get("msgs", []).size() <= 100
             && request.resource.data.get("at", 0) is int && request.resource.data.get("seen", 0) is int;
         }
+        // 용량 업그레이드: 학생마다 선생님 드라이브에 바로 올릴 자리(주소). 교사만 씀, 학생은 자기 '번호-비밀번호' 문서만 읽음
+        match /up/{key} {
+          allow get: if true;
+          allow read, write: if isOwner();
+        }
         // 선생님 답장 (학생이 낸 것마다 쌓임): 교사만 씀, 학생은 자기 '번호-비밀번호' 문서만 읽음
         match /reply/{key} {
           allow get: if true;

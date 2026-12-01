@@ -8000,6 +8000,7 @@ const drvOk = () => drvTok && Date.now() < drvExp;
 async function drvAuth() {
   const p = new fb.GoogleAuthProvider(); p.addScope("https://www.googleapis.com/auth/drive.file"); if (fbUser.email) p.setCustomParameters({ login_hint: fbUser.email });
   const r = await fb.reauthenticateWithPopup(fbUser, p); drvTok = fb.GoogleAuthProvider.credentialFromResult(r)?.accessToken || ""; drvExp = Date.now() + 50 * 60e3;
+  setTimeout(() => hwUpAll().catch(() => {})); // 허락을 받은 김에: 1주일 지난 '올릴 자리'를 새로
 }
 const drvApi = async (url, o = {}) => { const r = await fetch(url.startsWith("http") ? url : "https://www.googleapis.com/drive/v3/" + url, { ...o, headers: { Authorization: "Bearer " + drvTok, ...(o.headers || {}) } }); if (!r.ok) throw new Error("drive " + r.status); return r; };
 const drvDirs = {};
@@ -8008,6 +8009,34 @@ async function drvDir(name, parent = "root") { // 이 앱이 만든 폴더만 �
   const q = encodeURIComponent(`name='${name.replace(/['\\]/g, "\\$&")}' and mimeType='application/vnd.google-apps.folder' and '${parent}' in parents and trashed=false`);
   const L = (await (await drvApi(`files?q=${q}&fields=files(id)`)).json()).files;
   return drvDirs[k] = L[0]?.id || (await (await drvApi("files?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, parents: [parent], mimeType: "application/vnd.google-apps.folder" }) })).json()).id;
+}
+// 큰 파일(영상 등, 2GB까지)은 학생 컴퓨터에서 선생님 드라이브로 바로: 선생님 보드가 과제마다 학생마다 '올릴 자리'(드라이브 이어 올리기 주소, 1주일 유효) 6개를
+// classes/{코드}/hw/{과제}/up/{번호-비밀번호} = { urls, at } 에 만들어 둠 (학생은 자기 것만 읽음). 서버(Firestore)에는 파일이 안 올라감
+const UP_N = 6, UP_TTL = 6 * 864e5;
+async function hwUpPrep(hid, title, force) { // 드라이브 허락이 살아 있을 때만
+  if (!drvOk() || !reward.bigOn || !kidOn()) return 0;
+  const code = reward.cls.code, pins = reward.cls.pins || {}, kids = people().filter(p => pins[p]); let made = 0;
+  const dir = await drvDir((title || "과제").replace(/[\\/:*?"<>|]/g, "_").slice(0, 60), await drvDir("우리반 보드 과제"));
+  for (const p of kids) {
+    const ref = fb.doc(fb.db, "classes", code, "hw", hid, "up", kidKey(p)), v = (await fb.getDoc(ref)).data();
+    if (!force && v && Date.now() - (v.at || 0) < UP_TTL) continue;
+    const urls = [];
+    for (let i = 0; i < UP_N; i++) {
+      const r = await drvApi("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,webViewLink", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: `${seName(p)} 파일 ${i + 1}`, parents: [dir] }) });
+      urls.push(r.headers.get("Location"));
+    }
+    await fb.setDoc(ref, { urls, at: Date.now() }); made++;
+  }
+  return made;
+}
+async function hwUpAll() { // 최근 2주 과제 모두 (용량 업그레이드를 켤 때·과제함을 열 때)
+  if (!drvOk() || !reward.bigOn || !kidOn()) return;
+  for (const d of (await fb.getDocs(hwCol(reward.cls.code))).docs) { const v = d.data(); if (v.kind !== "topic" && Date.now() - (v.at || 0) < 14 * 864e5) await hwUpPrep(d.id, v.title).catch(() => {}); }
+}
+async function hwRename(subRef, sub, who) { // 학생이 드라이브로 올린 파일: '번호 이름 원래이름'으로 (올릴 때는 자리 이름이라)
+  if (!drvOk()) return; const F = sub.files || []; let ch = false;
+  for (const f of F) if (f.rn && f.id) { try { await drvApi(`files/${f.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: `${who} ${f.fname}` }) }); delete f.rn; ch = true; } catch (e) {} }
+  if (ch) await fb.setDoc(subRef, { files: F }, { merge: true });
 }
 async function bigMove(ask) { // 기다리는 큰 파일을 모두 드라이브로. ask: 허락이 없으면 구글 창 띄우기 (단추를 눌렀을 때만)
   if (bigBusy || !kidOn()) return; if (!drvOk()) { if (!ask) return; try { await drvAuth(); } catch (e) { return; } }
@@ -8265,10 +8294,12 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
   const go = h("button", { class: "main", onclick: async () => {
     const v = { title: title.value.trim(), t: t.value.trim(), files: [...files], at: Date.now() };
     if (!v.title) { title.focus(); return say("⚠︎ 제목을 써 주세요."); }
+    if (reward.bigOn && !drvOk()) await drvAuth().catch(() => {}); // 용량 업그레이드: 학생이 큰 파일을 올릴 자리를 만들려고 (구글 창이 잠깐 떴다 닫혀요)
     go.disabled = true; say("올리는 중…");
     try {
       if (editing) { delete v.at; await fb.setDoc(editing.ref, { ...v, edited: Date.now() }, { merge: true }); close(); load(); return; } // files가 있으면 예전 file·img 칸은 안 씀
-      await fb.addDoc(hwCol(code), v); t.value = title.value = ""; files.length = 0; att.box.replaceChildren(att.box.lastChild); close(); load(); }
+      const nd = await fb.addDoc(hwCol(code), v); t.value = title.value = ""; files.length = 0; att.box.replaceChildren(att.box.lastChild); close(); load();
+      if (reward.bigOn) hwUpPrep(nd.id, v.title).catch(() => {}); }
     catch (e) { say("⚠︎ 올리지 못했어요. 인터넷 연결이나 Firestore 규칙을 확인해 주세요."); } finally { go.disabled = false; }
   } }, "과제 내기");
   const form = h("div", { class: "hw-new", hidden: "" }, title, t,
@@ -8318,6 +8349,7 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
     const [S, R] = await Promise.all([fb.getDocs(hwCol(code, d.id, "sub")), fb.getDocs(hwCol(code, d.id, "reply")).catch(() => ({ docs: [] }))]);
     for (const s of S.docs) { const n = s.id.split("-")[0], v = { ...s.data(), key: s.id }; if (!by[n] || hwSent(v) && !hwSent(by[n]) || (v.at || 0) > (by[n].at || 0)) by[n] = v; }
     for (const r of R.docs) rep[r.id] = r.data();
+    if (drvOk()) { const byNum = new Map(people().map(p => [kidNum(p), p])); S.docs.forEach(s => { const w = byNum.get(s.id.split("-")[0]); hwRename(s.ref, s.data(), w ? seName(w) : s.id.split("-")[0] + "번").catch(() => {}); }); }
     const kids = people(), sent = kids.filter(p => hwSent(by[kidNum(p)]));
     const cards = sent.map(p => { const v = by[kidNum(p)]; return { p, n: kidNum(p), name: seName(p).replace(/^\d+번\s*/, "") || seName(p), v, key: v.key, rep: rep[v.key] }; });
     const paid = p => reward.log.some(l => l.hw === d.id && l.d > 0 && l.who.includes(p)); // 이 과제로 이미 받은 학생
@@ -8358,10 +8390,15 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
   const bigB = h("button", { class: "hw-big", onclick: async () => {
     if (!reward.bigOn) { const host = bigB.closest(".card") || document.body;
       try { await drvAuth(); } catch (e) { return seConfirm(host, "구글 드라이브 허락을 받지 못했어요. 다시 눌러 주세요.", "확인", null); }
-      reward.bigOn = true; rwStore(); kidSoon(); bigDraw(); bigMove(false);
-      return seConfirm(host, "✅ 용량 업그레이드를 켰어요.\n학생이 압축파일·큰 PDF(30MB까지)를 낼 수 있어요.\n선생님 구글 드라이브 '우리반 보드 과제' 폴더에 저장돼요.", "확인", null); }
+      reward.bigOn = true; rwStore(); kidSoon(); bigDraw(); bigMove(false); hwUpAll();
+      return seConfirm(host, "✅ 용량 업그레이드를 켰어요.\n학생이 영상·압축파일 같은 큰 파일(2GB까지)을 낼 수 있어요.\n학생 컴퓨터에서 선생님 구글 드라이브 '우리반 보드 과제' 폴더로 바로 가요.\n\n과제를 낼 때 구글 창이 잠깐 떴다 닫힐 수 있어요.", "확인", null); }
     if (bigN) return bigMove(true);
-    if (await seConfirm(bigB.closest(".card") || document.body, "용량 업그레이드를 끌까요?\n학생은 작은 사진·파일만 낼 수 있어요. (드라이브에 저장된 파일은 그대로)", "끄기")) { reward.bigOn = false; rwStore(); kidSoon(); bigDraw(); }
+    const host = bigB.closest(".card") || document.body;
+    if (await seConfirm(host, "용량 업그레이드가 켜져 있어요.\n학생이 큰 파일을 올릴 자리를 지금 새로 준비할까요? (1주일이 지나면 새로 준비해야 해요)", "새로 준비", "끄기…")) {
+      if (!drvOk()) { try { await drvAuth(); } catch (e) { return; } } else await hwUpAll();
+      return seConfirm(host, "준비했어요. 최근 2주 과제에 학생이 큰 파일을 낼 수 있어요.", "확인", null);
+    }
+    if (await seConfirm(host, "용량 업그레이드를 끌까요?\n학생은 작은 사진·파일만 낼 수 있어요. (드라이브에 저장된 파일은 그대로)", "끄기")) { reward.bigOn = false; rwStore(); kidSoon(); bigDraw(); }
   } });
   bigDraw = () => { bigB.textContent = !reward.bigOn ? "📁 용량 업그레이드" : bigBusy ? "📁 드라이브로 옮기는 중…" : bigN ? `📁 큰 파일 ${bigN}개 드라이브로 옮기기` : "📁 용량 업그레이드 켜짐";
     bigB.title = !reward.bigOn ? "누르면 구글 계정을 고르고 허용해요. 그다음부터 학생이 압축파일·큰 PDF(30MB까지)를 낼 수 있고, 선생님 드라이브 '우리반 보드 과제' 폴더에 저장돼요." : bigN ? "학생이 낸 큰 파일을 선생님 드라이브로 옮겨요" : "누르면 끌 수 있어요";
