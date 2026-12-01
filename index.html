@@ -1693,7 +1693,7 @@
     <button data-tab="account" onclick="openTab('account')">로그인</button>
     <button data-tab="reset" onclick="openTab('reset')">초기화</button>
     <button data-tab="contact" onclick="openTab('contact')">개발자에게 연락</button>
-    <button class="pop" onclick="panelPop()" aria-label="다른 창으로 떼기" title="다른 창으로 떼기 (다른 모니터로 옮길 수 있어요)">⧉</button>
+    <button class="pop" onclick="panelPop()" aria-label="다른 창으로 떼기" title="다른 창으로 떼기 (다른 모니터로 옮길 수 있어요)"></button>
     <button class="full" onclick="panel.classList.toggle('big'); this.textContent = panel.classList.contains('big') ? '🗗' : '⛶'" aria-label="크게·작게" title="전체 화면으로 크게 / 다시 작게">⛶</button>
     <button class="close" onclick="togglePanel(false)" aria-label="닫기" title="닫기 (Esc)">✕</button>
   </nav>
@@ -2158,18 +2158,24 @@ function openTab(name) {
 function togglePanel(open) { if (!open && panelWin) return panelBack(); if (open && panelWin) return panelWin.w.focus(); panel.hidden = !open; if (open) openTab("time"); }
 // 설정 창 떼기: 카드처럼 다른 창으로 옮김 (닫거나 ⧉를 다시 누르면 보드로 돌아오고 설정은 닫힘)
 let panelWin = null;
+function panelPopIcon(on) { // 카드의 떼기 단추와 같은 그림: 떼기 = 네모 밖으로 화살표, 돌려놓기 = 안으로
+  const b = panel.querySelector("nav .pop");
+  b.innerHTML = `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:middle"><path d="M7 2H2v12h12V9"/><path d="${on ? "M15 1L8 8M8 3v5h5" : "M9 1h6v6M15 1L8 8"}"/></svg>`;
+  b.title = on ? "보드로 돌려놓기" : "다른 창으로 떼기 (다른 모니터로 옮길 수 있어요)"; b.setAttribute("aria-label", on ? "보드로 돌려놓기" : "다른 창으로 떼기");
+}
+panelPopIcon(false);
 function panelPop() {
   if (panelWin) return panelBack();
   const w = open("", "board-settings", "popup,width=1040,height=760");
   if (!w) return seConfirm(panel, "새 창을 열지 못했어요. 주소창 오른쪽에서 팝업을 허용해 주세요.", "확인", null);
   const d = winSetup(w, "설정"), mark = document.createComment("panel");
   winFix(panel); panel.before(mark); panel.classList.add("big", "popped"); d.body.append(d.adoptNode(panel));
-  panelWin = { w, mark }; wins.add(w);
+  panelWin = { w, mark }; wins.add(w); panelPopIcon(true);
   w.addEventListener("pagehide", () => panelBack());
 }
 function panelBack() {
   if (!panelWin) return; const { w, mark } = panelWin; panelWin = null; wins.delete(w);
-  mark.replaceWith(document.adoptNode(panel)); panel.classList.remove("big", "popped"); panel.hidden = true;
+  mark.replaceWith(document.adoptNode(panel)); panel.classList.remove("big", "popped"); panel.hidden = true; panelPopIcon(false);
   if (!w.closed) w.close();
 }
 function renderHistory() {
