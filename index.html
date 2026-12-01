@@ -4189,7 +4189,10 @@ try { reward = Object.assign(reward, JSON.parse(localStorage.getItem("reward")) 
 if (reward.cls && reward.cls.v !== 2) reward.cls = { code: reward.cls.code || "", pins: {}, v: 2 }; // 예전: 교사가 만든 비밀번호 → 학생이 직접 정하게
 let rwPick = new Set();
 const rwCard = document.getElementById("rw-card");
-const rwStore = () => { try { localStorage.setItem("reward", JSON.stringify(reward)); } catch (e) {} setTimeout(kidSoon); }; // 학생 화면에도 (아래 로그인·동기화 쪽)
+// 점수가 바뀐 때(ptAt)를 학생마다 적어 둠: 보드가 여러 대여도(학교·집) 서버에는 가장 나중에 바뀐 점수만 남게 (예전 점수로 되돌려 덮지 않게)
+let rwPts = Object.fromEntries(Object.entries(reward.st || {}).map(([p, s]) => [p, s.pt]));
+const rwStore = () => { const now = Date.now(); for (const [p, s] of Object.entries(reward.st || {})) { if (p in rwPts && rwPts[p] !== s.pt) s.ptAt = now; rwPts[p] = s.pt; }
+  try { localStorage.setItem("reward", JSON.stringify(reward)); } catch (e) {} setTimeout(kidSoon); }; // 학생 화면에도 (아래 로그인·동기화 쪽)
 const avPrice = it => reward.prices?.[it.id] ?? it.price;
 const rwHash = t => [...t].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
 // 점수 기록의 'OO 샀어요'로 이 학생이 산 물건 (기록은 이름만 있어서 이름으로 찾음. 물건 이름은 겹치지 않게 지음)
@@ -7749,7 +7752,7 @@ async function kidPush() { // 교사 쪽에서 바뀐 것만 올림 (서버에 �
   const pins = reward.cls.pins ||= {};
   const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, drive: reward.drive || "", dress: !!reward.dress, dressKids: reward.dress ? [] : reward.dressKids || [], off: !!reward.kidOff, topic: reward.kidTopic !== false, nb: reward.kidNb !== false }, cj = JSON.stringify(cls);
   if (kidClsSent !== cj) { await fb.setDoc(fb.doc(fb.db, "classes", reward.cls.code), { ...cls, at: Date.now() }); kidClsSent = cj; }
-  const live = new Set(), open = new Set();
+  const live = new Set(), open = new Set(); let ptNew = false;
   for (const p of people()) {
     if (!pins[p]) { // 아직 비밀번호 없음: 정할 수 있게 열어 둠
       open.add(kidNum(p));
@@ -7758,13 +7761,15 @@ async function kidPush() { // 교사 쪽에서 바뀐 것만 올림 (서버에 �
     }
     const s = rwSt(p), key = kidKey(p), was = kidSeen[key] || {}; live.add(key);
     if (kidBusy.has(key)) continue; // 학생 것을 받는 중
-    const now = { n: kidNum(p), pt: s.pt, av: s.av, wear: rwWear(p, s.wear), own: s.own, hair0: rwWear(p, {}).hair }; // 이름은 서버에 안 올림 (번호만). hair0: 기본 머리 (학생 화면 '원래대로'용)
+    if (typeof was.pt === "number" && (was.ptAt || 0) > (s.ptAt || 0)) { s.pt = was.pt; s.ptAt = was.ptAt; rwPts[p] = s.pt; ptNew = true; } // 서버 점수가 더 나중 것(다른 보드에서 주거나 학생이 삼): 이 보드가 따라감
+    const now = { n: kidNum(p), pt: s.pt, ptAt: s.ptAt || 0, av: s.av, wear: rwWear(p, s.wear), own: s.own, hair0: rwWear(p, {}).hair }; // 이름은 서버에 안 올림 (번호만). hair0: 기본 머리 (학생 화면 '원래대로'용)
     const same = (k, v) => k === "wear" ? JSON.stringify(v) === JSON.stringify(rwWear(p, was.wear || {})) : k === "own" ? (v || []).every(id => (was.own || []).includes(id)) && (was.own || []).every(id => v.includes(id)) : JSON.stringify(v) === JSON.stringify(was[k]); // 입은 것은 같은 모양으로 맞춰 비교, 가진 것은 순서 상관없이
     now.own = [...new Set([...s.own, ...(was.own || [])])]; // 서버에 있는 가진 것은 지우지 않음 (다른 컴퓨터의 보드가 받은 것, 이 보드가 모르는 새 물건)
     const diff = Object.fromEntries(Object.entries(now).filter(([k, v]) => !same(k, v)));
     if ("name" in was || "p" in was) { diff.name = fb.deleteField(); diff.p = fb.deleteField(); } // 예전에 올린 이름 지우기
     if (Object.keys(diff).length) { await fb.setDoc(kidDoc("kids", key), diff, { merge: true }); const nw = { ...was, ...diff }; delete nw.name; delete nw.p; kidSeen[key] = nw; }
   }
+  if (ptNew) { try { localStorage.setItem("reward", JSON.stringify(reward)); } catch (e) {} rwDraw(); }
   for (const key in kidSeen) if (!live.has(key)) { delete kidSeen[key]; await fb.deleteDoc(kidDoc("kids", key)).catch(() => {}); } // 명단에서 빠졌거나 비밀번호를 지움
   for (const n in kidClaims) if (!open.has(n)) { delete kidClaims[n]; await fb.deleteDoc(kidDoc("claim", n)).catch(() => {}); }
   kidSay(`✅ 서버와 연결됐어요. 비밀번호를 정한 학생 ${live.size}명 · 아직 안 정한 학생 ${open.size}명`);
@@ -7816,14 +7821,14 @@ async function kidTake(p, ref) { // 학생이 산 것: 교사 보드 가격으�
       const v = (await tx.get(ref)).data(); if (!v) return null;
       const buys = (v.buys || []).filter(b => avItem(b.id)), spent = buys.reduce((a, b) => a + avPrice(avItem(b.id)), 0);
       const own = [...new Set([...s.own, ...(v.own || []), ...(v.buys || []).map(b => b.id)])]; // 가진 것은 더하기만: 이 보드·서버·새로 산 것을 모두 합침 (다른 컴퓨터의 보드가 받은 것을 지우지 않게)
-      tx.update(ref, { buys: [], pt: base - spent, own });
+      tx.update(ref, { buys: [], pt: base - spent, ptAt: Date.now(), own });
       return { v, buys, spent, own };
     });
     if (!got) return;
-    s.pt -= got.spent; s.own = got.own;
+    s.pt -= got.spent; s.own = got.own; if (got.spent) { s.ptAt = Date.now(); rwPts[p] = s.pt; }
     if ((got.v.kidAt || 0) > (s.kidAt || 0)) { if (got.v.av) s.av = got.v.av; if (got.v.wear) s.wear = got.v.wear; s.saved = 1; s.kidAt = got.v.kidAt; }
     got.buys.forEach(b => reward.log = [{ at: b.at || Date.now(), who: [p], d: -avPrice(avItem(b.id)), why: `${avItem(b.id).name} 샀어요 (학생 화면)` }, ...reward.log].slice(0, 1000));
-    kidSeen[ref.id] = { ...got.v, buys: [], pt: s.pt, own: s.own };
+    kidSeen[ref.id] = { ...got.v, buys: [], pt: s.pt, ptAt: s.ptAt || 0, own: s.own };
     rwStore(); rwDraw();
   } catch (e) {} finally { kidBusy.delete(ref.id); }
 }
