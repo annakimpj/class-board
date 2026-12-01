@@ -629,6 +629,17 @@
   [data-card="whiteboard"]{ --accent: #475569; --card: #f3f5f8; --line: #d7dde6; }
   header { font-size: 16px; }
   header b { font-size: 20px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+  .cls-btn { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); background: #fff; border-radius: 8px; padding: 3px 10px; font: 700 16px "Pretendard Variable", "Malgun Gothic", sans-serif; color: var(--accent); cursor: pointer; app-region: no-drag; -webkit-app-region: no-drag; }
+  .cls-btn i { font-style: normal; font-size: 11px; color: var(--muted); } .cls-btn:hover { border-color: var(--accent); }
+  .cls-menu { inset: auto; margin: 0; min-width: 160px; padding: 6px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(60, 40, 20, .2); font: 15px "Pretendard Variable", "Malgun Gothic", sans-serif; }
+  .cls-menu:popover-open { display: flex; flex-direction: column; } .cls-menu p { margin: 2px 8px 6px; font-size: 12px; color: var(--muted); }
+  .cls-menu button { border: 0; background: none; text-align: left; padding: 8px 10px; border-radius: 7px; font: inherit; cursor: pointer; color: var(--ink); } .cls-menu button:hover { background: var(--card); }
+  .cls-menu button.on { background: var(--accent); color: #fff; font-weight: 700; } .cls-menu .edit { margin-top: 4px; border-top: 1px solid #eee8de; border-radius: 0; font-size: 13px; color: var(--muted); }
+  body.cls-wait { cursor: progress; } body.cls-wait .board { opacity: .4; pointer-events: none; } /* 반 바꾸는 중 */
+  .cls-set { display: grid; gap: 6px; margin-bottom: 14px; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; }
+  .cls-set .cls-on { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; cursor: pointer; } .cls-set .cls-on b { font-size: 16px; } .cls-set .cls-on small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+  .cls-set .cls-row { display: flex; align-items: center; gap: 6px; } .cls-set .cls-row input { flex: 1; min-width: 0; } .cls-set .now { font-size: 12px; color: var(--accent); font-weight: 700; padding: 0 8px; }
+  .cls-set .sum { margin: 4px 0 0; }
   header b::before { content: ""; width: 14px; height: 14px; border-radius: 4px;
                      background: conic-gradient(#f2643d 0 25%, #0f9db5 0 50%, #1fa463 0 75%, #e09a00 0); }
   #today { background: #fff; border-radius: 7px; padding: 2px 12px; color: var(--muted); box-shadow: 0 1px 3px rgba(60, 40, 20, .08); }
@@ -1333,7 +1344,8 @@
 </script>
 </head>
 <body>
-<header><b>우리반 보드</b> <span id="today"></span></header>
+<header><b>우리반 보드</b> <button class="cls-btn" id="cls-btn" hidden title="반 바꾸기" aria-haspopup="true"></button> <span id="today"></span></header>
+<div class="cls-menu" id="cls-menu" popover></div>
 <div class="board">
   <section class="card topic-card" data-card="topic">
     <p class="label">✏︎ 오늘의 주제</p>
@@ -1693,6 +1705,7 @@
     <div class="tt-grid" id="tt-grid"></div>
   </section>
   <section id="tab-roster" hidden>
+    <div class="cls-set" id="cls-set"></div>
     <p class="sum">뽑기와 자리배치에 쓰는 우리 반 명단이에요. 성별(남·여)은 자리배치의 짝꿍 조건에 써요. 한글·PDF 명렬표 파일에서 가져오거나, 아래 표에 번호와 이름을 직접 쓰세요. 가져온 뒤에도 표에서 바로 고칠 수 있어요. 이름 없이 번호만 써도 번호로 뽑아요. 쓰는 대로 저장돼요.</p>
     <div class="row">
       <button class="dz" onclick="document.getElementById('roster-file').click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8a4.5 4.5 0 0 1-.5 10"/><path d="M12 20v-9M8.5 14 12 10.5l3.5 3.5"/></svg><b>여기로 파일을 끌어다 놓거나</b><u>눌러서 파일 고르기</u><small>한글 · 워드 · PDF · 사진</small></button>
@@ -2128,6 +2141,7 @@ function openTab(name) {
   if (name === "help") hpDraw(); else $s("hp-body")?.replaceChildren(); // 화면 조각(복사본)은 볼 때만 둠
   if (name === "time") ttEditor();
   if (name === "kids") kidTab();
+  if (name === "roster") clsSettings();
   if (name === "share") { const u = APP_URL + "?m=journal"; document.getElementById("mj-url").value = u; document.getElementById("mj-qr").replaceChildren(kidQr(220, u)); }
   if (name === "account") fbLoad().catch(() => {}); // 로그인 버튼을 누르기 전에 미리 불러 둠 (누른 뒤 불러오면 팝업이 막힐 수 있음)
 }
@@ -8634,6 +8648,70 @@ document.getElementById("yt-form").onsubmit = async e => {
   } catch (er) { ytMsg("인터넷 연결을 확인해 주세요."); }
 };
 ytMsg("검색하거나 유튜브 주소를 붙여넣어요.<br>내 유튜브 계정으로 보려면 이 브라우저에서 youtube.com에 그 계정으로 로그인해 두세요.");
+// ───── 전담 모드: 한 선생님이 여러 반. 왼쪽 위에서 반을 바꿈
+// 반마다 따로: 명단·성별·자리·뽑기·우리반 점수(학생 페이지·과제 반 코드 포함)·1인 1역·성적·받아쓰기·알림장·떠든 사람·체크표·토너먼트·온도계·소음 횟수·급훈·우리반 규칙·메모·준비물·숙제·화이트보드
+// 나머지(시간표·교사 일지·즐겨찾기·카드 자리 등)는 모든 반이 같이 씀
+// 지금 반 자료는 원래 이름 그대로 두고, 바꿀 때 지금 것은 "cls-data:<반>"(글)·IndexedDB "cls:<반>:<화이트보드>"에 보관 → 고른 반 것을 꺼내 놓고 다시 불러옴
+const CLS_KEYS = ["roster", "gender", "seat", "seat-secret", "pick", "pick-groups", "pick-direct", "reward", "roles", "scores", "sc-seen", "dict", "notice-hist", "notice-day",
+  "talk", "checks", "bracket", "thermo", "noise-count", "motto", "motto-style", "wb-page"];
+const clsOwn = k => CLS_KEYS.includes(k) || /^note-(html|style)-(memo|notice|rules|supplies|homework)(-\d+)?$/.test(k);
+let classes = {};
+try { classes = JSON.parse(localStorage.getItem("classes")) || {}; } catch (e) {}
+const clsCur = () => classes.list?.find(c => c.id === classes.cur);
+const clsSave = () => { try { localStorage.setItem("classes", JSON.stringify(classes)); } catch (e) {} clsDraw(); };
+let clsBusy = false;
+async function clsSwitch(to) {
+  if (!classes.on || to === classes.cur || clsBusy) return;
+  clsBusy = true; document.body.classList.add("cls-wait");
+  await new Promise(r => setTimeout(r, 600)); // 화이트보드 저장(0.4초 뒤)이 끝난 뒤에
+  const keep = {};
+  for (const k of Object.keys(localStorage)) if (clsOwn(k)) keep[k] = localStorage.getItem(k);
+  try { localStorage.setItem("cls-data:" + classes.cur, JSON.stringify(keep)); }
+  catch (e) { clsBusy = false; document.body.classList.remove("cls-wait"); return seConfirm(document.body, "저장할 자리가 모자라서 반을 바꾸지 못했어요. 사진을 몇 장 지워 주세요.", "확인", null); }
+  for (const k of WB_KEYS) { const r = await idb("readonly", st => st.get(k)).catch(() => null); await idb("readwrite", st => r ? st.put(r, `cls:${classes.cur}:${k}`) : st.delete(`cls:${classes.cur}:${k}`)).catch(() => {}); }
+  let next = {};
+  try { next = JSON.parse(localStorage.getItem("cls-data:" + to)) || {}; } catch (e) {}
+  for (const k of Object.keys(localStorage)) if (clsOwn(k)) localStorage.removeItem(k);
+  for (const k in next) localStorage.setItem(k, next[k]);
+  for (const k of WB_KEYS) { const r = await idb("readonly", st => st.get(`cls:${to}:${k}`)).catch(() => null); await idb("readwrite", st => r ? st.put(r, k) : st.delete(k)).catch(() => {}); }
+  classes.cur = to; clsSave();
+  if (fbUser) await syncPush(true).catch(() => {}); // 바뀐 화이트보드까지 서버에 (다시 불러오면 안 올라가서)
+  location.reload();
+}
+function clsDraw() {
+  const b = document.getElementById("cls-btn"); b.hidden = !classes.on;
+  if (classes.on) b.replaceChildren(h("span", {}, clsCur()?.name || "반"), h("i", {}, "▾"));
+}
+document.getElementById("cls-btn").onclick = e => {
+  const m = document.getElementById("cls-menu"), r = e.currentTarget.getBoundingClientRect();
+  m.replaceChildren(h("p", {}, "반 바꾸기"), ...classes.list.map(c => h("button", { class: c.id === classes.cur ? "on" : "", onclick: () => { m.hidePopover(); clsSwitch(c.id); } }, c.name)),
+    h("button", { class: "edit", onclick: () => { m.hidePopover(); togglePanel(true); openTab("roster"); } }, "✎ 반 고치기"));
+  m.style.left = r.left + "px"; m.style.top = r.bottom + 6 + "px"; m.showPopover();
+};
+function clsSettings() { // 설정 → 명단 맨 위: 전담 모드 켜기, 반 이름 고치기·더하기·지우기
+  const box = document.getElementById("cls-set"), on = h("input", { type: "checkbox" });
+  on.checked = !!classes.on;
+  on.onchange = async () => {
+    if (on.checked) {
+      if (!classes.list?.length) { const id = "c" + Date.now(); classes.list = [{ id, name: "1반" }]; classes.cur = id; } // 지금 자료는 첫 반 것으로
+      classes.on = true; clsSave(); clsSettings(); return;
+    }
+    if (!await seConfirm(panel, `전담 모드를 끌까요?\n지금 반(${clsCur()?.name || ""}) 자료만 보여요. 다른 반 자료는 보관돼 있다가 다시 켜면 돌아와요.`, "끄기")) { on.checked = true; return; }
+    classes.on = false; clsSave(); clsSettings();
+  };
+  const rows = !classes.on ? [] : [...classes.list.map(c => {
+    const name = h("input", { type: "text", value: c.name, "aria-label": "반 이름", onchange: ev => { c.name = ev.target.value.trim() || c.name; ev.target.value = c.name; clsSave(); } });
+    return h("div", { class: "cls-row" }, name, c.id === classes.cur ? h("span", { class: "now" }, "지금 반") : h("button", { onclick: () => clsSwitch(c.id) }, "이 반으로"),
+      c.id === classes.cur ? null : h("button", { class: "x", title: "이 반 지우기", "aria-label": "이 반 지우기", onclick: async () => {
+        if (!await seConfirm(panel, `'${c.name}'을(를) 지울까요?\n이 반의 명단·점수·메모·화이트보드 등이 모두 지워져요. 되돌릴 수 없어요.`, "지우기")) return;
+        localStorage.removeItem("cls-data:" + c.id); for (const k of WB_KEYS) await idb("readwrite", st => st.delete(`cls:${c.id}:${k}`)).catch(() => {});
+        classes.list = classes.list.filter(x => x !== c); clsSave(); clsSettings();
+      } }, "✕"));
+  }), h("button", { class: "cls-add", onclick: () => { classes.list.push({ id: "c" + Date.now(), name: `${classes.list.length + 1}반` }); clsSave(); clsSettings(); box.querySelector(".cls-row:last-of-type input")?.select(); } }, "+ 반 더하기")];
+  box.replaceChildren(h("label", { class: "cls-on" }, on, h("b", {}, "전담 모드"), h("small", {}, "여러 반을 맡을 때: 왼쪽 위에서 반을 바꾸면 명단·점수·학생 페이지·과제·메모·화이트보드 등이 그 반 것으로 바뀌어요")), ...rows,
+    classes.on ? h("p", { class: "sum" }, `아래는 지금 반(${clsCur()?.name})의 명단이에요.`) : null);
+}
+clsDraw();
 </script>
 </body>
 </html>
