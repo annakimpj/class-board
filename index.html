@@ -854,6 +854,8 @@
   .hw-bc .st { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
   .hw-bc .who { position: absolute; top: 6px; left: 6px; background: rgba(255, 255, 255, .92); border-radius: 8px; padding: 2px 8px; font-size: 13px; color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .15); } .hw-bc .who b { margin-right: 4px; }
   .hw-bc .pd { position: absolute; top: 6px; right: 6px; font-size: 16px; }
+  .hw-bc .sv { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: rgba(255, 255, 255, .95); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .2); cursor: pointer; opacity: 0; transition: opacity .12s; font-size: 15px; }
+  .hw-bc:hover .sv, .hw-bc .sv:focus-visible { opacity: 1; } .hw-bc .sv:hover { color: var(--accent); } .hw-bc .sv .ic { margin: 0; } .hw-bc:hover .pd { right: 42px; } /* 마우스를 올리면 오른쪽 위에 저장 */
   .hw-bc .nr { position: absolute; bottom: 6px; right: 6px; background: rgba(255, 255, 255, .92); border-radius: 8px; padding: 1px 6px; font-size: 12px; }
   .hw-files { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; align-items: flex-start; } .hw-fl { display: inline-flex; align-items: center; gap: 4px; }
   .hw-att { display: flex; flex-wrap: wrap; gap: 6px; } .hw-att:not(:has(.hw-th)) { display: none; }
@@ -944,6 +946,10 @@
  .avthumb { position: relative; display: block; overflow: hidden; border-radius: 8px; background: #f3f5f8; flex: none; } .avthumb img { position: absolute; display: block; } .avthumb .avb { position: absolute; } .avthumb .avb img { left: 0; width: 100%; bottom: 0; } .avthumb .avb img.low { bottom: -3.627%; } /* 입고 있는 것 작은 그림 */
   .hw-big { background: #fff !important; } .hw-vac.on { background: #e7f5ff !important; border-color: #74c0fc !important; } .vac-cmp { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 8px; } .vac-cmp th, .vac-cmp td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; } .vac-cmp tr:first-child th { background: var(--card); } .vac-cmp td:last-child { background: #f1f8ff; }
   .vac-steps { padding-left: 20px; display: grid; gap: 8px; font-size: 14px; } .vac-steps input { width: 100%; margin: 4px 0; padding: 4px 8px; } .hw-big.on { background: #fff4e6 !important; border-color: #ffc078 !important; }
+  .kid-top { display: flex; gap: 16px; align-items: flex-start; margin: 4px 0 10px; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; } .kid-top canvas { width: 130px; height: 130px; image-rendering: pixelated; flex: none; }
+  .kid-topr { flex: 1; min-width: 0; display: grid; gap: 6px; } .kid-topr .kid-sw { font-size: 17px; font-weight: 700; } .kid-topr .kid-code, .kid-topr .kid-url { margin: 0; }
+  .kid-bigs { display: flex; gap: 10px; margin: 4px 0 8px; } .kid-big { flex: 1; font: 700 20px "Pretendard Variable", "Malgun Gothic", sans-serif; padding: 14px 10px; border: 2px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; }
+  #panel .kid-big.on, .kid-big.on { border-color: var(--accent); background: var(--accent); color: #fff; } /* 지금 상태(모두 열림·모두 닫힘) */
   .kid-sws { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 4px 0 14px; padding: 10px 12px; background: #f6f9ff; border: 1.5px solid #dbe6fb; border-radius: 10px; } .kid-sw { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; cursor: pointer; } .kid-sw input { width: 18px; height: 18px; } /* 설정 → 학생 페이지: 켜고 끄기 */
   .rw-worn { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; } .rw-worn button { position: relative; padding: 0; border: 0; background: none; border-radius: 8px; cursor: pointer; } .rw-worn i { position: absolute; right: -4px; top: -4px; width: 16px; height: 16px; border-radius: 50%; background: #868e96; color: #fff; font: 700 12px/16px sans-serif; font-style: normal; text-align: center; } .rw-worn button:hover i { background: #e03131; } .rw-worn .saved i { display: none; } .rw-worn .saved:hover i { display: block; } .rw-worn .fix { cursor: default; }
 
@@ -1236,7 +1242,7 @@
   .tk-board { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border: 7px solid #9c6b3f; border-radius: 10px; cursor: text;
     background: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, .07), transparent 60%), linear-gradient(160deg, #2f5d45, #24493a); box-shadow: inset 0 0 30px rgba(0, 0, 0, .35); container-type: size; }
   .tk-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 2px 18px; scrollbar-width: none; }
-  .tk-list > span { display: inline-flex; align-items: baseline; gap: 6px; font: clamp(28px, 16cqh, 76px)/1.15 "Nanum Pen Script", "Wanted Sans", cursive; color: #f4f1e8; text-shadow: 0 0 1px rgba(255, 255, 255, .6), 1px 1px 0 rgba(255, 255, 255, .08);
+  .tk-list > span { display: inline-flex; align-items: baseline; gap: 6px; font: clamp(36px, 22cqh, 110px)/1.1 "Nanum Pen Script", "Wanted Sans", cursive; color: #f4f1e8; text-shadow: 0 0 1px rgba(255, 255, 255, .6), 1px 1px 0 rgba(255, 255, 255, .08);
     letter-spacing: .02em; animation: tk-write .55s steps(8) both; cursor: pointer; user-select: none; }
   .tk-list > span b { font-weight: 400; color: #ffe066; font-size: .9em; } .tk-list > span i { font-style: normal; font-size: .55em; color: rgba(244, 241, 232, .55); opacity: 0; padding: 0 2px; }
   .tk-list > span:hover i { opacity: 1; } .tk-list > span i:hover { color: #ffa8a8; }
@@ -1244,6 +1250,9 @@
   .tk-in { flex: none; width: 100%; border: 0; border-bottom: 1.5px dashed rgba(244, 241, 232, .35); background: none; outline: none; color: #f4f1e8; caret-color: #ffe066;
     font: clamp(20px, 10cqh, 48px)/1.2 "Nanum Pen Script", "Wanted Sans", cursive; padding: 2px 0; }
   .tk-in::placeholder { color: rgba(244, 241, 232, .35); }
+  .tool-card .tk-erase { position: absolute; right: 8px; bottom: 8px; padding: 3px 12px; border: 1.5px solid rgba(244, 241, 232, .4); border-radius: 7px; background: rgba(0, 0, 0, .15); color: #f4f1e8;
+    font: 22px/1 "Nanum Pen Script", "Wanted Sans", cursive; opacity: .7; } .tool-card .tk-erase:hover { opacity: 1; border-color: #f4f1e8; } /* 칠판 오른쪽 아래 */
+  .tk-in { padding-right: 70px !important; }
   .tk-foot { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; } .tk-sum { font-size: 13px; color: var(--muted); }
   .tk-per { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; } .tk-per input { width: 48px; }
   .cam-view { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 10px; background: #1b1e24; touch-action: none; }
@@ -1487,10 +1496,11 @@
     <div class="tk-board" onclick="if (event.target === this || event.target.id === 'tk-list') document.getElementById('tk-in').focus()">
       <div class="tk-list" id="tk-list"></div>
       <input class="tk-in" id="tk-in" placeholder="이름 쓰고 Enter" aria-label="떠든 사람 이름" autocomplete="off" spellcheck="false">
+      <button class="tk-erase" onclick="event.stopPropagation(); tkClear()" title="칠판 지우기">지우기</button>
     </div>
     <div class="tk-foot"><span class="tk-sum" id="tk-sum"></span><span class="sp"></span>
       <label class="tk-per" title="한 번에 빼는 점수">한 번에 <input type="number" id="tk-per" min="1" max="20" value="1" aria-label="한 번에 빼는 점수"></label>
-      <button onclick="tkClear()">지우기</button><button class="main" onclick="tkPay(this)">− 점수 빼기</button></div>
+      <button class="main" onclick="tkPay(this)">− 점수 빼기</button></div>
   </section>
   <section class="card tool-card" data-card="doccam" id="cam-card">
     <p class="label">📷︎ 실물화상기</p>
@@ -7873,7 +7883,7 @@ avStaleWatch(() => { kidStale = true; avStaleBar("새 버전이 나왔어요. �
 async function kidPush() { // 교사 쪽에서 바뀐 것만 올림 (서버에 있는 것과 같으면 안 씀)
   if (!kidOn() || kidReady < 2 || kidStale) return; // kids·claim 두 목록을 한 번씩 받은 뒤에만 (학생이 바꾼 걸 덮지 않게)
   const pins = reward.cls.pins ||= {};
-  const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, big: true, vac: reward.vac || "", dress: !!reward.dress, dressKids: reward.dress ? [] : reward.dressKids || [], off: !!reward.kidOff, topic: reward.kidTopic !== false, nb: reward.kidNb !== false }, cj = JSON.stringify(cls);
+  const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, big: true, vac: reward.vac || "", dress: !!reward.dress, dressKids: reward.dress ? [] : reward.dressKids || [], off: !!reward.kidOff, topic: reward.kidTopic !== false, nb: reward.kidNb !== false, hw: reward.kidHw !== false }, cj = JSON.stringify(cls);
   if (kidClsSent !== cj) { await fb.setDoc(fb.doc(fb.db, "classes", reward.cls.code), { ...cls, at: Date.now() }); kidClsSent = cj; }
   const live = new Set(), open = new Set(); let ptNew = false;
   for (const p of people()) {
@@ -7998,20 +8008,22 @@ let rwSettingsRedraw = null, kidPinShow = false; // 비밀번호는 '비밀번�
 // ⚙ 설정 → 학생 입장 (반 코드·비밀번호 관리, 들어오는 방법 안내)
 function kidTab() {
   const sec = document.getElementById("tab-kids"); if (sec.hidden) return;
-  sec.replaceChildren(h("h3", {}, "학생 페이지"), ...(fbUser && reward.cls?.code ? [kidSwitches()] : []), kidPanel(sec, kidTab));
+  sec.replaceChildren(h("h3", {}, "학생 페이지"), kidPanel(sec, kidTab));
 }
 // 학생 페이지에 보일 것 켜고 끄기 (반 문서에 올림 → 학생 화면이 바로 따름). 없으면 켜진 것으로 (꾸미기만 처음엔 꺼짐)
-function kidSwitches() {
-  const sw = (label, get, set, tip) => { const i = h("input", { type: "checkbox" }); i.checked = get(); i.onchange = () => { set(i.checked); rwStore(); kidSoon(); }; return h("label", { class: "kid-sw", title: tip }, i, label); };
-  const dress = sw("아바타 꾸미기 (모두)", () => !!reward.dress, v => { reward.dress = v; reward.dressKids = []; locks.draw(); }, "켜면 모든 학생이 자기 아바타를 꾸미고 물건을 살 수 있어요. 한 명씩은 아래 자물쇠"),
-    locks = rwDressGrid(null, () => { dress.querySelector("input").checked = !!reward.dress; kidSoon(); });
-  return h("div", { class: "kid-sws" },
-    sw("학생 페이지 열기", () => !reward.kidOff, v => reward.kidOff = !v, "끄면 학생이 들어와도 '닫혀 있어요'만 보여요 (비밀번호·꾸민 것은 그대로)"),
-    dress,
-    sw("오늘의 주제 글쓰기", () => reward.kidTopic !== false, v => reward.kidTopic = v, "학생 홈에 오늘의 주제가 보이고 글을 쓸 수 있어요"),
-    sw("알림장", () => reward.kidNb !== false, v => reward.kidNb = v, "학생 홈에 알림장이 보여요"),
-    h("div", { class: "kid-locks" }, h("div", { class: "kid-locks-h" }, h("small", {}, "아바타 꾸미기 한 명씩 허용·닫기 (자물쇠: 초록 = 허용)"),
-      ...[["모두 열기", true], ["모두 닫기", false]].map(([t, on]) => h("button", { onclick: () => { reward.dress = on; reward.dressKids = []; rwStore(); kidSoon(); dress.querySelector("input").checked = on; locks.draw(); } }, t))), locks));
+const kidSw = (label, get, set, tip) => { const i = h("input", { type: "checkbox" }); i.checked = get(); i.onchange = () => { set(i.checked); rwStore(); kidSoon(); }; return h("label", { class: "kid-sw", title: tip }, i, label); };
+function kidSwitches() { // 학생 페이지 기능 켜고 끄기 + 아바타 꾸미기 모두 열기·닫기 (반 문서에 올림 → 학생 화면이 바로 따름)
+  const locks = rwDressGrid(null, () => { mark(); kidSoon(); });
+  const allB = [["모두 열기", true], ["모두 닫기", false]].map(([t, on]) => h("button", { class: "kid-big", "data-on": on, onclick: () => { reward.dress = on; reward.dressKids = []; rwStore(); kidSoon(); mark(); locks.draw(); } }, t));
+  const mark = () => allB.forEach(b => b.classList.toggle("on", String(!!reward.dress) === b.dataset.on && !reward.dressKids?.length)); // 모두 열림/닫힘일 때 표시
+  mark();
+  return h("div", {}, h("p", { class: "sum" }, "학생 페이지 기능 관리"),
+    h("div", { class: "kid-sws" },
+      kidSw("오늘의 주제 글쓰기", () => reward.kidTopic !== false, v => reward.kidTopic = v, "학생 홈에 오늘의 주제가 보이고 글을 쓸 수 있어요"),
+      kidSw("알림장", () => reward.kidNb !== false, v => reward.kidNb = v, "학생 홈에 알림장이 보여요"),
+      kidSw("과제함", () => reward.kidHw !== false, v => reward.kidHw = v, "학생 홈에 과제 목록이 보이고 과제를 낼 수 있어요")),
+    h("p", { class: "sum" }, "아바타 꾸미기"), h("div", { class: "kid-bigs" }, ...allB),
+    h("div", { class: "kid-locks" }, h("small", {}, "한 명씩 열고 닫기 (자물쇠: 초록 = 열림)"), locks));
 }
 // 큰 파일(압축파일 등, 30MB까지): 학생이 낼 때 서버에 조각으로 올려 둠(classes/{코드}/big/{번호-비밀번호_시각} + /c/{0..}) →
 // 선생님 보드가 선생님 구글 드라이브 '우리반 보드 과제/과제 이름' 폴더로 옮기고 조각은 지움. 낸 것에는 드라이브 링크만 남김
@@ -8041,10 +8053,11 @@ async function drvQuota() {
 }
 const upStale = () => Date.now() - (reward.upAt || 0) > UP_RENEW;
 // 보드 아무 데나 누를 때: 올릴 자리가 4일 넘었으면 그 김에 구글 창(잠깐)으로 허락을 받아 새로 채움 → 과제함을 안 열어도 학생은 계속 올릴 수 있음
-let upAsk = 0;
+const upAskOk = () => Date.now() - (+localStorage.getItem("sync-up-ask") || 0) > 12 * 36e5; // sync-: 동기화 안 하고, 다시 불러와도 남음
+const upAsked = () => lsSet("sync-up-ask", String(Date.now()));
 document.addEventListener("pointerdown", () => {
-  if (!fbUser || !kidOn() || !upStale() || Date.now() - upAsk < 36e5) return;
-  upAsk = Date.now(); (drvOk() ? Promise.resolve() : drvAuth()).then(() => hwUpPool()).catch(() => {});
+  if (!fbUser || !kidOn() || !upStale() || !upAskOk()) return;
+  upAsked(); (drvOk() ? Promise.resolve() : drvAuth()).then(() => hwUpPool()).catch(() => {});
 }, true);
 let upBusy = false;
 async function hwUpPool(force) { // classes/{코드}/up/{번호-비밀번호} = { urls, at }: 학생이 낸 파일은 먼저 '받은 파일' 폴더로, 선생님이 과제를 열면 과제 폴더로 옮기고 이름을 바꿈
@@ -8052,11 +8065,12 @@ async function hwUpPool(force) { // classes/{코드}/up/{번호-비밀번호} = 
   try {
     await drvQuota();
     const code = reward.cls.code, pins = reward.cls.pins || {}, inbox = await drvDir("받은 파일", await drvDir("우리반 보드 과제"));
-    for (const p of people().filter(p => pins[p])) {
+    let ok = 0;
+    for (const p of people().filter(p => pins[p])) try {
       const urls = await Promise.all(Array.from({ length: UP_N }, (_, i) => drvApi("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,webViewLink", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: `${seName(p)} 파일 ${i + 1}`, parents: [inbox] }) }).then(r => r.headers.get("Location"))));
-      await fb.setDoc(fb.doc(fb.db, "classes", code, "up", kidKey(p)), { urls, at: Date.now() });
-    }
-    reward.upAt = Date.now(); rwStore();
+      await fb.setDoc(fb.doc(fb.db, "classes", code, "up", kidKey(p)), { urls, at: Date.now() }); ok++;
+    } catch (e) { if (/drive 403/.test(e.message)) throw e; }
+    if (ok || !people().some(p => pins[p])) { reward.upAt = Date.now(); rwStore(); }
   } catch (e) { if (/drive 403/.test(e.message)) drvQ = 0, drvQuota(); } finally { upBusy = false; }
 }
 // 🏖 방학 모드: 선생님이 보드를 오래 안 열어도(올릴 자리가 끊겨도) 학생 큰 파일이 선생님 드라이브로 가게.
@@ -8156,13 +8170,16 @@ function kidPanel(host, redraw) { // ⚙ 설정 → 학생 입장
   if (!reward.cls?.code) return h("div", {}, h("p", { class: "rw-h" }, "학생이 태블릿·노트북에서 반 코드 + 번호 + 비밀번호(4자리)로 들어와 자기 아바타를 꾸미고, 모은 점수로 물건을 사요. 비밀번호는 학생이 처음 들어올 때 직접 정하고, 여기서 보고 지울 수 있어요."),
     h("button", { class: "main", onclick: () => kidSetCode(host, redraw) }, "반 코드 정하고 시작하기"));
   const pins = reward.cls.pins ||= {}, url = kidUrl(), copy = h("button", { onclick: () => { navigator.clipboard?.writeText(url); copy.textContent = "복사했어요"; setTimeout(() => copy.textContent = "주소 복사", 1500); } }, "주소 복사");
-  return h("div", {}, h("div", { class: "kid-code" }, "반 코드", h("b", {}, reward.cls.code), h("button", { onclick: () => kidSetCode(host, redraw) }, "바꾸기")),
-    h("div", { class: "kid-url" }, "학생 주소", h("code", {}, url), copy), h("p", { class: "kid-status rw-h" }, kidStatus),
+  return h("div", {}, h("div", { class: "kid-top" }, kidQr(170), h("div", { class: "kid-topr" },
+      kidSw("학생 페이지 열기", () => !reward.kidOff, v => reward.kidOff = !v, "끄면 학생이 들어와도 '닫혀 있어요'만 보여요 (비밀번호·꾸민 것은 그대로)"),
+      h("div", { class: "kid-code" }, "반 코드", h("b", {}, reward.cls.code), h("button", { onclick: () => kidSetCode(host, redraw) }, "바꾸기")),
+      h("div", { class: "kid-url" }, "학생 주소", h("code", {}, url), copy),
+      h("div", { class: "kid-acts" }, h("button", { class: "main", onclick: () => { setLayout("kidin", { mode: "board" }); togglePanel(false); } }, "📌 보드에 띄우기"), h("button", { onclick: kidPrint }, "🖨︎ 입장 안내 출력"), h("button", { class: "danger", onclick: async () => {
+        if (!await seConfirm(host, "학생 페이지를 지울까요?\n학생 페이지가 사라지고, 지금 들어와 있는 학생도 나가져요.\n\n사라지는 것\n· 반 코드와 학생 주소 (학생 비밀번호도 다시 정해야 해요)\n· 과제, 학생이 낸 글·사진·파일, 답장\n\n남는 것\n· 우리반 점수와 아바타, 보드의 다른 내용\n· 구글 드라이브에 받아 둔 큰 파일\n\n잠깐만 막으려면 위의 '학생 페이지 열기'를 끄세요.", "지우기")) return;
+        await kidClear(reward.cls.code); reward.cls.code = ""; rwStore(); redraw();
+      } }, "학생 페이지 지우기")))),
+    h("p", { class: "kid-status rw-h" }, kidStatus), kidSwitches(),
     h("p", { class: "sum" }, "학생 들어오는 방법"), kidGuide(false),
-    h("div", { class: "kid-acts" }, h("button", { class: "main", onclick: () => { setLayout("kidin", { mode: "board" }); togglePanel(false); } }, "📌 보드에 띄우기"), h("button", { onclick: kidPrint }, "🖨︎ 입장 안내 출력"), h("button", { class: "danger", onclick: async () => {
-      if (!await seConfirm(host, "학생 입장을 끌까요?\n학생 화면에서 더 들어갈 수 없어요. (점수·아바타·비밀번호는 그대로)", "끄기")) return;
-      await kidClear(reward.cls.code); reward.cls.code = ""; rwStore(); redraw();
-    } }, "학생 입장 끄기")),
     h("table", { class: "kid-tb" }, h("tr", {}, h("th", {}, "번호"), h("th", {}, "이름"), h("th", {}, "비밀번호 ", h("button", { class: "pin-eye", onclick: () => { kidPinShow = !kidPinShow; redraw(); } }, kidPinShow ? "숨기기" : "비밀번호 보기")), h("th")),
       ...people().map(p => h("tr", {}, h("td", {}, kidNum(p)), h("td", {}, seName(p)), h("td", { class: pins[p] ? "pin" : "none" }, pins[p] ? (kidPinShow ? pins[p] : "••••") : "아직 안 정함"),
         h("td", {}, pins[p] ? h("button", { title: "잊어버렸을 때: 지우면 학생이 다음에 들어올 때 새로 정해요", onclick: async () => {
@@ -8233,7 +8250,7 @@ async function hwSaveAll(title, cards, btn) {
   const ext = f => { const m = ((f.file || "").match(/^data:([^;,]+)/) || [, ""])[1], e = { "image/jpeg": ".jpg", "image/png": ".png", "image/gif": ".gif", "image/webp": ".webp", "application/pdf": ".pdf" }[m];
     return m.startsWith("image/") && e ? e : (f.fname || "").match(/\.[a-z0-9]{1,5}$/i)?.[0] || e || ".bin"; }; // 사진은 올릴 때 바뀌므로 실제 종류로, 나머지는 원래 이름의 확장자
   const L = cards.flatMap(c => { const F = hwFiles(c.v).filter(f => !f.gone && (f.file || f.id)); return F.map((f, k) => ({ f, name: safe(`${title}(${c.n}${c.name})`) + (F.length > 1 ? `-${k + 1}` : "") + ext(f) })); });
-  const none = cards.filter(c => !hwFiles(c.v).length).length, label = btn.textContent;
+  const none = cards.filter(c => !hwFiles(c.v).length).length, label = btn.innerHTML; // 아이콘 버튼도 그대로 돌려놓게
   if (!L.length) return seConfirm(btn.closest(".card") || document.body, "낸 사진·파일이 없어요. (글이나 링크만 냈어요)", "확인", null);
   // 과제 모음 폴더: 처음 한 번 고르면 기억(IndexedDB) → 과제마다 그 안에 과제 이름 폴더를 만들어 저장. 바탕화면 '자체'는 브라우저가 막아서 그 안의 새 폴더를 고르게 안내
   const host = btn.closest(".card") || document.body;
@@ -8256,7 +8273,7 @@ async function hwSaveAll(title, cards, btn) {
     if (dir) { const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(blob); await w.close(); }
     else { const a = h("a", { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); await new Promise(r => setTimeout(r, 300)); } // shortcut: 폴더를 못 고르는 브라우저는 다운로드 폴더로 하나씩
   }
-  btn.textContent = label;
+  btn.innerHTML = label;
   const again = !await seConfirm(host, `${L.length}개를 저장했어요.${dir ? `\n📁 ${root.name} › ${dir.name}` : ""}${none ? `\n글·링크만 낸 ${none}명은 저장할 파일이 없어요.` : ""}`, "확인", dir ? "모으는 폴더 바꾸기" : null);
   if (again && dir) { await idb("readwrite", s => s.delete("hw-dir")).catch(() => {}); seConfirm(host, "다음에 저장할 때 모을 폴더를 새로 골라요.", "확인", null); }
 }
@@ -8369,7 +8386,7 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
   const go = h("button", { class: "main", onclick: async () => {
     const v = { title: title.value.trim(), t: t.value.trim(), files: [...files], at: Date.now() };
     if (!v.title) { title.focus(); return say("⚠︎ 제목을 써 주세요."); }
-    if (!drvOk() && upStale()) await drvAuth().catch(() => {}); // 학생이 올릴 자리가 5일 넘었을 때만 (구글 창이 잠깐 떴다 닫혀요)
+    if (!drvOk() && upStale() && upAskOk()) { upAsked(); await drvAuth().catch(() => {}); } // 학생이 올릴 자리가 4일 넘었을 때만 (구글 창이 잠깐 떴다 닫혀요)
     go.disabled = true; say("올리는 중…");
     try {
       if (editing) { delete v.at; await fb.setDoc(editing.ref, { ...v, edited: Date.now() }, { merge: true }); close(); load(); return; } // files가 있으면 예전 file·img 칸은 안 씀
@@ -8436,12 +8453,13 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
       h("div", { class: "hw-big" }, ...kids.map(p => { const n = kidNum(p), v = by[n], ok = hwSent(v), i = cards.findIndex(c => c.n === n), img = hwFiles(v).find(hwIsImg), nr = (v && rep[v.key]?.msgs?.length) || 0;
         return h("button", { class: "hw-bc " + (ok ? "ok" : v ? "seen" : ""), title: ok ? "눌러서 크게 보고 답장" : v ? "봤어요" : "아직", onclick: () => ok && hwView(d, cards, i) },
           ok ? img ? h("img", { src: img.file, alt: "" }) : h("div", { class: "tx" }, v.text ? v.text.slice(0, 300) : hwFiles(v).map(f => "📄 " + (f.fname || "파일")).join("\n") || hwLink(v.link)) : h("div", { class: "st" }, v ? "봤어요" : "아직"),
-          h("span", { class: "who" }, h("b", {}, n), seName(p).replace(/^\d+번\s*/, "")), nr ? h("span", { class: "nr", title: "보낸 답장" }, "💬 " + nr) : null, ok && paid(p) ? h("span", { class: "pd", title: "이 과제로 점수를 받았어요" }, "🏅") : null);
+          h("span", { class: "who" }, h("b", {}, n), seName(p).replace(/^\d+번\s*/, "")), nr ? h("span", { class: "nr", title: "보낸 답장" }, "💬 " + nr) : null, ok && paid(p) ? h("span", { class: "pd", title: "이 과제로 점수를 받았어요" }, "🏅") : null,
+          ok && hwFiles(v).length ? h("span", { class: "sv", role: "button", tabindex: "0", title: "이 학생이 낸 것만 저장", "aria-label": "이 학생이 낸 것만 저장", onclick: e => { e.stopPropagation(); hwSaveAll(d.data().title || "과제", [cards[i]], e.currentTarget); }, onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } } }, "💾") : null);
       })));
   };
   const detail = d => {
     const v = d.data(), box = h("div", {}, h("p", { class: "rw-h" }, "불러오는 중…"));
-    if (drvOk()) hwUpPool().catch(() => {}); else if (upStale()) drvAuth().catch(() => {}); // 학생이 올릴 자리가 곧 끊길 때만 구글 창 (아니면 창 없이)
+    if (drvOk()) hwUpPool().catch(() => {}); else if (upStale() && upAskOk()) { upAsked(); drvAuth().catch(() => {}); } // 학생이 올릴 자리가 곧 끊길 때만 구글 창 (아니면 창 없이)
     body.replaceChildren(h("button", { class: "hw-back", onclick: load }, "← 과제 목록"),
       h("div", { class: "hw-it" }, h("button", { class: "hw-edit", onclick: () => edit(d) }, "✎ 고치기"), h("button", { class: "hw-edit", title: "받아 두었거나 다 본 과제: 학생이 낸 사진·파일을 서버와 선생님 드라이브에서 지워요 (글은 남아요)", onclick: e => hwFilesDel(d, box, e.currentTarget) }, "🗑 파일 삭제"), h("h4", { class: "hw-tt" }, v.title || "과제"), v.t ? h("p", {}, ...hwText(v.t)) : null, hwLink(v.link) ? h("p", {}, "🔗 ", h("a", { href: v.link, target: "_blank", rel: "noopener noreferrer" }, v.link)) : null, hwFileView(v),
         h("small", { class: "rw-h" }, new Date(v.at).toLocaleDateString("ko-KR"))), box);

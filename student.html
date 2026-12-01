@@ -355,6 +355,7 @@ function hwDraw() {
   $("hw-btn").replaceChildren("🏠 홈", ...(todo ? [el("b", {}, String(todo))] : [])); $("hw-btn").hidden = hwOpen; $("dress-btn").hidden = !hwOpen || !dressOk(); // 꾸미기는 선생님이 허용했을 때만 // 홈(과제)은 왼쪽, 꾸미기는 오른쪽 위
   $("hw").hidden = !hwOpen; $("dress").hidden = hwOpen; havDraw(); nbDraw(); tpDraw();
   if (!hwOpen) return;
+  if (!hwSel && cls.hw === false) return $("hw").replaceChildren(); // 선생님이 과제함을 끄면 안 보임
   const hw = hws.filter(x => x.kind !== "topic");
   if (!hwSel && !hw.length) return $("hw").replaceChildren(el("p", { class: "hw-none" }, "아직 과제가 없어요."));
   const name = x => x.title || (x.t || "").split("\n")[0].slice(0, 40) || "과제";
