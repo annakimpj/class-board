@@ -292,21 +292,22 @@ const subRef = id => fs.doc(db, "classes", hwL.code, "hw", id, "sub", hwL.key);
 const filesOf = v => v?.files || (v?.file || v?.img ? [{ file: v.file || v.img, fname: v.fname || "" }] : []); // 예전 file·img 하나짜리도
 const isImg = f => f.file?.startsWith("data:image/");
 function openFile(f) { // PDF 등은 새 탭에서 (data: 주소는 브라우저가 바로 못 열어서 blob으로). 큰 파일은 선생님 드라이브로 보낸 것 (이름만 보임)
-  if (f.link) return toast("선생님 드라이브로 보낸 파일이에요.");
+  if (f.link || f.big) return toast("선생님 드라이브로 보낸 파일이에요.");
   const [h0, b64] = f.file.split(","), bin = atob(b64), u = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   const url = URL.createObjectURL(new Blob([u], { type: h0.slice(5).split(";")[0] }));
   if (!open(url, "_blank")) el("a", { href: url, download: f.fname || "파일" }).click();
 }
 const attView = v => { const L = filesOf(v); return L.length ? el("div", { class: "files" }, ...L.map(f => isImg(f) ? el("img", { src: f.file, alt: f.fname || "사진", onclick: e => e.target.classList.toggle("big") })
-  : el("button", { class: "fl", onclick: () => openFile(f) }, (f.link ? "☁️ " : "📄 ") + (f.fname || "파일")))) : null; };
+  : el("button", { class: "fl", onclick: () => openFile(f) }, (f.link || f.big ? "☁️ " : "📄 ") + (f.fname || "파일")))) : null; };
 const sent = v => !!(v && (v.text || filesOf(v).length || v.link)); // 냈음 (seen만 있으면 열어 본 것)
-async function driveUp(f, title) { // 큰 파일: 선생님 구글 드라이브(선생님이 연결한 앱스 스크립트)로 바로 보내고 링크만 남김
+async function bigUp(f, hwId) { // 큰 파일: 서버에 조각(약 670KB씩)으로 올려 두면 선생님 보드가 선생님 구글 드라이브로 옮기고 조각을 지움
   if (f.size > 30 * 1024 * 1024) throw new Error("huge");
   const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); });
-  const j = await (await fetch(cls.drive, { method: "POST", body: JSON.stringify({ title, name: `${me.n}번 ${f.name}`, mime: f.type, data }) })).json(); // 글자 본문이라 바로 보냄 (사전 확인 요청 없음)
-  if (!j.ok || !j.url) throw new Error("drive");
-  return { fname: f.name, link: j.url, id: j.id, size: f.size };
+  const id = `${hwL.key}_${Date.now()}`, ref = fs.doc(db, "classes", hwL.code, "big", id), N = 900000, n = Math.ceil(data.length / N);
+  for (let i = 0; i < n; i++) { toast(`${f.name}: 보내는 중 ${Math.round(i / n * 100)}%`); await fs.setDoc(fs.doc(db, "classes", hwL.code, "big", id, "c", String(i)), { d: data.slice(i * N, (i + 1) * N) }); }
+  await fs.setDoc(ref, { key: hwL.key, hw: hwId, name: f.name, mime: f.type || "", size: f.size, n, at: Date.now() }); // 조각을 다 올린 뒤에 (선생님 보드는 이걸 보고 옮김)
+  return { fname: f.name, size: f.size, big: id };
 }
 async function attach(f) { // 사진은 줄이고, 다른 파일(PDF 등)은 600KB까지 그대로. 한 번에 내는 것 다 합쳐 약 900KB (문서 하나 1MB 제한)
   if (/^image\/(jpeg|png|webp|bmp)$/.test(f.type)) return { file: await shrink(f), fname: f.name };
@@ -349,14 +350,14 @@ function hwDraw() {
     text.value = dr.text; text.oninput = () => { dr.text = text.value; fit(); }; requestAnimationFrame(fit);
     file.onchange = async () => { const L = [...file.files]; file.value = ""; if (!L.length) return; toast("파일 넣는 중…");
       for (const f of L) { if (dr.files.length >= 4) { toast("사진·파일은 4개까지 넣을 수 있어요."); break; } try {
-          let a = await attach(f).catch(e => { if (e.message === "big" && cls.drive) return null; throw e; });
-          if (a && dr.files.reduce((n, y) => n + (y.file || "").length, a.file.length) > 900000) { if (!cls.drive || isImg(a)) { toast("용량이 넘쳐요. 사진은 4장까지, PDF는 작은 것만 돼요."); break; } a = null; }
-          if (!a) { if (f.size > 30 * 1024 * 1024) throw new Error("huge"); a = { fname: f.name, size: f.size, up: f }; } // 큰 파일: '선생님께 내기'를 누를 때 드라이브로 보냄
+          let a = await attach(f).catch(e => { if (e.message === "big") return null; throw e; });
+          if (a && dr.files.reduce((n, y) => n + (y.file || "").length, a.file.length) > 900000) { if (isImg(a)) { toast("용량이 넘쳐요. 사진은 4장까지 돼요."); break; } a = null; }
+          if (!a) { if (f.size > 30 * 1024 * 1024) throw new Error("huge"); a = { fname: f.name, size: f.size, up: f }; } // 큰 파일(압축파일 등): '선생님께 내기'를 누를 때 보냄 → 선생님 드라이브로
           dr.files.push(a);
-        } catch (e) { toast(e.message === "big" ? `${f.name}: 너무 커요 (600KB까지)` : e.message === "huge" ? `${f.name}: 너무 커요 (30MB까지)` : e.message === "drive" ? `${f.name}: 선생님 드라이브로 보내지 못했어요` : `${f.name}: 열 수 없어요`); } }
+        } catch (e) { toast(e.message === "big" ? `${f.name}: 너무 커요 (600KB까지)` : e.message === "huge" ? `${f.name}: 너무 커요 (30MB까지)` : `${f.name}: 열 수 없어요`); } }
       hwDraw(); };
     const go = el("button", { class: "main", onclick: () => hwSend(x.id, go) }, sent(s) ? "고친 것 내기" : "선생님께 내기");
-    me = [text, cnt, el("div", { class: "atts" }, ...dr.files.map((f, i) => el("div", { class: "th" }, isImg(f) ? el("img", { src: f.file, alt: "" }) : el("span", {}, (f.link || f.up ? "☁️ " : "📄 ") + (f.fname || "파일") + (f.up ? " (낼 때 보내요)" : "")),
+    me = [text, cnt, el("div", { class: "atts" }, ...dr.files.map((f, i) => el("div", { class: "th" }, isImg(f) ? el("img", { src: f.file, alt: "" }) : el("span", {}, (f.link || f.up || f.big ? "☁️ " : "📄 ") + (f.fname || "파일") + (f.up ? " (낼 때 보내요)" : "")),
         el("button", { class: "x", title: "빼기", "aria-label": "빼기", onclick: () => { dr.files.splice(i, 1); hwDraw(); } }, "✕"))),
         ), el("div", {}, dzBtn(() => file.click(), "사진 · 한글 · PDF · 파일 (4개까지)"), file),
       el("div", { class: "row" }, go, sent(s) ? el("button", { onclick: () => { hwDraft[x.id] = null; hwDraw(); } }, "취소") : null)];
@@ -390,13 +391,12 @@ async function hwSend(id, btn) {
   if (!text && !dr.files.length) return toast("내용을 쓰거나 파일을 넣어요.");
   btn.disabled = true;
   let files = dr.files;
-  if (files.some(f => f.up)) { // 큰 파일은 지금 선생님 드라이브로 보내고 링크만 남김
-    toast("큰 파일을 선생님 드라이브로 보내는 중… (조금 걸려요)");
-    try { files = await Promise.all(files.map(f => f.up ? driveUp(f.up, hws.find(x => x.id === id)?.title || "과제") : f)); }
-    catch (e) { btn.disabled = false; return toast(e.message === "huge" ? "너무 커요 (30MB까지)" : "선생님 드라이브로 보내지 못했어요. 인터넷을 확인하고 다시 내 봐요."); }
+  if (files.some(f => f.up)) { // 큰 파일은 지금 서버로 (선생님 보드가 선생님 드라이브로 옮김)
+    try { files = []; for (const f of dr.files) files.push(f.up ? await bigUp(f.up, id) : f); }
+    catch (e) { btn.disabled = false; return toast(e.message === "huge" ? "너무 커요 (30MB까지)" : "큰 파일을 보내지 못했어요. 인터넷을 확인하고 다시 내 봐요."); }
   }
-  const gone = filesOf(mine[id]).filter(f => f.id && !files.some(g => g.id === f.id)).map(f => f.id); // 바꿔 낸 큰 파일: 예전 것은 드라이브에서 휴지통으로
-  if (gone.length && cls.drive) fetch(cls.drive, { method: "POST", body: JSON.stringify({ del: gone }) }).catch(() => {});
+  const gone = filesOf(mine[id]).filter(f => f.id && !files.some(g => g.id === f.id)).map(f => f.id); // 바꿔 낸 큰 파일: 예전 것은 선생님 보드가 드라이브 휴지통으로
+  if (gone.length) fs.setDoc(fs.doc(db, "classes", hwL.code, "big", `${hwL.key}_${Date.now()}d`), { key: hwL.key, del: gone, at: Date.now() }).catch(() => {});
   const v = { text, files, at: Date.now(), seen: mine[id]?.seen || Date.now(), ...(mine[id]?.msgs ? { msgs: mine[id].msgs } : {}) };
   try { await fs.setDoc(subRef(id), v); mine[id] = v; hwDraft[id] = null; hwDraw(); toast("선생님께 냈어요!"); [659, 988].forEach((f, i) => tone(f, i * .08, .15)); }
   catch (e) { btn.disabled = false; toast("내지 못했어요. 파일이 너무 크거나 인터넷이 끊겼어요."); }

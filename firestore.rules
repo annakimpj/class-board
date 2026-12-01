@@ -36,6 +36,18 @@ service cloud.firestore {
         allow get: if true;
         allow write: if isOwner();
       }
+      // 큰 파일(압축파일 등): 학생이 조각으로 올려 두면 교사 보드가 교사 구글 드라이브로 옮기고 지움. 문서 이름은 '번호-비밀번호_시각'
+      match /big/{id} {
+        allow read, delete: if isOwner();
+        allow create: if exists(/databases/$(database)/documents/classes/$(code)/kids/$(id.split('_')[0]))
+          && request.resource.data.key == id.split('_')[0]
+          && request.resource.data.get("size", 0) is int && request.resource.data.get("size", 0) <= 31457280;
+        match /c/{i} {
+          allow read, delete: if isOwner();
+          allow create: if exists(/databases/$(database)/documents/classes/$(code)/kids/$(id.split('_')[0]))
+            && request.resource.data.keys().hasOnly(["d"]) && request.resource.data.d is string && request.resource.data.d.size() <= 1000000;
+        }
+      }
       // 과제: 교사만 내고 지움. 반 코드를 아는 학생은 읽기만
       match /hw/{id} {
         allow read: if true;
@@ -43,7 +55,7 @@ service cloud.firestore {
         // 학생이 낸 것: 문서 이름이 자기 '번호-비밀번호'(kids 문서가 있어야 함)일 때만 씀. 목록은 교사만
         match /sub/{key} {
           allow read, delete: if isOwner();
-          allow create: if isOwner(); // 반 코드를 바꿀 때 교사가 새 코드로 옮겨 적음
+          allow create, update: if isOwner(); // 반 코드를 바꿀 때 새 코드로 옮겨 적음, 큰 파일을 드라이브로 옮긴 뒤 링크로 바꿈
           allow get: if true;
           // 글·파일(files: 여러 사진·PDF)로 냄. 열어 보기만 하면 seen만 (선생님 화면 노란 네모). msgs: 선생님 답장에 이어 쓰는 글. 예전 file·link·img도 받음
           allow create, update: if exists(/databases/$(database)/documents/classes/$(code)/kids/$(key))

@@ -931,7 +931,7 @@
   .tool-card .rw-item { display: block; width: 100%; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px; text-align: center; font: inherit; font-size: 13px; cursor: pointer; } .tool-card .rw-item:hover { border-color: var(--accent); }
   .rw-item .avp { height: 84px; margin-bottom: 2px; }
  .avthumb { position: relative; display: block; overflow: hidden; border-radius: 8px; background: #f3f5f8; flex: none; } .avthumb img { position: absolute; display: block; } .avthumb .avb { position: absolute; } .avthumb .avb img { left: 0; width: 100%; bottom: 0; } .avthumb .avb img.low { bottom: -3.627%; } /* 입고 있는 것 작은 그림 */
-  .drive-box { margin: 0 0 14px; padding: 10px 12px; border: 1.5px solid #dbe6fb; border-radius: 10px; background: #fff; } .drive-box summary { cursor: pointer; font-weight: 600; } .drive-box summary b { color: var(--muted); font-weight: 500; font-size: 13px; } .drive-steps { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; } .drive-steps input { width: 100%; margin: 4px 0; padding: 4px 8px; }
+  .hw-big { background: #fff4e6 !important; border-color: #ffc078 !important; }
   .kid-sws { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 4px 0 14px; padding: 10px 12px; background: #f6f9ff; border: 1.5px solid #dbe6fb; border-radius: 10px; } .kid-sw { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; cursor: pointer; } .kid-sw input { width: 18px; height: 18px; } /* 설정 → 학생 페이지: 켜고 끄기 */
   .rw-worn { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; } .rw-worn button { position: relative; padding: 0; border: 0; background: none; border-radius: 8px; cursor: pointer; } .rw-worn i { position: absolute; right: -4px; top: -4px; width: 16px; height: 16px; border-radius: 50%; background: #868e96; color: #fff; font: 700 12px/16px sans-serif; font-style: normal; text-align: center; } .rw-worn button:hover i { background: #e03131; } .rw-worn .saved i { display: none; } .rw-worn .saved:hover i { display: block; } .rw-worn .fix { cursor: default; }
 
@@ -7751,7 +7751,7 @@ avStaleWatch(() => { kidStale = true; avStaleBar("새 버전이 나왔어요. �
 async function kidPush() { // 교사 쪽에서 바뀐 것만 올림 (서버에 있는 것과 같으면 안 씀)
   if (!kidOn() || kidReady < 2 || kidStale) return; // kids·claim 두 목록을 한 번씩 받은 뒤에만 (학생이 바꾼 걸 덮지 않게)
   const pins = reward.cls.pins ||= {};
-  const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, drive: reward.drive || "", dress: !!reward.dress, dressKids: reward.dress ? [] : reward.dressKids || [], off: !!reward.kidOff, topic: reward.kidTopic !== false, nb: reward.kidNb !== false }, cj = JSON.stringify(cls);
+  const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, dress: !!reward.dress, dressKids: reward.dress ? [] : reward.dressKids || [], off: !!reward.kidOff, topic: reward.kidTopic !== false, nb: reward.kidNb !== false }, cj = JSON.stringify(cls);
   if (kidClsSent !== cj) { await fb.setDoc(fb.doc(fb.db, "classes", reward.cls.code), { ...cls, at: Date.now() }); kidClsSent = cj; }
   const live = new Set(), open = new Set(); let ptNew = false;
   for (const p of people()) {
@@ -7800,6 +7800,7 @@ async function kidListen() { // 학생이 정한 비밀번호, 꾸미거나 산 
     if (mergedOwn) { mergedOwn = false; rwStore(); rwDraw(); }
     if (!gotK) { gotK = true; kidReady++; } kidSoon();
   }, fail));
+  kidUnsubs.push(fb.onSnapshot(fb.collection(fb.db, "classes", reward.cls.code, "big"), snap => { bigN = snap.docs.filter(d => !d.data().del).length; bigDraw(); if (snap.size) bigMove(false); }, () => {})); // 큰 파일: 허락이 살아 있으면 바로 옮김
   kidUnsubs.push(fb.onSnapshot(fb.collection(fb.db, "classes", reward.cls.code, "claim"), snap => {
     const byNum = new Map(people().map(p => [kidNum(p), p])), pins = reward.cls.pins ||= {};
     kidClaims = {};
@@ -7875,7 +7876,7 @@ let rwSettingsRedraw = null;
 // ⚙ 설정 → 학생 입장 (반 코드·비밀번호 관리, 들어오는 방법 안내)
 function kidTab() {
   const sec = document.getElementById("tab-kids"); if (sec.hidden) return;
-  sec.replaceChildren(h("h3", {}, "학생 페이지"), ...(fbUser && reward.cls?.code ? [kidSwitches(), driveBox()] : []), kidPanel(sec, kidTab));
+  sec.replaceChildren(h("h3", {}, "학생 페이지"), ...(fbUser && reward.cls?.code ? [kidSwitches()] : []), kidPanel(sec, kidTab));
 }
 // 학생 페이지에 보일 것 켜고 끄기 (반 문서에 올림 → 학생 화면이 바로 따름). 없으면 켜진 것으로 (꾸미기만 처음엔 꺼짐)
 function kidSwitches() {
@@ -7889,43 +7890,44 @@ function kidSwitches() {
     sw("알림장", () => reward.kidNb !== false, v => reward.kidNb = v, "학생 홈에 알림장이 보여요"),
     h("div", { class: "kid-locks" }, h("small", {}, "아바타 꾸미기 한 명씩 허용·닫기 (자물쇠: 초록 = 허용)"), locks));
 }
-// 큰 파일 받기: 선생님이 만든 구글 앱스 스크립트(웹 앱)가 학생이 보낸 큰 파일을 선생님 구글 드라이브에 저장 (서버에는 링크만)
-// 작은 사진·파일(합쳐 약 900KB)은 지금처럼 과제 안에. 그보다 큰 파일만 드라이브로 (한 개 30MB까지)
-const DRIVE_GS = `// 우리반 보드: 학생이 보낸 큰 파일을 이 구글 드라이브의 '우리반 보드 과제' 폴더에 저장해요
-function doPost(e) {
-  try {
-    var d = JSON.parse(e.postData.contents);
-    if (d.del) { // 학생이 바꿔 낸 예전 큰 파일: 이 스크립트가 만든 파일만 휴지통으로
-      d.del.forEach(function (id) { try { var f = DriveApp.getFileById(id); if (f.getDescription() === 'class-board') f.setTrashed(true); } catch (x) {} });
-      return out_({ ok: true });
-    }
-    var bytes = Utilities.base64Decode(d.data);
-    if (bytes.length > 30 * 1024 * 1024) throw new Error('30MB까지만 돼요');
-    var dir = folder_(folder_(DriveApp.getRootFolder(), '우리반 보드 과제'), String(d.title || '과제').slice(0, 60));
-    var f = dir.createFile(Utilities.newBlob(bytes, d.mime || 'application/octet-stream', String(d.name || 'file').slice(0, 120)));
-    f.setDescription('class-board');
-    return out_({ ok: true, url: f.getUrl(), id: f.getId() });
-  } catch (err) { return out_({ ok: false, error: String(err) }); }
+// 큰 파일(압축파일 등, 30MB까지): 학생이 낼 때 서버에 조각으로 올려 둠(classes/{코드}/big/{번호-비밀번호_시각} + /c/{0..}) →
+// 선생님 보드가 선생님 구글 드라이브 '우리반 보드 과제/과제 이름' 폴더로 옮기고 조각은 지움. 낸 것에는 드라이브 링크만 남김
+// 드라이브 허락: 구글 로그인 창에서 '앱이 만든 파일만' 권한(drive.file). 한 번 받은 허락은 약 1시간 → 지나면 단추를 한 번 더 누름
+let drvTok = "", drvExp = 0, bigN = 0, bigBusy = false, bigDraw = () => {};
+const drvOk = () => drvTok && Date.now() < drvExp;
+async function drvAuth() {
+  const p = new fb.GoogleAuthProvider(); p.addScope("https://www.googleapis.com/auth/drive.file"); if (fbUser.email) p.setCustomParameters({ login_hint: fbUser.email });
+  const r = await fb.reauthenticateWithPopup(fbUser, p); drvTok = fb.GoogleAuthProvider.credentialFromResult(r)?.accessToken || ""; drvExp = Date.now() + 50 * 60e3;
 }
-function doGet() { return out_({ ok: true, app: 'class-board-drive' }); }
-function folder_(p, n) { var it = p.getFoldersByName(n); return it.hasNext() ? it.next() : p.createFolder(n); }
-function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }`;
-function driveBox() {
-  const url = h("input", { value: reward.drive || "", placeholder: "https://script.google.com/macros/s/…/exec", "aria-label": "웹 앱 주소" }), msg = h("span", { class: "rw-h" });
-  const save = async () => {
-    const u = url.value.trim();
-    if (u && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)) return msg.textContent = "⚠︎ '배포'에서 받은 웹 앱 주소(…/exec)를 붙여 넣어 주세요.";
-    if (u) { msg.textContent = "연결 확인 중…"; try { const j = await (await fetch(u)).json(); if (j.app !== "class-board-drive") throw 0; } catch (e) { return msg.textContent = "⚠︎ 연결이 안 돼요. 배포할 때 '액세스 권한: 모든 사용자'로 했는지 확인해 주세요."; } }
-    reward.drive = u; rwStore(); kidSoon(); msg.textContent = u ? "✅ 연결됐어요. 이제 학생이 큰 파일을 내면 선생님 드라이브에 저장돼요." : "끔: 큰 파일은 안 받아요.";
-  };
-  const copy = h("button", { onclick: () => navigator.clipboard.writeText(DRIVE_GS).then(() => { copy.textContent = "✅ 복사했어요"; setTimeout(() => copy.textContent = "① 스크립트 복사", 2000); }) }, "① 스크립트 복사");
-  return h("details", { class: "drive-box" }, h("summary", {}, "📁 큰 파일 받기 (선생님 구글 드라이브) ", h("b", {}, reward.drive ? "켜짐" : "꺼짐")),
-    h("p", { class: "rw-h" }, "학생이 압축파일·큰 PDF처럼 큰 파일(한 개 30MB까지)을 내면 선생님 구글 드라이브의 '우리반 보드 과제' 폴더에 바로 저장돼요. 작은 사진·파일은 지금처럼 과제함에 보여요."),
-    h("ol", { class: "drive-steps" },
-      h("li", {}, copy, " 를 누르고 ", h("a", { href: "https://script.google.com/home/projects/create", target: "_blank", rel: "noopener" }, "script.google.com 새 프로젝트"), "를 열어 원래 글을 지우고 붙여 넣은 뒤 저장해요."),
-      h("li", {}, "오른쪽 위 '배포' → '새 배포' → 유형 '웹 앱' → 실행: '나', 액세스 권한: '모든 사용자' → 배포"),
-      h("li", {}, "'액세스 승인' → 내 구글 계정을 고르면 'Google에서 확인하지 않은 앱 (Google hasn’t verified this app)'이 떠요. 방금 선생님이 직접 만든 스크립트라서 뜨는 안내예요 (거기 나오는 개발자 메일도 선생님 메일이에요). 왼쪽 아래 '고급 (Advanced)' → '(프로젝트 이름)(으)로 이동 (안전하지 않음)' → '허용 (Allow)'을 누르면 돼요. 이 스크립트는 드라이브의 '우리반 보드 과제' 폴더에 학생 파일을 만드는 일만 해요."),
-      h("li", {}, "받은 웹 앱 주소를 붙여 넣고 '연결': ", url, h("button", { class: "main", onclick: save }, "연결"), msg)));
+const drvApi = async (url, o = {}) => { const r = await fetch(url.startsWith("http") ? url : "https://www.googleapis.com/drive/v3/" + url, { ...o, headers: { Authorization: "Bearer " + drvTok, ...(o.headers || {}) } }); if (!r.ok) throw new Error("drive " + r.status); return r; };
+const drvDirs = {};
+async function drvDir(name, parent = "root") { // 이 앱이 만든 폴더만 보임(drive.file) → 없으면 만듦
+  const k = parent + "/" + name; if (drvDirs[k]) return drvDirs[k];
+  const q = encodeURIComponent(`name='${name.replace(/['\\]/g, "\\$&")}' and mimeType='application/vnd.google-apps.folder' and '${parent}' in parents and trashed=false`);
+  const L = (await (await drvApi(`files?q=${q}&fields=files(id)`)).json()).files;
+  return drvDirs[k] = L[0]?.id || (await (await drvApi("files?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, parents: [parent], mimeType: "application/vnd.google-apps.folder" }) })).json()).id;
+}
+async function bigMove(ask) { // 기다리는 큰 파일을 모두 드라이브로. ask: 허락이 없으면 구글 창 띄우기 (단추를 눌렀을 때만)
+  if (bigBusy || !kidOn()) return; if (!drvOk()) { if (!ask) return; try { await drvAuth(); } catch (e) { return; } }
+  bigBusy = true; bigDraw();
+  const code = reward.cls.code, byNum = new Map(people().map(p => [kidNum(p), p]));
+  try {
+    for (const m of (await fb.getDocs(fb.collection(fb.db, "classes", code, "big"))).docs) {
+      const v = m.data(), chunks = fb.collection(fb.db, "classes", code, "big", m.id, "c");
+      const drop = async () => { await Promise.all((await fb.getDocs(chunks)).docs.map(c => fb.deleteDoc(c.ref))); await fb.deleteDoc(m.ref); };
+      if (v.del) { for (const id of v.del) await drvApi(`files/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: true }) }).catch(() => {}); await drop(); continue; } // 바꿔 낸 예전 파일
+      const subRef = fb.doc(fb.db, "classes", code, "hw", v.hw, "sub", v.key), sub = (await fb.getDoc(subRef)).data(), files = sub?.files || [], i = files.findIndex(f => f.big === m.id);
+      if (i < 0) { if (Date.now() - (v.at || 0) > 600e3) await drop(); continue; } // 학생이 빼고 냈거나 아직 내는 중
+      const parts = (await fb.getDocs(chunks)).docs.sort((a, b) => a.id - b.id).map(c => c.data().d).join(""), bin = atob(parts), u = new Uint8Array(bin.length);
+      for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
+      const title = ((await fb.getDoc(fb.doc(fb.db, "classes", code, "hw", v.hw))).data()?.title || "과제").replace(/[\\/:*?"<>|]/g, "_").slice(0, 60);
+      const who = byNum.get(v.key.split("-")[0]), dir = await drvDir(title, await drvDir("우리반 보드 과제"));
+      const up = await drvApi("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,webViewLink", { method: "POST", headers: { "Content-Type": "application/json", "X-Upload-Content-Type": v.mime || "application/octet-stream" }, body: JSON.stringify({ name: `${who ? seName(who) : v.key.split("-")[0] + "번"} ${v.name}`, parents: [dir] }) });
+      const done = await (await fetch(up.headers.get("Location"), { method: "PUT", body: new Blob([u], { type: v.mime || "application/octet-stream" }) })).json();
+      files[i] = { fname: v.name, size: v.size, link: done.webViewLink, id: done.id };
+      await fb.setDoc(subRef, { files }, { merge: true }); await drop();
+    }
+  } catch (e) { if (/drive 401/.test(e.message)) drvExp = 0; } finally { bigBusy = false; bigDraw(); }
 }
 // 반 코드 칩 (우리반 점수 설정·과제함에 보임). 누르면 🚪 우리반 입장 카드를 보드에 (코드가 없으면 ⚙ 설정 → 학생 입장)
 function kidCodeChip() {
@@ -8057,13 +8059,14 @@ const hwFiles = v => v?.files || (v?.file || v?.img ? [{ file: v.file || v.img, 
 const hwIsImg = f => f.file?.startsWith("data:image/");
 function hwOpenFile(f) { // PDF 등은 새 탭에서 (data: 주소는 브라우저가 바로 못 열어서 blob으로). 큰 파일은 드라이브 링크
   if (f.link) return open(f.link, "_blank", "noopener");
+  if (f.big) return bigMove(true); // 아직 드라이브로 옮기기 전: 지금 옮김
   const [h0, b64] = f.file.split(","), bin = atob(b64), u = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   const url = URL.createObjectURL(new Blob([u], { type: h0.slice(5).split(";")[0] }));
   if (!open(url, "_blank")) h("a", { href: url, download: f.fname || "파일" }).click();
 }
 const hwFileView = v => { const L = hwFiles(v); return L.length ? h("div", { class: "hw-files" }, ...L.map(f => hwIsImg(f) ? h("img", { class: "hw-img", src: f.file, alt: f.fname || "사진", onclick: e => e.target.classList.toggle("big") })
-  : h("button", { class: "hw-fl", onclick: () => hwOpenFile(f) }, iconEl("file-text"), (f.fname || "파일") + (f.link ? " (드라이브)" : "")))) : null; };
+  : h("button", { class: "hw-fl", onclick: () => hwOpenFile(f) }, iconEl("file-text"), (f.fname || "파일") + (f.link ? " (드라이브)" : f.big ? " (드라이브로 옮기기 전)" : "")))) : null; };
 function hwAttBox(files, say) { // 첨부 칸: 여러 사진·PDF 한꺼번에, 오른쪽 위 ✕로 빼기 (끌어 놓기도 됨)
   const inp = h("input", { type: "file", multiple: "", hidden: "" }), box = h("div", { class: "hw-att" });
   const draw = () => box.replaceChildren(...files.map((f, i) => h("div", { class: "hw-th" }, hwIsImg(f) ? h("img", { src: f.file, alt: "" }) : h("span", {}, iconEl("file-text"), f.fname || "파일"),
@@ -8231,7 +8234,9 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
     body.replaceChildren(ds.length ? h("div", { class: "hw-tcs" }, ...ds.map(card)) : h("p", { class: "rw-h" }, "아직 낸 과제가 없어요. '+ 과제 추가'로 내요."));
   }, () => body.replaceChildren(h("p", { class: "rw-h" }, "⚠︎ 과제를 불러오지 못했어요. Firestore 규칙을 새로 게시했는지 확인해 주세요.")));
   load();
-  return h("div", {}, h("div", { class: "hw-head" }, h("b", {}, "과제"), kidCodeChip(), ntB, addB), ntRow, form, body);
+  const bigB = h("button", { class: "hw-big", hidden: "", title: "학생이 낸 큰 파일(압축파일 등)을 선생님 구글 드라이브 '우리반 보드 과제' 폴더로 옮겨요. 처음엔 구글 계정을 고르고 허용을 눌러요.", onclick: () => bigMove(true) });
+  bigDraw = () => { if (!bigB.isConnected && bigB.parentNode) return; bigB.hidden = !bigN; bigB.textContent = bigBusy ? "📁 드라이브로 옮기는 중…" : `📁 큰 파일 ${bigN}개 드라이브로 옮기기`; }; bigDraw();
+  return h("div", {}, h("div", { class: "hw-head" }, h("b", {}, "과제"), kidCodeChip(), bigB, ntB, addB), ntRow, form, body);
 }
 // 메인 보드 📮 과제함 카드: 점수 설정 → 과제 탭과 같은 화면. 로그인·반 코드가 바뀌면 새로 그림
 let hwCardKey = null;
