@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 과제함 · 우리반 보드</title>
 <meta name="theme-color" content="#fbf3e4">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icon-s-192.png">
+<link rel="manifest" href="student.webmanifest"><!-- 학생 컴퓨터 바탕화면에 '내 과제함' 앱으로 추가 -->
+<link rel="apple-touch-icon" href="icon-s-192.png">
 <style>
   /* 학생 화면: 반 코드 + 번호 + 비밀번호로 들어와 자기 아바타를 꾸미고 점수로 물건을 삼. 태블릿·노트북용, 글씨 크게 */
   @font-face { font-family: "Wanted Sans"; font-display: swap;
@@ -21,7 +23,7 @@
   /* 들어가기 */
   .login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
   .login form { width: min(420px, 100%); background: #fff; border-radius: 24px; padding: 28px 28px 24px; box-shadow: 0 10px 40px rgba(60, 40, 20, .12); display: grid; gap: 14px; }
-  .login h1 { margin: 0; font-size: 28px; text-align: center; } .login p.sub { margin: -6px 0 6px; text-align: center; color: var(--muted); font-size: 16px; }
+  .login h1 { margin: 0; font-size: 28px; text-align: center; } .login .inst { align-self: center; } .login p.sub { margin: -6px 0 6px; text-align: center; color: var(--muted); font-size: 16px; }
   .login label { display: grid; gap: 4px; font-size: 16px; color: var(--muted); }
   .login input { font-size: 28px; padding: 8px 14px; border: 2px solid var(--line); border-radius: 12px; text-align: center; letter-spacing: .12em; width: 100%; }
   .login input:focus { outline: none; border-color: var(--accent); }
@@ -135,6 +137,7 @@
 <div class="login" id="login" hidden>
   <form id="login-form" autocomplete="off">
     <h1>📚 내 과제함</h1>
+    <button type="button" class="hw-btn inst" hidden>⬇ 바탕화면에 앱으로 추가</button>
     <p class="sub">반 코드와 내 번호를 써요</p>
     <div id="step1">
       <div class="row"><label>반 코드<input id="in-code" maxlength="10" autocapitalize="characters" spellcheck="false"></label>
@@ -152,7 +155,7 @@
   </form>
 </div>
 <div class="app" id="app" hidden>
-  <div class="top"><button class="hw-btn" id="hw-btn" hidden>🏠 홈</button><h1 id="me-name"></h1><span class="pt" id="me-pt"></span><button class="hw-btn" id="nt-on" hidden>🔔 알림 켜기</button><button class="hw-btn" id="dress-btn"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 1.5Q10.6 8.4 17.5 10Q10.6 11.6 9 18.5Q7.4 11.6 0.5 10Q7.4 8.4 9 1.5Z"/><path d="M18 12.5Q19 16.5 23 17.5Q19 18.5 18 22.5Q17 18.5 13 17.5Q17 16.5 18 12.5Z"/></svg>꾸미기</button><button class="out" id="out">나가기</button></div>
+  <div class="top"><button class="hw-btn" id="hw-btn" hidden>🏠 홈</button><h1 id="me-name"></h1><span class="pt" id="me-pt"></span><button class="hw-btn" id="nt-on" hidden>🔔 알림 켜기</button><button class="hw-btn" id="dress-btn"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 1.5Q10.6 8.4 17.5 10Q10.6 11.6 9 18.5Q7.4 11.6 0.5 10Q7.4 8.4 9 1.5Z"/><path d="M18 12.5Q19 16.5 23 17.5Q19 18.5 18 22.5Q17 18.5 13 17.5Q17 16.5 18 12.5Z"/></svg>꾸미기</button><button class="hw-btn inst" hidden>⬇ 앱으로 추가</button><button class="out" id="out">나가기</button></div>
   <div class="nt" id="nt" hidden><b>📢 선생님 공지</b><p id="nt-t"></p><button class="main" id="nt-ok">확인</button></div>
   <div class="duo" id="duo"><div class="hav" id="hav" hidden></div><div class="nb" id="nb" hidden><div class="nb-h"><button id="nb-prev" aria-label="이전 알림장">◀</button><b id="nb-d"></b><button id="nb-next" aria-label="다음 알림장">▶</button></div><div id="nb-l"></div></div><div class="tp" id="tp" hidden></div></div>
   <div class="hw" id="hw"><p class="hw-none">불러오는 중…</p></div>
@@ -498,6 +501,12 @@ $("save").onclick = save;
 $("undo").onclick = () => { // 원래대로: 마지막으로 저장한 모습으로 (입어 본 것·바꾼 색 모두 되돌림)
   d = { av: { skin: 0, ...me.av }, wear: avWear(me.wear) }; dirty = false; draw();
 };
+// 앱으로 추가 (크롬·엣지): 설치할 수 있으면 단추가 보이고, 누르면 설치 창. 이미 앱으로 열었으면 안 보임
+let instEvt = null;
+const instShow = on => document.querySelectorAll(".inst").forEach(b => b.hidden = !on);
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); instEvt = e; instShow(true); });
+addEventListener("appinstalled", () => { instEvt = null; instShow(false); });
+document.querySelectorAll(".inst").forEach(b => b.onclick = () => instEvt?.prompt().then(() => instEvt.userChoice).then(r => { if (r?.outcome === "accepted") instShow(false); }).catch(() => {}));
 $("out").onclick = async () => { if (await ask(dirty ? "저장하지 않은 것이 있어요.\n그래도 나갈까요?" : "정말 나갈까요?\n다시 들어오려면 번호와 비밀번호를 써야 해요.", "나가기")) logout(); }; // 과제·꾸미기 버튼과 헷갈려 잘못 누를 수 있어서 늘 물어봄
 addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
 
