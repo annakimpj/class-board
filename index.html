@@ -555,6 +555,10 @@
   #panel nav button { border: 0; background: none; text-align: left; padding: 8px 12px; color: var(--muted); }
   #panel nav button:hover { color: var(--ink); }
   #panel nav .on { background: #fff; color: var(--ink); box-shadow: inset 3px 0 0 var(--accent), 0 1px 3px rgba(60, 40, 20, .08); }
+  .mj-frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 250; background: #f6f3ee; }
+  .mj-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 260; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px; background: #2b2420; color: #fff; font-size: 14px; }
+  .mj-bar button { border: 0; border-radius: 8px; padding: 6px 14px; background: #3b82f6; color: #fff; font: inherit; }
+  #mj-qr canvas { width: 180px; height: 180px; margin-top: 8px; }
   /* 작은 창(기본): 보드 가운데에 떠 있고 바깥은 흐리게. ⛶를 누르면 화면 전체(.big) */
   #panel:not([hidden]):not(.big) { inset: 0; margin: auto; width: min(1040px, calc(100vw - 32px)); height: min(760px, calc(100vh - 32px)); padding: 16px 20px 16px; border-radius: 16px;
          z-index: 300; box-shadow: 0 0 0 100vmax rgba(30, 24, 18, .32), 0 18px 50px rgba(30, 24, 18, .3); }
@@ -938,7 +942,8 @@
   .tool-card .rw-item { display: block; width: 100%; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px; text-align: center; font: inherit; font-size: 13px; cursor: pointer; } .tool-card .rw-item:hover { border-color: var(--accent); }
   .rw-item .avp { height: 84px; margin-bottom: 2px; }
  .avthumb { position: relative; display: block; overflow: hidden; border-radius: 8px; background: #f3f5f8; flex: none; } .avthumb img { position: absolute; display: block; } .avthumb .avb { position: absolute; } .avthumb .avb img { left: 0; width: 100%; bottom: 0; } .avthumb .avb img.low { bottom: -3.627%; } /* 입고 있는 것 작은 그림 */
-  .hw-big { background: #fff !important; } .hw-vac.on { background: #e7f5ff !important; border-color: #74c0fc !important; } .vac-steps { padding-left: 20px; display: grid; gap: 8px; font-size: 14px; } .vac-steps input { width: 100%; margin: 4px 0; padding: 4px 8px; } .hw-big.on { background: #fff4e6 !important; border-color: #ffc078 !important; }
+  .hw-big { background: #fff !important; } .hw-vac.on { background: #e7f5ff !important; border-color: #74c0fc !important; } .vac-cmp { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 8px; } .vac-cmp th, .vac-cmp td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; } .vac-cmp tr:first-child th { background: var(--card); } .vac-cmp td:last-child { background: #f1f8ff; }
+  .vac-steps { padding-left: 20px; display: grid; gap: 8px; font-size: 14px; } .vac-steps input { width: 100%; margin: 4px 0; padding: 4px 8px; } .hw-big.on { background: #fff4e6 !important; border-color: #ffc078 !important; }
   .kid-sws { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 4px 0 14px; padding: 10px 12px; background: #f6f9ff; border: 1.5px solid #dbe6fb; border-radius: 10px; } .kid-sw { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; cursor: pointer; } .kid-sw input { width: 18px; height: 18px; } /* 설정 → 학생 페이지: 켜고 끄기 */
   .rw-worn { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; } .rw-worn button { position: relative; padding: 0; border: 0; background: none; border-radius: 8px; cursor: pointer; } .rw-worn i { position: absolute; right: -4px; top: -4px; width: 16px; height: 16px; border-radius: 50%; background: #868e96; color: #fff; font: 700 12px/16px sans-serif; font-style: normal; text-align: center; } .rw-worn button:hover i { background: #e03131; } .rw-worn .saved i { display: none; } .rw-worn .saved:hover i { display: block; } .rw-worn .fix { cursor: default; }
 
@@ -1690,9 +1695,15 @@
   </section>
   <section id="tab-history" hidden></section>
   <section id="tab-share" hidden>
+    <h3>다른 선생님께 보드 공유</h3>
     <p>이 주소를 다른 선생님께 보내 주세요. 열어서 앱으로 설치하면 바로 쓸 수 있어요.</p>
     <div class="row"><input id="share-url" readonly onclick="this.select()"><button onclick="copyLink()">복사</button></div>
     <p id="copied" class="sum"></p>
+    <h3>📱 휴대폰으로 교사 일지</h3>
+    <p class="sum">휴대폰 카메라로 QR을 찍거나 주소를 열어요. 처음 한 번 구글 로그인(과 동기화 비밀번호)을 하면 이 컴퓨터의 교사 일지와 같아지고, 휴대폰에서 쓴 것도 여기로 와요. 일정·디데이·일지·학생 기록·상담·출결·학생 정보·보관함을 쓸 수 있어요.</p>
+    <div class="row"><input id="mj-url" readonly onclick="this.select()"><button onclick="navigator.clipboard.writeText(document.getElementById('mj-url').value).then(() => this.textContent = '복사됐어요!')">복사</button></div>
+    <div id="mj-qr"></div>
+    <p class="sum">휴대폰에서 열고 브라우저 메뉴의 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있어요.</p>
   </section>
   <section id="tab-help" hidden>
     <div class="hp-tabs" id="hp-tabs"></div>
@@ -2082,6 +2093,13 @@ show();
 // 설정 창
 const panel = document.getElementById("panel");
 const APP_URL = location.href.replace(/[?#].*$/, "").replace(/index\.html$/, "");
+// 📱 휴대폰 교사 일지 (?m=journal): 보드는 뒤에서 로그인·동기화만 하고, 화면은 교사 일지로 꽉 채움 (일지에서 쓴 것은 보드가 서버로 올림)
+const MJ = new URLSearchParams(location.search).get("m") === "journal";
+if (MJ) setTimeout(() => {
+  const fr = h("iframe", { src: "journal.html", class: "mj-frame", title: "교사 일지" }), bar = h("div", { class: "mj-bar" }, "로그인하면 컴퓨터의 교사 일지와 같아져요", h("button", { onclick: () => { togglePanel(true); openTab("account"); } }, "구글 로그인"));
+  document.body.append(fr, bar); document.title = "교사 일지 · 우리반 보드";
+  const chk = () => { bar.hidden = !!fbUser; }; chk(); setInterval(chk, 2000);
+});
 document.getElementById("share-url").value = APP_URL;
 // 여러 기능이 있는 설정 칸(제목 h3가 둘 이상): 맨 위 작은 탭으로 하나씩 (긴 스크롤 대신)
 function setSubs(sec) {
@@ -2100,6 +2118,7 @@ function openTab(name) {
   if (name === "help") hpDraw(); else $s("hp-body")?.replaceChildren(); // 화면 조각(복사본)은 볼 때만 둠
   if (name === "time") ttEditor();
   if (name === "kids") kidTab();
+  if (name === "share") { const u = APP_URL + "?m=journal"; document.getElementById("mj-url").value = u; document.getElementById("mj-qr").replaceChildren(kidQr(220, u)); }
   if (name === "account") fbLoad().catch(() => {}); // 로그인 버튼을 누르기 전에 미리 불러 둠 (누른 뒤 불러오면 팝업이 막힐 수 있음)
 }
 function togglePanel(open) { if (!open && panelWin) return panelBack(); if (open && panelWin) return panelWin.w.focus(); panel.hidden = !open; if (open) openTab("time"); }
@@ -7501,7 +7520,7 @@ function tourRun(k) {
 }
 // 처음 한 번만: 설치 → 보드 → 카드는 처음 띄우거나 누를 때, 선생님 모드는 처음 열 때(덮개를 걷은 뒤)
 function tourAuto(k) {
-  if (tourSt.off || tourSt.seen[k] || tourNow || !TOURS[k] || !panel.hidden) return;
+  if (MJ || tourSt.off || tourSt.seen[k] || tourNow || !TOURS[k] || !panel.hidden) return; // 휴대폰 일지에서는 보드 안내 안 함
   if (k === "install") { if (isApp()) return; }
   else if (k === "board") { if (!isApp() && !tourSt.seen.install) return; }
   else if (k === "teach") { if (!stOpen() || $s("seat-ed").ownerDocument.querySelector(".teach-cover")) return; }
@@ -8069,7 +8088,13 @@ function vacPanel(cardEl, redraw) {
   const ed = h("div", { class: "card-ed vac-ed" },
     h("div", { class: "card-ed-head" }, h("b", {}, "🏖 방학 모드"), h("button", { class: "main", onclick: () => ed.remove() }, "닫기")),
     h("div", { class: "card-ed-list" },
-      h("p", { class: "rw-h" }, "방학처럼 보드를 오래 안 열 때 켜요. 켜 두면 학생이 낸 큰 파일(영상 등, 한 개 35MB까지)이 선생님이 아무것도 안 해도 선생님 구글 드라이브 '우리반 보드 과제' 폴더로 가요. 처음 한 번만 설정해요."),
+      h("table", { class: "vac-cmp" },
+        h("tr", {}, h("th"), h("th", {}, "평소"), h("th", {}, "🏖 방학 모드")),
+        h("tr", {}, h("th", {}, "언제"), h("td", {}, "보드를 일주일에 한 번 이상 쓸 때"), h("td", {}, "방학·긴 출장처럼 일주일 넘게 보드를 안 열 때")),
+        h("tr", {}, h("th", {}, "왜"), h("td", {}, "보드를 쓸 때마다 학생이 올릴 자리가 저절로 채워져요"), h("td", {}, "보드를 안 열어도 큰 파일을 계속 받으려고")),
+        h("tr", {}, h("th", {}, "할 일"), h("td", {}, "없어요"), h("td", {}, "방학 전에 아래 설정 한 번")),
+        h("tr", {}, h("th", {}, "큰 파일"), h("td", {}, "영상까지 2GB"), h("td", {}, "한 개 35MB까지 (짧은 영상)"))),
+      h("p", { class: "rw-h" }, "사진·작은 파일(학습지 사진, PDF 등)은 평소든 방학이든 늘 낼 수 있어요. 방학 모드는 '보드를 오래 안 열 때 영상 같은 큰 파일'만을 위한 거예요."),
       h("ol", { class: "vac-steps" },
         h("li", {}, copy, " 를 누르고 ", h("a", { href: "https://script.google.com/home/projects/create", target: "_blank", rel: "noopener" }, "script.google.com 새 프로젝트"), "를 열어 원래 글을 지우고 붙여 넣은 뒤 저장(💾)해요."),
         h("li", {}, "오른쪽 위 '배포' → '새 배포' → 톱니바퀴에서 '웹 앱' → 실행: '나', 액세스 권한: '모든 사용자' → '배포'."),
@@ -8113,8 +8138,8 @@ function kidCodeChip() {
   return h("button", { class: "kid-chip", title: c ? "🚪 우리반 입장 카드 열기" : "학생 입장 설정 열기", onclick: () => { if (c) { setLayout("kidin", { mode: "board" }); card("kidin").style.zIndex = ++zTop; } else { togglePanel(true); openTab("kids"); } } }, c ? ["반 코드 ", h("b", {}, c)] : "학생 입장 설정");
 }
 const kidQrUrl = () => new URL("student.html", location.href).href + "?c=" + encodeURIComponent(reward.cls.code); // QR로 들어오면 반 코드가 채워짐
-function kidQr(size) { // 학생 주소 QR (canvas)
-  const M = qrMake(kidQrUrl()), cv = h("canvas", { class: "kid-qr" }); if (!M) return cv;
+function kidQr(size, text = kidQrUrl()) { // 주소 QR (canvas): 학생 주소, 휴대폰 교사 일지
+  const M = qrMake(text), cv = h("canvas", { class: "kid-qr" }); if (!M) return cv;
   const n = M.length + 8, u = Math.max(2, Math.floor(size / n)), g = cv.getContext("2d"); cv.width = cv.height = n * u;
   g.fillStyle = "#fff"; g.fillRect(0, 0, n * u, n * u); g.fillStyle = "#000"; M.forEach((r, y) => r.forEach((v, x) => v && g.fillRect((x + 4) * u, (y + 4) * u, u, u)));
   return cv;
