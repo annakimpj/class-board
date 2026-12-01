@@ -333,6 +333,7 @@
   .race ol { min-height: 0; margin: 0; padding: 8px 10px; list-style: none; overflow-y: auto; font: 19px/1.5 "Galmuri11", "Wanted Sans", sans-serif;
              background: #0b1033; color: #e8eaff; border: 4px solid #7c5cff; box-shadow: inset 0 0 0 2px #3d5afe; }
   .race ol { overflow-x: hidden; }
+  .card:fullscreen .race ol { font-size: clamp(22px, 2.8vh, 44px); } /* 전체 화면: 오른쪽 순서 명단을 크게 (25명이 한 화면에 들어갈 만큼) */
   .race li { display: flex; gap: 6px; align-items: baseline; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* 좁으면 이름 끝을 …로 */
   .race li.run, .race li.run span { color: #8ea2ff; } /* 아직 달리는 중: 지금 자리 순서 */
   .race li.fresh, .race li.fresh span { background: #ffd43b; color: #0b1033; } /* 방금 들어옴 */
