@@ -564,6 +564,8 @@
          z-index: 300; box-shadow: 0 0 0 100vmax rgba(30, 24, 18, .32), 0 18px 50px rgba(30, 24, 18, .3); }
   #panel:not(.big) nav .close { top: 14px; } #panel nav .full { position: absolute; top: calc(env(titlebar-area-height, 0px) + 14px); right: 62px; width: 36px; height: 36px; padding: 0; text-align: center; font-size: 17px; } #panel:not(.big) nav .full { top: 14px; }
   #panel nav .pop { position: absolute; top: calc(env(titlebar-area-height, 0px) + 14px); right: 104px; width: 36px; height: 36px; padding: 0; text-align: center; font-size: 17px; } #panel:not(.big) nav .pop { top: 14px; }
+  #panel.popped:not([hidden]) { top: max(env(titlebar-area-height, 0px), 0px); } /* 뗀 창: 맨 위 줄(창 끌기)을 덮지 않게 */
+  .pop-body .pop-title { background: #e9e2d6; border-bottom: 1.5px solid #ddd3c4; color: #8d8279; } /* 교사 일지처럼 잡을 곳이 보이게 */
   #panel.popped nav .full { display: none; } #panel.popped nav .pop { right: 62px; } /* 뗀 창에서는 ⧉ = 보드로 돌려놓기 */
   .set-sub { margin: 0 0 14px; } .kid-tb .pin-eye { font-size: 12px !important; padding: 1px 8px !important; margin-left: 4px; }
   #panel nav .close { position: absolute; top: calc(env(titlebar-area-height, 0px) + 14px); right: 20px; width: 36px; height: 36px; padding: 0; text-align: center; font-size: 17px; }
@@ -2441,6 +2443,7 @@ async function pinAsk(k) { // 고정한 카드를 옮기거나 내리려 할 때
 function winSetup(w, title) {
   const d = w.document;
   d.head.replaceChildren(...[...document.head.querySelectorAll('link[rel="stylesheet"], link[rel="icon"], style')].map(x => x.cloneNode(true)));
+  d.head.append(Object.assign(d.createElement("meta"), { name: "theme-color", content: "#e9e2d6" })); // 창 위 버튼 줄도 맨 위 줄과 같은 색
   d.title = title + " · 우리반 보드"; d.documentElement.lang = "ko";
   d.body.className = document.body.className + " pop-body";
   const bar = d.createElement("div"); bar.className = "pop-title"; bar.textContent = title; d.body.append(bar); // 설치한 앱에서만 보이는 맨 위 줄 (창 끌기)

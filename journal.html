@@ -231,7 +231,7 @@
   .day .mk.bd { color: #e64980; width: 18px; height: 18px; } .bdline { display: flex; align-items: center; gap: 4px; color: #e64980 !important; } .bdline .i { width: 18px; height: 18px; }
   .print-title { display: none; }
   /* 휴대폰: 공문 다듬기·설정만 'PC에서 해 주세요', 나머지는 다 씀. 칸을 위아래로 쌓고 화면이 스크롤 */
-  @media (max-width: 700px) {
+  @media (max-width: 700px) and (pointer: coarse) {
     html, body { height: auto; min-height: 100%; } body { display: block; }
     header { flex-wrap: wrap; gap: 2px; padding: 8px 10px 0; padding-right: 10px; min-height: 0; app-region: none; -webkit-app-region: none; }
     header h1 { display: none; } header .hright { margin-left: auto; align-self: center; } header .tab { padding: 5px 12px 6px; font-size: 14px; margin-bottom: 0; } header .tab.on { padding: 7px 14px 7px; }
@@ -244,6 +244,10 @@
     .kids { display: flex; flex-wrap: nowrap; overflow-x: auto !important; gap: 2px; padding-bottom: 4px; } .kids .kid { width: auto; flex: none; white-space: nowrap; } .kids .kid.all { margin-bottom: 0; } /* 학생 고르기: 옆으로 넘기기 */
     .dates { max-height: 130px; overflow-y: auto !important; } #note { min-height: 55vh; }
     .rec { grid-template-columns: minmax(0, 1fr) !important; gap: 2px !important; } .bar input[type=search] { width: 120px; }
+    .duo .scroll, .duo #day-evs, .duo #day-list { flex: none !important; max-height: none; } /* 일정 칸 높이를 정하던 것(PC용)을 풀어서 입력칸과 안 겹치게 */
+    .day .ev { font-size: 0 !important; height: 5px; padding: 0 !important; margin: 1px 2px 0 !important; border-radius: 3px; } .day .ev .i { display: none; }
+    .spbar { font-size: 0 !important; height: 5px !important; padding: 0 !important; } .day .evs { padding-bottom: 0; } /* 달력 칸은 작아서 글 대신 색 줄만, 고른 날 목록은 아래 */
+    .att { width: max-content !important; table-layout: auto !important; } .att th, .att td { min-width: 34px; } .att .nm { min-width: 64px; }
     #att-wrap { overflow-x: auto !important; } .pop { left: 8px !important; right: 8px !important; width: auto !important; max-width: none; }
   }
   @media print {
@@ -461,10 +465,10 @@ function subCenter() { // 작은 탭 줄의 가운데 = 고른 위 탭의 가운
   n.style.left = Math.max(0, Math.min(nr.width - w, br.left + br.width / 2 - nr.left - w / 2)) + "px";
 }
 addEventListener("resize", subCenter);
-const PHONE = matchMedia("(max-width: 700px)"), PC_ONLY = new Set(["gm"]); // 휴대폰에서는 안 쓰는 칸 (공문 다듬기)
+const PHONE = matchMedia("(max-width: 700px) and (pointer: coarse)"), PC_ONLY = new Set(["gm"]); // 휴대폰에서는 안 쓰는 칸 (공문 다듬기)
 const pcOnly = () => ask("이 기능은 PC에서 해 주세요.\n휴대폰에서는 일정·디데이·일지·학생 기록·상담 일지·출결·학생 정보·보관함을 쓸 수 있어요.", "확인", null);
 function showTab(t) {
-  if (GROUPS[t] && !TABS.includes(t)) t = subLast[t] || GROUPS[t][0][0]; // '학생'처럼 묶음을 누름
+  if (GROUPS[t] && !TABS.includes(t)) t = lastSub(t); // '학생'처럼 묶음을 누름
   if (PHONE.matches && PC_ONLY.has(t)) { if ($("p-" + tab) && !$("p-" + tab).hidden) return pcOnly(); t = "cal"; } // 처음 열 때 보관함이었으면 그냥 달력으로
   if (!TABS.includes(t)) t = "cal";
   tab = t; try { localStorage.setItem("journal-tab", t); } catch (e) {}
@@ -475,7 +479,9 @@ function showTab(t) {
   TABS.forEach(k => $("p-" + k).hidden = k !== t);
   draw();
 }
-document.querySelectorAll(".tab").forEach(b => b.onclick = () => showTab(b.dataset.tab === "box" ? subLast.box || "box" : b.dataset.tab === "cal" ? subLast.cal || "cal" : b.dataset.tab));
+// 묶음에서 마지막에 본 칸. 휴대폰에서는 PC 전용 칸(공문 다듬기)을 건너뜀 (PC에서 마지막에 공문을 봤으면 휴대폰에서 보관함이 안 열리던 것)
+const lastSub = g => { const v = subLast[g]; return v && !(PHONE.matches && PC_ONLY.has(v)) ? v : GROUPS[g][0][0]; };
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => showTab(b.dataset.tab === "box" || b.dataset.tab === "cal" ? lastSub(b.dataset.tab) : b.dataset.tab));
 $("dday").onclick = e => ddayForm(e.currentTarget);
 $("jset").onclick = e => PHONE.matches ? pcOnly() : jrSettings(e.currentTarget);
 function draw() { ddayDraw(); $("today").textContent = (d => `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}(${"일월화수목금토"[d.getDay()]})`)(new Date()); ({ cal: calDraw, rec: recDraw, cs: csDraw, note: noteDraw, info: infoDraw, att: attDraw, gm: gmDraw, box: boxDraw })[tab](); }
@@ -1246,6 +1252,7 @@ function attDraw() {
     ...days.map(s => { const a = A[s]?.[p]; return el("td", { class: "c" + (s === t ? " today" : "") + (a ? " on" : ""), title: a ? `${dayName(s)} ${a.r}${a.t}${a.m ? " · " + a.m : ""}${a.d ? "\n서류: " + Object.entries(a.d).map(([k, v]) => `${k} ${v ? "✓" : "아직"}`).join(", ") : ""}` : `${dayName(s)} 출석 (누르면 결석·지각…)`, style: a ? `color:${attColor(a.r)}` : "", onclick: ev => attForm(s, p, ev.currentTarget) }, a ? ATT_SYM[a.t] : "", Object.keys(a?.d || {}).length ? el("i", { class: attDocLeft(a).length ? "doc" : "doc ok" }) : null); }), // 서류: 다 냄 초록 · 하나라도 아직 주황
     ...ATT_T.map(k => el("td", { class: "sum" }, cnt[k] ? String(cnt[k]) : "")))));
   attFit();
+  if (PHONE.matches) { const c = $("att").querySelector("th.today"); if (c) $("att-wrap").scrollLeft = c.offsetLeft - 140; } // 휴대폰: 옆으로 넘기며 보고, 처음엔 오늘 칸이 보이게
 }
 function attFit() { // 창 크기에 맞춰 줄 높이·글씨 크기
   const w = $("att-wrap"), tb = $("att"), n = people().length + 1, days = attDays().length || 20;
@@ -1298,6 +1305,7 @@ $("att-print").onclick = () => print();
 let jInst = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); jInst = e; $("jinst").hidden = false; $("jinst").classList.toggle("hot", location.hash === "#install"); });
 addEventListener("appinstalled", () => { $("jinst").hidden = true; try { localStorage.setItem("jr-installed", "1"); } catch (e) {} }); // 보드의 '일지 앱 설치' 버튼도 숨김
+if (matchMedia("(display-mode: standalone), (display-mode: window-controls-overlay)").matches && matchMedia("(pointer: fine)").matches && outerWidth < 900) try { resizeTo(Math.min(1200, screen.availWidth), Math.min(820, screen.availHeight)); } catch (e) {} // PC 앱 창이 좁게 열리면 넓게
 if (matchMedia("(display-mode: standalone), (display-mode: window-controls-overlay)").matches) try { localStorage.setItem("jr-installed", "1"); } catch (e) {} // 앱으로 켜졌으면 이미 설치됨
 $("jinst").onclick = () => jInst?.prompt().catch(() => {});
 // 파일 끌어 놓기: 놓은 곳에서 가까운 파일 칸(카드·창·탭 안의 input[type=file])에 넣고 change를 일으킴. 따로 받는 곳(화이트보드 등)은 그쪽이 먼저
