@@ -7888,11 +7888,17 @@ function kidSwitches() {
 const DRIVE_GS = `// 우리반 보드: 학생이 보낸 큰 파일을 이 구글 드라이브의 '우리반 보드 과제' 폴더에 저장해요
 function doPost(e) {
   try {
-    var d = JSON.parse(e.postData.contents), bytes = Utilities.base64Decode(d.data);
+    var d = JSON.parse(e.postData.contents);
+    if (d.del) { // 학생이 바꿔 낸 예전 큰 파일: 이 스크립트가 만든 파일만 휴지통으로
+      d.del.forEach(function (id) { try { var f = DriveApp.getFileById(id); if (f.getDescription() === 'class-board') f.setTrashed(true); } catch (x) {} });
+      return out_({ ok: true });
+    }
+    var bytes = Utilities.base64Decode(d.data);
     if (bytes.length > 30 * 1024 * 1024) throw new Error('30MB까지만 돼요');
     var dir = folder_(folder_(DriveApp.getRootFolder(), '우리반 보드 과제'), String(d.title || '과제').slice(0, 60));
     var f = dir.createFile(Utilities.newBlob(bytes, d.mime || 'application/octet-stream', String(d.name || 'file').slice(0, 120)));
-    return out_({ ok: true, url: f.getUrl() });
+    f.setDescription('class-board');
+    return out_({ ok: true, url: f.getUrl(), id: f.getId() });
   } catch (err) { return out_({ ok: false, error: String(err) }); }
 }
 function doGet() { return out_({ ok: true, app: 'class-board-drive' }); }

@@ -306,7 +306,7 @@ async function driveUp(f, title) { // 큰 파일: 선생님 구글 드라이브(
   const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); });
   const j = await (await fetch(cls.drive, { method: "POST", body: JSON.stringify({ title, name: `${me.n}번 ${f.name}`, mime: f.type, data }) })).json(); // 글자 본문이라 바로 보냄 (사전 확인 요청 없음)
   if (!j.ok || !j.url) throw new Error("drive");
-  return { fname: f.name, link: j.url, size: f.size };
+  return { fname: f.name, link: j.url, id: j.id, size: f.size };
 }
 async function attach(f) { // 사진은 줄이고, 다른 파일(PDF 등)은 600KB까지 그대로. 한 번에 내는 것 다 합쳐 약 900KB (문서 하나 1MB 제한)
   if (/^image\/(jpeg|png|webp|bmp)$/.test(f.type)) return { file: await shrink(f), fname: f.name };
@@ -351,12 +351,12 @@ function hwDraw() {
       for (const f of L) { if (dr.files.length >= 4) { toast("사진·파일은 4개까지 넣을 수 있어요."); break; } try {
           let a = await attach(f).catch(e => { if (e.message === "big" && cls.drive) return null; throw e; });
           if (a && dr.files.reduce((n, y) => n + (y.file || "").length, a.file.length) > 900000) { if (!cls.drive || isImg(a)) { toast("용량이 넘쳐요. 사진은 4장까지, PDF는 작은 것만 돼요."); break; } a = null; }
-          if (!a) { toast(`${f.name}: 선생님 드라이브로 보내는 중… (큰 파일은 조금 걸려요)`); a = await driveUp(f, name(x)); toast(`${f.name}: 보냈어요`); } // 큰 파일은 드라이브로
+          if (!a) { if (f.size > 30 * 1024 * 1024) throw new Error("huge"); a = { fname: f.name, size: f.size, up: f }; } // 큰 파일: '선생님께 내기'를 누를 때 드라이브로 보냄
           dr.files.push(a);
         } catch (e) { toast(e.message === "big" ? `${f.name}: 너무 커요 (600KB까지)` : e.message === "huge" ? `${f.name}: 너무 커요 (30MB까지)` : e.message === "drive" ? `${f.name}: 선생님 드라이브로 보내지 못했어요` : `${f.name}: 열 수 없어요`); } }
       hwDraw(); };
     const go = el("button", { class: "main", onclick: () => hwSend(x.id, go) }, sent(s) ? "고친 것 내기" : "선생님께 내기");
-    me = [text, cnt, el("div", { class: "atts" }, ...dr.files.map((f, i) => el("div", { class: "th" }, isImg(f) ? el("img", { src: f.file, alt: "" }) : el("span", {}, (f.link ? "☁️ " : "📄 ") + (f.fname || "파일")),
+    me = [text, cnt, el("div", { class: "atts" }, ...dr.files.map((f, i) => el("div", { class: "th" }, isImg(f) ? el("img", { src: f.file, alt: "" }) : el("span", {}, (f.link || f.up ? "☁️ " : "📄 ") + (f.fname || "파일") + (f.up ? " (낼 때 보내요)" : "")),
         el("button", { class: "x", title: "빼기", "aria-label": "빼기", onclick: () => { dr.files.splice(i, 1); hwDraw(); } }, "✕"))),
         ), el("div", {}, dzBtn(() => file.click(), "사진 · 한글 · PDF · 파일 (4개까지)"), file),
       el("div", { class: "row" }, go, sent(s) ? el("button", { onclick: () => { hwDraft[x.id] = null; hwDraw(); } }, "취소") : null)];
@@ -388,8 +388,16 @@ function hwOpenOne(id) { // 카드를 누르면 자세히. 처음 열면 '봤어
 async function hwSend(id, btn) {
   const dr = hwDraft[id], text = dr.text.trim();
   if (!text && !dr.files.length) return toast("내용을 쓰거나 파일을 넣어요.");
-  const v = { text, files: dr.files, at: Date.now(), seen: mine[id]?.seen || Date.now(), ...(mine[id]?.msgs ? { msgs: mine[id].msgs } : {}) };
   btn.disabled = true;
+  let files = dr.files;
+  if (files.some(f => f.up)) { // 큰 파일은 지금 선생님 드라이브로 보내고 링크만 남김
+    toast("큰 파일을 선생님 드라이브로 보내는 중… (조금 걸려요)");
+    try { files = await Promise.all(files.map(f => f.up ? driveUp(f.up, hws.find(x => x.id === id)?.title || "과제") : f)); }
+    catch (e) { btn.disabled = false; return toast(e.message === "huge" ? "너무 커요 (30MB까지)" : "선생님 드라이브로 보내지 못했어요. 인터넷을 확인하고 다시 내 봐요."); }
+  }
+  const gone = filesOf(mine[id]).filter(f => f.id && !files.some(g => g.id === f.id)).map(f => f.id); // 바꿔 낸 큰 파일: 예전 것은 드라이브에서 휴지통으로
+  if (gone.length && cls.drive) fetch(cls.drive, { method: "POST", body: JSON.stringify({ del: gone }) }).catch(() => {});
+  const v = { text, files, at: Date.now(), seen: mine[id]?.seen || Date.now(), ...(mine[id]?.msgs ? { msgs: mine[id].msgs } : {}) };
   try { await fs.setDoc(subRef(id), v); mine[id] = v; hwDraft[id] = null; hwDraw(); toast("선생님께 냈어요!"); [659, 988].forEach((f, i) => tone(f, i * .08, .15)); }
   catch (e) { btn.disabled = false; toast("내지 못했어요. 파일이 너무 크거나 인터넷이 끊겼어요."); }
 }
