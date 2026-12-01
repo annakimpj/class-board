@@ -8014,13 +8014,19 @@ async function drvDir(name, parent = "root") { // 이 앱이 만든 폴더만 �
 }
 // 큰 파일(영상 등, 2GB까지)은 학생 컴퓨터에서 선생님 드라이브로 바로: 선생님 보드가 과제마다 학생마다 '올릴 자리'(드라이브 이어 올리기 주소, 1주일 유효) 6개를
 // classes/{코드}/hw/{과제}/up/{번호-비밀번호} = { urls, at } 에 만들어 둠 (학생은 자기 것만 읽음). 서버(Firestore)에는 파일이 안 올라감
-const UP_N = 12, UP_RENEW = 5 * 864e5; // 학생마다 '올릴 자리' 12개를 미리 (과제와 상관없이). 드라이브 주소는 1주일까지 → 5일 지나면 새로 (구글 창은 이때만)
+const UP_N = 12, UP_RENEW = 4 * 864e5; // 학생마다 '올릴 자리' 12개를 미리 (과제와 상관없이). 드라이브 주소는 1주일까지 → 4일 지나면 새로 (구글 창은 이때만)
 let drvQ = 0; // 드라이브 남은 칸 확인: 거의 꽉 차면 한 번 알림
 async function drvQuota() {
   if (Date.now() - drvQ < 36e5) return; drvQ = Date.now();
   try { const q = (await (await drvApi("about?fields=storageQuota")).json()).storageQuota; if (q.limit && q.usage / q.limit > .95) seConfirm(card("hw"), `구글 드라이브가 거의 꽉 찼어요 (${Math.round(q.usage / q.limit * 100)}%).\n학생 과제 파일을 받으려면 구글 드라이브를 비워 주세요.\n(드라이브의 '우리반 보드 과제' 폴더에서 지난 과제를 지우면 돼요)`, "확인", null); } catch (e) {}
 }
 const upStale = () => Date.now() - (reward.upAt || 0) > UP_RENEW;
+// 보드 아무 데나 누를 때: 올릴 자리가 4일 넘었으면 그 김에 구글 창(잠깐)으로 허락을 받아 새로 채움 → 과제함을 안 열어도 학생은 계속 올릴 수 있음
+let upAsk = 0;
+document.addEventListener("pointerdown", () => {
+  if (!fbUser || !kidOn() || !upStale() || Date.now() - upAsk < 36e5) return;
+  upAsk = Date.now(); (drvOk() ? Promise.resolve() : drvAuth()).then(() => hwUpPool()).catch(() => {});
+}, true);
 let upBusy = false;
 async function hwUpPool(force) { // classes/{코드}/up/{번호-비밀번호} = { urls, at }: 학생이 낸 파일은 먼저 '받은 파일' 폴더로, 선생님이 과제를 열면 과제 폴더로 옮기고 이름을 바꿈
   if (upBusy || !drvOk() || !kidOn() || (!force && !upStale())) return; upBusy = true;
