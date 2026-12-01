@@ -230,12 +230,12 @@
   .btag { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: #eee7dd; color: #6d6259; white-space: nowrap; margin-top: 2px; }
   .day .mk.bd { color: #e64980; width: 18px; height: 18px; } .bdline { display: flex; align-items: center; gap: 4px; color: #e64980 !important; } .bdline .i { width: 18px; height: 18px; }
   .print-title { display: none; }
-  /* 휴대폰: 일정·일지·학생 기록·상담·출결·학생 정보만 (보관함·공문 다듬기·설정·디데이는 'PC에서 해 주세요'). 칸을 위아래로 쌓고 화면이 스크롤 */
+  /* 휴대폰: 공문 다듬기·설정만 'PC에서 해 주세요', 나머지는 다 씀. 칸을 위아래로 쌓고 화면이 스크롤 */
   @media (max-width: 700px) {
     html, body { height: auto; min-height: 100%; } body { display: block; }
     header { flex-wrap: wrap; gap: 2px; padding: 8px 10px 0; padding-right: 10px; min-height: 0; app-region: none; -webkit-app-region: none; }
     header h1 { display: none; } header .hright { margin-left: auto; align-self: center; } header .tab { padding: 5px 12px 6px; font-size: 14px; margin-bottom: 0; } header .tab.on { padding: 7px 14px 7px; }
-    header .today, #jinst, #dday, .cal-head .hint, #rec-copy, #rec-print, #cs-copy, #cs-print, #att-copy, #att-print, #info-xl, #info-up { display: none !important; }
+    header .today, #jinst, .cal-head .hint, #rec-copy, #rec-print, #cs-copy, #cs-print, #att-copy, #att-print, #info-xl, #info-up { display: none !important; }
     main { overflow: visible; padding: 8px; } .subtabs { overflow-x: auto; }
     .pane, #p-cal, #p-rec, #p-cs, #p-note, #p-info { height: auto; grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .box { padding: 10px 12px; } .scroll { flex: none; overflow: visible; } .side { grid-template-rows: auto; }
@@ -461,8 +461,8 @@ function subCenter() { // 작은 탭 줄의 가운데 = 고른 위 탭의 가운
   n.style.left = Math.max(0, Math.min(nr.width - w, br.left + br.width / 2 - nr.left - w / 2)) + "px";
 }
 addEventListener("resize", subCenter);
-const PHONE = matchMedia("(max-width: 700px)"), PC_ONLY = new Set(["box", "gm"]); // 휴대폰에서는 안 쓰는 칸
-const pcOnly = () => ask("이 기능은 PC에서 해 주세요.\n휴대폰에서는 일정·일지·학생 기록·상담 일지·출결·학생 정보만 쓸 수 있어요.", "확인", null);
+const PHONE = matchMedia("(max-width: 700px)"), PC_ONLY = new Set(["gm"]); // 휴대폰에서는 안 쓰는 칸 (공문 다듬기)
+const pcOnly = () => ask("이 기능은 PC에서 해 주세요.\n휴대폰에서는 일정·디데이·일지·학생 기록·상담 일지·출결·학생 정보·보관함을 쓸 수 있어요.", "확인", null);
 function showTab(t) {
   if (GROUPS[t] && !TABS.includes(t)) t = subLast[t] || GROUPS[t][0][0]; // '학생'처럼 묶음을 누름
   if (PHONE.matches && PC_ONLY.has(t)) { if ($("p-" + tab) && !$("p-" + tab).hidden) return pcOnly(); t = "cal"; } // 처음 열 때 보관함이었으면 그냥 달력으로
@@ -476,7 +476,7 @@ function showTab(t) {
   draw();
 }
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => showTab(b.dataset.tab === "box" ? subLast.box || "box" : b.dataset.tab === "cal" ? subLast.cal || "cal" : b.dataset.tab));
-$("dday").onclick = e => PHONE.matches ? pcOnly() : ddayForm(e.currentTarget);
+$("dday").onclick = e => ddayForm(e.currentTarget);
 $("jset").onclick = e => PHONE.matches ? pcOnly() : jrSettings(e.currentTarget);
 function draw() { ddayDraw(); $("today").textContent = (d => `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}(${"일월화수목금토"[d.getDay()]})`)(new Date()); ({ cal: calDraw, rec: recDraw, cs: csDraw, note: noteDraw, info: infoDraw, att: attDraw, gm: gmDraw, box: boxDraw })[tab](); }
 
