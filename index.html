@@ -5885,11 +5885,11 @@ function wbEditText(o) {
   }, { once: true });
 }
 // 옮기기·크기 조절·글상자 만들기
-wbObjs.addEventListener("pointerdown", e => {
-  if (e.button === 2) return; // 오른쪽 클릭: 사진 메뉴
+wb.addEventListener("pointerdown", e => { // 판 밖 빈 곳(흰 칸)을 눌러도 똑같이
+  if (e.button === 2 || e.target === wbCv && wbTool === "pen" || e.target.closest("#wb-selbox")) return; // 오른쪽 클릭: 사진 메뉴, 펜은 캔버스가, 고른 것 단추는 따로
   const el = e.target.closest(".wb-obj"), r = wbRect(), editing = wbObjs.querySelector('.wb-obj[contenteditable="true"]');
   if (el && el.isContentEditable) return; // 글 고치는 중
-  if (editing) { editing.blur(); setTool("select"); e.preventDefault(); return; } // 글 쓰다가 다른 곳을 누르면 글쓰기를 끝내고 옮기기로
+  if (editing) { editing.blur(); setTool("select"); if (!el) wbPick([]); e.preventDefault(); return; } // 글 쓰다가 다른 곳을 누르면 글쓰기를 끝내고 옮기기로 (빈 곳이면 고른 것도 풀어 파란 네모를 끔)
   if (wbTool === "text" && (!el || !el.classList.contains("text"))) { // 빈 곳이나 사진 위에 새 글상자
     wbSnap();
     const o = { id: String(Date.now()), type: "text", x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, w: .4, h: .1, text: "", fs: wbTextFs, c: wbTextC };
