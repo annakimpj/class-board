@@ -292,6 +292,7 @@ const subRef = id => fs.doc(db, "classes", hwL.code, "hw", id, "sub", hwL.key);
 const filesOf = v => v?.files || (v?.file || v?.img ? [{ file: v.file || v.img, fname: v.fname || "" }] : []); // 예전 file·img 하나짜리도
 const isImg = f => f.file?.startsWith("data:image/");
 function openFile(f) { // PDF 등은 새 탭에서 (data: 주소는 브라우저가 바로 못 열어서 blob으로). 큰 파일은 선생님 드라이브로 보낸 것 (이름만 보임)
+  if (f.gone) return toast("선생님이 확인하고 지운 파일이에요.");
   if (f.link || f.big) return toast("선생님 드라이브로 보낸 파일이에요.");
   const [h0, b64] = f.file.split(","), bin = atob(b64), u = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
@@ -299,7 +300,7 @@ function openFile(f) { // PDF 등은 새 탭에서 (data: 주소는 브라우저
   if (!open(url, "_blank")) el("a", { href: url, download: f.fname || "파일" }).click();
 }
 const attView = v => { const L = filesOf(v); return L.length ? el("div", { class: "files" }, ...L.map(f => isImg(f) ? el("img", { src: f.file, alt: f.fname || "사진", onclick: e => e.target.classList.toggle("big") })
-  : el("button", { class: "fl", onclick: () => openFile(f) }, (f.link || f.big ? "☁️ " : "📄 ") + (f.fname || "파일")))) : null; };
+  : el("button", { class: "fl", onclick: () => openFile(f) }, (f.link || f.big ? "☁️ " : "📄 ") + (f.fname || "파일") + (f.gone ? " (선생님이 지움)" : "")))) : null; };
 const sent = v => !!(v && (v.text || filesOf(v).length || v.link)); // 냈음 (seen만 있으면 열어 본 것)
 async function bigUp(f, hwId) { // 큰 파일: 서버에 조각(약 670KB씩)으로 올려 두면 선생님 보드가 선생님 구글 드라이브로 옮기고 조각을 지움
   if (f.size > 30 * 1024 * 1024) throw new Error("huge");
