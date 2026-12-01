@@ -121,14 +121,13 @@
   .wb-widths i { border-radius: 50%; background: #2b1d14; }
   .wb-hint { color: var(--muted); margin-left: auto; }
   /* 화이트보드 판은 그린 때 모양(가로:세로 = --ar) 그대로, 카드 크기에 맞춰 통째로 줄고 늚 → 카드를 어떤 비율로 줄여도 사진·글·그림이 같이 줄어듦 */
-  .wb-slot { flex: 1; min-height: 0; min-width: 0; container-type: size; display: grid; place-items: center; }
-  .wb-slot > .wb { width: min(100cqw, calc(100cqh * var(--ar, 1.6))); aspect-ratio: var(--ar, 1.6); height: auto; flex: none; }
+  .wb-slot { flex: 1; min-height: 0; min-width: 0; display: flex; } .wb-slot > .wb { flex: 1; min-width: 0; }
   .wb { flex: 1; min-height: 0; position: relative; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden;
         container-type: size; outline: none; }
   .wb canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
   .wb[data-tool="select"] canvas, .wb[data-tool="text"] canvas { pointer-events: none; }
   .wb[data-tool="text"] { cursor: text; }
-  .wb-objs { position: absolute; inset: 0; z-index: 0; } .wb-obj.text { z-index: 1; } /* 글상자는 늘 사진 위, 펜 선(캔버스)은 그 위 */
+  .wb-objs { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; container-type: size; } /* 크기는 wbSize가 '판'에 맞춤 */ .wb-obj.text { z-index: 1; } /* 글상자는 늘 사진 위, 펜 선(캔버스)은 그 위 */
   .wb-obj { position: absolute; box-sizing: border-box; touch-action: none; }
   .wb[data-tool="select"] .wb-obj { cursor: move; }
   /* 화이트보드 사진 메뉴·고치는 창 */
@@ -5662,10 +5661,13 @@ wbPages.append(...[0, 1, 2, 3].map(p => {
   b.textContent = p + 1; b.title = `화이트보드 ${p + 1}`; b.onclick = () => wbLoad(p);
   return b;
 }));
-function wbAr() { // 판 모양: 처음 그릴 때 카드 모양을 기억 (모두 지우면 지금 카드 모양으로 새로)
-  if (!wbData.ar) { const r = document.getElementById("wb-slot").getBoundingClientRect(); if (r.width > 50 && r.height > 50) { wbData.ar = +(r.width / r.height).toFixed(3); wbSave(); } }
-  wb.style.setProperty("--ar", wbData.ar || 1.6);
+// 흰 칸은 카드를 늘 꽉 채우고(크기 마음대로), 그 안의 '판'(처음 그릴 때 모양 = wbData.ar)은 왼쪽 위에 붙어 칸에 맞게 통째로 줄고 늚
+// → 카드를 어느 쪽으로 줄여도 사진·글·그림이 가로나 세로에 맞춰 같이 줄고, 남는 곳도 흰 칸이라 거기에도 그릴 수 있음. 좌표는 모두 판 기준 비율
+function wbAr() { // 판 모양: 처음 그릴 때 칸 모양을 기억 (모두 지우면 지금 칸 모양으로 새로)
+  if (!wbData.ar) { const r = wb.getBoundingClientRect(); if (r.width > 50 && r.height > 50) { wbData.ar = +(r.width / r.height).toFixed(3); wbSave(); wbSize(); } }
 }
+function wbRect() { const r = wb.getBoundingClientRect(), ar = wbData.ar || r.width / r.height || 1, w = Math.min(r.width, r.height * ar), h = w / ar;
+  return { left: r.left, top: r.top, x: r.left, y: r.top, width: w, height: h, right: r.left + w, bottom: r.top + h }; }
 function wbLoad(p) {
   wbPage = p; wbData = { objs: [], strokes: [] }; wbHist = []; wbRender(); wbPick([]);
   try { localStorage.setItem("wb-page", p); } catch (e) {}
@@ -5692,6 +5694,7 @@ function wbPick(items) {
 }
 function wbSelect(o) { wbPick(o ? wbMembers(o) : []); }
 function wbRender() {
+  wbAr(); { const r = wbRect(); if (r.width) Object.assign(wbObjs.style, { width: r.width + "px", height: r.height + "px" }); } // 판 크기 (불러오거나 모두 지운 뒤에도)
   wbObjs.replaceChildren(...wbData.objs.map(o => {
     const el = document.createElement("div");
     el.className = `wb-obj ${o.type}${wbSet.has(o) ? " sel" : ""}${o === wbSel ? " one" : ""}`; el.dataset.id = o.id;
@@ -5707,7 +5710,7 @@ function wbRender() {
 let wbBoxRect = null;
 const wbSelGrip = document.getElementById("wb-sel-grip");
 wbSelGrip.addEventListener("pointerdown", e => { // 고른 것 전체를 왼쪽 위 모서리 기준으로 같은 비율로 키우고 줄임
-  const r = wb.getBoundingClientRect(), { x1, y1, x2, y2 } = wbBoxRect, bx = x1 / r.width, by = y1 / r.height, sx = e.clientX;
+  const r = wbRect(), { x1, y1, x2, y2 } = wbBoxRect, bx = x1 / r.width, by = y1 / r.height, sx = e.clientX;
   const start = [...wbSet].map(it => [it, it.pts ? { pts: it.pts, w: it.w } : { x: it.x, y: it.y, w: it.w, h: it.h, fs: it.fs }]);
   let moved = null;
   wbSelGrip.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation();
@@ -5736,7 +5739,7 @@ wbSelGrip.addEventListener("pointerdown", e => { // 고른 것 전체를 왼쪽 
 const wbBoxEl = document.getElementById("wb-selbox"), wbGroupBtn = document.getElementById("wb-group"), wbUngroupBtn = document.getElementById("wb-ungroup");
 function wbBox() { // 고른 것 둘레 상자 자리 맞추기
   if (!wbSet.size || wbTool !== "select") { wbBoxEl.hidden = true; return; }
-  const r = wb.getBoundingClientRect();
+  const r = wbRect();
   let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
   const add = (a, b, c, d) => { x1 = Math.min(x1, a); y1 = Math.min(y1, b); x2 = Math.max(x2, c); y2 = Math.max(y2, d); };
   for (const it of wbSet) {
@@ -5786,7 +5789,7 @@ function wbEditText(o) {
 // 옮기기·크기 조절·글상자 만들기
 wbObjs.addEventListener("pointerdown", e => {
   if (e.button === 2) return; // 오른쪽 클릭: 사진 메뉴
-  const el = e.target.closest(".wb-obj"), r = wb.getBoundingClientRect(), editing = wbObjs.querySelector('.wb-obj[contenteditable="true"]');
+  const el = e.target.closest(".wb-obj"), r = wbRect(), editing = wbObjs.querySelector('.wb-obj[contenteditable="true"]');
   if (el && el.isContentEditable) return; // 글 고치는 중
   if (editing) { editing.blur(); setTool("select"); e.preventDefault(); return; } // 글 쓰다가 다른 곳을 누르면 글쓰기를 끝내고 옮기기로
   if (wbTool === "text" && (!el || !el.classList.contains("text"))) { // 빈 곳이나 사진 위에 새 글상자
@@ -5895,8 +5898,8 @@ wbObjs.addEventListener("dblclick", e => {
 });
 // 펜
 function wbDraw() {
-  const g = wbCv.getContext("2d"), W = wbCv.width, H = wbCv.height;
-  g.clearRect(0, 0, W, H); g.lineCap = g.lineJoin = "round";
+  const g = wbCv.getContext("2d"), r = wbRect(), d = devicePixelRatio || 1, W = r.width * d, H = r.height * d; // 선 좌표는 판 기준
+  g.clearRect(0, 0, wbCv.width, wbCv.height); g.lineCap = g.lineJoin = "round";
   const path = s => {
     g.beginPath();
     for (let i = 0; i < s.pts.length; i += 2) i ? g.lineTo(s.pts[i] * W, s.pts[i + 1] * H) : g.moveTo(s.pts[0] * W, s.pts[1] * H);
@@ -5908,16 +5911,16 @@ function wbDraw() {
   }
 }
 function wbSize() {
-  const r = wb.getBoundingClientRect(), d = devicePixelRatio || 1;
-  if (!r.width) return;
-  wbCv.width = Math.round(r.width * d); wbCv.height = Math.round(r.height * d); wbDraw();
+  const R = wb.getBoundingClientRect(), r = wbRect(), d = devicePixelRatio || 1;
+  if (!R.width) return;
+  wbCv.width = Math.round(R.width * d); wbCv.height = Math.round(R.height * d); Object.assign(wbObjs.style, { width: r.width + "px", height: r.height + "px" }); wbDraw();
   for (const o of wbData.objs) if (o.type === "img" && o.ar) { o.h = o.w * r.width / o.ar / r.height; const el = wbEl(o); if (el) el.style.height = o.h * 100 + "%"; } // 보드 비율이 바뀌어도 사진 비율은 그대로 (가로 기준)
   wbBox();
 }
-new ResizeObserver(wbSize).observe(wb); new ResizeObserver(() => wbAr()).observe(document.getElementById("wb-slot"));
+new ResizeObserver(() => { wbAr(); wbSize(); }).observe(wb);
 wbCv.addEventListener("pointerdown", e => {
   if (e.button === 2) return; // 오른쪽 클릭은 선을 긋지 않음 (사진 메뉴)
-  const r = wb.getBoundingClientRect(), pt = ev => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height];
+  const r = wbRect(), pt = ev => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height];
   wbCv.setPointerCapture(e.pointerId); wbSnap(); wb.focus();
   const s = { c: wbColor, w: wbWidth, pts: pt(e) };
   wbData.strokes.push(s); wbDraw();
@@ -5932,7 +5935,7 @@ async function wbAddImage(file) {
     const cv = document.createElement("canvas");
     cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
     cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
-    const r = wb.getBoundingClientRect(), ar = cv.width / cv.height, n = wbData.objs.length % 5;
+    const r = wbRect(), ar = cv.width / cv.height, n = wbData.objs.length % 5;
     let w = .4, h = w * r.width / ar / r.height;
     if (h > .7) { h = .7; w = h * r.height * ar / r.width; }
     wbSnap();
@@ -5984,14 +5987,14 @@ async function wbSaveAs(o) { // PNG로 저장. 고르는 창이 되는 브라우
 async function wbRotate(o, dir) { // 90도씩. 화면에서 보이는 크기는 그대로 (가로·세로만 바뀜)
   const im = await wbImg(o), cv = wbCanvas(im.naturalHeight, im.naturalWidth), c = cv.getContext("2d");
   c.translate(cv.width / 2, cv.height / 2); c.rotate(dir * Math.PI / 2); c.drawImage(im, -im.naturalWidth / 2, -im.naturalHeight / 2);
-  const r = wb.getBoundingClientRect(), w = o.h * r.height / r.width, hh = o.w * r.width / r.height;
+  const r = wbRect(), w = o.h * r.height / r.width, hh = o.w * r.width / r.height;
   wbImgSet(o, cv.toDataURL("image/webp", .92), w, hh, (o.w - w) / 2, (o.h - hh) / 2, cv.width / cv.height);
 }
 async function wbRestore(o) { // 원본으로 되돌리기: 가로 크기는 그대로, 세로는 원본 비율로
   const src = (await wbOrigLoad())[o.og];
   if (!src) return seConfirm(card("whiteboard"), "이 컴퓨터에 원본이 없어요. (다른 컴퓨터에서 고친 사진이에요)", "확인", null);
   const im = new Image(); im.src = src; await im.decode();
-  const r = wb.getBoundingClientRect(), ar = im.naturalWidth / im.naturalHeight, hh = o.w * r.width / ar / r.height;
+  const r = wbRect(), ar = im.naturalWidth / im.naturalHeight, hh = o.w * r.width / ar / r.height;
   wbSnap(); const n = { ...o, id: String(Date.now()), src, h: hh, ar };
   wbData.objs[wbData.objs.indexOf(o)] = n; wbRender(); wbSelect(n); wbSave();
 }
