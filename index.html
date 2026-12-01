@@ -10,6 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Emoji:wght@500&display=swap"><!-- 아이콘을 흑백으로: 컬러 이모지 대신 한 가지 색 이모지 글꼴 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap"><!-- 급훈 명조 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap"><!-- 떠든 사람: 분필 손글씨 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.39.3/dist/galmuri.css"><!-- 순서 뽑기 핀볼 픽셀 글꼴 -->
 <style>
   /* 원티드 산스 Regular (무료 폰트, jsDelivr CDN). 첫 실행 때 한 번 받고 이후엔 캐시 사용 */
@@ -1222,6 +1223,21 @@
   [data-card="youtube"] { --accent: #c92a2a; --card: #fff5f5; --line: #ffc9c9; }
   /* 실물화상기: 카메라 화면 + 크게·돌리기·뒤집기·멈춤·찍기 */
   [data-card="doccam"] { --accent: #1c7ed6; --card: #e7f5ff; --line: #a5d8ff; }
+  /* 떠든 사람: 나무 테두리 초록 칠판에 분필 글씨. 이름 옆 숫자 = 적힌 횟수 (누르면 +1, −로 빼기) */
+  [data-card="talk"] { --accent: #2f6b4f; --card: #eef5f0; --line: #c3dccb; }
+  .tk-board { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border: 7px solid #9c6b3f; border-radius: 10px; cursor: text;
+    background: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, .07), transparent 60%), linear-gradient(160deg, #2f5d45, #24493a); box-shadow: inset 0 0 30px rgba(0, 0, 0, .35); container-type: size; }
+  .tk-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 2px 18px; scrollbar-width: none; }
+  .tk-list > span { display: inline-flex; align-items: baseline; gap: 6px; font: clamp(28px, 16cqh, 76px)/1.15 "Nanum Pen Script", "Wanted Sans", cursive; color: #f4f1e8; text-shadow: 0 0 1px rgba(255, 255, 255, .6), 1px 1px 0 rgba(255, 255, 255, .08);
+    letter-spacing: .02em; animation: tk-write .55s steps(8) both; cursor: pointer; user-select: none; }
+  .tk-list > span b { font-weight: 400; color: #ffe066; font-size: .9em; } .tk-list > span i { font-style: normal; font-size: .55em; color: rgba(244, 241, 232, .55); opacity: 0; padding: 0 2px; }
+  .tk-list > span:hover i { opacity: 1; } .tk-list > span i:hover { color: #ffa8a8; }
+  @keyframes tk-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } } /* 분필로 쓰듯 왼쪽부터 */
+  .tk-in { flex: none; width: 100%; border: 0; border-bottom: 1.5px dashed rgba(244, 241, 232, .35); background: none; outline: none; color: #f4f1e8; caret-color: #ffe066;
+    font: clamp(20px, 10cqh, 48px)/1.2 "Nanum Pen Script", "Wanted Sans", cursive; padding: 2px 0; }
+  .tk-in::placeholder { color: rgba(244, 241, 232, .35); }
+  .tk-foot { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; } .tk-sum { font-size: 13px; color: var(--muted); }
+  .tk-per { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; } .tk-per input { width: 48px; }
   .cam-view { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 10px; background: #1b1e24; touch-action: none; }
   .cam-view.zoomed { cursor: grab; } .cam-view.zoomed:active { cursor: grabbing; }
   .cam-view video { position: absolute; left: 50%; top: 50%; transform-origin: center; }
@@ -1457,6 +1473,16 @@
       <label title="읽는 빠르기">빠르기 <input type="range" id="dc-rate" min="0.5" max="1.1" step="0.05"></label>
       <select id="dc-voice" title="목소리" aria-label="목소리"></select>
     </div>
+  </section>
+  <section class="card tool-card" data-card="talk" id="tk-card">
+    <p class="label">🔇 떠든 사람</p>
+    <div class="tk-board" onclick="if (event.target === this || event.target.id === 'tk-list') document.getElementById('tk-in').focus()">
+      <div class="tk-list" id="tk-list"></div>
+      <input class="tk-in" id="tk-in" placeholder="이름 쓰고 Enter" aria-label="떠든 사람 이름" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="tk-foot"><span class="tk-sum" id="tk-sum"></span><span class="sp"></span>
+      <label class="tk-per" title="한 번에 빼는 점수">한 번에 <input type="number" id="tk-per" min="1" max="20" value="1" aria-label="한 번에 빼는 점수"></label>
+      <button onclick="tkClear()">지우기</button><button class="main" onclick="tkPay(this)">− 점수 빼기</button></div>
   </section>
   <section class="card tool-card" data-card="doccam" id="cam-card">
     <p class="label">📷︎ 실물화상기</p>
@@ -2177,6 +2203,43 @@ async function resetEverything() {
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) togglePanel(false); });
 
+// ───── 🔇 떠든 사람: 칠판에 분필로 이름 쓰듯. 같은 이름을 또 쓰거나 누르면 횟수 +1. '점수 빼기' = 우리반 점수에서 (횟수 × 한 번에 빼는 점수)
+let talk = { list: [], per: 1 }; // list: [{ name, n }]
+try { talk = Object.assign(talk, JSON.parse(localStorage.getItem("talk")) || {}); } catch (e) {}
+const tkSave = () => { try { localStorage.setItem("talk", JSON.stringify(talk)); } catch (e) {} tkDraw(); };
+const tkWho = name => people().find(p => { const n = seName(p), bare = n.replace(/^\d+번\s*/, ""); return n === name || bare === name || bare.slice(1) === name; }); // 이름만·성 빼고 써도
+function tkDraw(fresh) {
+  const L = document.getElementById("tk-list"); if (!L) return;
+  L.replaceChildren(...talk.list.map((x, i) => h("span", { title: "누르면 한 번 더 (−는 하나 빼기)", style: i === fresh ? "" : "animation:none", onclick: e => { if (e.target.tagName === "I") return; x.n++; tkSave(); } },
+    x.name, x.n > 1 ? h("b", {}, String(x.n)) : null, h("i", { title: "하나 빼기", onclick: () => { if (--x.n <= 0) talk.list.splice(i, 1); tkSave(); } }, "−"))));
+  const n = talk.list.reduce((a, x) => a + x.n, 0);
+  document.getElementById("tk-sum").textContent = n ? `${talk.list.length}명 · ${n}번` : "";
+  document.getElementById("tk-per").value = talk.per;
+}
+function tkAdd(name) {
+  name = name.trim().replace(/\s+/g, " "); if (!name) return;
+  const x = talk.list.find(y => y.name === name); let fresh;
+  if (x) x.n++; else { talk.list.push({ name, n: 1 }); fresh = talk.list.length - 1; }
+  try { localStorage.setItem("talk", JSON.stringify(talk)); } catch (e) {} tkDraw(fresh);
+  tone(220, 0, .05, "triangle", .05); // 분필 톡
+}
+async function tkClear() { if (talk.list.length && await seConfirm(card("talk"), "칠판을 지울까요?", "지우기")) { talk.list = []; tkSave(); } }
+async function tkPay(btn) {
+  if (!talk.list.length) return;
+  const per = Math.max(1, Math.round(+document.getElementById("tk-per").value || 1)), hit = talk.list.map(x => [x, tkWho(x.name)]), ok = hit.filter(([, p]) => p), miss = hit.filter(([, p]) => !p).map(([x]) => x.name);
+  if (!ok.length) return seConfirm(card("talk"), "명단에서 찾은 이름이 없어요.\n설정 → 명단에 있는 이름으로 써 주세요.", "확인", null);
+  const unit = reward.unit.trim() || "점";
+  if (!await seConfirm(card("talk"), `우리반 점수에서 뺄까요?\n\n${ok.map(([x, p]) => `${seName(p)} −${x.n * per}${unit}`).join("\n")}${miss.length ? `\n\n명단에 없어서 빼지 않아요: ${miss.join(", ")}` : ""}`, "빼기")) return;
+  rwGrant(ok.map(([x, p]) => [[p], -x.n * per, "떠든 사람"]));
+  talk.list = talk.list.filter(x => !tkWho(x.name)); tkSave(); // 뺀 사람은 칠판에서 지움 (명단에 없는 이름은 남김)
+}
+setTimeout(() => { // h()는 아래쪽에서 만들어져서 다 읽은 뒤에
+  const inp = document.getElementById("tk-in");
+  inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); tkAdd(inp.value); inp.value = ""; } });
+  document.getElementById("tk-per").addEventListener("change", e => { talk.per = Math.max(1, Math.round(+e.target.value || 1)); tkSave(); });
+  tkDraw();
+});
+
 // 맨 위 날짜
 document.getElementById("today").textContent =
   new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "short" });
@@ -2192,7 +2255,7 @@ const CARDS = [["topic", "✏︎ 오늘의 주제", "board", "2", [340, 200]], [
   ["notice", "📋 알림장", "popup", "2", [340, 320]], ["hw", "📮 과제함", "popup", "4", [420, 380]], ["kidin", "🚪 우리반 입장", "popup", "4", [420, 280]],
   ["scores", "📊 성적 알리미", "popup", "2", [320, 280]], ["roles", "🧹 1인 1역", "popup", "2", [360, 360]], ["reward", "🏅 우리반 점수", "popup", "4", [470, 440]],
   ["check", "✅ 체크표", "popup", "2", [340, 300]], ["bracket", "🏆 토너먼트", "popup", "4", [420, 320]], ["dict", "🗣︎ 받아쓰기", "popup", "4", [420, 340]],
-  ["youtube", "📺 유튜브", "popup", "4", [420, 320]], ["doccam", "📷︎ 실물화상기", "popup", "4", [380, 300]]];
+  ["youtube", "📺 유튜브", "popup", "4", [420, 320]], ["doccam", "📷︎ 실물화상기", "popup", "4", [380, 300]], ["talk", "🔇 떠든 사람", "popup", "2", [260, 240]]];
 const FITS = ["rules", "notice"]; // 글이 넘치면 카드가 아래로 커지는 카드
 const minOf = k => { const m = CARDS.find(c => c[0] === k)[4]; return FITS.includes(k) && !layout[k]?.pinned ? [m[0], Math.max(m[1], noteNeed(k))] : m; }; // 고정한 카드는 글 길이로 안 커짐
 function noteNeed(k) { // 글이 스크롤 없이 다 보이는 카드 높이(px)
