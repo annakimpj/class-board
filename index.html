@@ -7727,7 +7727,9 @@ async function syncLogin() {
   syncShow("로그인 창을 여는 중…");
   try {
     const f = fb || await fbLoad(); // 미리 불러 뒀으면 기다리지 않고 바로 팝업 (클릭 직후라야 팝업이 안 막힘)
-    await f.signInWithPopup(f.auth, new f.GoogleAuthProvider());
+    const pv = new f.GoogleAuthProvider(); pv.addScope("https://www.googleapis.com/auth/drive.file"); // 로그인할 때 구글 드라이브(이 앱이 만든 파일만)도 같이 허락 → 학생 과제 파일이 선생님 드라이브로
+    const tk = f.GoogleAuthProvider.credentialFromResult(await f.signInWithPopup(f.auth, pv))?.accessToken;
+    if (tk) { drvTok = tk; drvExp = Date.now() + 50 * 60e3; setTimeout(() => hwUpAll().catch(() => {}), 4000); }
   } catch (e) {
     syncShow(e.code in LOGIN_ERR ? LOGIN_ERR[e.code] : `로그인하지 못했어요. 다시 눌러 주세요. (${e.code || e.message})`);
   }
@@ -7852,7 +7854,7 @@ avStaleWatch(() => { kidStale = true; avStaleBar("새 버전이 나왔어요. �
 async function kidPush() { // 교사 쪽에서 바뀐 것만 올림 (서버에 있는 것과 같으면 안 씀)
   if (!kidOn() || kidReady < 2 || kidStale) return; // kids·claim 두 목록을 한 번씩 받은 뒤에만 (학생이 바꾼 걸 덮지 않게)
   const pins = reward.cls.pins ||= {};
-  const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, big: !!reward.bigOn, dress: !!reward.dress, dressKids: reward.dress ? [] : reward.dressKids || [], off: !!reward.kidOff, topic: reward.kidTopic !== false, nb: reward.kidNb !== false }, cj = JSON.stringify(cls);
+  const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, big: true, dress: !!reward.dress, dressKids: reward.dress ? [] : reward.dressKids || [], off: !!reward.kidOff, topic: reward.kidTopic !== false, nb: reward.kidNb !== false }, cj = JSON.stringify(cls);
   if (kidClsSent !== cj) { await fb.setDoc(fb.doc(fb.db, "classes", reward.cls.code), { ...cls, at: Date.now() }); kidClsSent = cj; }
   const live = new Set(), open = new Set(); let ptNew = false;
   for (const p of people()) {
@@ -8012,14 +8014,19 @@ async function drvDir(name, parent = "root") { // 이 앱이 만든 폴더만 �
 }
 // 큰 파일(영상 등, 2GB까지)은 학생 컴퓨터에서 선생님 드라이브로 바로: 선생님 보드가 과제마다 학생마다 '올릴 자리'(드라이브 이어 올리기 주소, 1주일 유효) 6개를
 // classes/{코드}/hw/{과제}/up/{번호-비밀번호} = { urls, at } 에 만들어 둠 (학생은 자기 것만 읽음). 서버(Firestore)에는 파일이 안 올라감
-const UP_N = 6, UP_TTL = 6 * 864e5;
+const UP_N = 6, UP_RENEW = 864e5;
+let drvQ = 0; // 드라이브 남은 칸 확인: 거의 꽉 차면 한 번 알림
+async function drvQuota() {
+  if (Date.now() - drvQ < 36e5) return; drvQ = Date.now();
+  try { const q = (await (await drvApi("about?fields=storageQuota")).json()).storageQuota; if (q.limit && q.usage / q.limit > .95) seConfirm(card("hw"), `구글 드라이브가 거의 꽉 찼어요 (${Math.round(q.usage / q.limit * 100)}%).\n학생 과제 파일을 받으려면 구글 드라이브를 비워 주세요.\n(드라이브의 '우리반 보드 과제' 폴더에서 지난 과제를 지우면 돼요)`, "확인", null); } catch (e) {}
+}
 async function hwUpPrep(hid, title, force) { // 드라이브 허락이 살아 있을 때만
-  if (!drvOk() || !reward.bigOn || !kidOn()) return 0;
+  if (!drvOk() || !kidOn()) return 0; await drvQuota();
   const code = reward.cls.code, pins = reward.cls.pins || {}, kids = people().filter(p => pins[p]); let made = 0;
   const dir = await drvDir((title || "과제").replace(/[\\/:*?"<>|]/g, "_").slice(0, 60), await drvDir("우리반 보드 과제"));
   for (const p of kids) {
     const ref = fb.doc(fb.db, "classes", code, "hw", hid, "up", kidKey(p)), v = (await fb.getDoc(ref)).data();
-    if (!force && v && Date.now() - (v.at || 0) < UP_TTL) continue;
+    if (!force && v && Date.now() - (v.at || 0) < UP_RENEW) continue; // 하루 지나면 새로 (드라이브 주소는 1주일까지라, 선생님이 하루에 한 번만 보드를 써도 끊기지 않게)
     const urls = [];
     for (let i = 0; i < UP_N; i++) {
       const r = await drvApi("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,webViewLink", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: `${seName(p)} 파일 ${i + 1}`, parents: [dir] }) });
@@ -8030,7 +8037,7 @@ async function hwUpPrep(hid, title, force) { // 드라이브 허락이 살아 �
   return made;
 }
 async function hwUpAll() { // 최근 2주 과제 모두 (용량 업그레이드를 켤 때·과제함을 열 때)
-  if (!drvOk() || !reward.bigOn || !kidOn()) return;
+  if (!drvOk() || !kidOn()) return;
   for (const d of (await fb.getDocs(hwCol(reward.cls.code))).docs) { const v = d.data(); if (v.kind !== "topic" && Date.now() - (v.at || 0) < 14 * 864e5) await hwUpPrep(d.id, v.title).catch(() => {}); }
 }
 async function hwRename(subRef, sub, who) { // 학생이 드라이브로 올린 파일: '번호 이름 원래이름'으로 (올릴 때는 자리 이름이라)
@@ -8157,9 +8164,10 @@ async function hwAttach(f) {
 // 과제 첨부 모두 저장: 폴더를 고르면(엣지·크롬) 그 폴더에, 못 고르는 브라우저면 다운로드 폴더에. 이름은 과제명(번호이름), 여러 개면 -2, -3
 async function hwSaveAll(title, cards, btn) {
   const safe = t => t.replace(/[\\/:*?"<>|]/g, "_").trim();
-  const ext = f => { const m = (f.file.match(/^data:([^;,]+)/) || [, ""])[1], e = { "image/jpeg": ".jpg", "image/png": ".png", "image/gif": ".gif", "image/webp": ".webp", "application/pdf": ".pdf" }[m];
+  if (cards.some(c => hwFiles(c.v).some(f => f.id && !f.gone)) && !drvOk()) await drvAuth().catch(() => {}); // 드라이브에 있는 원본을 받으려고
+  const ext = f => { const m = ((f.file || "").match(/^data:([^;,]+)/) || [, ""])[1], e = { "image/jpeg": ".jpg", "image/png": ".png", "image/gif": ".gif", "image/webp": ".webp", "application/pdf": ".pdf" }[m];
     return m.startsWith("image/") && e ? e : (f.fname || "").match(/\.[a-z0-9]{1,5}$/i)?.[0] || e || ".bin"; }; // 사진은 올릴 때 바뀌므로 실제 종류로, 나머지는 원래 이름의 확장자
-  const L = cards.flatMap(c => { const F = hwFiles(c.v).filter(f => f.file); return F.map((f, k) => ({ f, name: safe(`${title}(${c.n}${c.name})`) + (F.length > 1 ? `-${k + 1}` : "") + ext(f) })); });
+  const L = cards.flatMap(c => { const F = hwFiles(c.v).filter(f => !f.gone && (f.file || f.id)); return F.map((f, k) => ({ f, name: safe(`${title}(${c.n}${c.name})`) + (F.length > 1 ? `-${k + 1}` : "") + ext(f) })); });
   const none = cards.filter(c => !hwFiles(c.v).length).length, label = btn.textContent;
   if (!L.length) return seConfirm(btn.closest(".card") || document.body, "낸 사진·파일이 없어요. (글이나 링크만 냈어요)", "확인", null);
   // 과제 모음 폴더: 처음 한 번 고르면 기억(IndexedDB) → 과제마다 그 안에 과제 이름 폴더를 만들어 저장. 바탕화면 '자체'는 브라우저가 막아서 그 안의 새 폴더를 고르게 안내
@@ -8178,7 +8186,8 @@ async function hwSaveAll(title, cards, btn) {
   let n = 0;
   for (const { f, name } of L) {
     btn.textContent = `저장 중… ${++n}/${L.length}`;
-    const blob = await (await fetch(f.file)).blob();
+    const blob = f.id && drvOk() ? await (await drvApi(`files/${f.id}?alt=media`)).blob().catch(() => null) : f.file ? await (await fetch(f.file)).blob() : null; // 드라이브 원본 (없으면 과제함의 작은 사진)
+    if (!blob) continue;
     if (dir) { const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(blob); await w.close(); }
     else { const a = h("a", { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); await new Promise(r => setTimeout(r, 300)); } // shortcut: 폴더를 못 고르는 브라우저는 다운로드 폴더로 하나씩
   }
@@ -8208,6 +8217,7 @@ function hwOpenFile(f) { // PDF 등은 새 탭에서 (data: 주소는 브라우�
   if (f.link) return open(f.link, "_blank", "noopener");
   if (f.big) return bigMove(true); // 아직 드라이브로 옮기기 전: 지금 옮김
   if (f.gone) return; // 선생님이 지운 파일
+  if (f.id && !f.file) return open(f.link || `https://drive.google.com/file/d/${f.id}/view`, "_blank", "noopener");
   const [h0, b64] = f.file.split(","), bin = atob(b64), u = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   const url = URL.createObjectURL(new Blob([u], { type: h0.slice(5).split(";")[0] }));
@@ -8294,12 +8304,12 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
   const go = h("button", { class: "main", onclick: async () => {
     const v = { title: title.value.trim(), t: t.value.trim(), files: [...files], at: Date.now() };
     if (!v.title) { title.focus(); return say("⚠︎ 제목을 써 주세요."); }
-    if (reward.bigOn && !drvOk()) await drvAuth().catch(() => {}); // 용량 업그레이드: 학생이 큰 파일을 올릴 자리를 만들려고 (구글 창이 잠깐 떴다 닫혀요)
+    if (!drvOk()) await drvAuth().catch(() => {}); // 학생이 파일을 선생님 드라이브에 올릴 자리를 만들려고 (구글 창이 잠깐 떴다 닫혀요)
     go.disabled = true; say("올리는 중…");
     try {
       if (editing) { delete v.at; await fb.setDoc(editing.ref, { ...v, edited: Date.now() }, { merge: true }); close(); load(); return; } // files가 있으면 예전 file·img 칸은 안 씀
       const nd = await fb.addDoc(hwCol(code), v); t.value = title.value = ""; files.length = 0; att.box.replaceChildren(att.box.lastChild); close(); load();
-      if (reward.bigOn) hwUpPrep(nd.id, v.title).catch(() => {}); }
+      hwUpPrep(nd.id, v.title).catch(() => {}); }
     catch (e) { say("⚠︎ 올리지 못했어요. 인터넷 연결이나 Firestore 규칙을 확인해 주세요."); } finally { go.disabled = false; }
   } }, "과제 내기");
   const form = h("div", { class: "hw-new", hidden: "" }, title, t,
@@ -8325,7 +8335,7 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
       v.replaceChildren(h("div", { class: "bar" }, h("b", {}, `${c.n}번 ${c.name}`), h("span", {}, `${i + 1} / ${cards.length}`),
           h("button", { class: "pay", title: `${c.name}에게 우리반 점수 주기`, onclick: e => rwMenu(e.currentTarget, 1, [c.p], { hw: d.id }, show) }, reward.log.some(l => l.hw === d.id && l.d > 0 && l.who.includes(c.p)) ? "🏅 받음 · 더 주기" : "🏅 점수 주기"),
           h("button", { title: "전체 화면", onclick: () => document.fullscreenElement ? document.exitFullscreen() : v.requestFullscreen?.().catch(() => {}) }, "⛶ 전체 화면"), h("button", { onclick: shut }, "✕ 닫기")),
-        h("div", { class: "stage" }, h("div", { class: "vb" }, c.v.text ? h("p", { class: "txt" }, ...hwText(c.v.text)) : null, ...imgs.map(f => h("img", { src: f.file, alt: f.fname || "사진" })),
+        h("div", { class: "stage" }, h("div", { class: "vb" }, c.v.text ? h("p", { class: "txt" }, ...hwText(c.v.text)) : null, ...imgs.map(f => { const im = h("img", { src: f.file, alt: f.fname || "사진" }); if (f.id && drvOk()) drvApi(`files/${f.id}?alt=media`).then(r => r.blob()).then(b => { im.src = URL.createObjectURL(b); }).catch(() => {}); return im; }),
             others.length ? h("div", { class: "hw-files" }, ...others.map(f => h("button", { class: "hw-fl", onclick: () => hwOpenFile(f) }, iconEl("file-text"), f.fname || "파일"))) : null,
             u ? h("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, "🔗 " + u) : null),
           h("button", { class: "nav l", title: "이전 학생 (←)", "aria-label": "이전 학생", ...(cards.length < 2 ? { disabled: "" } : {}), onclick: () => { i = (i + cards.length - 1) % cards.length; show(); } }, "◀"),
@@ -8366,6 +8376,7 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
   };
   const detail = d => {
     const v = d.data(), box = h("div", {}, h("p", { class: "rw-h" }, "불러오는 중…"));
+    (drvOk() ? Promise.resolve() : drvAuth()).then(() => hwUpPrep(d.id, v.title)).catch(() => {}); // 과제를 열면: 드라이브 허락(1시간마다 잠깐 구글 창) + 학생이 올릴 자리 새로
     body.replaceChildren(h("button", { class: "hw-back", onclick: load }, "← 과제 목록"),
       h("div", { class: "hw-it" }, h("button", { class: "hw-edit", onclick: () => edit(d) }, "✎ 고치기"), h("button", { class: "hw-edit", title: "받아 두었거나 다 본 과제: 학생이 낸 사진·파일을 서버와 선생님 드라이브에서 지워요 (글은 남아요)", onclick: e => hwFilesDel(d, box, e.currentTarget) }, "🗑 파일 삭제"), h("h4", { class: "hw-tt" }, v.title || "과제"), v.t ? h("p", {}, ...hwText(v.t)) : null, hwLink(v.link) ? h("p", {}, "🔗 ", h("a", { href: v.link, target: "_blank", rel: "noopener noreferrer" }, v.link)) : null, hwFileView(v),
         h("small", { class: "rw-h" }, new Date(v.at).toLocaleDateString("ko-KR"))), box);
@@ -8386,23 +8397,9 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
     body.replaceChildren(ds.length ? h("div", { class: "hw-tcs" }, ...ds.map(card)) : h("p", { class: "rw-h" }, "아직 낸 과제가 없어요. '+ 과제 추가'로 내요."));
   }, () => body.replaceChildren(h("p", { class: "rw-h" }, "⚠︎ 과제를 불러오지 못했어요. Firestore 규칙을 새로 게시했는지 확인해 주세요.")));
   load();
-  // 📁 용량 업그레이드: 처음엔 꺼짐. 누르면 구글 계정을 골라 드라이브 허락 → 켜지면 학생이 큰 파일(30MB까지)을 낼 수 있음. 기다리는 파일이 있으면 '옮기기'로
-  const bigB = h("button", { class: "hw-big", onclick: async () => {
-    if (!reward.bigOn) { const host = bigB.closest(".card") || document.body;
-      try { await drvAuth(); } catch (e) { return seConfirm(host, "구글 드라이브 허락을 받지 못했어요. 다시 눌러 주세요.", "확인", null); }
-      reward.bigOn = true; rwStore(); kidSoon(); bigDraw(); bigMove(false); hwUpAll();
-      return seConfirm(host, "✅ 용량 업그레이드를 켰어요.\n학생이 영상·압축파일 같은 큰 파일(2GB까지)을 낼 수 있어요.\n학생 컴퓨터에서 선생님 구글 드라이브 '우리반 보드 과제' 폴더로 바로 가요.\n\n과제를 낼 때 구글 창이 잠깐 떴다 닫힐 수 있어요.", "확인", null); }
-    if (bigN) return bigMove(true);
-    const host = bigB.closest(".card") || document.body;
-    if (await seConfirm(host, "용량 업그레이드가 켜져 있어요.\n학생이 큰 파일을 올릴 자리를 지금 새로 준비할까요? (1주일이 지나면 새로 준비해야 해요)", "새로 준비", "끄기…")) {
-      if (!drvOk()) { try { await drvAuth(); } catch (e) { return; } } else await hwUpAll();
-      return seConfirm(host, "준비했어요. 최근 2주 과제에 학생이 큰 파일을 낼 수 있어요.", "확인", null);
-    }
-    if (await seConfirm(host, "용량 업그레이드를 끌까요?\n학생은 작은 사진·파일만 낼 수 있어요. (드라이브에 저장된 파일은 그대로)", "끄기")) { reward.bigOn = false; rwStore(); kidSoon(); bigDraw(); }
-  } });
-  bigDraw = () => { bigB.textContent = !reward.bigOn ? "📁 용량 업그레이드" : bigBusy ? "📁 드라이브로 옮기는 중…" : bigN ? `📁 큰 파일 ${bigN}개 드라이브로 옮기기` : "📁 용량 업그레이드 켜짐";
-    bigB.title = !reward.bigOn ? "누르면 구글 계정을 고르고 허용해요. 그다음부터 학생이 압축파일·큰 PDF(30MB까지)를 낼 수 있고, 선생님 드라이브 '우리반 보드 과제' 폴더에 저장돼요." : bigN ? "학생이 낸 큰 파일을 선생님 드라이브로 옮겨요" : "누르면 끌 수 있어요";
-    bigB.classList.toggle("on", !!reward.bigOn); }; bigDraw();
+  // 예전 방식으로 서버에 남은 큰 파일 조각이 있으면만 보임 (지금은 학생이 선생님 드라이브로 바로 올림)
+  const bigB = h("button", { class: "hw-big on", hidden: "", onclick: () => bigMove(true) });
+  bigDraw = () => { bigB.hidden = !bigN; bigB.textContent = bigBusy ? "📁 드라이브로 옮기는 중…" : `📁 큰 파일 ${bigN}개 드라이브로 옮기기`; }; bigDraw();
   return h("div", {}, h("div", { class: "hw-head" }, h("b", {}, "과제"), kidCodeChip(), bigB, ntB, addB), ntRow, form, body);
 }
 // 메인 보드 📮 과제함 카드: 점수 설정 → 과제 탭과 같은 화면. 로그인·반 코드가 바뀌면 새로 그림

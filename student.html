@@ -304,18 +304,25 @@ const attView = v => { const L = filesOf(v); return L.length ? el("div", { class
 const sent = v => !!(v && (v.text || filesOf(v).length || v.link)); // 냈음 (seen만 있으면 열어 본 것)
 // 큰 파일(영상·압축파일 등, 2GB까지): 선생님이 '용량 업그레이드'를 켰으면 선생님이 만들어 둔 '올릴 자리'로 선생님 드라이브에 바로 올림 (서버에는 링크만)
 const BIG_MAX = 2 * 1024 ** 3;
-async function bigUp(f, hwId, used) {
+async function bigUp(f, hwId, taken) { // taken: 이번에 낼 것 중 이미 올린 것 (같은 자리를 또 쓰지 않게)
   if (f.size > BIG_MAX) throw new Error("huge");
   const up = (await fs.getDoc(fs.doc(db, "classes", hwL.code, "hw", hwId, "up", hwL.key))).data();
   if (!up?.urls?.length) throw new Error("noslot");
+  const used = new Set([...filesOf(mine[hwId]), ...taken].filter(x => x.sv === up.at && x.s != null).map(x => x.s)); // 이 자리 묶음(up.at)에서 쓴 것
   for (let i = 0; i < up.urls.length; i++) {
-    if (used.has(i) || !up.urls[i]) continue; used.add(i);
+    if (used.has(i) || !up.urls[i]) continue;
     const r = await new Promise(ok => { const x = new XMLHttpRequest(); x.open("PUT", up.urls[i]); if (f.type) x.setRequestHeader("Content-Type", f.type);
-      x.upload.onprogress = e => e.lengthComputable && toast(`${f.name}: 보내는 중 ${Math.floor(e.loaded / e.total * 100)}%`);
-      x.onload = () => ok(x.status < 300 ? JSON.parse(x.responseText || "{}") : null); x.onerror = () => ok(null); x.send(f); });
-    if (r?.id) return { fname: f.name, size: f.size, id: r.id, link: r.webViewLink || `https://drive.google.com/file/d/${r.id}/view`, s: i, rn: 1 };
+      x.upload.onprogress = e => e.lengthComputable && e.total > 2e6 && toast(`${f.name}: 보내는 중 ${Math.floor(e.loaded / e.total * 100)}%`);
+      x.onload = () => ok(x.status < 300 ? JSON.parse(x.responseText || "{}") : /storageQuotaExceeded|quota/i.test(x.responseText) ? { full: 1 } : null); x.onerror = () => ok(null); x.send(f); });
+    if (r?.full) throw new Error("full");
+    if (r?.id) return { fname: f.name, size: f.size, id: r.id, link: r.webViewLink || `https://drive.google.com/file/d/${r.id}/view`, s: i, sv: up.at, rn: 1 };
   }
-  throw new Error("noslot"); // 자리를 다 썼거나 1주일이 지남
+  throw new Error("noslot"); // 자리를 다 썼거나 오래됨 → 선생님이 과제함을 열면 새로 생김
+}
+async function thumb(file) { // 선생님 과제함·내 화면에 보일 작은 사진 (원본은 드라이브에)
+  const im = await createImageBitmap(file), k = Math.min(1, 480 / Math.max(im.width, im.height)), cv = document.createElement("canvas");
+  cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
+  return cv.toDataURL("image/jpeg", .72);
 }
 async function attach(f) { // 사진은 줄이고, 다른 파일(PDF 등)은 600KB까지 그대로. 한 번에 내는 것 다 합쳐 약 900KB (문서 하나 1MB 제한)
   if (/^image\/(jpeg|png|webp|bmp)$/.test(f.type)) return { file: await shrink(f), fname: f.name };
@@ -358,6 +365,10 @@ function hwDraw() {
     text.value = dr.text; text.oninput = () => { dr.text = text.value; fit(); }; requestAnimationFrame(fit);
     file.onchange = async () => { const L = [...file.files]; file.value = ""; if (!L.length) return; toast("파일 넣는 중…");
       for (const f of L) { if (dr.files.length >= 4) { toast("사진·파일은 4개까지 넣을 수 있어요."); break; } try {
+          if (cls.big) { // 선생님 드라이브로 (낼 때 올림). 사진은 작은 미리보기만 서버에, 작은 파일은 드라이브가 안 될 때를 대비해 들고 있음
+            if (f.size > BIG_MAX) throw new Error("huge");
+            dr.files.push({ fname: f.name, size: f.size, up: f, ...(/^image\//.test(f.type) ? { file: await thumb(f).catch(() => undefined) } : {}), inl: await attach(f).catch(() => null) }); continue;
+          }
           let a = await attach(f).catch(e => { if (e.message === "big" && cls.big) return null; throw e; }); // 큰 파일은 선생님이 '용량 업그레이드'를 켰을 때만
           if (a && dr.files.reduce((n, y) => n + (y.file || "").length, a.file.length) > 900000) { if (isImg(a) || !cls.big) { toast("용량이 넘쳐요. 사진은 4장까지, PDF는 작은 것만 돼요."); break; } a = null; }
           if (!a) { if (f.size > BIG_MAX) throw new Error("huge"); a = { fname: f.name, size: f.size, up: f }; } // 큰 파일(압축파일 등): '선생님께 내기'를 누를 때 보냄 → 선생님 드라이브로
@@ -400,9 +411,14 @@ async function hwSend(id, btn) {
   btn.disabled = true;
   let files = dr.files;
   if (files.some(f => f.up)) { // 큰 파일은 지금 서버로 (선생님 보드가 선생님 드라이브로 옮김)
-    const used = new Set([...filesOf(mine[id]), ...dr.files].filter(f => f.s != null).map(f => f.s)); // 이미 쓴 자리
-    try { files = []; for (const f of dr.files) files.push(f.up ? await bigUp(f.up, id, used) : f); }
-    catch (e) { btn.disabled = false; return toast(e.message === "huge" ? "너무 커요 (2GB까지)" : e.message === "noslot" ? "큰 파일을 올릴 자리가 없어요. 선생님께 '용량 업그레이드 → 새로 준비'를 부탁해요." : "큰 파일을 보내지 못했어요. 인터넷을 확인하고 다시 내 봐요."); }
+    try {
+      files = [];
+      for (const f of dr.files) {
+        if (!f.up) { files.push(f); continue; }
+        try { const r = await bigUp(f.up, id, files); files.push(f.file ? { ...r, file: f.file } : r); }
+        catch (e) { if (e.message !== "full" && e.message !== "huge" && f.inl) files.push(f.inl); else throw e; } // 드라이브가 안 되면 작은 것은 예전처럼 과제함에
+      }
+    } catch (e) { btn.disabled = false; return toast(e.message === "huge" ? "너무 커요 (2GB까지)" : e.message === "full" ? "선생님 구글 드라이브가 꽉 찼어요. 선생님께 '구글 드라이브를 비워 주세요'라고 알려 드려요." : e.message === "noslot" ? "큰 파일을 올릴 자리가 아직 없어요. 선생님이 과제함을 열면 생겨요. 조금 뒤에 다시 내 봐요." : "파일을 보내지 못했어요. 인터넷을 확인하고 다시 내 봐요."); }
   }
   const gone = filesOf(mine[id]).filter(f => f.id && !files.some(g => g.id === f.id)).map(f => f.id); // 바꿔 낸 큰 파일: 예전 것은 선생님 보드가 드라이브 휴지통으로 (기록만 남김)
   if (gone.length) fs.setDoc(fs.doc(db, "classes", hwL.code, "big", `${hwL.key}_${Date.now()}d`), { key: hwL.key, del: gone, at: Date.now() }).catch(() => {});
