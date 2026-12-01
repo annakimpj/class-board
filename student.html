@@ -319,6 +319,14 @@ async function bigUp(f, hwId, taken) { // taken: 이번에 낼 것 중 이미 �
   }
   throw new Error("noslot"); // 자리를 다 썼거나 오래됨 → 선생님이 과제함을 열면 새로 생김
 }
+async function vacUp(f, title) { // 🏖 방학 모드: 올릴 자리가 끊겼을 때 선생님 앱스 스크립트로 (35MB까지)
+  if (f.size > 35 * 1024 * 1024) throw new Error("vacbig");
+  toast(`${f.name}: 선생님 드라이브로 보내는 중… (조금 걸려요)`);
+  const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); });
+  const j = await (await fetch(cls.vac, { method: "POST", body: JSON.stringify({ title, name: `${me.n}번 ${f.name}`, mime: f.type, data }) })).json();
+  if (!j.ok || !j.url) throw new Error(/quota|storage/i.test(j.error || "") ? "full" : "drive");
+  return { fname: f.name, size: f.size, link: j.url, id: j.id };
+}
 async function thumb(file) { // 선생님 과제함·내 화면에 보일 작은 사진 (원본은 드라이브에)
   const im = await createImageBitmap(file), k = Math.min(1, 480 / Math.max(im.width, im.height)), cv = document.createElement("canvas");
   cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
@@ -415,12 +423,13 @@ async function hwSend(id, btn) {
       files = [];
       for (const f of dr.files) {
         if (!f.up) { files.push(f); continue; }
-        try { const r = await bigUp(f.up, id, files); files.push(f.file ? { ...r, file: f.file } : r); }
+        try { const r = await bigUp(f.up, id, files).catch(e => { if (e.message === "noslot" && cls.vac) return vacUp(f.up, hws.find(x => x.id === id)?.title || "과제"); throw e; }); files.push(f.file ? { ...r, file: f.file } : r); } // 자리가 끊기면 방학 모드로
         catch (e) { if (e.message !== "full" && e.message !== "huge" && f.inl) files.push(f.inl); else throw e; } // 드라이브가 안 되면 작은 것은 예전처럼 과제함에
       }
-    } catch (e) { btn.disabled = false; return toast(e.message === "huge" ? "너무 커요 (2GB까지)" : e.message === "full" ? "선생님 구글 드라이브가 꽉 찼어요. 선생님께 '구글 드라이브를 비워 주세요'라고 알려 드려요." : e.message === "noslot" ? "큰 파일을 올릴 자리가 아직 없어요. 선생님이 과제함을 열면 생겨요. 조금 뒤에 다시 내 봐요." : "파일을 보내지 못했어요. 인터넷을 확인하고 다시 내 봐요."); }
+    } catch (e) { btn.disabled = false; return toast(e.message === "huge" ? "너무 커요 (2GB까지)" : e.message === "vacbig" ? "지금은 35MB까지 낼 수 있어요." : e.message === "full" ? "선생님 구글 드라이브가 꽉 찼어요. 선생님께 '구글 드라이브를 비워 주세요'라고 알려 드려요." : e.message === "noslot" ? "큰 파일을 올릴 자리가 아직 없어요. 선생님이 과제함을 열면 생겨요. 조금 뒤에 다시 내 봐요." : "파일을 보내지 못했어요. 인터넷을 확인하고 다시 내 봐요."); }
   }
   const gone = filesOf(mine[id]).filter(f => f.id && !files.some(g => g.id === f.id)).map(f => f.id); // 바꿔 낸 큰 파일: 예전 것은 선생님 보드가 드라이브 휴지통으로 (기록만 남김)
+  if (gone.length && cls.vac) fetch(cls.vac, { method: "POST", body: JSON.stringify({ del: gone }) }).catch(() => {}); // 방학 모드면 스크립트가 바로 휴지통으로
   if (gone.length) fs.setDoc(fs.doc(db, "classes", hwL.code, "big", `${hwL.key}_${Date.now()}d`), { key: hwL.key, del: gone, at: Date.now() }).catch(() => {});
   const v = { text, files, at: Date.now(), seen: mine[id]?.seen || Date.now(), ...(mine[id]?.msgs ? { msgs: mine[id].msgs } : {}) };
   try { await fs.setDoc(subRef(id), v); mine[id] = v; hwDraft[id] = null; hwDraw(); toast("선생님께 냈어요!"); [659, 988].forEach((f, i) => tone(f, i * .08, .15)); }
