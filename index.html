@@ -554,6 +554,10 @@
   #panel nav button { border: 0; background: none; text-align: left; padding: 8px 12px; color: var(--muted); }
   #panel nav button:hover { color: var(--ink); }
   #panel nav .on { background: #fff; color: var(--ink); box-shadow: inset 3px 0 0 var(--accent), 0 1px 3px rgba(60, 40, 20, .08); }
+  /* 작은 창(기본): 보드 가운데에 떠 있고 바깥은 흐리게. ⛶를 누르면 화면 전체(.big) */
+  #panel:not([hidden]):not(.big) { inset: 0; margin: auto; width: min(1040px, calc(100vw - 32px)); height: min(760px, calc(100vh - 32px)); padding: 16px 20px 16px; border-radius: 16px;
+         z-index: 80; box-shadow: 0 0 0 100vmax rgba(30, 24, 18, .32), 0 18px 50px rgba(30, 24, 18, .3); }
+  #panel:not(.big) nav .close { top: 14px; } #panel nav .full { position: absolute; top: calc(env(titlebar-area-height, 0px) + 14px); right: 62px; width: 36px; height: 36px; padding: 0; text-align: center; font-size: 17px; } #panel:not(.big) nav .full { top: 14px; }
   #panel nav .close { position: absolute; top: calc(env(titlebar-area-height, 0px) + 14px); right: 20px; width: 36px; height: 36px; padding: 0; text-align: center; font-size: 17px; }
   #panel section { overflow-y: auto; max-width: 760px; box-sizing: border-box; background: #fff; border-radius: 14px; padding: 22px 26px;
                    box-shadow: 0 1px 2px rgba(60, 40, 20, .05), 0 8px 24px rgba(60, 40, 20, .06); }
@@ -1623,6 +1627,7 @@
     <button data-tab="account" onclick="openTab('account')">로그인</button>
     <button data-tab="reset" onclick="openTab('reset')">초기화</button>
     <button data-tab="contact" onclick="openTab('contact')">개발자에게 연락</button>
+    <button class="full" onclick="panel.classList.toggle('big'); this.textContent = panel.classList.contains('big') ? '🗗' : '⛶'" aria-label="크게·작게" title="전체 화면으로 크게 / 다시 작게">⛶</button>
     <button class="close" onclick="togglePanel(false)" aria-label="닫기" title="닫기 (Esc)">✕</button>
   </nav>
   <section id="tab-kids" hidden></section>
