@@ -557,8 +557,11 @@
   #panel nav .on { background: #fff; color: var(--ink); box-shadow: inset 3px 0 0 var(--accent), 0 1px 3px rgba(60, 40, 20, .08); }
   /* 작은 창(기본): 보드 가운데에 떠 있고 바깥은 흐리게. ⛶를 누르면 화면 전체(.big) */
   #panel:not([hidden]):not(.big) { inset: 0; margin: auto; width: min(1040px, calc(100vw - 32px)); height: min(760px, calc(100vh - 32px)); padding: 16px 20px 16px; border-radius: 16px;
-         z-index: 80; box-shadow: 0 0 0 100vmax rgba(30, 24, 18, .32), 0 18px 50px rgba(30, 24, 18, .3); }
+         z-index: 300; box-shadow: 0 0 0 100vmax rgba(30, 24, 18, .32), 0 18px 50px rgba(30, 24, 18, .3); }
   #panel:not(.big) nav .close { top: 14px; } #panel nav .full { position: absolute; top: calc(env(titlebar-area-height, 0px) + 14px); right: 62px; width: 36px; height: 36px; padding: 0; text-align: center; font-size: 17px; } #panel:not(.big) nav .full { top: 14px; }
+  #panel nav .pop { position: absolute; top: calc(env(titlebar-area-height, 0px) + 14px); right: 104px; width: 36px; height: 36px; padding: 0; text-align: center; font-size: 17px; } #panel:not(.big) nav .pop { top: 14px; }
+  #panel.popped nav .full { display: none; } #panel.popped nav .pop { right: 62px; } /* 뗀 창에서는 ⧉ = 보드로 돌려놓기 */
+  .set-sub { margin: 0 0 14px; } .kid-tb .pin-eye { font-size: 12px !important; padding: 1px 8px !important; margin-left: 4px; }
   #panel nav .close { position: absolute; top: calc(env(titlebar-area-height, 0px) + 14px); right: 20px; width: 36px; height: 36px; padding: 0; text-align: center; font-size: 17px; }
   #panel section { overflow-y: auto; max-width: 760px; box-sizing: border-box; background: #fff; border-radius: 14px; padding: 22px 26px;
                    box-shadow: 0 1px 2px rgba(60, 40, 20, .05), 0 8px 24px rgba(60, 40, 20, .06); }
@@ -1653,12 +1656,13 @@
     <button data-tab="account" onclick="openTab('account')">로그인</button>
     <button data-tab="reset" onclick="openTab('reset')">초기화</button>
     <button data-tab="contact" onclick="openTab('contact')">개발자에게 연락</button>
+    <button class="pop" onclick="panelPop()" aria-label="다른 창으로 떼기" title="다른 창으로 떼기 (다른 모니터로 옮길 수 있어요)">⧉</button>
     <button class="full" onclick="panel.classList.toggle('big'); this.textContent = panel.classList.contains('big') ? '🗗' : '⛶'" aria-label="크게·작게" title="전체 화면으로 크게 / 다시 작게">⛶</button>
     <button class="close" onclick="togglePanel(false)" aria-label="닫기" title="닫기 (Esc)">✕</button>
   </nav>
   <section id="tab-kids" hidden></section>
   <section id="tab-time">
-    <h3>1. 연간시간표 가져오기</h3>
+    <h3>1. 시간표 가져오기</h3>
     <p class="sum">연간시간표, 주간 시간표, 주간학습안내 모두 돼요. 한글(.hwp·.hwpx), 워드(.docx), PDF 파일을 고르기만 하면 돼요. 다시 넣으면 그 주만 새로 바뀌어요. 날짜가 있는 주간 시간표·주간학습안내를 넣으면 연간시간표의 그 주가 이걸로 바뀌어요.</p>
     <div class="row">
       <button class="dz" onclick="document.getElementById('tt-file').click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8a4.5 4.5 0 0 1-.5 10"/><path d="M12 20v-9M8.5 14 12 10.5l3.5 3.5"/></svg><b>여기로 파일을 끌어다 놓거나</b><u>눌러서 파일 고르기</u><small>한글 · 워드 · PDF</small></button>
@@ -2079,16 +2083,42 @@ show();
 const panel = document.getElementById("panel");
 const APP_URL = location.href.replace(/[?#].*$/, "").replace(/index\.html$/, "");
 document.getElementById("share-url").value = APP_URL;
+// 여러 기능이 있는 설정 칸(제목 h3가 둘 이상): 맨 위 작은 탭으로 하나씩 (긴 스크롤 대신)
+function setSubs(sec) {
+  if (sec.dataset.subs) return; const hs = [...sec.children].filter(x => x.tagName === "H3"); if (hs.length < 2) return; sec.dataset.subs = 1;
+  const bar = document.createElement("div"); bar.className = "hp-sub set-sub"; sec.prepend(bar);
+  const parts = hs.map(h3 => { const d = document.createElement("div"); h3.before(d); let n = h3; while (n && !(n !== h3 && n.tagName === "H3")) { const nx = n.nextElementSibling; d.append(n); n = nx; } return d; });
+  const show = i => { parts.forEach((d, j) => d.hidden = j !== i); [...bar.children].forEach((b, j) => b.classList.toggle("on", j === i)); };
+  hs.forEach((h3, i) => { const b = document.createElement("button"); b.textContent = h3.textContent.replace(/^\d+\.\s*/, "").replace(/\s*\(.*\)$/, ""); b.onclick = () => show(i); bar.append(b); h3.hidden = true; });
+  show(0);
+}
 function openTab(name) {
   panel.querySelectorAll("nav [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   panel.querySelectorAll("section").forEach(s => s.hidden = s.id !== "tab-" + name);
+  const sec = panel.querySelector("#tab-" + name); if (sec) setSubs(sec);
   if (name === "history") renderHistory();
   if (name === "help") hpDraw(); else $s("hp-body")?.replaceChildren(); // 화면 조각(복사본)은 볼 때만 둠
   if (name === "time") ttEditor();
   if (name === "kids") kidTab();
   if (name === "account") fbLoad().catch(() => {}); // 로그인 버튼을 누르기 전에 미리 불러 둠 (누른 뒤 불러오면 팝업이 막힐 수 있음)
 }
-function togglePanel(open) { panel.hidden = !open; if (open) openTab("time"); }
+function togglePanel(open) { if (!open && panelWin) return panelBack(); if (open && panelWin) return panelWin.w.focus(); panel.hidden = !open; if (open) openTab("time"); }
+// 설정 창 떼기: 카드처럼 다른 창으로 옮김 (닫거나 ⧉를 다시 누르면 보드로 돌아오고 설정은 닫힘)
+let panelWin = null;
+function panelPop() {
+  if (panelWin) return panelBack();
+  const w = open("", "board-settings", "popup,width=1040,height=760");
+  if (!w) return seConfirm(panel, "새 창을 열지 못했어요. 주소창 오른쪽에서 팝업을 허용해 주세요.", "확인", null);
+  const d = winSetup(w, "설정"), mark = document.createComment("panel");
+  winFix(panel); panel.before(mark); panel.classList.add("big", "popped"); d.body.append(d.adoptNode(panel));
+  panelWin = { w, mark }; wins.add(w);
+  w.addEventListener("pagehide", () => panelBack());
+}
+function panelBack() {
+  if (!panelWin) return; const { w, mark } = panelWin; panelWin = null; wins.delete(w);
+  mark.replaceWith(document.adoptNode(panel)); panel.classList.remove("big", "popped"); panel.hidden = true;
+  if (!w.closed) w.close();
+}
 function renderHistory() {
   const rows = Object.entries(used).sort((a, b) => b[1].localeCompare(a[1]));
   const box = document.getElementById("tab-history");
@@ -7943,7 +7973,7 @@ async function kidSetCode1(host, redraw, old) {
   reward.cls = { code, pins: {}, v: 2 }; // 비밀번호(입장)만 새로: 학생이 새 반 코드로 들어와 다시 정함
   rwStore(); kidListen(); redraw();
 }
-let rwSettingsRedraw = null;
+let rwSettingsRedraw = null, kidPinShow = false; // 비밀번호는 '비밀번호 보기'를 눌러야 보임 (화면을 띄워 둘 때 학생이 보지 않게)
 // ⚙ 설정 → 학생 입장 (반 코드·비밀번호 관리, 들어오는 방법 안내)
 function kidTab() {
   const sec = document.getElementById("tab-kids"); if (sec.hidden) return;
@@ -8032,10 +8062,10 @@ function kidPanel(host, redraw) { // ⚙ 설정 → 학생 입장
       if (!await seConfirm(host, "학생 입장을 끌까요?\n학생 화면에서 더 들어갈 수 없어요. (점수·아바타·비밀번호는 그대로)", "끄기")) return;
       await kidClear(reward.cls.code); reward.cls.code = ""; rwStore(); redraw();
     } }, "학생 입장 끄기")),
-    h("table", { class: "kid-tb" }, h("tr", {}, h("th", {}, "번호"), h("th", {}, "이름"), h("th", {}, "비밀번호"), h("th")),
-      ...people().map(p => h("tr", {}, h("td", {}, kidNum(p)), h("td", {}, seName(p)), h("td", { class: pins[p] ? "pin" : "none" }, pins[p] || "아직 안 정함"),
+    h("table", { class: "kid-tb" }, h("tr", {}, h("th", {}, "번호"), h("th", {}, "이름"), h("th", {}, "비밀번호 ", h("button", { class: "pin-eye", onclick: () => { kidPinShow = !kidPinShow; redraw(); } }, kidPinShow ? "숨기기" : "비밀번호 보기")), h("th")),
+      ...people().map(p => h("tr", {}, h("td", {}, kidNum(p)), h("td", {}, seName(p)), h("td", { class: pins[p] ? "pin" : "none" }, pins[p] ? (kidPinShow ? pins[p] : "••••") : "아직 안 정함"),
         h("td", {}, pins[p] ? h("button", { title: "잊어버렸을 때: 지우면 학생이 다음에 들어올 때 새로 정해요", onclick: async () => {
-          if (!await seConfirm(host, `${seName(p)}의 비밀번호(${pins[p]})를 지울까요?\n다음에 들어올 때 새로 정해요.`, "지우기")) return;
+          if (!await seConfirm(host, `${seName(p)}의 비밀번호를 지울까요?\n다음에 들어올 때 새로 정해요.`, "지우기")) return;
           delete pins[p]; rwStore(); redraw();
         } }, "지우기") : "")))));
 }
