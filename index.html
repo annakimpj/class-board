@@ -1689,6 +1689,8 @@
     <button class="danger" onclick="resetRoster()">명단 초기화</button>
     <p style="margin-top:16px">가져온 연간시간표, 시정표, 매주 기본 시간표를 지우고 처음처럼 돌려요. 준비물·숙제는 남아요.</p>
     <button class="danger" onclick="resetTimetable()">시간표 초기화</button>
+    <p style="margin-top:16px">과제함의 모든 과제와 학생이 낸 것·답장을 지워요. 반 코드·학생 비밀번호·점수·가진 물건은 그대로예요.</p>
+    <button class="danger" onclick="resetHw()">과제함 초기화</button>
     <p style="margin-top:16px">공장 초기화예요. 로그인한 계정만 남기고 메모·규칙·급훈·명단·시간표·자리배치·사진·화이트보드·온도계·QR·카드 배치와 설정을 모두 지워 처음 설치한 상태로 돌려요. 로그인해 두었다면 서버에 저장된 보드도 빈 보드로 바뀌어요.</p>
     <button class="danger" onclick="resetEverything()">모든 데이터 초기화</button>
   </section>
@@ -2131,6 +2133,12 @@ async function copyLink() {
   const msg = document.getElementById("copied");
   try { await navigator.clipboard.writeText(APP_URL); msg.textContent = "복사됐어요!"; }
   catch (e) { document.getElementById("share-url").select(); msg.textContent = "Ctrl+C를 눌러 복사하세요"; }
+}
+async function resetHw() {
+  const code = reward.cls?.code, host = document.getElementById("panel");
+  if (!fbUser || !code) return seConfirm(host, "로그인하고 반 코드를 정한 뒤에 쓸 수 있어요.", "확인", null);
+  if (!await seConfirm(host, "과제함을 초기화할까요?\n모든 과제와 학생이 낸 것·답장이 지워지고 되돌릴 수 없어요.", "지우기")) return;
+  try { await hwClear(code); seConfirm(host, "과제함을 비웠어요.", "확인", null); } catch (e) { seConfirm(host, "지우지 못했어요. 인터넷 연결을 확인해 주세요.", "확인", null); }
 }
 async function resetAll() {
   if (!await seConfirm(document.getElementById("panel"), "사용 기록을 모두 지울까요?\n지운 기록은 되돌릴 수 없어요.", "지우기")) return;
@@ -7833,18 +7841,27 @@ const toCode = s => [...(s || "")].map(c => { const n = c.charCodeAt(0) - 0xac00
   return ["ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"[n / 588 | 0], "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"[(n % 588) / 28 | 0], [..." ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ"][n % 28]].map(j => KO_EN[j] || "").join(""); })
   .join("").toUpperCase().replace(/[^A-Z0-9]/g, "");
 async function kidSetCode(host, redraw) { // 반 코드 정하기·바꾸기 (4글자 이상, 겹치면 안 됨)
+  const old = reward.cls?.code;
+  if (old && !await seConfirm(host, `반 코드를 바꿀까요?\n\n학생들은 새 반 코드로 다시 들어와 비밀번호를 다시 정해요.\n낸 과제·학생이 낸 것·답장·학생이 가진 물건과 점수는 그대로예요.`, "바꾸기")) return;
+  return kidSetCode1(host, redraw, old); // 코드를 잘못 쓰면 다시 묻는 건 kidSetCode1 안에서 (확인 창은 한 번만)
+}
+async function kidSetCode1(host, redraw, old) {
   const v = await seAskText(host, "반 코드를 정해 주세요.\n영어 대문자·숫자 4~10글자 (예: HANUL3, 2026A)\n한글 자판으로 쳐도 영어 대문자로 바뀌어요.", reward.cls?.code || "", "정하기");
   if (v == null) return;
   const code = toCode(v); // 한글 자판으로 쳐도 같은 자리 영어 대문자로
-  if (!/^[A-Z0-9]{4,10}$/.test(code)) { await seConfirm(host, "반 코드는 영어 대문자·숫자로 4~10글자예요.", "확인", null); return kidSetCode(host, redraw); }
+  if (!/^[A-Z0-9]{4,10}$/.test(code)) { await seConfirm(host, "반 코드는 영어 대문자·숫자로 4~10글자예요.", "확인", null); return kidSetCode1(host, redraw, old); }
   if (code === reward.cls?.code) return;
   try {
     const snap = await fb.getDoc(fb.doc(fb.db, "classes", code));
-    if (snap.exists() && snap.data().owner !== fbUser.uid) { await seConfirm(host, `'${code}'은(는) 다른 반이 쓰고 있어요.\n다른 코드로 정해 주세요.`, "확인", null); return kidSetCode(host, redraw); }
+    if (snap.exists() && snap.data().owner !== fbUser.uid) { await seConfirm(host, `'${code}'은(는) 다른 반이 쓰고 있어요.\n다른 코드로 정해 주세요.`, "확인", null); return kidSetCode1(host, redraw, old); }
     await fb.setDoc(fb.doc(fb.db, "classes", code), { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, at: Date.now() });
   } catch (e) { return seConfirm(host, "서버에 연결하지 못했어요.\nFirestore 규칙을 게시했는지, 인터넷이 되는지 확인해 주세요.", "확인", null); }
-  if (reward.cls?.code) await kidClear(reward.cls.code);
-  reward.cls = { code, pins: reward.cls?.pins || {}, v: 2 };
+  if (old) { // 과제는 새 코드로 옮긴 뒤에 예전 반을 지움 (옮기다 실패하면 아무것도 안 바꿈)
+    try { await hwMove(old, code); }
+    catch (e) { await fb.deleteDoc(fb.doc(fb.db, "classes", code)).catch(() => {}); return seConfirm(host, "과제를 새 반 코드로 옮기지 못했어요. 반 코드는 그대로예요.\nFirestore 규칙을 새로 게시했는지(학생이 낸 것을 옮길 수 있게 바뀜) 확인해 주세요.", "확인", null); }
+    await kidClear(old);
+  }
+  reward.cls = { code, pins: {}, v: 2 }; // 비밀번호(입장)만 새로: 학생이 새 반 코드로 들어와 다시 정함
   rwStore(); kidListen(); redraw();
 }
 let rwSettingsRedraw = null;
@@ -7941,9 +7958,15 @@ const hwText = t => {
   }
   out.push(t.slice(i)); return out;
 };
+async function hwMove(from, to) { // 반 코드를 바꿀 때: 과제·학생이 낸 것·답장을 새 코드로 복사 (예전 것은 kidClear가 지움)
+  for (const d of (await fb.getDocs(hwCol(from))).docs) {
+    await fb.setDoc(fb.doc(fb.db, "classes", to, "hw", d.id), d.data());
+    for (const c of ["sub", "reply"]) for (const x of (await fb.getDocs(hwCol(from, d.id, c))).docs) await fb.setDoc(fb.doc(fb.db, "classes", to, "hw", d.id, c, x.id), x.data());
+  }
+}
 async function hwClear(code) { // 과제와 학생이 낸 것 모두 지우기
   for (const d of (await fb.getDocs(hwCol(code))).docs) {
-    await Promise.all((await fb.getDocs(hwCol(code, d.id, "sub"))).docs.map(s => fb.deleteDoc(s.ref)));
+    for (const c of ["sub", "reply"]) await Promise.all((await fb.getDocs(hwCol(code, d.id, c)).catch(() => ({ docs: [] }))).docs.map(s => fb.deleteDoc(s.ref)));
     await fb.deleteDoc(d.ref);
   }
 }

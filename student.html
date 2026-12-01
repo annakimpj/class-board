@@ -305,7 +305,7 @@ async function attach(f) { // 사진은 줄이고, 다른 파일(PDF 등)은 600
   if (f.size > 600000) throw new Error("big");
   return { file: await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); }), fname: f.name };
 }
-async function shrink(file) { // 사진을 긴 쪽 1280px JPEG로 줄임 (문서 하나 1MB 제한 안에, 보통 100~250KB)
+async function shrink(file) { // 사진을 긴 쪽 1280px JPEG로 줄임. 4장이 한 문서(1MB 제한)에 다 들어가게 한 장 약 210KB 아래로
   const im = await createImageBitmap(file);
   for (let side = 1280, q = .8; ; side *= .8, q = .7) {
     const k = Math.min(1, side / Math.max(im.width, im.height)), cv = document.createElement("canvas");
@@ -313,7 +313,7 @@ async function shrink(file) { // 사진을 긴 쪽 1280px JPEG로 줄임 (문서
     const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); // 투명한 PNG가 JPEG에서 까매지지 않게
     g.drawImage(im, 0, 0, cv.width, cv.height);
     const url = cv.toDataURL("image/jpeg", q);
-    if (url.length < 700000) return url;
+    if (url.length < 210000) return url;
   }
 }
 let reps = {}, repUnsub = null; // reps: 과제마다 선생님의 한마디 { msgs }
@@ -340,12 +340,12 @@ function hwDraw() {
     const cnt = el("small", { class: "cnt" }), fit = () => { text.style.height = "auto"; text.style.height = Math.min(text.scrollHeight + 4, innerHeight * .6) + "px"; cnt.textContent = text.value.length ? `${text.value.length}자` : ""; }; // 긴 글: 칸이 글에 맞춰 늘어나고(화면 60%까지) 글자 수
     text.value = dr.text; text.oninput = () => { dr.text = text.value; fit(); }; requestAnimationFrame(fit);
     file.onchange = async () => { const L = [...file.files]; file.value = ""; if (!L.length) return; toast("파일 넣는 중…");
-      for (const f of L) { try { const a = await attach(f); if (dr.files.reduce((n, y) => n + y.file.length, a.file.length) > 900000) { toast("용량이 넘쳐요. 사진은 4~5장까지 돼요."); break; } dr.files.push(a); } catch (e) { toast(e.message === "big" ? `${f.name}: 너무 커요 (600KB까지)` : `${f.name}: 열 수 없어요`); } }
+      for (const f of L) { if (dr.files.length >= 4) { toast("사진·파일은 4개까지 넣을 수 있어요."); break; } try { const a = await attach(f); if (dr.files.reduce((n, y) => n + y.file.length, a.file.length) > 900000) { toast("용량이 넘쳐요. 사진은 4장까지, PDF는 작은 것만 돼요."); break; } dr.files.push(a); } catch (e) { toast(e.message === "big" ? `${f.name}: 너무 커요 (600KB까지)` : `${f.name}: 열 수 없어요`); } }
       hwDraw(); };
     const go = el("button", { class: "main", onclick: () => hwSend(x.id, go) }, sent(s) ? "고친 것 내기" : "선생님께 내기");
     me = [text, cnt, el("div", { class: "atts" }, ...dr.files.map((f, i) => el("div", { class: "th" }, isImg(f) ? el("img", { src: f.file, alt: "" }) : el("span", {}, "📄 " + (f.fname || "파일")),
         el("button", { class: "x", title: "빼기", "aria-label": "빼기", onclick: () => { dr.files.splice(i, 1); hwDraw(); } }, "✕"))),
-        ), el("div", {}, dzBtn(() => file.click(), "사진 · 한글 · PDF · 파일"), file),
+        ), el("div", {}, dzBtn(() => file.click(), "사진 · 한글 · PDF · 파일 (4개까지)"), file),
       el("div", { class: "row" }, go, sent(s) ? el("button", { onclick: () => { hwDraft[x.id] = null; hwDraw(); } }, "취소") : null)];
   }
   // 선생님의 한마디: 선생님이 남긴 말이 쌓임 (학생은 읽기만)
