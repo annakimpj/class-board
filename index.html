@@ -8127,14 +8127,15 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
   const t = h("textarea", { rows: "4", placeholder: "과제 내용 (예: 수학 익힘 32쪽을 풀고 사진을 찍어 내요)\n링크는 https://… 로 붙여 넣으면 저절로 걸려요" });
   // 링크 달기: 고른 글(없으면 주소)에 링크를 걸어 [글](주소)로 넣음. 저절로 안 걸리는 주소(naver.com 같은)도 이걸로
   const lkIn = h("input", { placeholder: "주소 (예: naver.com 또는 https://…)", "aria-label": "링크 주소" }), lkRow = h("div", { class: "hw-row", hidden: "" });
+  const lkTx = h("input", { placeholder: "학생에게 보일 말 (예: 오늘 볼 영상)", "aria-label": "학생에게 보일 말" }); // 비우면 고른 글, 그것도 없으면 주소
   const lkGo = () => {
     let u = lkIn.value.trim(); if (!u) return; if (!/^https?:\/\//i.test(u)) u = "https://" + u;
     if (!hwLink(u)) return say("⚠︎ 주소를 확인해 주세요.");
-    const a = t.selectionStart, b = t.selectionEnd, sel = t.value.slice(a, b).trim() || u.replace(/^https?:\/\//, "");
-    t.setRangeText(`[${sel}](${u})`, a, b, "end"); lkIn.value = ""; lkRow.hidden = true; say(""); t.focus();
+    const a = t.selectionStart, b = t.selectionEnd, sel = (lkTx.value.trim() || t.value.slice(a, b).trim() || u.replace(/^https?:\/\//, "")).replace(/[[\]]/g, "");
+    t.setRangeText(`[${sel}](${u})`, a, b, "end"); lkIn.value = lkTx.value = ""; lkRow.hidden = true; say(""); t.focus();
   };
-  lkIn.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); lkGo(); } };
-  lkRow.append(lkIn, h("button", { onclick: lkGo }, "달기"), h("button", { onclick: () => { lkRow.hidden = true; } }, "취소"));
+  lkIn.onkeydown = lkTx.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); lkGo(); } };
+  lkRow.append(lkTx, lkIn, h("button", { onclick: lkGo }, "달기"), h("button", { onclick: () => { lkRow.hidden = true; } }, "취소"));
   const files = [], att = hwAttBox(files, say);
   let editing = null; // 고치는 중인 과제 (없으면 새 과제)
   const close = () => { form.hidden = true; addB.hidden = false; say(""); if (editing) { editing = null; t.value = title.value = ""; files.length = 0; att.draw(); go.textContent = "과제 내기"; } };
@@ -8152,7 +8153,7 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
     catch (e) { say("⚠︎ 올리지 못했어요. 인터넷 연결이나 Firestore 규칙을 확인해 주세요."); } finally { go.disabled = false; }
   } }, "과제 내기");
   const form = h("div", { class: "hw-new", hidden: "" }, title, t,
-    h("div", { class: "hw-row" }, h("button", { onclick: att.pick }, iconEl("photo"), "사진·파일 넣기"), h("button", { onclick: () => { lkRow.hidden = false; lkIn.focus(); } }, iconEl("world"), "링크 달기")), att.box, lkRow,
+    h("div", { class: "hw-row" }, h("button", { onclick: att.pick }, iconEl("photo"), "사진·파일 넣기"), h("button", { onclick: () => { lkRow.hidden = false; const a = t.selectionStart, b = t.selectionEnd; lkTx.value = t.value.slice(a, b).trim(); lkTx.focus(); } }, iconEl("world"), "링크 달기")), att.box, lkRow,
     h("div", { class: "hw-row hw-send" }, msg, h("button", { onclick: close }, "취소"), go));
   const addB = h("button", { class: "main", onclick: () => { form.hidden = false; addB.hidden = true; ntRow.hidden = true; title.focus(); } }, "+ 과제 추가");
   // ── 공지: classes/{코드}/notice/now = { t, at }. 학생 화면이 열려 있으면 (다른 탭에 있어도) 알림으로 뜸
