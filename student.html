@@ -97,7 +97,7 @@
   .nb { background: #2f4a3a; color: #f8f9f0; border: 6px solid #8a6a4a; border-radius: 16px; padding: 14px 20px 16px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(60, 40, 20, .1); }
   .nb b { display: block; font-size: 17px; color: #ffe066; } .nb-h { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
   .nb-h button { background: none; border: 0; color: #ffe066; font-size: 14px; padding: 2px 6px; cursor: pointer; } .nb-h button:disabled { opacity: .25; cursor: default; } .nb-h #nb-next { margin-right: auto; } .nb a { color: #a5d8ff; } .nb #nb-l p { margin: 2px 0; font-size: 21px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
-  .nopts #me-pt, .nopts #hav { display: none !important; } /* 선생님이 개별 보상(점수)을 끄면 점수·아바타 없음 */
+  .nopts #me-pt, .noav #hav, .noav #dress-btn { display: none !important; } /* 선생님이 개별 보상(점수)을 끄면 점수·아바타 없음 */
   .files { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; } .files img { max-width: min(100%, 360px); max-height: 260px; border-radius: 10px; cursor: zoom-in; } .files img.big { max-width: 100%; max-height: none; cursor: zoom-out; }
   .files .fl, .th span { font-size: 16px; } .atts { display: flex; flex-wrap: wrap; gap: 8px; }
   .th, .atts .add { position: relative; width: 110px; height: 110px; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; display: grid; place-items: center; padding: 0; }
@@ -536,7 +536,7 @@ function kidLast() { // 이 기기에서 들어왔던 반 코드·번호를 칸�
 function enter(l) { // 내 문서와 반 설정을 계속 들음 (점수가 바뀌면 바로 보임)
   unsubs.forEach(u => u()); unsubs = [];
   unsubs.push(hwListen(l), ntListen(l), nbListen(l));
-  unsubs.push(fs.onSnapshot(fs.doc(db, "classes", l.code), s => { if (!s.exists()) return logout("학생 입장이 꺼졌어요. 선생님께 물어보세요."); cls = s.data(); document.body.classList.toggle("nopts", cls.pts === false); dressBack(); if (me) show("app"); if (me && !dressOk() && !hwOpen) { hwOpen = true; toast("선생님이 꾸미기를 닫았어요."); } if (me) { draw(); hwDraw(); } }, () => {}));
+  unsubs.push(fs.onSnapshot(fs.doc(db, "classes", l.code), s => { if (!s.exists()) return logout("학생 입장이 꺼졌어요. 선생님께 물어보세요."); cls = s.data(); document.body.classList.toggle("nopts", cls.pts === false); document.body.classList.toggle("noav", cls.pts === false || cls.av === false); // 개별 보상이나 아바타를 안 쓰면 아바타 없음 dressBack(); if (me) show("app"); if (me && !dressOk() && !hwOpen) { hwOpen = true; toast("선생님이 꾸미기를 닫았어요."); } if (me) { draw(); hwDraw(); } }, () => {}));
   unsubs.push(fs.onSnapshot(kidRef(l), s => {
     if (!s.exists()) return logout("비밀번호가 지워졌어요. 다시 들어와서 새 비밀번호를 정해요.");
     me = s.data(); dressBack();

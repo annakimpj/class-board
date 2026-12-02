@@ -1764,7 +1764,7 @@
   </section>
   <section id="tab-feat" hidden>
     <div class="cls-set feat-row"><label class="cls-on"><input type="checkbox" id="pts-on" onchange="ptsSet(this.checked)"><b>개별 보상 (우리반 점수)</b><small>학생마다 점수를 주고, 점수로 아바타를 꾸며요. 끄면 우리반 점수 카드가 서랍으로 들어가고, 과제함·체크표·1인 1역·떠든 사람의 점수 버튼과 학생 화면의 점수·아바타가 안 보여요. 점수 기록은 남아서 다시 켜면 돌아와요.</small></label>
-      <label class="cls-on feat-sub" id="dress-row"><input type="checkbox" id="dress-on" onchange="featDress(this.checked)"><b>아바타 꾸미기</b><small>끄면 카드의 👕 꾸미기 버튼이 없어지고, 학생 화면에서도 꾸미기가 닫혀요. 가진 물건은 그대로예요.</small></label></div>
+      <label class="cls-on feat-sub" id="dress-row"><input type="checkbox" id="dress-on" onchange="featDress(this.checked)"><b>아바타 사용</b><small>학생마다 아바타를 두고 점수로 옷·머리를 사서 꾸며요. 끄면 아바타 자체를 안 써요: 점수 카드·학생 화면에 아바타가 안 나오고 꾸미기·가게도 없어요. (잠깐만 못 꾸미게 하려면 ⚙ 설정 → 학생 페이지의 '꾸미기 열기·닫기') 가진 물건은 남아서 다시 켜면 돌아와요.</small></label></div>
     <div class="cls-set feat-row"><label class="cls-on"><input type="checkbox" id="kid-on" onchange="featKids(this.checked)"><b>학생 페이지</b><small>학생이 자기 기기로 들어와 과제를 내고 알림장·점수를 봐요. 끄면 학생이 들어올 수 없고, 과제함·우리반 입장 카드가 서랍으로 들어가요.</small></label></div>
     <div class="cls-set feat-row"><label class="cls-on"><input type="checkbox" id="sfx-on" onchange="featSfx(this.checked)"><b>효과음</b><small>점수 주기·뽑기·칭찬 등의 소리예요. 끄면 조용해져요. (타이머 소리는 타이머 카드에서 따로 정해요)</small></label></div>
     <div class="cls-set" id="cls-set"></div>
@@ -4584,7 +4584,7 @@ function rwDraw() {
       h("span", { class: "rw-pt" }, String(s.pt)));
     const av = h("div", { class: "rw-av", title: "누르면 칭찬해요·노력해요" }); av.innerHTML = avPic(s.av, rwWear(p, s.wear));
     av.onclick = e => { e.stopPropagation(); rwMenu(av, 0, [p]); }; // 아바타: 이 학생에게 점수. 빈 곳: 고르기
-    t.append(av); t.oncontextmenu = e => { e.preventDefault(); if (!reward.noDress) rwAvatar(p); };
+    if (!reward.noDress) t.append(av); t.oncontextmenu = e => { e.preventDefault(); if (!reward.noDress) rwAvatar(p); };
     t.onclick = () => { rwPick.has(p) ? rwPick.delete(p) : rwPick.add(p); t.classList.toggle("sel", rwPick.has(p)); rwCount(); };
     return t;
   }));
@@ -4673,11 +4673,11 @@ function rwSettings() {
   const bulk = h("input", { type: "number", min: "0", max: "999", value: "5", "aria-label": "가격" });
   const SAMPLE = { skin: 0, hair: 1 };
   const draw = () => {
-    const tabs = h("div", { class: "rw-tabs" }, [["reason", "점수 버튼"], ["prize", "점수 약속"], ["shop", "가게 가격"]].map(([k, t]) => h("button", { class: rwSetTab === k ? "on" : "", onclick: () => { rwSetTab = k; draw(); } }, t)), kidCodeChip());
+    const tabs = h("div", { class: "rw-tabs" }, [["reason", "점수 버튼"], ["prize", "점수 약속"], ...(reward.noDress ? [] : [["shop", "가게 가격"]])].map(([k, t]) => h("button", { class: rwSetTab === k ? "on" : "", onclick: () => { rwSetTab = k; draw(); } }, t)), kidCodeChip());
     if (rwSetTab === "kids" || rwSetTab === "hw") rwSetTab = "reason"; // 학생 입장은 ⚙ 설정, 과제는 📮 과제함 카드로 옮김
     if (rwSetTab === "prize") return body.replaceChildren(tabs, h("p", { class: "rw-h", style: "white-space:pre-line" }, "학생들이 보는 안내예요. 카드의 📋 점수 약속에 보여요.\n· 점수로 할 수 있는 것은 그냥 숫자 (예: 자리 바꾸기 10)\n· 점수가 빠지는 것은 − (예: 숙제 안 하기 −5)"), pzRows,
       h("button", { class: "rw-add", onclick: () => { prizes.push({ t: "", pt: 10 }); drawPz(); pzRows.querySelectorAll("input")[pzRows.querySelectorAll("input").length - 2]?.focus(); } }, "+ 줄 추가"));
-    if (rwSetTab === "dress") rwSetTab = "reason"; // 꾸미기 켜기·끄기는 ⚙ 설정 → 기능으로 옮김
+    if (rwSetTab === "dress" || (rwSetTab === "shop" && reward.noDress)) rwSetTab = "reason"; // 꾸미기 켜기·끄기는 ⚙ 설정 → 기능으로 옮김
     if (rwSetTab === "reason") {
       body.replaceChildren(tabs, h("p", { class: "rw-h" }, "칭찬해요(+)·노력해요(−)를 누르면 나오는 버튼이에요. 고르면 바로 점수를 주거나 빼요."), h("label", { class: "rw-h rw-unitrow" }, "점수 단위", unit), rows,
         h("button", { class: "rw-add", onclick: () => { list.push({ t: "", pt: 1 }); drawRows(); rows.querySelectorAll("input")[rows.querySelectorAll("input").length - 2]?.focus(); } }, "+ 이유 추가"));
@@ -8086,7 +8086,7 @@ avStaleWatch(() => { kidStale = true; avStaleBar("새 버전이 나왔어요. �
 async function kidPush() { // 교사 쪽에서 바뀐 것만 올림 (서버에 있는 것과 같으면 안 씀)
   if (!kidOn() || kidReady < 2 || kidStale) return; // kids·claim 두 목록을 한 번씩 받은 뒤에만 (학생이 바꾼 걸 덮지 않게)
   const pins = reward.cls.pins ||= {};
-  const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, big: true, vac: reward.vac || "", pts: !reward.off, dress: !reward.off && !reward.noDress && !!reward.dress, dressKids: reward.off || reward.noDress || reward.dress ? [] : reward.dressKids || [], off: !!reward.kidOff, topic: reward.kidTopic !== false, nb: reward.kidNb !== false, hw: reward.kidHw !== false }, cj = JSON.stringify(cls);
+  const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, big: true, vac: reward.vac || "", pts: !reward.off, av: !reward.off && !reward.noDress, dress: !reward.off && !reward.noDress && !!reward.dress, dressKids: reward.off || reward.noDress || reward.dress ? [] : reward.dressKids || [], off: !!reward.kidOff, topic: reward.kidTopic !== false, nb: reward.kidNb !== false, hw: reward.kidHw !== false }, cj = JSON.stringify(cls);
   if (kidClsSent !== cj) { await fb.setDoc(fb.doc(fb.db, "classes", reward.cls.code), { ...cls, at: Date.now() }); kidClsSent = cj; }
   const live = new Set(), open = new Set(); let ptNew = false;
   for (const p of people()) {
