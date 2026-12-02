@@ -496,8 +496,11 @@ $("dress-btn").onclick = () => { hwOpen = false; hwDraw(); scrollTo(0, 0); };
 function logout(msg) {
   unsubs.forEach(u => u()); unsubs = []; me = d = null; dirty = false;
   repUnsub?.(); repUnsub = null; hws = []; mine = {}; reps = {}; hwDraft = {}; hwOpen = true; hwL = null; hwSel = null; nbV = null; nbLog = {}; nbAt = null; hwDraw();
-  try { localStorage.removeItem("kid-login"); } catch (e) {}
-  stepTo(1); $("login-err").textContent = msg || ""; show("login");
+  try { const o = JSON.parse(localStorage.getItem("kid-login") || "null"); if (o?.code) localStorage.setItem("kid-last", JSON.stringify({ code: o.code, n: String(o.key || "").split("-")[0] })); localStorage.removeItem("kid-login"); } catch (e) {}
+  stepTo(1); $("login-err").textContent = msg || ""; show("login"); kidLast();
+}
+function kidLast() { // 이 기기에서 들어왔던 반 코드·번호를 칸에 채워 둠 (들어가기는 학생이 직접: 비밀번호는 안 채움)
+  try { const o = JSON.parse(localStorage.getItem("kid-last") || "null"); if (!o) return; if (!$("in-code").value) $("in-code").value = o.code || ""; if (!$("in-num").value && o.n) $("in-num").value = o.n; } catch (e) {}
 }
 function enter(l) { // 내 문서와 반 설정을 계속 들음 (점수가 바뀌면 바로 보임)
   unsubs.forEach(u => u()); unsubs = [];
@@ -584,7 +587,7 @@ try {
   const [app, f] = await Promise.all([import(FB + "firebase-app.js"), import(FB + "firebase-firestore.js")]);
   fs = f; db = fs.getFirestore(app.initializeApp(CFG));
   const l = login();
-  if (l) enter(l); else show("login");
+  if (l) enter(l); else { show("login"); kidLast(); }
 } catch (e) { $("loading").textContent = "불러오지 못했어요. 인터넷 연결을 확인하고 새로 고침해 주세요."; }
 </script>
 </body>
