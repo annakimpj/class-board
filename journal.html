@@ -259,6 +259,11 @@
     .att { width: max-content !important; table-layout: auto !important; } .att th, .att td { min-width: 34px; } .att .nm { min-width: 64px; }
     #att-wrap { overflow-x: auto !important; } .pop { left: 8px !important; right: 8px !important; width: auto !important; max-width: none; }
   }
+  .gate { position: fixed; inset: 0; z-index: 10000; background: var(--bg, #f6f1ea); display: grid; place-items: center; padding: 20px; } /* 로그인 전에는 일지를 가림 */
+  .gate .gbox { max-width: 360px; width: 100%; display: grid; gap: 12px; text-align: center; } .gate .gbox b { font-size: 22px; } .gate .gbox p { margin: 0; white-space: pre-line; line-height: 1.6; color: var(--muted); }
+  .gate input { font-size: 16px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; } .gate button { font: inherit; font-size: 16px; padding: 10px; text-align: center; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; }
+  .gate button.main { background: #2f6fb0; border-color: #2f6fb0; color: #fff; font-weight: 700; } .gate .gm { font-size: 13px; color: #c92a2a !important; min-height: 1em; }
+  .jsync { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 9000; background: rgba(40, 32, 24, .85); color: #fff; font-size: 13px; padding: 6px 14px; border-radius: 999px; pointer-events: none; } .jsync.bad { background: #c92a2a; }
   @media print {
     body { display: block; background: #fff; } header, .subtabs, .kids, .bar, .rec .acts, #p-cal, #p-note, .pop-wrap { display: none !important; }
     main, .pane, .box, .scroll { display: block !important; overflow: visible !important; height: auto !important; border: 0; padding: 0; }
@@ -296,6 +301,7 @@
 </script>
 </head>
 <body>
+<div class="gate" id="gate" hidden></div><div class="jsync" id="jsync" hidden></div>
 <div class="cover" id="cover" hidden title="두 번 누르면 열려요"><div class="cover-bar" title="여기를 잡고 끌어서 옮겨요">잡고 옮기기</div><b>우리반 보드</b><span id="cover-date"></span></div>
 <header>
   <h1 data-i="book">교사 일지</h1>
@@ -424,7 +430,7 @@ function load() {
   J.recs.forEach(r => { if (!r.ps) { r.ps = r.p ? [r.p] : []; delete r.p; } }); // 예전: 학생 한 명
 }
 function dzBtn(go, kinds) { const b = el("button", { type: "button", class: "dz", onclick: go }, el("b", {}, "여기로 파일을 끌어다 놓거나"), el("u", {}, "눌러서 파일 고르기"), el("small", {}, kinds)); b.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8a4.5 4.5 0 0 1-.5 10"/><path d="M12 20v-9M8.5 14 12 10.5l3.5 3.5"/></svg>'); return b; } // 파일 넣는 점선 상자
-function store() { try { localStorage.setItem("journal", JSON.stringify(J)); localStorage.setItem("sync-dirty", "1"); syncKey("journal"); } catch (e) { ask("저장할 자리가 모자라요.", "확인", null); } }
+function store() { try { localStorage.setItem("journal", JSON.stringify(J)); localStorage.setItem("sync-dirty", "1"); localStorage.setItem("sync-jdirty", "1"); syncKey("journal"); if (typeof jSoon === "function") jSoon(); } catch (e) { ask("저장할 자리가 모자라요.", "확인", null); } }
 function syncKey(k) { const ks = new Set(JSON.parse(localStorage.getItem("sync-keys") || "[]")); if (!ks.has(k)) { ks.add(k); localStorage.setItem("sync-keys", JSON.stringify([...ks])); } } // 보드가 꺼져 있어도: 다음에 보드를 켤 때 서버 것으로 덮지 않고 이 일지를 올림
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function ask(text, ok = "확인", cancel = "취소", near = null) { // 창 안 팝업. near(누른 버튼)가 있으면 그 옆에 작게
@@ -1573,6 +1579,104 @@ try { // 선생님이 옮겨 둔 자리와 다르면 그 자리로 (보드가 �
   if (p && (Math.abs(screenX - p.x) > 30 || Math.abs(screenY - p.y) > 30 || Math.abs(outerWidth - p.w) > 30 || Math.abs(outerHeight - p.h) > 30)) { resizeTo(p.w, p.h); moveTo(p.x, p.y); } // 크기만 달라도 맞춤. 앱으로 켠 창도 (브라우저가 막으면 그냥 넘어감)
   setTimeout(() => { if (location.hash === "#cover" && opener && !onBoard()) { history.replaceState(null, "", location.pathname); coverSync(); } }, 300);
 } catch (e) {}
+// ── 서버 동기화: 교사 일지만 열었을 때(휴대폰 등) 일지가 직접 서버와 맞춤. 같은 기기에 보드가 켜져 있으면 보드가 맡음(예전처럼)
+// 서버 boards/{uid}.box(잠근 글) 안의 ls.journal만 바꿔 씀 → 사진·화이트보드·다른 칸은 그대로. 받을 때는 일지·명단·점수만
+// 로그인해야 씀 (로그인 정보·잠금 열쇠는 보드와 같이 씀: 같은 주소라 한 번 로그인하면 둘 다)
+const FB = "https://www.gstatic.com/firebasejs/10.14.1/";
+const FB_CONFIG = { apiKey: "AIzaSyCEsOWNlfwrGdTKfbgL-C6JTPlc7Z3pUmo", authDomain: "class-board-aeed0.firebaseapp.com", projectId: "class-board-aeed0",
+  storageBucket: "class-board-aeed0.firebasestorage.app", messagingSenderId: "826892766619", appId: "1:826892766619:web:67ca38017c7d580801a53e" };
+let jfb = null, jUser = null, jKey = null, jLock = null, jMine = 0, jT = 0, jBusy = false, jAgain = false, jBoard = false, jOn = false;
+const jb64 = buf => { const u = new Uint8Array(buf); let x = ""; for (let i = 0; i < u.length; i += 0x8000) x += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(x); };
+const junb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)), jTE = new TextEncoder(), jTD = new TextDecoder();
+const jSeal = async t => { const iv = crypto.getRandomValues(new Uint8Array(12)); return "🔒" + jb64(iv) + "." + jb64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, jKey, jTE.encode(t))); };
+const jUnseal = async t => { if (!t?.startsWith?.("🔒")) return t; const [iv, c] = t.slice(2).split("."); return jTD.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: junb64(iv) }, jKey, junb64(c))); };
+async function jUnwrap(w, pw) {
+  const base = await crypto.subtle.importKey("raw", jTE.encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const kek = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: junb64(w.salt), iterations: 310000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["unwrapKey"]);
+  return crypto.subtle.unwrapKey("raw", junb64(w.k), kek, { name: "AES-GCM", iv: junb64(w.iv) }, { name: "AES-GCM" }, true, ["encrypt", "decrypt"]); // 틀리면 오류
+}
+const jRef = () => jfb.doc(jfb.db, "boards", jUser.uid);
+const jBc = "BroadcastChannel" in window ? new BroadcastChannel("class-board") : null;
+const jBoardHere = () => new Promise(r => { // 같은 기기에 보드가 켜져 있나
+  if (!jBc) return r(false);
+  const on = e => { if (e.data === "here") { clearTimeout(t); jBc.removeEventListener("message", on); r(true); } }, t = setTimeout(() => { jBc.removeEventListener("message", on); r(false); }, 400);
+  jBc.addEventListener("message", on); jBc.postMessage("ping");
+});
+function jSay(t, bad) { const e = $("jsync"); e.textContent = t || ""; e.hidden = !t; e.classList.toggle("bad", !!bad); }
+function gate(kind, msg) { // 로그인 / 동기화 비밀번호 / 안내 화면 (이게 떠 있으면 일지를 못 씀)
+  const g = $("gate"); g.hidden = !kind; if (!kind) return;
+  const m = el("p", { class: "gm" }, msg || "");
+  if (kind === "login") g.replaceChildren(el("div", { class: "gbox" }, el("b", {}, "교사 일지"), el("p", {}, "로그인해야 쓸 수 있어요.\n쓴 것은 바로 서버에 저장돼서 PC 보드와 휴대폰에서 똑같이 보여요."),
+    el("button", { type: "button", class: "main", onclick: jLogin }, "구글로 로그인"), m));
+  else if (kind === "pw") {
+    const i = el("input", { type: "password", placeholder: "동기화 비밀번호", autocomplete: "current-password" });
+    const go = async () => { if (!i.value) return; m.textContent = "여는 중…"; try { jKey = await jUnwrap(jLock.pw, i.value); await jUnseal(jLock.check); localStorage.setItem("sync-key", jb64(await crypto.subtle.exportKey("raw", jKey))); gate(); jSyncStart(); } catch (e) { jKey = null; m.textContent = "비밀번호가 달라요."; } };
+    i.onkeydown = e => { if (e.key === "Enter") go(); };
+    g.replaceChildren(el("div", { class: "gbox" }, el("b", {}, "동기화 비밀번호"), el("p", {}, "보드에서 정한 동기화 비밀번호를 넣어 주세요. 이 기기에서 한 번만 넣으면 돼요."), i, el("button", { type: "button", class: "main", onclick: go }, "열기"), m));
+    setTimeout(() => i.focus(), 50);
+  } else g.replaceChildren(el("div", { class: "gbox" }, el("b", {}, "교사 일지"), el("p", {}, msg), el("button", { type: "button", onclick: () => location.reload() }, "다시 해 보기")));
+}
+async function jLogin() {
+  try { const pv = new jfb.GoogleAuthProvider(); await jfb.signInWithPopup(jfb.auth, pv); }
+  catch (e) { if (!/popup-closed|cancelled-popup/.test(e.code || "")) $("gate").querySelector(".gm").textContent = e.code === "auth/popup-blocked" ? "로그인 창이 막혔어요. 한 번 더 눌러 주세요." : "로그인하지 못했어요. 홈 화면 앱이면 사파리·크롬 브라우저에서 열어 로그인해 주세요. (" + (e.code || e.message) + ")"; }
+}
+async function jStart() {
+  jBoard = await jBoardHere();
+  try {
+    const [app, auth, fs] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-firestore.js"].map(f => import(FB + f)));
+    const a = app.initializeApp(FB_CONFIG); jfb = { ...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a) };
+  } catch (e) { return localStorage.getItem("sync-uid") ? jSay("⚠︎ 인터넷에 연결하지 못했어요. 쓴 것은 이 기기에 있다가 연결되면 올라가요.", true) : gate("msg", "인터넷에 연결하지 못했어요. 연결을 확인해 주세요."); } // 전에 로그인했던 기기면 인터넷 없이도 씀
+  jfb.onAuthStateChanged(jfb.auth, u => {
+    jUser = u;
+    if (!u) return gate("login");
+    gate(); if (!jBoard) jSyncStart().catch(() => jSay("⚠︎ 서버에 연결하지 못했어요. 인터넷이 되면 다시 해요.", true));
+  });
+}
+async function jSyncStart() {
+  if (jOn) return;
+  const snap = await jfb.getDoc(jRef()), d = snap.exists() ? snap.data() : null;
+  if (!d?.lock || !d.box) return gate("msg", "아직 서버 보드가 없어요. PC 보드의 ⚙ 설정 → 로그인에서 먼저 로그인해 동기화를 시작해 주세요.");
+  jLock = d.lock;
+  try { const r = localStorage.getItem("sync-key"); jKey = r ? await crypto.subtle.importKey("raw", junb64(r), { name: "AES-GCM" }, true, ["encrypt", "decrypt"]) : null; if (jKey) await jUnseal(jLock.check); } catch (e) { jKey = null; }
+  if (!jKey) return gate("pw");
+  jOn = true; await jApply(d);
+  jfb.onSnapshot(jRef(), s => { // 다른 기기에서 바꾸면 바로 받음
+    if (!s.exists() || s.metadata.hasPendingWrites) return;
+    const x = s.data(); if (x.lock) jLock = x.lock;
+    if (x.updatedAt !== jMine) jApply(x).catch(() => {});
+  });
+}
+async function jApply(d) {
+  if (localStorage.getItem("sync-jdirty")) return jPush(); // 아직 안 올린 이 기기 것이 먼저
+  const { ls } = JSON.parse(await jUnseal(d.box)); let ch = false;
+  for (const k of ["journal", "roster", "gender", "reward"]) if (k in ls && localStorage.getItem(k) !== ls[k]) { localStorage.setItem(k, ls[k]); ch = true; }
+  if (ch) { load(); if (!document.querySelector(".pop-wrap")) draw(); }
+  jSay("");
+}
+function jSoon() { clearTimeout(jT); jT = setTimeout(jPush, 1200); }
+async function jPush() {
+  clearTimeout(jT);
+  if (!localStorage.getItem("sync-jdirty") || !jUser || !jKey) return;
+  if (jBusy) { jAgain = true; return; }
+  jBusy = true;
+  try {
+    if (await jBoardHere()) { localStorage.removeItem("sync-jdirty"); return; } // 보드가 켜져 있으면 보드가 올림 (storage 이벤트 · sync-dirty)
+    jSay("저장하는 중…");
+    const s = await jfb.getDoc(jRef()), d = s.exists() ? s.data() : null;
+    if (!d?.box) throw new Error("nobox"); // 서버 보드가 없으면 일지만 올려서 덮지 않음
+    const box = JSON.parse(await jUnseal(d.box));
+    const mine = localStorage.getItem("journal");
+    if (mine) box.ls.journal = mine;
+    const at = Date.now(); jMine = at;
+    await jfb.setDoc(jRef(), { lock: d.lock || jLock, box: await jSeal(JSON.stringify(box)), updatedAt: at });
+    if (localStorage.getItem("journal") === mine) localStorage.removeItem("sync-jdirty"); // 올리는 사이 또 썼으면 다시
+    jSay("");
+  } catch (e) { jSay("⚠︎ 서버에 저장하지 못했어요. 이 기기에는 있고, 인터넷이 되면 다시 올려요.", true); }
+  finally { jBusy = false; if (jAgain || localStorage.getItem("sync-jdirty") && !$("jsync").classList.contains("bad")) { jAgain = false; jSoon(); } }
+}
+addEventListener("online", jSoon); addEventListener("pagehide", jPush);
+document.addEventListener("visibilitychange", () => document.hidden ? jPush() : jSoon());
+jStart();
 load(); showTab(tab);
 setInterval(() => { if (tab === "cal" && !document.querySelector(".pop-wrap, .addmenu")) calDraw(); }, 60000); // 날이 바뀌면 오늘 표시
 </script>

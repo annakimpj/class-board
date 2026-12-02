@@ -7771,6 +7771,7 @@ function syncMark(k) {
   if (fbUser) { clearTimeout(syncT); syncT = setTimeout(() => syncPush(false), 3000); }
 }
 addEventListener("storage", e => { if (e.storageArea === localStorage && e.key) syncMark(e.key); });
+{ const bc = "BroadcastChannel" in window ? new BroadcastChannel("class-board") : null; if (bc) bc.onmessage = e => { if (e.data === "ping") bc.postMessage("here"); }; } // 교사 일지가 '보드 켜져 있나' 물으면 답함 (켜져 있으면 일지 동기화는 보드가)
 const syncFlush = () => { if (fbUser && syncT) { clearTimeout(syncT); syncT = 0; syncPush(false); } }; // 3초 기다리는 중에 창을 내리거나 닫으면 바로 올림
 addEventListener("visibilitychange", () => { if (document.hidden) syncFlush(); }); addEventListener("pagehide", syncFlush); // 교사 일지 창에서 바꾼 것도 서버에 올림
 async function fbLoad() { // 필요할 때만 불러옴 (로그인 안 하면 인터넷 없이도 그대로 씀)
