@@ -258,6 +258,17 @@
     .spbar { font-size: 9.5px !important; height: 13px !important; line-height: 13px !important; padding: 0 2px !important; } .day .evs { padding-bottom: 0; } /* 달력 칸이 작아서 글씨를 작게 (시간·아이콘은 빼고), 자세한 건 고른 날 목록에 */
     .att { width: max-content !important; table-layout: auto !important; } .att th, .att td { min-width: 34px; } .att .nm { min-width: 64px; }
     #att-wrap { overflow-x: auto !important; }
+    /* 주 단위 달력 (휴대폰) */
+    #p-cal > .box:first-child:has(.cal.wk) { height: auto; } .cal.wk { display: block; height: auto; } .cal.wk .mline { display: none; }
+    .wkd { display: flex; align-items: flex-start; gap: 10px; padding: 9px 4px; border-bottom: 1px solid #f1ece5; cursor: pointer; } .wkd:last-child { border-bottom: 0; } .wkd.sel { background: var(--soft); border-radius: 10px; }
+    .wkd .wn { width: 40px; flex: none; text-align: center; } .wkd .wn b { display: block; font-size: 21px; line-height: 1.2; } .wkd .wn small { color: var(--muted); font-size: 12px; }
+    .wkd.today .wn b { width: 34px; height: 34px; line-height: 34px; margin: 0 auto; border-radius: 50%; background: var(--accent); color: #fff; }
+    .wkd.sun .wn b, .wkd.sun .wn small { color: #e03131; } .wkd.sat .wn b, .wkd.sat .wn small { color: #1c7ed6; } .wkd.today.sun .wn b, .wkd.today.sat .wn b { color: #fff; }
+    .wkd .wevs { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-top: 2px; }
+    .wkd .ev { background: #e3ecf6; color: #2c4f75; display: block; font-size: 15px !important; line-height: 1.35 !important; padding: 4px 8px !important; margin: 0 !important; border-radius: 7px; white-space: normal !important; -webkit-line-clamp: unset !important; overflow-wrap: anywhere; }
+    .wkd .ev.done { text-decoration: line-through; opacity: .5; } .wkd .ev .wt { font-weight: 600; } .wkd .ev small { color: var(--muted); } .wkd .wnone { color: #c4bab0; font-size: 13px; padding-top: 4px; }
+    .wkd .wholi { font-size: 12px; color: #e8590c; } .wkd .wholi.bd { color: #c2255c; } .wkd .wmk { font-size: 12px; color: var(--muted); }
+    .wkd .wadd { flex: none; width: 30px; height: 30px; padding: 0; justify-content: center; border-radius: 50%; color: var(--muted); font-size: 18px; } .wkd .wadd:hover { background: #fff; color: var(--accent); }
     #info-form { overflow-x: auto !important; } /* 전체 학생 정보: 표는 칸 안에서 옆으로 넘기고, 번호·이름은 왼쪽에 고정 */
     .itable th:nth-child(-n+2), .itable td:nth-child(-n+2) { position: sticky; z-index: 1; background: #fff; }
     .itable th:first-child, .itable td:first-child { left: 0; box-sizing: border-box; min-width: 40px; max-width: 40px; }
@@ -957,7 +968,27 @@ function monthLine() { // 달력 칸 사이, 달이 바뀌는 곳을 따라 연�
   svg.innerHTML = `<path d="${segs.join("")}" fill="none" stroke="#c9b8a3" stroke-width="2" stroke-linecap="round" opacity=".8"/>`; cal.append(svg);
 }
 new ResizeObserver(() => monthLine()).observe($("cal"));
+// 휴대폰: 한 달 달력 대신 한 주(고른 날이 있는 주)를 하루 한 줄로 크게. ◀▶는 한 주씩
+function calWeek() {
+  const off = jset().mon ? 1 : 0, p = new Date(pick + "T00:00"), st = new Date(p); st.setDate(p.getDate() - (p.getDay() - off + 7) % 7);
+  const t = today(), days = Array.from({ length: 7 }, (_, i) => new Date(st.getFullYear(), st.getMonth(), st.getDate() + i)), last = days[6];
+  $("cal-title").textContent = `${st.getMonth() + 1}월 ${st.getDate()}일 ~ ${last.getMonth() !== st.getMonth() ? last.getMonth() + 1 + "월 " : ""}${last.getDate()}일`;
+  const bd = jset().hideBd ? {} : bdays();
+  $("cal").classList.add("wk");
+  $("cal").replaceChildren(...days.map(d => {
+    const s = iso(d), wd = d.getDay(), evs = evOf(s), ho = holiName(s), nr = recOf(s).length, nc = csOf(s).length, nt = !!J.notes[s]?.trim();
+    return el("div", { class: `wkd${s === t ? " today" : ""}${s === pick ? " sel" : ""}${wd === 0 || (ho && !offOf(s)) ? " sun" : wd === 6 ? " sat" : ""}`, onclick: e => { if (e.target.closest(".ev, .wadd")) return; pick = s; calDraw(); } },
+      el("div", { class: "wn" }, el("b", {}, String(d.getDate())), el("small", {}, "일월화수목금토"[wd])),
+      el("div", { class: "wevs" }, ho ? el("span", { class: "wholi" }, ho) : null, bd[s.slice(5)] ? el("span", { class: "wholi bd" }, "🎂 " + bd[s.slice(5)].join(", ")) : null,
+        ...(evs.length ? evs.map(e => el("span", { class: "ev" + (isDone(e, s) ? " done" : ""), style: evStyle(e), onclick: tap(() => toggle(e, s), a => evForm(s, e, a)) },
+          e.time ? el("b", { class: "wt" }, e.time + " ") : null, e.text, e.end ? el("small", {}, ` ~${+e.end.slice(5, 7)}/${+e.end.slice(8)}`) : null)) : ho ? [] : [el("span", { class: "wnone" }, "일정 없음")]),
+        nr || nc || nt ? el("small", { class: "wmk" }, [nr ? `기록 ${nr}` : "", nc ? `상담 ${nc}` : "", nt ? "일지" : ""].filter(Boolean).join(" · ")) : null),
+      el("button", { type: "button", class: "wadd", "aria-label": "일정 추가", onclick: ev => evForm(s, null, ev.currentTarget) }, "+"));
+  }));
+  sideDraw();
+}
 function calDraw() {
+  if (PHONE.matches) return calWeek(); else $("cal").classList.remove("wk");
   const off = jset().mon ? 1 : 0, y0 = month.getFullYear(), m0 = month.getMonth(), lead = (new Date(y0, m0, 1).getDay() - off + 7) % 7 - calWk * 7, start = new Date(y0, m0, 1 - lead), t = today();
   const mid = new Date(y0, m0, 1 - lead + 17), y = mid.getFullYear(), m = mid.getMonth(); // 주를 넘기면 가운데 주의 달이 제목·진한 칸
   $("cal-title").textContent = `${y}년 ${m + 1}월`;
@@ -1053,14 +1084,14 @@ function hdrFit() { // 위 바가 두 줄이면 아랫줄의 디데이·설정·
 }
 new ResizeObserver(hdrFit).observe(document.querySelector("header"));
 const calBase = () => { const [y, m] = $("cal-title").textContent.match(/\d+/g); month = new Date(+y, m - 1, 1); calWk = 0; }; // 보이는 달로 맞추고 주 넘김은 비움
-$("cal-prev").onclick = () => { calBase(); month.setMonth(month.getMonth() - 1); calDraw(); };
+$("cal-prev").onclick = () => { if (PHONE.matches) { pick = addDays(pick, -7); return calDraw(); } calBase(); month.setMonth(month.getMonth() - 1); calDraw(); };
 { // 달력 위에서 스크롤하면 한 주씩 넘기기. 안에 스크롤이 있는 칸(일정이 넘치는 날)은 그 칸이 먼저 스크롤
   let acc = 0, wt = 0; const cal = $("cal");
   const inner = (t, dy) => { for (let e = t; e && e !== cal; e = e.parentElement) { const st = getComputedStyle(e).overflowY; if (/(auto|scroll)/.test(st) && e.scrollHeight > e.clientHeight + 1 && (dy < 0 ? e.scrollTop > 0 : e.scrollTop + e.clientHeight < e.scrollHeight - 1)) return true; } return false; };
   cal.addEventListener("wheel", e => { if (Math.abs(e.deltaY) < Math.abs(e.deltaX) || inner(e.target, e.deltaY)) return; e.preventDefault(); if (Date.now() < wt) return;
     acc += e.deltaY; if (Math.abs(acc) >= 60) { calWk += acc > 0 ? 1 : -1; acc = 0; wt = Date.now() + 120; calDraw(); } }, { passive: false });
 }
-$("cal-next").onclick = () => { calBase(); month.setMonth(month.getMonth() + 1); calDraw(); };
+$("cal-next").onclick = () => { if (PHONE.matches) { pick = addDays(pick, 7); return calDraw(); } calBase(); month.setMonth(month.getMonth() + 1); calDraw(); };
 $("cal-today").onclick = () => { month = new Date(); month.setDate(1); calWk = 0; pick = today(); calDraw(); };
 document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => add(b.dataset.add, pick, b));
 // 알람: 알람을 켠 일정만 (정시 / 10분 전). 이 창에서만 울림 (학생 화면에는 안 나옴)
