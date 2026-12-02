@@ -995,6 +995,7 @@ function calWeek() {
       ...Array.from({ length: lead }, () => el("span")), ...Array.from({ length: nd }, (_, k) => { const s = iso(new Date(y, m, k + 1)), wd = new Date(y, m, k + 1).getDay();
         return el("button", { type: "button", class: `${s === t ? "td" : ""}${s >= wk0 && s <= wk6 ? " in" : ""}${wd === 0 || holiName(s) && !offOf(s) ? " su" : wd === 6 ? " sa" : ""}${evOf(s).length ? " has" : ""}`, onclick: () => { pick = s; calDraw(); } }, String(k + 1)); })));
   $("cal").classList.add("wk");
+  const keep = Object.fromEntries([...$("cal").querySelectorAll(".wkc[data-d]")].map(c => [c.dataset.d, c.scrollTop])); // 다시 그려도 카드 스크롤 자리 그대로
   $("cal").replaceChildren(mini, ...days.map(d => {
     const s = iso(d), wd = d.getDay(), evs = evOf(s), ho = holiName(s), nr = recOf(s).length, nc = csOf(s).length, nt = !!J.notes[s]?.trim();
     const card = el("div", { "data-d": s, class: `wkc${s === t ? " today" : ""}${s === pick ? " sel" : ""}${wd === 0 || (ho && !offOf(s)) ? " sun" : wd === 6 ? " sat" : ""}`, style: `--wbg:${WK_BG[wd]}`,
@@ -1009,7 +1010,7 @@ function calWeek() {
       nr || nc || nt ? el("small", { class: "wmk" }, [nr ? `기록 ${nr}` : "", nc ? `상담 ${nc}` : "", nt ? "일지" : ""].filter(Boolean).join(" · ")) : null);
     return card;
   }));
-  sideDraw(); wkFit();
+  sideDraw(); wkFit(); $("cal").querySelectorAll(".wkc[data-d]").forEach(c => { if (keep[c.dataset.d]) c.scrollTop = keep[c.dataset.d]; });
 }
 function wkFit() { // 한 화면에 다 들어오게: 달력 칸 높이 = 화면 남은 높이 (일정이 많으면 카드 안에서 스크롤)
   const c = $("cal"); if (!c.classList.contains("wk")) return;
@@ -1030,9 +1031,9 @@ function wkDrag(row, e, from) { // 주간 카드: 일정을 다른 날 카드로
     const at = (x, y) => document.elementsFromPoint(x, y).find(n => n.classList?.contains("wkc") && n.dataset.d)?.dataset.d;
     const mark = d => document.querySelectorAll(".wkc").forEach(c => c.classList.toggle("drop", !!d && c.dataset.d === d));
     const start = () => { on = true; document.body.append(gh); row.classList.add("moving"); navigator.vibrate?.(15); gh.hidden = false; gh.style.left = lx + 12 + "px"; gh.style.top = ly + 8 + "px"; };
-    const hold = setTimeout(start, 350); // 꾹 누르면 옮기기 (그냥 밀면 카드 스크롤)
+    const hold = setTimeout(start, 450); // 꾹 누르면 옮기기 (그냥 밀면 카드 스크롤)
     const tm = ev => { if (on) ev.preventDefault(); }; row.addEventListener("touchmove", tm, { passive: false });
-    const mv = ev => { lx = ev.clientX; ly = ev.clientY; if (!on) { if (Math.hypot(lx - sx, ly - sy) > 8) clearTimeout(hold); return; }
+    const mv = ev => { lx = ev.clientX; ly = ev.clientY; if (!on) { if (Math.hypot(lx - sx, ly - sy) > 5) clearTimeout(hold); return; }
       ev.preventDefault(); to = at(ev.clientX, ev.clientY); gh.hidden = false; gh.style.left = ev.clientX + 12 + "px"; gh.style.top = ev.clientY + 8 + "px"; mark(to !== from && to); };
     const up = () => { clearTimeout(hold); row.removeEventListener("touchmove", tm); removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); gh.remove(); mark(null);
       if (!on) return; dragged = true; setTimeout(() => dragged = false, 80);
@@ -1769,7 +1770,7 @@ addEventListener("online", jSoon); addEventListener("pagehide", jPush);
 document.addEventListener("visibilitychange", () => document.hidden ? jPush() : jSoon());
 jStart();
 load(); showTab(tab);
-setInterval(() => { if (tab === "cal" && !document.querySelector(".pop-wrap, .addmenu")) calDraw(); }, 60000); // 날이 바뀌면 오늘 표시
+{ let day = today(); setInterval(() => { if (day !== today() && tab === "cal" && !document.querySelector(".pop-wrap, .addmenu")) { day = today(); calDraw(); } }, 60000); } // 날이 바뀌면 오늘 표시 (그 밖에는 다시 그리지 않음: 휴대폰에서 카드를 스크롤하는 중에 끊기지 않게)
 </script>
 </body>
 </html>
