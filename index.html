@@ -2448,6 +2448,7 @@ async function removeCard(k) { // 더 만든 카드는 닫으면 내용과 함�
   const c = card(k), photo = k.startsWith("photo");
   const has = photo ? !c.querySelector("img").hidden : c.querySelector(".note")?.textContent.trim();
   const links = memoLinks(), kept = links[k] && memoArc().some(a => a.id === links[k]); // 보관함에서 꺼낸 메모는 보관함에 그대로 있음
+  if (kept && !await seConfirm(c, "이 메모는 보관함에 자동 저장돼 있어요.\n닫아도 보관함에서 다시 꺼낼 수 있어요.", "닫기")) return;
   if (has && !kept && !await seConfirm(c, "이 카드를 닫으면 안의 내용도 지워져요. 닫을까요?", "닫기")) return;
   if (links[k]) { delete links[k]; try { localStorage.setItem("memo-link", JSON.stringify(links)); } catch (e) {} }
   try { [k, "note-html-" + k, "note-style-" + k, "qr-text-" + k].forEach(x => localStorage.removeItem(x)); } catch (e) {}
