@@ -6,6 +6,10 @@ service cloud.firestore {
     match /boards/{uid}/{rest=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+    // 교사일지 휴대폰 알림: 알람 시각·일정 글(잠그지 않음)과 알림 받을 휴대폰 주소. 본인만 (보내는 Apps Script는 서비스 계정이라 규칙과 상관없음)
+    match /push/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
     // 학생 화면(student.html): 반 코드 + 번호-비밀번호를 알아야 열 수 있음 (목록 보기는 교사만)
     match /classes/{code} {
       function isOwner() {

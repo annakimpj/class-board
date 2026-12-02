@@ -462,7 +462,7 @@ function load() {
   J.recs.forEach(r => { if (!r.ps) { r.ps = r.p ? [r.p] : []; delete r.p; } }); // 예전: 학생 한 명
 }
 function dzBtn(go, kinds) { const b = el("button", { type: "button", class: "dz", onclick: go }, el("b", {}, "여기로 파일을 끌어다 놓거나"), el("u", {}, "눌러서 파일 고르기"), el("small", {}, kinds)); b.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8a4.5 4.5 0 0 1-.5 10"/><path d="M12 20v-9M8.5 14 12 10.5l3.5 3.5"/></svg>'); return b; } // 파일 넣는 점선 상자
-function store() { try { localStorage.setItem("journal", JSON.stringify(J)); localStorage.setItem("sync-dirty", "1"); localStorage.setItem("sync-jdirty", "1"); syncKey("journal"); if (typeof jSoon === "function") jSoon(); } catch (e) { ask("저장할 자리가 모자라요.", "확인", null); } }
+function store() { try { localStorage.setItem("journal", JSON.stringify(J)); localStorage.setItem("sync-dirty", "1"); localStorage.setItem("sync-jdirty", "1"); syncKey("journal"); if (typeof jSoon === "function") jSoon(); if (typeof pushSoon === "function") pushSoon(); } catch (e) { ask("저장할 자리가 모자라요.", "확인", null); } }
 function syncKey(k) { const ks = new Set(JSON.parse(localStorage.getItem("sync-keys") || "[]")); if (!ks.has(k)) { ks.add(k); localStorage.setItem("sync-keys", JSON.stringify([...ks])); } } // 보드가 꺼져 있어도: 다음에 보드를 켤 때 서버 것으로 덮지 않고 이 일지를 올림
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function ask(text, ok = "확인", cancel = "취소", near = null) { // 창 안 팝업. near(누른 버튼)가 있으면 그 옆에 작게
@@ -953,7 +953,13 @@ function jrSettings(anchor) {
       grp("상담 방법", words(ways, L => J.ways = L, "대면, 전화, 문자"))],
     doc: [grp("출결 필요 서류", el("p", { class: "tip" }, "출결을 적을 때 종류 + 분류에 맞는 서류가 '필요'로 채워져요. 서류는 쉼표(,)로 나눠요. 비워 두면 필요 서류 없음."), docRules)],
     acct: [acctPane()],
-    mob: [grp("휴대폰으로 보기", el("p", { class: "tip" }, "휴대폰 카메라로 QR을 찍거나 주소를 보내 열어요. 처음 한 번 구글 로그인(과 동기화 비밀번호)을 하면 이 일지와 같아져요."),
+    mob: [grp("알림", (() => { const msg = el("p", { class: "tip" }), b = el("button", { type: "button", class: "main" }), draw = () => b.textContent = pushOn() ? "이 휴대폰 알림 끄기" : "🔔 이 휴대폰에서 알림 받기";
+        b.onclick = async () => { await pushSet(!pushOn(), t => msg.textContent = t); draw(); }; draw();
+        return el("div", {}, PHONE.matches ? el("div", { class: "row" }, b) : null, msg,
+          el("p", { class: "tip" }, "📱 휴대폰: 홈 화면에 추가한 교사일지 앱에서 '알림 받기'를 켜면, 앱을 닫아 둬도 🔔을 켠 일정 시간에 알림이 와요."),
+          el("p", { class: "tip" }, "🔒 알림에 뜨는 일정 글과 시각만 잠그지 않은 채 서버에 저장돼요 (알림을 보내려고). 일지의 나머지 내용은 그대로 잠겨 있어요."),
+          el("p", { class: "tip" }, "🖥 컴퓨터: 교사 일지 창이 열려 있을 때만 알림과 알림 창이 떠요. 일지 창은 메인 모니터(선생님 화면)에서 열려요. 윈도우 알림은 윈도우의 '주 모니터'에 뜨니, 교실 TV가 주 모니터로 잡혀 있으면 알림 허용을 끄거나 주 모니터를 바꿔 주세요.")); })()),
+      grp("휴대폰으로 보기", el("p", { class: "tip" }, "휴대폰 카메라로 QR을 찍거나 주소를 보내 열어요. 처음 한 번 구글 로그인(과 동기화 비밀번호)을 하면 이 일지와 같아져요."),
       el("div", { class: "row" }, el("input", { type: "text", class: "grow", readonly: "", value: JURL, onclick: ev => ev.target.select() }),
         el("button", { type: "button", onclick: ev => (navigator.share && PHONE.matches ? navigator.share({ title: "교사일지", url: JURL }) : navigator.clipboard.writeText(JURL).then(() => ev.target.textContent = "복사됐어요!")).catch(() => {}) }, navigator.share && PHONE.matches ? "공유" : "복사")),
       qrCanvas(JURL, 180), el("p", { class: "tip" }, "휴대폰에서 연 뒤 아래 '앱 추가'를 누르면 홈 화면에 교사일지 아이콘이 생겨요."),
@@ -1806,17 +1812,55 @@ function acctPane() {
   };
   box._draw = draw; draw(); return box;
 }
+// ── 휴대폰 알림 (웹 푸시): 일지를 닫아 둬도 알람 시간에 휴대폰에 알림. 보내는 건 Apps Script(push-sender.gs)가 1분마다 push/{uid}를 보고 Firebase 메시징으로
+// push/{uid} = { alarms: [{ at(ms), title, body, tag }], due(가장 이른 at), tokens: { 해시: { t, at, ua } } } — 알림에 뜰 글이라 잠그지 않음 (일지의 나머지는 그대로 잠금)
+const JPUSH_VAPID = ""; // Firebase 콘솔 → 프로젝트 설정 → 클라우드 메시징 → 웹 푸시 인증서의 '키 쌍'(공개 키). 비어 있으면 휴대폰 알림 단추가 '준비 중'
+const pushHash = t => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
+var pushT = 0; function pushSoon() { clearTimeout(pushT); pushT = setTimeout(() => pushSched().catch(() => {}), 3000); } // var·function: 위쪽 store()가 먼저 불려도 되게
+async function pushSched() { // 앞으로 30일 동안 알람을 켠 일정 → 서버의 알림 시간표 (일정을 고칠 때마다 다시 씀)
+  if (!jfb || !jUser || !jset().push) return;
+  const now = Date.now(), out = [];
+  for (let k = 0; k < 30; k++) { const d = addDays(today(), k);
+    for (const e of J.events) { if (!e.time || !e.alarm || !occurs(e, d) || isDone(e, d)) continue;
+      const at = new Date(`${d}T${e.time}:00`).getTime() - (+e.alarm || 0) * 60000; if (at > now + 20000) out.push({ at, title: `⏰ ${e.time}${+e.alarm ? ` (${e.alarm}분 뒤)` : ""}`, body: e.text, tag: `${e.id}@${d}` }); } }
+  out.sort((a, b) => a.at - b.at); const alarms = out.slice(0, 300);
+  await jfb.setDoc(jfb.doc(jfb.db, "push", jUser.uid), { alarms, due: alarms[0]?.at ?? null, at: now }, { merge: true });
+}
+async function pushToken(ask) { // 이 휴대폰의 알림 주소 (FCM 토큰). ask: 허락을 물음 (단추를 눌렀을 때만)
+  if (!JPUSH_VAPID || !("serviceWorker" in navigator) || !window.Notification) return null;
+  if (Notification.permission !== "granted") { if (!ask || await Notification.requestPermission() !== "granted") return null; }
+  const reg = await navigator.serviceWorker.register("jsw.js"), m = await import(FB + "firebase-messaging.js");
+  return m.getToken(m.getMessaging(jfb.app), { vapidKey: JPUSH_VAPID, serviceWorkerRegistration: reg });
+}
+async function pushSaveToken(t) { if (t) await jfb.setDoc(jfb.doc(jfb.db, "push", jUser.uid), { tokens: { [pushHash(t)]: { t, at: Date.now(), ua: navigator.userAgent.slice(0, 120) } } }, { merge: true }); }
+async function pushRefresh() { try { if (localStorage.getItem("jr-push") && jUser) { const t = await pushToken(false); if (t && t !== localStorage.getItem("jr-push")) { await pushSaveToken(t); localStorage.setItem("jr-push", t); } } } catch (e) {} } // 주소가 바뀌면 다시 적음
+const pushOn = () => { try { return !!localStorage.getItem("jr-push"); } catch (e) { return false; } };
+async function pushSet(on, say) {
+  if (!jUser) return say("먼저 로그인해 주세요.");
+  if (on) {
+    if (!JPUSH_VAPID) return say("휴대폰 알림은 아직 준비 중이에요.");
+    if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone) return say("아이폰은 홈 화면에 추가한 교사일지 앱에서 켜야 해요. 위의 '앱 추가'로 추가한 뒤 그 앱에서 켜 주세요.");
+    say("켜는 중…");
+    try { const t = await pushToken(true); if (!t) return say("알림이 허용되지 않았어요. 휴대폰 설정 → 알림에서 교사일지를 허용해 주세요.");
+      await pushSaveToken(t); localStorage.setItem("jr-push", t); jset().push = true; store(); await pushSched(); say("✅ 이 휴대폰에서 알림을 받아요.");
+    } catch (e) { say("켜지 못했어요. (" + (e.code || e.message) + ")"); }
+  } else {
+    const t = localStorage.getItem("jr-push"); localStorage.removeItem("jr-push");
+    if (t) await jfb.setDoc(jfb.doc(jfb.db, "push", jUser.uid), { tokens: { [pushHash(t)]: jfb.deleteField() } }, { merge: true }).catch(() => {});
+    say("이 휴대폰 알림을 껐어요.");
+  }
+}
 async function jStart() {
   jBoard = await jBoardHere();
   try {
     const [app, auth, fs] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-firestore.js"].map(f => import(FB + f)));
-    const a = app.initializeApp(FB_CONFIG); jfb = { ...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a) };
+    const a = app.initializeApp(FB_CONFIG); jfb = { ...auth, ...fs, app: a, auth: auth.getAuth(a), db: fs.getFirestore(a) };
   } catch (e) { return localStorage.getItem("sync-uid") ? jSay("⚠︎ 인터넷에 연결하지 못했어요. 쓴 것은 이 기기에 있다가 연결되면 올라가요.", true) : gate("msg", "인터넷에 연결하지 못했어요. 연결을 확인해 주세요."); } // 전에 로그인했던 기기면 인터넷 없이도 씀
   jfb.onAuthStateChanged(jfb.auth, u => {
     jUser = u; jAuthed = true; document.querySelectorAll(".acct").forEach(b => b._draw?.()); // 열려 있는 설정 → 로그인 칸도 바로 바꿈
     if (!u) return gate("login");
     navigator.storage?.persist?.().catch(() => {}); // 휴대폰이 저장 공간을 비울 때 로그인 정보까지 지우지 않게
-    gate(); setTimeout(jAddOnce, 1500); if (!jBoard) jSyncStart().catch(() => jSay("⚠︎ 서버에 연결하지 못했어요. 인터넷이 되면 다시 해요.", true));
+    gate(); setTimeout(jAddOnce, 1500); pushSoon(); pushRefresh(); if (!jBoard) jSyncStart().catch(() => jSay("⚠︎ 서버에 연결하지 못했어요. 인터넷이 되면 다시 해요.", true));
   });
 }
 async function jSyncStart() {
