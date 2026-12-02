@@ -271,6 +271,10 @@
   .lad-ed:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .lad-ed label { display: flex; flex-direction: column; gap: 4px; min-height: 0; font-size: 13px; }
   .lad-ed label b { display: inline; } .lad-ed label small { color: var(--muted); font-size: 11px; } .lad-ed textarea { flex: 1; min-height: 0; resize: none; font: inherit; font-size: 15px; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 8px; }
   .lad-ed #lad-fill { align-self: flex-start; font-size: 12px; padding: 2px 10px; border-radius: 6px; margin: 2px 0 6px; } /* 명단 넣기: 제목·글 칸과 떨어지게 */ canvas.lad { display: block; width: 100%; height: 100%; } /* 사다리 */
+  .lad-res { position: absolute; left: 8px; right: 8px; bottom: 8px; max-height: 78%; z-index: 5; overflow-y: auto; background: #fff; border-radius: 16px; box-shadow: 0 -6px 24px #0003; padding: 12px 16px 14px; cursor: pointer; animation: ladUp .45s cubic-bezier(.2, .8, .3, 1.1); }
+  @keyframes ladUp { from { transform: translateY(110%); } } .lad-res-h { display: block; font-size: 15px; margin-bottom: 8px; color: var(--muted); }
+  .lad-res-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px 14px; } .lad-res-list > div { display: flex; align-items: center; gap: 8px; font-size: clamp(16px, 4cqh, 26px); animation: ladIn .3s backwards; }
+  .lad-res-list span { color: var(--c); font-weight: 800; } .lad-res-list i { font-style: normal; color: var(--muted); } .lad-res-list b { font-weight: 800; } @keyframes ladIn { from { opacity: 0; transform: translateY(10px); } }
   /* 방법마다 정할 것: 알약 버튼과 다르게 밑줄 글자 버튼·숫자 칸 */
   /* 뽑기 아래 줄: 가운데 뽑기·처음부터, 오른쪽 끝에 방법마다 정할 것(작은 네모 버튼) */
   .pick-bottom { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; } /* 좁으면 오른쪽 버튼이 아랫줄로 (찌그러져 안 보이던 것) */
@@ -3354,13 +3358,14 @@ function candidates(mode = pk.mode) {
   return people();
 }
 function pickInfo() {
+  if (pk.mode !== "ladder" || (!ladLast && !pickGo.disabled)) card("picker")?.querySelector(".lad-res:not(.hist)")?.remove(); // 사다리를 떠나거나 비우면 결과 정리도 닫음
   const all = candidates(), done = pk.picked[pk.mode] || [], left = all.filter(p => !done.includes(p));
   const empty = { all: "설정 → 명단을 넣어 주세요", order: "설정 → 명단을 넣어 주세요", select: people().length ? "카드를 눌러 뽑을 사람을 골라요 (위 버튼으로 한꺼번에)" : "설정 → 명단을 넣어 주세요",
     direct: "한 줄에 하나씩 쓰고 '✓ 완료'를 눌러요", ladder: "'✎ 쓰기'로 위(누가)·아래(무엇)를 써요" };
   pickLeft.textContent = pkOrdSel && pk.mode === "order" ? `${all.length}명 골랐어요 · 카드를 눌러 빼거나 넣고 '✓ 완료'` : !all.length ? empty[pk.mode] : pk.mode !== "order" ? `남은 ${left.length} / ${all.length}`
     : pk.order ? "빠진 순서예요" : `${all.length}명 · '뽑기'를 누르면 구슬이 떨어져요`;
   document.querySelectorAll(".modes [data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === pk.mode));
-  editBtn.hidden = pk.mode === "group" || pk.mode === "select"; document.getElementById("pick-clear").hidden = !["direct", "select", "order", "ladder"].includes(pk.mode); pickFilter.hidden = !pkChoosing() || !people().length; if (!pickFilter.hidden) pickFilters(); groupsRow.hidden = pk.mode !== "group"; document.getElementById("pick-hist").hidden = pk.mode !== "order";
+  editBtn.hidden = pk.mode === "group" || pk.mode === "select"; document.getElementById("pick-clear").hidden = !["direct", "select", "order", "ladder"].includes(pk.mode); pickFilter.hidden = !pkChoosing() || !people().length; if (!pickFilter.hidden) pickFilters(); groupsRow.hidden = pk.mode !== "group"; document.getElementById("pick-hist").hidden = !["order", "ladder"].includes(pk.mode);
   editBtn.textContent = pickEdit.hidden && !(pk.mode === "order" && pkOrdSel) ? EDIT_LABEL[pk.mode] : "✓ 완료";
   if (pickGo.disabled) return left; // 뽑는 중에는 카드를 다시 그리지 않음
   if (pk.mode === "ladder") { // 사다리: 카드 대신 사다리 그림 (탄 뒤에는 결과 그대로)
@@ -3459,6 +3464,7 @@ function pickOne() {
 // 처음부터: 뽑힌 기록을 비움 (선택은 고른 사람은 그대로, 위의 '해제'로 비움)
 // 순서 뽑기 기록: 끝날 때마다 저장(최근 30번). 누르면 그 결과를 다시 띄움
 function pickHist() {
+  if (pk.mode === "ladder") return ladHist();
   const c = card("picker"); c.querySelector(".card-ed")?.remove();
   const close = h("button", { class: "main", onclick: () => ed.remove() }, "닫기"), list = h("div", { class: "card-ed-list" });
   const ed = h("div", { class: "card-ed" }, h("div", { class: "card-ed-head" }, h("b", {}, "순서 뽑기 기록"), close), list);
@@ -3833,10 +3839,32 @@ function ladPlay(all) {
     const t = Math.min(1, (now - t0) / D); ladDraw(lad, t);
     if (t < 1) { requestAnimationFrame(frame); return; }
     ladLast = lad; pickGo.disabled = false; pickInfo(); melody([523, 659, 784, 1047], .1, "triangle", .3);
+    const pairs = lad.top.map((nm, s) => [seName(nm), lad.res[lad.paths[s].end]]);
+    pk.ladHist = [{ at: Date.now(), pairs }, ...(pk.ladHist || [])].slice(0, 30); pkSave();
+    setTimeout(() => run === pkRun && ladResult(pairs), 600); // 다 타고 잠깐 본 뒤 결과 정리
   };
-  ladDraw(lad, 0); requestAnimationFrame(frame);
+  card("picker").querySelector(".lad-res")?.remove(); ladDraw(lad, 0); requestAnimationFrame(frame);
 }
 new ResizeObserver(() => { if (pk.mode === "ladder" && !pickGo.disabled && !pickName.hidden) ladDraw(ladLast, 1); }).observe(pickName);
+// 사다리 결과 정리: '누구 → 무엇'을 아래에서 올라오는 칸에 (누르면 닫혀서 사다리를 다시 봄)
+function ladResult(pairs, when) {
+  const c = card("picker"); c.querySelector(".lad-res")?.remove();
+  const box = h("div", { class: "lad-res" + (when ? " hist" : ""), title: "누르면 닫혀요", onclick: () => box.remove() },
+    h("b", { class: "lad-res-h" }, when ? `사다리 결과 · ${when}` : "사다리 결과"),
+    h("div", { class: "lad-res-list" }, ...pairs.map(([who, what], i) => h("div", { style: `--c:${LAD_C[i % LAD_C.length]};animation-delay:${.25 + i * .06}s` }, h("span", {}, who), h("i", {}, "→"), h("b", {}, what)))));
+  c.append(box);
+}
+function ladHist() { // 지난 사다리 결과: 누르면 그 결과 정리를 다시 띄움
+  const c = card("picker"); c.querySelector(".card-ed")?.remove();
+  const close = h("button", { class: "main", onclick: () => ed.remove() }, "닫기"), list = h("div", { class: "card-ed-list" });
+  const ed = h("div", { class: "card-ed" }, h("div", { class: "card-ed-head" }, h("b", {}, "사다리 기록"), close), list);
+  const when = t => new Date(t).toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const draw = () => list.replaceChildren(...((pk.ladHist || []).length ? pk.ladHist.map((x, i) => h("div", { class: "qr-item" },
+    h("button", { class: "pick", onclick: () => { ed.remove(); ladResult(x.pairs, when(x.at)); } }, h("span", {}, when(x.at)), h("small", {}, x.pairs.slice(0, 4).map(([a, b]) => `${a} → ${b}`).join(" · ") + (x.pairs.length > 4 ? " …" : ""))),
+    h("button", { class: "x", title: "기록 지우기", "aria-label": "기록 지우기", onclick: async () => { if (await seConfirm(c, `${when(x.at)} 기록을 지울까요?`, "지우기")) { pk.ladHist.splice(i, 1); pkSave(); draw(); } } }, "✕")))
+    : [h("p", { class: "none" }, "아직 기록이 없어요. 사다리를 끝까지 타면 저절로 남아요.")]));
+  draw(); c.append(ed); close.focus();
+}
 rosterTable(); pickInfo();
 
 // ───── 시간표 ─────
