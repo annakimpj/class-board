@@ -959,16 +959,11 @@ function jrSettings(anchor) {
   let close = () => {}; // 백업 불러오기가 닫을 때 씀
   if (!panes[setTab]) setTab = "gen"; // 예전 '종류 · 색' 칸을 마지막에 봤으면
   const TABS_S = [["gen", "달력"], ["rec", "학생 기록"], ["cs", "상담"], ["doc", "출결 서류"], ["acct", "로그인"], ["mob", "모바일 웹"], ["bak", "백업"]];
-  if (PHONE.matches) { // 휴대폰: 세로 목록에서 › 를 누르면 그 칸으로, 왼쪽 위 ‹ 로 목록에 돌아옴
+  { // 세로 목록에서 › 를 누르면 그 칸으로, 왼쪽 위 ‹ 로 목록에 돌아옴 (PC·휴대폰 같게)
     const list = () => { tabs.className = "slist"; tabs.replaceChildren(...TABS_S.map(([k, t]) => el("button", { type: "button", onclick: () => open(k, t) }, el("span", {}, t), el("b", {}, "›")))); body.replaceChildren(); };
     const open = (k, t) => { setTab = k; tabs.className = "sback"; tabs.replaceChildren(el("button", { type: "button", onclick: list, "aria-label": "뒤로" }, "‹"), el("b", {}, t)); body.replaceChildren(...panes[k]); };
-    list(); close = pop(anchor, "설정", "gear", [tabs, body], () => {}, { noSave: true }); tabs.closest(".pop").classList.add("setpop"); return;
+    list(); close = pop(anchor, "설정", "gear", [tabs, body], () => {}, { noSave: true }); tabs.closest(".pop").classList.add("setpop");
   }
-  const show = k => { setTab = k; tabs.querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.k === k)); body.replaceChildren(...panes[k]); };
-  tabs.append(...TABS_S.map(([k, t]) => el("button", { type: "button", "data-k": k, onclick: () => show(k) }, t)));
-  show(setTab);
-  close = pop(anchor, "설정", "gear", [tabs, body], () => {}, { noSave: true });
-  tabs.closest(".pop").classList.add("setpop");
 }
 let setTab = "gen";
 function ddayForm(anchor) { // 디데이(방학식 등)와 재량휴업일: 쓰는 대로 저장
@@ -1720,7 +1715,7 @@ try { // 선생님이 옮겨 둔 자리와 다르면 그 자리로 (보드가 �
 const FB = "https://www.gstatic.com/firebasejs/10.14.1/";
 const FB_CONFIG = { apiKey: "AIzaSyCEsOWNlfwrGdTKfbgL-C6JTPlc7Z3pUmo", authDomain: "class-board-aeed0.firebaseapp.com", projectId: "class-board-aeed0",
   storageBucket: "class-board-aeed0.firebasestorage.app", messagingSenderId: "826892766619", appId: "1:826892766619:web:67ca38017c7d580801a53e" };
-let jfb = null, jUser = null, jKey = null, jLock = null, jMine = 0, jT = 0, jBusy = false, jAgain = false, jBoard = false, jOn = false;
+let jAuthed = false, jfb = null, jUser = null, jKey = null, jLock = null, jMine = 0, jT = 0, jBusy = false, jAgain = false, jBoard = false, jOn = false;
 const jb64 = buf => { const u = new Uint8Array(buf); let x = ""; for (let i = 0; i < u.length; i += 0x8000) x += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(x); };
 const junb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)), jTE = new TextEncoder(), jTD = new TextDecoder();
 const jSeal = async t => { const iv = crypto.getRandomValues(new Uint8Array(12)); return "🔒" + jb64(iv) + "." + jb64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, jKey, jTE.encode(t))); };
@@ -1774,7 +1769,8 @@ const fold = (title, ...kids) => el("details", { class: "fold" }, el("summary", 
 function acctPane() {
   const box = el("div", { class: "sgroup acct" }), say = el("p", { class: "tip" });
   const draw = async () => {
-    if (!jUser) return box.replaceChildren(el("h4", {}, "로그인"), el("p", {}, "로그인하지 않았어요."), el("div", { class: "row" }, el("button", { type: "button", class: "main", onclick: jLogin }, "구글로 로그인")));
+    if (!jAuthed) return box.replaceChildren(el("h4", {}, "로그인"), el("p", { class: "tip" }, "로그인 상태를 확인하는 중…")); // 서버 연결 전에 열면 '로그인 안 됨'으로 잘못 보이던 것
+    if (!jUser) return box.replaceChildren(el("h4", {}, "로그인"), el("p", {}, "이 기기에서는 아직 로그인하지 않았어요."), el("p", { class: "tip" }, "로그인은 기기마다 한 번씩 해요. (아이폰은 홈 화면 앱과 사파리도 따로)"), el("div", { class: "row" }, el("button", { type: "button", class: "main", onclick: jLogin }, "구글로 로그인")));
     const ok = await jLockReady().catch(() => false);
     const hint = el("input", { type: "text", class: "grow", value: jLock?.hint || "", placeholder: "예) 첫 글자 a, 6자리", maxlength: "40" });
     const p1 = el("input", { type: "password", class: "grow", placeholder: "새 비밀번호 (6자 이상)", autocomplete: "new-password" }), p2 = el("input", { type: "password", class: "grow", placeholder: "한 번 더", autocomplete: "new-password" });
@@ -1797,7 +1793,7 @@ function acctPane() {
         if (!await ask("로그아웃할까요?\n이 기기의 보드도 함께 로그아웃돼요.", "로그아웃")) return;
         try { localStorage.removeItem("sync-key"); } catch (e) {} jKey = null; await jfb.signOut(jfb.auth).catch(() => {}); document.querySelector(".pop-wrap")?.remove(); } }, "로그아웃")), say);
   };
-  draw(); return box;
+  box._draw = draw; draw(); return box;
 }
 async function jStart() {
   jBoard = await jBoardHere();
@@ -1806,7 +1802,7 @@ async function jStart() {
     const a = app.initializeApp(FB_CONFIG); jfb = { ...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a) };
   } catch (e) { return localStorage.getItem("sync-uid") ? jSay("⚠︎ 인터넷에 연결하지 못했어요. 쓴 것은 이 기기에 있다가 연결되면 올라가요.", true) : gate("msg", "인터넷에 연결하지 못했어요. 연결을 확인해 주세요."); } // 전에 로그인했던 기기면 인터넷 없이도 씀
   jfb.onAuthStateChanged(jfb.auth, u => {
-    jUser = u;
+    jUser = u; jAuthed = true; document.querySelectorAll(".acct").forEach(b => b._draw?.()); // 열려 있는 설정 → 로그인 칸도 바로 바꿈
     if (!u) return gate("login");
     navigator.storage?.persist?.().catch(() => {}); // 휴대폰이 저장 공간을 비울 때 로그인 정보까지 지우지 않게
     gate(); setTimeout(jAddOnce, 1500); if (!jBoard) jSyncStart().catch(() => jSay("⚠︎ 서버에 연결하지 못했어요. 인터넷이 되면 다시 해요.", true));
