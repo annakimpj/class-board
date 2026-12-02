@@ -593,6 +593,7 @@
   #tab-reset .rs-row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; } #tab-reset .rs-row + .rs-row { border-top: 1px solid var(--line, #e7e0d6); }
   #tab-reset .rs-row > div { flex: 1; min-width: 0; } #tab-reset .rs-row p { margin: 2px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; } #tab-reset .rs-row button { flex: none; white-space: nowrap; }
   #tab-account .row { flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+  .no-pts .pts { display: none !important; } /* 개별 보상을 끄면 점수 버튼 숨김 */ #tab-feat .feat-row { margin-bottom: 18px; } #tab-feat .feat-row .cls-on small { display: block; }
   #tab-account .fold { border-top: 1px solid var(--line, #e7e0d6); } #tab-account .fold:last-child { border-bottom: 1px solid var(--line, #e7e0d6); } /* 평소엔 접어 두고 오른쪽 꺾쇠로 펼침 (교사 일지와 같게) */
   #tab-account .fold summary { list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 12px 2px; font-weight: 600; cursor: pointer; } #tab-account .fold summary::-webkit-details-marker { display: none; }
   #tab-account .fold summary::after { content: ""; width: 8px; height: 8px; border: solid #8d8279; border-width: 0 2px 2px 0; transform: rotate(45deg); margin: 0 6px 4px 0; transition: transform .15s; } #tab-account .fold[open] summary::after { transform: rotate(-135deg); margin-bottom: -2px; } #tab-account .acct-who { margin: 10px 0 4px; } /* 로그인 칸: 버튼이 다닥다닥 붙지 않게 */
@@ -1561,8 +1562,8 @@
       <button class="tk-erase" onclick="event.stopPropagation(); tkClear()" title="칠판 지우기">지우기</button>
     </div>
     <div class="tk-foot"><span class="tk-sum" id="tk-sum"></span><span class="sp"></span>
-      <label class="tk-per" title="한 번에 빼는 점수">한 번에 <input type="number" id="tk-per" min="1" max="20" value="1" aria-label="한 번에 빼는 점수"></label>
-      <button class="main" onclick="tkPay(this)">− 점수 빼기</button></div>
+      <label class="tk-per pts" title="한 번에 빼는 점수">한 번에 <input type="number" id="tk-per" min="1" max="20" value="1" aria-label="한 번에 빼는 점수"></label>
+      <button class="main pts" onclick="tkPay(this)">− 점수 빼기</button></div>
   </section>
   <section class="card tool-card" data-card="doccam" id="cam-card">
     <p class="label">📷︎ 실물화상기</p>
@@ -1604,13 +1605,13 @@
     <p class="rl-period sub" id="rl-period" title="눌러서 기간 바꾸기" onclick="rlPeriodEdit()"></p>
     <div class="rl-grid" id="rl-grid"></div>
     <div class="rl-pool" id="rl-pool" title="이름을 끌어 역할 칸에 놓아요"></div>
-    <div class="rl-foot"><span class="rl-sum" id="rl-sum"></span><span class="sp"></span><button class="rl-give" id="rl-give" onclick="rlGive(this)" title="역할마다 정한 포인트를 맡은 사람에게 → 우리반 점수" hidden>🏅 포인트 주기</button><button class="rl-hist" onclick="rlHist(this)">📜 기록</button><button class="rl-print" onclick="rlPrint()" title="A4 세로 표로 출력">🖨︎ 출력</button><button class="rl-reset" onclick="rlReset()" title="초기화">↺ 초기화</button><button class="rl-edit" onclick="rlEdit()">✎ 역할 정하기</button><button class="rl-save" onclick="rlSave(this)">💾 저장</button><button class="main rl-rand" onclick="rlRandom()">🎲 랜덤 배치</button></div>
+    <div class="rl-foot"><span class="rl-sum" id="rl-sum"></span><span class="sp"></span><button class="rl-give pts" id="rl-give" onclick="rlGive(this)" title="역할마다 정한 포인트를 맡은 사람에게 → 우리반 점수" hidden>🏅 포인트 주기</button><button class="rl-hist" onclick="rlHist(this)">📜 기록</button><button class="rl-print" onclick="rlPrint()" title="A4 세로 표로 출력">🖨︎ 출력</button><button class="rl-reset" onclick="rlReset()" title="초기화">↺ 초기화</button><button class="rl-edit" onclick="rlEdit()">✎ 역할 정하기</button><button class="rl-save" onclick="rlSave(this)">💾 저장</button><button class="main rl-rand" onclick="rlRandom()">🎲 랜덤 배치</button></div>
   </section>
   <section class="card tool-card" data-card="check" id="ch-card">
     <p class="label">✅ 체크표</p>
     <div class="ch-top"><button class="ch-pick" id="ch-pick" onclick="chList(this)">표 ▾</button><span class="sp"></span><button class="main ch-new" onclick="chNew()">+ 새 표</button></div>
     <div class="ch-wrap" id="ch-wrap"></div>
-    <div class="ch-foot"><button class="ch-minus" onclick="chMinus(this)" title="한 사람에게 주기 · 안 한 사람 빼기 (우리반 점수)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6"/><path d="M12 4l2.3 3.9 4.6 1-3.1 3.5.5 4.7L12 15.3l-4.3 1.8.5-4.7-3.1-3.5 4.6-1z"/><path d="M10.7 14v-4.8h1.6a1.4 1.4 0 0 1 0 2.8h-1.6"/></svg>점수 주기</button><span class="sp"></span><button onclick="chClear()">↺ ✓ 지우기</button></div>
+    <div class="ch-foot"><button class="ch-minus pts" onclick="chMinus(this)" title="한 사람에게 주기 · 안 한 사람 빼기 (우리반 점수)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6"/><path d="M12 4l2.3 3.9 4.6 1-3.1 3.5.5 4.7L12 15.3l-4.3 1.8.5-4.7-3.1-3.5 4.6-1z"/><path d="M10.7 14v-4.8h1.6a1.4 1.4 0 0 1 0 2.8h-1.6"/></svg>점수 주기</button><span class="sp"></span><button onclick="chClear()">↺ ✓ 지우기</button></div>
   </section>
   <section class="card tool-card" data-card="bracket" id="br-card">
     <p class="label">🏆 토너먼트</p>
@@ -1724,6 +1725,7 @@
 <div id="panel" hidden>
   <p class="panel-title">설정</p>
   <nav>
+    <button data-tab="feat" onclick="openTab('feat')">기능</button>
     <button data-tab="time" onclick="openTab('time')">시간표</button>
     <button data-tab="roster" onclick="openTab('roster')">명단</button>
     <button data-tab="kids" onclick="openTab('kids')">학생 페이지</button>
@@ -1753,8 +1755,11 @@
     <div class="row"><select id="tt-week" aria-label="고칠 주"></select><button onclick="ttClearWeeks()">가져온 연간시간표 지우기</button></div>
     <div class="tt-grid" id="tt-grid"></div>
   </section>
-  <section id="tab-roster" hidden>
+  <section id="tab-feat" hidden>
+    <div class="cls-set feat-row"><label class="cls-on"><input type="checkbox" id="pts-on" onchange="ptsSet(this.checked)"><b>개별 보상 (우리반 점수)</b><small>학생마다 점수를 주고, 점수로 아바타를 꾸며요. 끄면 우리반 점수 카드가 서랍으로 들어가고, 과제함·체크표·1인 1역·떠든 사람의 점수 버튼과 학생 화면의 점수·아바타가 안 보여요. 점수 기록은 남아서 다시 켜면 돌아와요.</small></label></div>
     <div class="cls-set" id="cls-set"></div>
+  </section>
+  <section id="tab-roster" hidden>
     <p class="sum">뽑기와 자리배치에 쓰는 우리 반 명단이에요. 성별(남·여)은 자리배치의 짝꿍 조건에 써요. 한글·PDF 명렬표 파일에서 가져오거나, 아래 표에 번호와 이름을 직접 쓰세요. 가져온 뒤에도 표에서 바로 고칠 수 있어요. 이름 없이 번호만 써도 번호로 뽑아요. 쓰는 대로 저장돼요.</p>
     <div class="row">
       <button class="dz" onclick="document.getElementById('roster-file').click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8a4.5 4.5 0 0 1-.5 10"/><path d="M12 20v-9M8.5 14 12 10.5l3.5 3.5"/></svg><b>여기로 파일을 끌어다 놓거나</b><u>눌러서 파일 고르기</u><small>한글 · 워드 · PDF · 사진</small></button>
@@ -2195,7 +2200,7 @@ function openTab(name) {
   if (name === "help") hpDraw(); else $s("hp-body")?.replaceChildren(); // 화면 조각(복사본)은 볼 때만 둠
   if (name === "time") ttEditor();
   if (name === "kids") kidTab();
-  if (name === "roster") clsSettings();
+  if (name === "feat") { clsSettings(); document.getElementById("pts-on").checked = !reward.off; }
 
   if (name === "account") fbLoad().catch(() => {}); // 로그인 버튼을 누르기 전에 미리 불러 둠 (누른 뒤 불러오면 팝업이 막힐 수 있음)
 }
@@ -2755,6 +2760,7 @@ function cardStop(k) { // 닫은 카드에서 돌던 것 멈춤 (뽑기 애니�
   if (k === "seat") { if (stOpen()) seTeachClose(); if ($s("se-form").matches(":popover-open")) $s("se-form").hidePopover(); }
 }
 function toggleCard(k) {
+  if (k === "reward" && reward.off && lay(k).mode !== "board" && !pops[k]) return seConfirm(document.body, "개별 보상(우리반 점수)이 꺼져 있어요. 켤까요?", "켜기").then(y => { if (y) { ptsSet(true).then(() => showCard(k)); } });
   if (pops[k]) { cardBack(k); return setLayout(k, { mode: "popup" }); } // 다른 창으로 뗀 카드: 보드로 돌려놓고 내림 (다시 누르면 보드에 붙음)
   if (lay(k).mode !== "board") return showCard(k);
   if (lay(k).pinned) return pinAsk(k); // 고정한 카드는 내리지 않음
@@ -4502,8 +4508,18 @@ function rwSt(p) { // 처음 보는 학생은 이름으로 피부·머리색을 
 }
 // 입은 것 + 기본 머리(명단 성별: 남 짧은 머리, 여 긴 생머리, 모르면 이름으로). 물건은 남녀 없이 모두 고를 수 있음
 const rwWear = (p, wear = {}) => ({ ...avWear(wear), ...(avItem(wear.hair)?.slot === "hair" ? {} : { hair: gender[p] === "M" ? "hair-8" : gender[p] === "F" ? "hair-4" : rwHash(seName(p)) % 5 < 2 ? "hair-8" : "hair-4" }) });
+// 개별 보상 끄기: 점수 버튼을 모두 숨기고(.pts) 우리반 점수 카드는 서랍으로. 점수·기록은 그대로 (다시 켜면 돌아옴)
+async function ptsSet(on) {
+  if (!on && !await seConfirm(panel, "개별 보상을 끌까요?\n우리반 점수 카드가 서랍으로 들어가고, 점수 버튼과 학생 화면의 점수·아바타가 안 보여요.\n점수 기록은 남아서 다시 켜면 돌아와요.", "끄기")) { document.getElementById("pts-on").checked = true; return; }
+  if (on) delete reward.off; else reward.off = true;
+  if (!on) { if (lay("reward").mode === "board" || pops.reward) toggleCard("reward"); if (!drawer.includes("reward")) drawer = [...drawer, "reward"]; }
+  else drawer = drawer.filter(x => x !== "reward");
+  try { localStorage.setItem("drawer", JSON.stringify(drawer)); } catch (e) {}
+  rwStore(); rwDraw(); applyLayout();
+}
 function rwDraw() {
   const ppl = people(), unit = reward.unit.trim() || "점";
+  document.body.classList.toggle("no-pts", !!reward.off);
   rwCard.querySelectorAll(".rw-dress").forEach(b => b.hidden = !!reward.noDress); // 꾸미기를 안 쓰면 카드에 꾸미기 버튼 없음
   rwPick = new Set([...rwPick].filter(p => ppl.includes(p)));
   $s("rw-grid").replaceChildren(...ppl.map(p => {
@@ -8020,7 +8036,7 @@ avStaleWatch(() => { kidStale = true; avStaleBar("새 버전이 나왔어요. �
 async function kidPush() { // 교사 쪽에서 바뀐 것만 올림 (서버에 있는 것과 같으면 안 씀)
   if (!kidOn() || kidReady < 2 || kidStale) return; // kids·claim 두 목록을 한 번씩 받은 뒤에만 (학생이 바꾼 걸 덮지 않게)
   const pins = reward.cls.pins ||= {};
-  const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, big: true, vac: reward.vac || "", dress: !reward.noDress && !!reward.dress, dressKids: reward.noDress || reward.dress ? [] : reward.dressKids || [], off: !!reward.kidOff, topic: reward.kidTopic !== false, nb: reward.kidNb !== false, hw: reward.kidHw !== false }, cj = JSON.stringify(cls);
+  const cls = { owner: fbUser.uid, unit: reward.unit, prices: reward.prices || {}, big: true, vac: reward.vac || "", pts: !reward.off, dress: !reward.off && !reward.noDress && !!reward.dress, dressKids: reward.off || reward.noDress || reward.dress ? [] : reward.dressKids || [], off: !!reward.kidOff, topic: reward.kidTopic !== false, nb: reward.kidNb !== false, hw: reward.kidHw !== false }, cj = JSON.stringify(cls);
   if (kidClsSent !== cj) { await fb.setDoc(fb.doc(fb.db, "classes", reward.cls.code), { ...cls, at: Date.now() }); kidClsSent = cj; }
   const live = new Set(), open = new Set(); let ptNew = false;
   for (const p of people()) {
@@ -8569,7 +8585,7 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
         catch (e) { rIn.disabled = false; rIn.placeholder = "⚠︎ 보내지 못했어요. Firestore 규칙을 새로 게시했는지 확인해 주세요."; } };
       rIn.onkeydown = e => { if (e.key !== "Enter" || e.isComposing) return; e.preventDefault(); if (e.altKey || e.shiftKey) rIn.setRangeText("\n", rIn.selectionStart, rIn.selectionEnd, "end"); else send(); }; // Alt+Enter(또는 Shift+Enter) 줄바꿈
       v.replaceChildren(h("div", { class: "bar" }, h("b", {}, `${c.n}번 ${c.name}`), h("span", {}, `${i + 1} / ${cards.length}`),
-          h("button", { class: "pay", title: `${c.name}에게 우리반 점수 주기`, onclick: e => rwMenu(e.currentTarget, 1, [c.p], { hw: d.id }, show) }, reward.log.some(l => l.hw === d.id && l.d > 0 && l.who.includes(c.p)) ? "🏅 받음 · 더 주기" : "🏅 점수 주기"),
+          h("button", { class: "pay pts", title: `${c.name}에게 우리반 점수 주기`, onclick: e => rwMenu(e.currentTarget, 1, [c.p], { hw: d.id }, show) }, reward.log.some(l => l.hw === d.id && l.d > 0 && l.who.includes(c.p)) ? "🏅 받음 · 더 주기" : "🏅 점수 주기"),
           h("button", { title: "전체 화면", onclick: () => document.fullscreenElement ? document.exitFullscreen() : v.requestFullscreen?.().catch(() => {}) }, "⛶ 전체 화면"), h("button", { onclick: shut }, "✕ 닫기")),
         h("div", { class: "stage" }, h("div", { class: "vb" }, c.v.text ? h("p", { class: "txt" }, ...hwText(c.v.text)) : null, imgs.length ? h("div", { class: "ims" }, ...imgs.map(f => { const im = h("img", { src: f.file, alt: f.fname || "사진", draggable: "false" }); if (f.id && drvOk()) drvApi(`files/${f.id}?alt=media`).then(r => r.blob()).then(b => { im.src = URL.createObjectURL(b); }).catch(() => {}); return im; })) : null,
             others.length ? h("div", { class: "hw-files" }, ...others.map(f => h("button", { class: "hw-fl", onclick: () => hwOpenFile(f) }, iconEl("file-text"), f.fname || "파일"))) : null,
@@ -8610,7 +8626,7 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
     const unpaid = sent.filter(p => !paid(p)), pay = (btn, who) => rwMenu(btn, 1, who, { hw: d.id }, () => subs(d, box));
     const seen = kids.filter(p => by[kidNum(p)] && !hwSent(by[kidNum(p)])).length;
     box.replaceChildren(h("div", { class: "hw-row" }, h("b", {}, `낸 학생 ${sent.length} / ${kids.length}명`), h("span", { class: "rw-h" }, `· 보고 아직 안 낸 학생 ${seen}명`), h("button", { onclick: () => subs(d, box) }, "새로 고침"), h("button", { title: "낸 사진·파일을 고른 폴더에 '과제명(번호이름)'으로 한꺼번에 저장", onclick: e => hwSaveAll(d.data().title || "과제", cards, e.currentTarget) }, "⬇ 첨부 모두 저장"),
-        h("button", { title: "이 과제를 낸 학생 중 아직 안 받은 학생 모두에게 우리반 점수 주기", ...(unpaid.length ? {} : { disabled: "" }), onclick: e => pay(e.currentTarget, unpaid) }, unpaid.length ? `🏅 낸 학생 모두 주기 (${unpaid.length}명)` : "🏅 낸 학생 모두 받았어요")),
+        h("button", { class: "pts", title: "이 과제를 낸 학생 중 아직 안 받은 학생 모두에게 우리반 점수 주기", ...(unpaid.length ? {} : { disabled: "" }), onclick: e => pay(e.currentTarget, unpaid) }, unpaid.length ? `🏅 낸 학생 모두 주기 (${unpaid.length}명)` : "🏅 낸 학생 모두 받았어요")),
       h("p", { class: "hw-legend" }, h("i", { class: "ok" }), "냈어요 ", h("i", { class: "seen" }), "봤어요 ", h("i"), "아직"),
       h("div", { class: "hw-big" }, ...kids.map(p => { const n = kidNum(p), v = by[n], ok = hwSent(v), i = cards.findIndex(c => c.n === n), img = hwFiles(v).find(hwIsImg), nr = (v && rep[v.key]?.msgs?.length) || 0;
         return h("button", { class: "hw-bc " + (ok ? "ok" : v ? "seen" : ""), title: ok ? "눌러서 크게 보고 답장" : v ? "봤어요" : "아직", onclick: () => ok && hwView(d, cards, i) },
@@ -8838,7 +8854,7 @@ document.getElementById("cls-btn").onclick = e => {
     h("button", { class: "edit", onclick: () => { m.hidePopover(); togglePanel(true); openTab("roster"); } }, "✎ 반 고치기"));
   m.style.left = r.left + "px"; m.style.top = r.bottom + 6 + "px"; m.showPopover();
 };
-function clsSettings() { // 설정 → 명단 맨 위: 전담 모드 켜기, 반 이름 고치기·더하기·지우기
+function clsSettings() { // 설정 → 기능: 전담 모드 켜기, 반 이름 고치기·더하기·지우기
   const box = document.getElementById("cls-set"), on = h("input", { type: "checkbox" });
   on.checked = !!classes.on;
   on.onchange = async () => {
@@ -8859,7 +8875,7 @@ function clsSettings() { // 설정 → 명단 맨 위: 전담 모드 켜기, 반
       } }, "✕"));
   }), h("button", { class: "cls-add", onclick: () => { classes.list.push({ id: "c" + Date.now(), name: `${classes.list.length + 1}반` }); clsSave(); clsSettings(); box.querySelector(".cls-row:last-of-type input")?.select(); } }, "+ 반 더하기")];
   box.replaceChildren(h("label", { class: "cls-on" }, on, h("b", {}, "전담 모드"), h("small", {}, "여러 반을 맡을 때: 왼쪽 위에서 반을 바꾸면 명단·점수·학생 페이지·과제·메모·화이트보드 등이 그 반 것으로 바뀌어요")), ...rows,
-    ...(classes.on ? [h("p", { class: "sum" }, `아래는 지금 반(${clsCur()?.name})의 명단이에요.`)] : [])); // replaceChildren에 null을 넣으면 'null' 글자가 떠서
+    ...(classes.on ? [h("p", { class: "sum" }, `명단은 ⚙ 설정 → 명단에서 지금 반(${clsCur()?.name})의 것을 고쳐요.`)] : [])); // replaceChildren에 null을 넣으면 'null' 글자가 떠서
 }
 clsDraw();
 </script>
