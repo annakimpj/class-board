@@ -156,8 +156,9 @@ function avCss() {
 // 옛 버전 감지: 화면을 오래 켜 둔 사이 새 버전(AV_V)이 올라오면 한 번 알림 (옛 코드는 새 물건을 몰라서 저장하면 지워 버림)
 function avStaleWatch(onStale) {
   let done = false;
+  let last = 0;
   const check = async () => {
-    if (done || document.hidden) return;
+    if (done || document.hidden || Date.now() - last < 4 * 60 * 1000) return; last = Date.now(); // 창을 오갈 때마다 받지 않게 (4분에 한 번까지)
     try { const t = await (await fetch("avatar.js?t=" + Date.now(), { cache: "no-store" })).text(), v = t.match(/AV_V = "([^"]+)"/)?.[1]; if (v && v !== AV_V) { done = true; onStale(); } } catch (e) {}
   };
   setInterval(check, 5 * 60 * 1000); document.addEventListener("visibilitychange", check); setTimeout(check, 20 * 1000);
@@ -170,8 +171,7 @@ const avStaleBar = (msg = "새 버전이 나왔어요. 새로고침해 주세요
 // 처음 그릴 때 몸(속옷)만 먼저 보이지 않게: 아바타 칸 그림이 다 오면 한꺼번에 보임 (안 와도 1.5초 뒤엔 보임 = CSS)
 const avSeen = new Set(); // 한 번 받은 그림: 다시 그릴 때는 기다리지 않음 (다시 그릴 때마다 깜빡이지 않게)
 function avLoaded(im) { avSeen.add(im.getAttribute("src")); const p = im.closest(".avp"); if (p && [...p.querySelectorAll(".avb img")].every(x => x.complete)) p.classList.remove("avwait"); }
-function avPic(av, wear = {}) {
-  avPreload();
+function avPic(av, wear = {}) { // 그림을 한꺼번에 미리 받지 않음(avPreload 안 씀): 반 전체가 같은 학교 IP라 수백 장씩 받으면 GitHub Pages가 막음(Rate limit exceeded)
   const w = avWear(wear), skin = AV_SKIN[av?.skin] ? av.skin : 0, hc = AV_HAIR[av?.hc] && av.hc, cc = AV_CHEEK[av?.cc] ? av.cc : 0, ec = AV_EYEC[av?.ec] ? av.ec : 0;
   const img = s => `<img src="${s}${AV_V}" alt="" draggable="false" onload="avLoaded(this)" onerror="avLoaded(this)">`, hair = avItem(w.hair).img;
   const hairL0 = !hc || AV_HAT.has(w.hair) ? img(hair) : (g => img(g) + `<i style="background:${AV_HAIR[hc][0]};-webkit-mask-image:url(${g}${AV_V});mask-image:url(${g}${AV_V})"></i>`)(hair.replace(".png", "-g.png"));
