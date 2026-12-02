@@ -111,7 +111,7 @@
   .ghost { position: fixed; z-index: 50; pointer-events: none; background: var(--accent); color: #fff; font-size: 13px; padding: 3px 10px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, .2); max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .day.drop { background: #dbe7f5; } .ev.moving { opacity: .4; } .day .ev { cursor: grab; touch-action: none; }
   .minpop { position: fixed; z-index: 40; display: flex; align-items: center; gap: 6px; background: #fff; border-radius: 10px; padding: 6px 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); font-size: 14px; }
-  .minpop input { width: 64px; }
+  .minpop input { width: 64px; } .bellpop { flex-direction: column; align-items: stretch; gap: 2px; min-width: 150px; padding: 6px; z-index: 100; } .bellpop button { border: 0; background: none; text-align: left; padding: 8px 12px; border-radius: 8px; font: inherit; cursor: pointer; } .bellpop button:hover { background: var(--soft); } .bellpop button.on { background: var(--soft); color: var(--accent); font-weight: 700; } /* 종 고르기 */
   .grab { cursor: grab; color: #c9beb3; user-select: none; touch-action: none; padding: 0 2px; } .item[data-id] { cursor: grab; user-select: none; } .item.moving { background: var(--soft); border-radius: 6px; }
   .bell { display: inline-flex; align-items: center; gap: 1px; font-size: 11px; } .bell .i { width: 15px; height: 15px; } .bell.on { color: var(--warn); }
   :is(.pop, .pop-in) .addrow { margin-top: 2px; padding-top: 8px; border-top: 1px solid #f1ece5; }
@@ -580,13 +580,16 @@ const ADAY = () => jset().aday || "08:00"; // 종일 일정 알림 시각 (설�
 const bellBtn = (get, set, allDay = () => false) => { // 종: 누를 때마다 꺼짐 → 정시 → 10분 전 → ( )분 전 → 꺼짐 (켜지면 색이 바뀜). 종일 일정은 켜기·끄기만 (정한 시각에)
   const b = el("button", { type: "button", class: "x bell" });
   const show = () => { const a = get(), ad = allDay(); b.classList.toggle("on", !!a); b.title = a ? (ad ? `알림: 그날 ${ADAY()} (설정에서 바꿔요)` : `알람: ${alarmName(a)} (누르면 바꿔요)`) : "알림 꺼짐 (누르면 켜요)"; b.replaceChildren(ico(a ? "bell" : "belloff"), a && a !== "0" && !ad ? a : ""); };
-  b.onclick = () => {
-    const a = get();
-    if (allDay()) { set(a ? "" : "0"); if (!a) try { if (window.Notification?.permission === "default") Notification.requestPermission(); } catch (e) {} return show(); }
-    const dm = String(jset().amin || 10); // 설정의 '미리 알림' 분
-    if (!a) { set("0"); try { if (window.Notification?.permission === "default") Notification.requestPermission(); } catch (e) {} } // 켤 때: 다른 창 위로도 뜨게 알림 허락을 물음 (아직 안 정했으면)
-    else if (a === "0") set(dm); else if (a === dm) return minAsk(b, n => { set(n ? String(n) : ""); show(); }); else set("");
-    show();
+  const pick = v => { set(v); if (v) try { if (window.Notification?.permission === "default") Notification.requestPermission(); } catch (e) {} show(); }; // 켤 때: 다른 창 위로도 뜨게 알림 허락을 물음
+  b.onclick = ev => { // 누르면 바로 아래 작은 고르기 창: 정시 / 10분 전 / 기타 / 끄기 (종일 일정은 그날 정한 시각 / 끄기)
+    ev.stopPropagation(); document.querySelector(".minpop")?.remove();
+    const a = get(), dm = String(jset().amin || 10), r = b.getBoundingClientRect(), opt = (t, on, f) => el("button", { type: "button", class: on ? "on" : "", onclick: () => { m.remove(); f(); } }, t);
+    const m = el("div", { class: "minpop bellpop", style: `left:${Math.max(8, Math.min(r.left, innerWidth - 168))}px;top:${r.bottom + 4 > innerHeight - 170 ? Math.max(8, r.top - 160) : r.bottom + 4}px` },
+      ...(allDay() ? [opt(`그날 ${ADAY()}`, !!a, () => pick("0"))] : [opt("정시", a === "0", () => pick("0")), opt(`${dm}분 전`, a === dm, () => pick(dm)),
+        opt(a && a !== "0" && a !== dm ? `${a}분 전 · 기타` : "기타…", !!a && a !== "0" && a !== dm, () => minAsk(b, n => { if (n) pick(String(n)); }))]),
+      opt("알림 끄기", !a, () => pick("")));
+    document.body.append(m);
+    setTimeout(() => addEventListener("pointerdown", function off(e) { if (!m.contains(e.target)) { removeEventListener("pointerdown", off, true); m.remove(); } }, true));
   };
   b.show = show; show(); return b;
 };
