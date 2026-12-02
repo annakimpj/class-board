@@ -1377,6 +1377,8 @@
 <script>
 // 오류 알림: 보드가 멈출 만한 오류가 나면 구석에 작게 알리고, 누르면 개발자에게 메일(오류 내용이 채워진)로 보냄
 // 받는 주소는 보드 ⚙ 설정 → 개발자에게 연락의 주소(#dev-mail)를 씀. 없는 화면(교사 일지)은 오류 내용을 복사해 두고 그곳으로 안내
+// 메일 보내기는 Gmail 쓰기 창(새 탭)으로: 윈도우에 메일 프로그램이 없으면 mailto는 아무 일도 안 일어남. 메일 앱은 옆 작은 링크로
+const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(su)}&body=${encodeURIComponent(body)}`;
 (() => {
   const seen = new Set();
   const show = (msg, stack) => {
@@ -1389,14 +1391,17 @@
       d.style.cssText = "position:fixed;right:14px;bottom:14px;z-index:2147483647;max-width:340px;background:#fff;border:1.5px solid #ffc9c9;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.15);padding:12px 14px;font:14px/1.5 'Pretendard Variable','Malgun Gothic',sans-serif;color:#333";
       d.innerHTML = '<b style="color:#e03131">⚠︎ 문제가 생겼어요</b><div style="margin:4px 0 8px;color:#666;font-size:13px">새로고침(Ctrl+Shift+R)해도 그대로면 개발자에게 알려 주세요. 오류 내용이 같이 가요.</div>';
       const a = document.createElement("a"); a.textContent = to ? "✉︎ 개발자에게 보내기" : "📋 오류 내용 복사";
-      if (to) a.href = `mailto:${to}?subject=${encodeURIComponent("우리반 보드 오류")}&body=${encodeURIComponent(body)}`;
+      if (to) { a.href = gmailUrl(to, "우리반 보드 오류", body); a.target = "_blank"; a.rel = "noopener"; }
       a.style.cssText = "display:inline-block;background:#e03131;color:#fff;text-decoration:none;border-radius:8px;padding:5px 12px;font-weight:600;cursor:pointer";
       a.onclick = () => { try { navigator.clipboard.writeText(body); } catch (e) {} if (!to) a.textContent = "복사했어요 · 보드 ⚙ 설정 → 개발자에게 연락에 붙여 넣어 보내 주세요"; }; // 메일이 안 열려도 붙여 넣을 수 있게
       const x = document.createElement("button"); x.textContent = "닫기"; x.style.cssText = "margin-left:8px;border:0;background:none;color:#888;cursor:pointer;font:inherit"; x.onclick = () => d.remove();
-      d.append(a, x); document.body.append(d);
+      const alt = to ? Object.assign(document.createElement("a"), { href: `mailto:${to}?subject=${encodeURIComponent("우리반 보드 오류")}&body=${encodeURIComponent(body)}`, textContent: "메일 앱으로" }) : null;
+      if (alt) { alt.style.cssText = "margin-left:8px;color:#888;font-size:12px"; alt.onclick = () => { try { navigator.clipboard.writeText(body); } catch (e) {} }; }
+      d.append(a, ...(alt ? [alt] : []), x); document.body.append(d);
     };
     document.readyState === "loading" ? addEventListener("DOMContentLoaded", put) : put();
   };
+  addEventListener("DOMContentLoaded", () => { const b = document.querySelector("#tab-contact .mail-btn"), to = document.getElementById("dev-mail")?.value; if (b && to) { b.href = gmailUrl(to, "우리반 보드 문의"); b.target = "_blank"; b.rel = "noopener"; } });
   addEventListener("error", e => { if (e.error && (!e.filename || e.filename.startsWith(location.origin))) show(e.message, e.error.stack); }); // 우리 파일의 코드 오류만 (그림·글꼴을 못 받은 것은 빼고)
 })();
 </script>
@@ -1816,7 +1821,7 @@
     <p>고장 난 곳, 있었으면 하는 기능, 궁금한 점을 메일로 보내 주세요.</p>
     <div class="row"><a class="mail-btn" href="mailto:annakim.pj@gmail.com?subject=%EC%9A%B0%EB%A6%AC%EB%B0%98%20%EB%B3%B4%EB%93%9C%20%EB%AC%B8%EC%9D%98">✉︎ 메일 보내기</a>
       <input id="dev-mail" readonly value="annakim.pj@gmail.com" onclick="this.select()" aria-label="개발자 메일 주소"><button onclick="copyText('annakim.pj@gmail.com').then(() => this.textContent = '복사했어요')">주소 복사</button></div>
-    <p class="sum">메일 프로그램이 안 열리면 주소를 복사해서 보내 주세요.</p>
+    <p class="sum">'메일 보내기'를 누르면 Gmail 쓰기 창이 새 탭으로 열려요. 다른 메일을 쓰면 주소를 복사해서 보내 주세요.</p>
   </section>
   <section id="tab-reset" hidden>
     <div class="ny-box"><b>새 학년도 시작</b>
