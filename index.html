@@ -2216,10 +2216,11 @@ function openTab(name) {
 
   if (name === "account") fbLoad().catch(() => {}); // 로그인 버튼을 누르기 전에 미리 불러 둠 (누른 뒤 불러오면 팝업이 막힐 수 있음)
 }
-function togglePanel(open) { // 설정은 메인 모니터에 따로 창으로 (학생이 보는 보드에는 안 나옴). 창을 못 열면 보드 위에
+async function togglePanel(open, tab = "time") { // 설정은 메인 모니터에 따로 창으로 (학생이 보는 보드에는 안 나옴). 창을 못 열면 보드 위에
   if (!open && panelWin) return panelBack(); if (open && panelWin) return panelWin.w.focus();
-  if (open && !MJ && panelPop(true)) return openTab("time");
-  panel.hidden = !open; if (open) openTab("time");
+  if (open && !MJ && screen.isExtended && !scrDet) await screensInit(true); // 모니터가 둘인데 아직 모르면: '창 관리' 허락을 먼저 받아야 처음부터 다른 화면에 엶
+  if (open && !MJ && panelPop(true)) return openTab(tab);
+  panel.hidden = !open; if (open) openTab(tab);
 }
 // 설정 창 떼기: 카드처럼 다른 창으로 옮김 (닫거나 ⧉를 다시 누르면 보드로 돌아오고 설정은 닫힘)
 let panelWin = null;
@@ -2236,14 +2237,10 @@ function panelPop(quiet) {
   const w = openOnMain("", "board-settings", 1040, 760);
   if (!w) return quiet ? false : seConfirm(panel, "새 창을 열지 못했어요. 주소창 오른쪽에서 팝업을 허용해 주세요.", "확인", null);
   panel.hidden = false;
-  if (screen.isExtended) (async () => { // 모니터가 둘이면 보드가 아닌 쪽으로 옮김. 막 연 창은 자리를 늦게 알려 주니 조금 기다렸다가 두 번 확인
-    if (!scrDet) await screensInit(true); // 처음 한 번 '창 관리' 허락
-    for (const t of [80, 500]) {
-      await new Promise(r => setTimeout(r, t)); if (w.closed) return;
-      const p = teacherSpot(1040, 760); if (!p || awayFromBoard(w)) continue;
-      try { w.resizeTo(Math.round(p.w), Math.round(p.h)); w.moveTo(Math.round(p.x), Math.round(p.y)); } catch (e) {}
-    }
-  })().catch(() => {});
+  if (scrDet) setTimeout(() => { // 열 때 준 자리를 브라우저가 무시했으면 한 번 더 옮김 (크기는 줄이지 않음)
+    const p = teacherSpot(1040, 760); if (!p || w.closed || awayFromBoard(w)) return;
+    try { w.moveTo(Math.round(p.x), Math.round(p.y)); w.resizeTo(Math.max(900, Math.round(p.w)), Math.max(640, Math.round(p.h))); } catch (e) {}
+  }, 300);
   const spot = setInterval(() => w.closed ? clearInterval(spot) : saveSpot(w), 5000);
   const d = winSetup(w, "설정"), mark = document.createComment("panel");
   winFix(panel); panel.before(mark); panel.classList.add("big", "popped"); d.body.append(d.adoptNode(panel));
@@ -3761,7 +3758,7 @@ function pickFilters() {
 function toggleEdit(open) {
   if (open === undefined) open = pk.mode === "order" ? !pkOrdSel : pickEdit.hidden; // 누를 때마다 열고 닫기
   if (pk.mode === "order") { pkOrdSel = open; if (open) delete pk.order; document.querySelector(".pick-bottom .acts").style.visibility = open ? "hidden" : ""; pkPrune("order"); pickInfo(); return; } // 순서: 카드를 눌러 학생 고르기
-  if (pk.mode === "all") { if (open) { togglePanel(true); openTab("roster"); rosterRows.querySelector(".nm")?.focus(); } return; } // 명단은 설정에서
+  if (pk.mode === "all") { if (open) { togglePanel(true, "roster"); rosterRows.querySelector(".nm")?.focus(); } return; } // 명단은 설정에서
   pickEdit.hidden = !open; pickName.hidden = open;
   document.querySelector(".pick-bottom .acts").style.visibility = open ? "hidden" : ""; // 고르는 동안 뽑기·처음부터 숨김
   pickEdit.querySelectorAll("[data-edit]").forEach(el => el.hidden = el.dataset.edit !== pk.mode);
@@ -7326,6 +7323,7 @@ setTimeout(() => ["index.html", "avatar.js", "journal.html"].forEach(f => fetch(
 const inRect = (x, y, r) => x >= r.left && x < r.left + r.width && y >= r.top && y < r.top + r.height;
 function teacherSpot(W, H) {
   let p = null; try { p = JSON.parse(localStorage.getItem("teacher-win")); } catch (e) {}
+  if (p && (p.w < 700 || p.h < 480)) p = null; // 작게 줄어든 채 기억된 자리는 버림 (콩알만 한 창이 되던 것)
   const cur = scrDet?.currentScreen;
   if (p && !(cur && inRect(p.x + p.w / 2, p.y + 20, cur)) && (!scrDet || scrDet.screens.some(sc => inRect(p.x + p.w / 2, p.y + 20, sc)))) return p; // 보드 화면이 아닌 곳에 기억해 둔 자리
   const sc = scrDet?.screens.filter(x => x !== cur).sort((a, b) => b.isPrimary - a.isPrimary)[0];
@@ -7341,7 +7339,7 @@ const awayFromBoard = w => { // 선생님 창이 보드와 다른 화면에 있�
   const x = w.screenX + w.outerWidth / 2, y = w.screenY + 20;
   return scrDet ? !inRect(x, y, scrDet.currentScreen) : !inRect(x, y, { left: screenX, top: screenY, width: outerWidth, height: outerHeight });
 };
-function saveSpot(w) { try { if (!w.closed && awayFromBoard(w)) localStorage.setItem("teacher-win", JSON.stringify({ x: w.screenX, y: w.screenY, w: w.outerWidth, h: w.outerHeight })); } catch (e) {} } // 선생님이 옮겨 둔 자리 기억
+function saveSpot(w) { try { if (!w.closed && scrDet && awayFromBoard(w) && w.outerWidth >= 700 && w.outerHeight >= 480) localStorage.setItem("teacher-win", JSON.stringify({ x: w.screenX, y: w.screenY, w: w.outerWidth, h: w.outerHeight })); } catch (e) {} } // 선생님이 옮겨 둔 자리 기억
 async function teachPlace(w) {
   if (awayFromBoard(w)) return true; // 처음부터 다른 모니터에 열림
   if (!scrDet) await screensInit(true);
@@ -8360,7 +8358,7 @@ async function bigMove(ask) { // 기다리는 큰 파일을 모두 드라이브�
 // 반 코드 칩 (우리반 점수 설정·과제함에 보임). 누르면 🚪 우리반 입장 카드를 보드에 (코드가 없으면 ⚙ 설정 → 학생 입장)
 function kidCodeChip() {
   const c = kidOn() ? reward.cls.code : "";
-  return h("button", { class: "kid-chip", title: c ? "🚪 우리반 입장 카드 열기" : "학생 입장 설정 열기", onclick: () => { if (c) { setLayout("kidin", { mode: "board" }); card("kidin").style.zIndex = zUp(card("kidin")); } else { togglePanel(true); openTab("kids"); } } }, c ? ["반 코드 ", h("b", {}, c)] : "학생 입장 설정");
+  return h("button", { class: "kid-chip", title: c ? "🚪 우리반 입장 카드 열기" : "학생 입장 설정 열기", onclick: () => { if (c) { setLayout("kidin", { mode: "board" }); card("kidin").style.zIndex = zUp(card("kidin")); } else { togglePanel(true, "kids"); } } }, c ? ["반 코드 ", h("b", {}, c)] : "학생 입장 설정");
 }
 const kidQrUrl = () => new URL("student.html", location.href).href + "?c=" + encodeURIComponent(reward.cls.code); // QR로 들어오면 반 코드가 채워짐
 function kidQr(size, text = kidQrUrl()) { // 주소 QR (canvas): 학생 주소, 휴대폰 교사 일지
@@ -8907,7 +8905,7 @@ function rosterCls() {
     rcView = c.id === classes.cur ? null : c.id; document.getElementById("roster-msg").textContent = ""; rosterTable(); rosterCls(); } }, c.name))),
     h("b", {}, `${vc?.name || ""} 명단`), rcView ? h("small", {}, `지금 보드는 ${clsCur()?.name || ""}이에요. 여기서 고친 명단은 왼쪽 위에서 그 반으로 바꾸면 보드에 나와요.`) : null);
 }
-try { const t = sessionStorage.getItem("open-tab"); if (t) { sessionStorage.removeItem("open-tab"); setTimeout(() => { togglePanel(true); openTab(t); }, 300); } } catch (e) {} // 반을 바꾼 뒤 보던 설정 칸으로
+try { const t = sessionStorage.getItem("open-tab"); if (t) { sessionStorage.removeItem("open-tab"); setTimeout(() => { togglePanel(true, t); }, 300); } } catch (e) {} // 반을 바꾼 뒤 보던 설정 칸으로
 function clsDraw() {
   const b = document.getElementById("cls-btn"); b.hidden = !classes.on;
   if (classes.on) b.replaceChildren(h("span", {}, clsCur()?.name || "반"), h("i", {}, "▾"));
@@ -8915,7 +8913,7 @@ function clsDraw() {
 document.getElementById("cls-btn").onclick = e => {
   const m = document.getElementById("cls-menu"), r = e.currentTarget.getBoundingClientRect();
   m.replaceChildren(h("p", {}, "반 바꾸기"), ...classes.list.map(c => h("button", { class: c.id === classes.cur ? "on" : "", onclick: () => { m.hidePopover(); clsSwitch(c.id); } }, c.name)),
-    h("button", { class: "edit", onclick: () => { m.hidePopover(); togglePanel(true); openTab("roster"); } }, "✎ 반 고치기"));
+    h("button", { class: "edit", onclick: () => { m.hidePopover(); togglePanel(true, "roster"); } }, "✎ 반 고치기"));
   m.style.left = r.left + "px"; m.style.top = r.bottom + 6 + "px"; m.showPopover();
 };
 function clsSettings() { // 설정 → 기능: 전담 모드 켜기, 반 이름 고치기·더하기·지우기
