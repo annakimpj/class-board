@@ -241,7 +241,13 @@
     .box { padding: 10px 12px; } .scroll { flex: none; overflow: visible; } .side { grid-template-rows: auto; }
     #p-cal > .box:first-child { height: 68vh; } .cal-head b { font-size: 16px; min-width: 90px; } .cal { gap: 2px; }
     .day { padding: 2px 3px; border-radius: 6px; } .day .n { font-size: 12px; } .day .ev, .spbar { font-size: 10px; padding: 0 3px; margin: 0 2px; } .day .holi { font-size: 9px; } .day .plus { display: none; }
-    .kids { display: flex; flex-wrap: nowrap; overflow-x: auto !important; gap: 2px; padding-bottom: 4px; } .kids .kid { width: auto; flex: none; white-space: nowrap; } .kids .kid.all { margin-bottom: 0; } /* 학생 고르기: 옆으로 넘기기 */
+    .box:has(> .kids) { padding: 8px; } .box:has(> .kids) > h2 { display: none; } .kids { overflow: visible !important; }
+    .kid-sel { width: 100%; font-family: inherit; font-size: 16px; font-weight: 600; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); } /* 학생 고르기: 드롭다운 */
+    header { flex-wrap: nowrap; align-items: flex-end; gap: 2px; } header .tab { padding: 5px 10px 6px; } header .tab.on { padding: 7px 11px 7px; } header .tab { flex: none; white-space: nowrap; } header .hright { gap: 4px; padding-bottom: 6px; min-width: 0; }
+    header .dday { min-width: 0; overflow: hidden; } header .dday .dd ~ .dd, header .dday .dw, header .dday .dd-note { display: none; } header .dday .dd { padding: 3px 7px; gap: 4px; font-size: 12px; white-space: nowrap; }
+    header .dday .dd b { max-width: 4em; overflow: hidden; text-overflow: ellipsis; } .dd-empty { font-size: 0; } .dd-empty::before { content: "D-day"; font-size: 12px; } /* 탭과 한 줄에 들어가게 짧게 */
+    .infogrp .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .infogrp .f, .infogrp .f.s, .infogrp .f.grow { width: auto; min-width: 0; grid-column: 1 / -1; }
+    .infogrp .f.s, .infogrp .f.s + .f { grid-column: auto; } .infogrp .f input { box-sizing: border-box; } /* 학생 정보: 칸 너비 맞춤 (관계·이름만 나란히) */
     .dates { max-height: 130px; overflow-y: auto !important; } #note { min-height: 55vh; }
     .rec { grid-template-columns: minmax(0, 1fr) !important; gap: 2px !important; } .bar input[type=search] { width: 120px; }
     .duo .scroll, .duo #day-evs, .duo #day-list { flex: none !important; max-height: none; } /* 일정 칸 높이를 정하던 것(PC용)을 풀어서 입력칸과 안 겹치게 */
@@ -1060,6 +1066,11 @@ setInterval(() => {
 
 // ── 학생 목록 (학생 기록·상담 일지 공통): 고르면 그 학생 것만
 function kidList(box, cur, count, set) {
+  if (PHONE.matches && people().length) { // 휴대폰: 드롭다운 하나
+    const sel = el("select", { class: "kid-sel", "aria-label": "학생 고르기", onchange: ev => set(ev.target.value) },
+      el("option", { value: "" }, `전체 (${count("")})`), ...people().map(p => el("option", { value: p }, `${numOf(p)}  ${nameOf(p)}${count(p) ? `  · ${count(p)}` : ""}`)));
+    sel.value = cur || ""; return box.replaceChildren(sel);
+  }
   box.replaceChildren(el("button", { class: "kid all" + (!cur ? " on" : ""), onclick: () => set("") }, el("span", {}, "전체"), el("small", {}, String(count(""))) ),
     ...people().map(p => el("button", { class: "kid" + (cur === p ? " on" : ""), onclick: () => set(p) }, el("i", {}, numOf(p)), el("span", {}, nameOf(p)), el("small", {}, count(p) ? String(count(p)) : ""))),
     ...(people().length ? [] : [el("p", { class: "empty" }, "보드 ⚙ 설정 → 명단에 학생을 넣어 주세요.")]));
