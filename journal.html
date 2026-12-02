@@ -80,6 +80,7 @@
   .cal-head .hint:hover, .cal-head .hint:focus { opacity: 1; } .cal-head .hint .tipbox { display: none; position: absolute; right: 0; top: 100%; z-index: 30; background: #fff; color: var(--ink); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 13px; line-height: 1.7; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
   .cal-head .hint:hover .tipbox, .cal-head .hint:focus .tipbox { display: block; }
   .pinfo, .jreload { display: none; }
+  @media (display-mode: standalone) and (pointer: coarse) and (max-width: 700px) { header { padding-top: 22px !important; } } /* 아이폰 홈 화면 앱(iOS 26): 맨 위가 뿌옇게 흐려지는 자리에 빈 띠를 두어 탭이 흐려지지 않게 */
   .wev, .day .ev, .side .item, .pane:not(#p-cal) { zoom: var(--jz, 1); } /* 설정 → 글씨 크기 */ .ptip { position: fixed; z-index: 90; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.7; box-shadow: 0 6px 18px #0002; white-space: pre-line; }
   .cal { user-select: none; -webkit-user-select: none; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto repeat(6, minmax(0, 1fr)); gap: 4px; }
   .cal .dw { text-align: center; font-size: 13px; color: var(--muted); } .cal .dw.sun { color: #e03131; } .cal .dw.sat { color: #1c7ed6; }
