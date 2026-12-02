@@ -257,7 +257,11 @@
     .day .ev { font-size: 9.5px !important; line-height: 1.3; padding: 0 2px !important; margin: 0 1px !important; border-radius: 3px; letter-spacing: -.03em; } .day .ev .i, .day .ev .et { display: none; } .day .ev { white-space: normal; overflow-wrap: anywhere; word-break: break-all; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } /* 휴대폰: 시간은 빼고 두 줄까지 */
     .spbar { font-size: 9.5px !important; height: 13px !important; line-height: 13px !important; padding: 0 2px !important; } .day .evs { padding-bottom: 0; } /* 달력 칸이 작아서 글씨를 작게 (시간·아이콘은 빼고), 자세한 건 고른 날 목록에 */
     .att { width: max-content !important; table-layout: auto !important; } .att th, .att td { min-width: 34px; } .att .nm { min-width: 64px; }
-    #att-wrap { overflow-x: auto !important; } .pop { left: 8px !important; right: 8px !important; width: auto !important; max-width: none; }
+    #att-wrap { overflow-x: auto !important; }
+    #info-form { overflow-x: auto !important; } /* 전체 학생 정보: 표는 칸 안에서 옆으로 넘기고, 번호·이름은 왼쪽에 고정 */
+    .itable th:nth-child(-n+2), .itable td:nth-child(-n+2) { position: sticky; z-index: 1; background: #fff; }
+    .itable th:first-child, .itable td:first-child { left: 0; box-sizing: border-box; min-width: 40px; max-width: 40px; }
+    .itable th:nth-child(2), .itable td:nth-child(2) { left: 40px; box-shadow: 4px 0 6px -4px rgba(0, 0, 0, .18); } .pop { left: 8px !important; right: 8px !important; width: auto !important; max-width: none; }
   }
   .gate { position: fixed; inset: 0; z-index: 10000; background: var(--bg, #f6f1ea); display: grid; place-items: center; padding: 20px; } /* 로그인 전에는 일지를 가림 */
   .gate .gbox { max-width: 360px; width: 100%; display: grid; gap: 12px; text-align: center; } .gate .gbox b { font-size: 22px; } .gate .gbox p { margin: 0; white-space: pre-line; line-height: 1.6; color: var(--muted); }
