@@ -886,7 +886,7 @@
   .hw-view .vb .ims img { flex: 1 1 0; min-width: 0; height: 100%; max-height: none; object-fit: contain; border-radius: 6px; user-select: none; }
   .hw-view .vb.zoom { overflow: auto; justify-content: flex-start; align-items: flex-start; cursor: grab; } .hw-view .vb.zoom.drag { cursor: grabbing; } /* 크게: 끌거나 스크롤해서 움직임 */
   .hw-view .vb.zoom .ims { flex: none; width: calc(var(--z) * 100%); height: calc(var(--z) * 100%); } .hw-view .vb.zoom .txt { font-size: calc(var(--z) * 22px); max-width: none; }
-  .hw-view .zm { display: inline-flex; align-items: center; gap: 2px; background: rgba(255, 255, 255, .1); border-radius: 10px; } .hw-view .zm button { padding: 6px 12px; background: none; font-size: 18px; } .hw-view .zm .zl { min-width: 3.2em; text-align: center; font-size: 14px; }
+  .hw-view .zm { position: absolute; right: 64px; bottom: 10px; z-index: 1; display: inline-flex; align-items: center; gap: 2px; background: rgba(30, 26, 22, .75); border-radius: 10px; } .hw-view .zm button { padding: 6px 12px; background: none; font-size: 18px; } .hw-view .zm .zl { min-width: 3.2em; text-align: center; font-size: 14px; }
   .hw-view .vb .txt { margin: 0; font-size: 22px; line-height: 1.6; white-space: pre-line; max-width: 900px; } .hw-view .vb a { color: #9cc5ff; font-size: 18px; }
   .hw-view .rep { max-width: 900px; width: calc(100% - 32px); margin: 0 auto 10px; background: rgba(0, 0, 0, .45); border-radius: 14px; padding: 8px; } .hw-view .thr { max-height: 24vh; overflow: auto; display: grid; align-content: start; gap: 4px; margin-bottom: 6px; } .hw-view .thr:empty { display: none; }
   .hw-view .thr p { margin: 0; padding: 6px 10px; border-radius: 10px; max-width: 80%; font-size: 15px; white-space: pre-line; } .hw-view .thr small { display: block; font-size: 11px; opacity: .7; }
@@ -8525,19 +8525,19 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
     const v = h("div", { class: "hw-view", tabindex: "-1" }), shut = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); v.remove(); removeEventListener("keydown", key, true); };
     const show = () => {
       const c = cards[i], L = hwFiles(c.v), imgs = L.filter(hwIsImg), others = L.filter(f => !hwIsImg(f)), u = hwLink(c.v.link);
-      const rIn = h("textarea", { rows: "2", placeholder: `${c.name}에게 선생님의 한마디 (Enter로 남기기, Shift+Enter 줄바꿈)` });
+      const rIn = h("textarea", { rows: "2", placeholder: `${c.name}에게 선생님의 한마디 (Enter로 남기기, Alt+Enter 줄바꿈)` });
       const send = async () => { const t = rIn.value.trim(); if (!t) return; const m = { t, at: Date.now() }; rIn.disabled = true;
         try { await fb.setDoc(fb.doc(fb.db, "classes", code, "hw", d.id, "reply", c.key), { msgs: fb.arrayUnion(m) }, { merge: true }); (c.rep ||= { msgs: [] }).msgs.push(m); show(); v.querySelector(".rep textarea")?.focus(); }
         catch (e) { rIn.disabled = false; rIn.placeholder = "⚠︎ 보내지 못했어요. Firestore 규칙을 새로 게시했는지 확인해 주세요."; } };
-      rIn.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
+      rIn.onkeydown = e => { if (e.key !== "Enter" || e.isComposing) return; e.preventDefault(); if (e.altKey || e.shiftKey) rIn.setRangeText("\n", rIn.selectionStart, rIn.selectionEnd, "end"); else send(); }; // Alt+Enter(또는 Shift+Enter) 줄바꿈
       v.replaceChildren(h("div", { class: "bar" }, h("b", {}, `${c.n}번 ${c.name}`), h("span", {}, `${i + 1} / ${cards.length}`),
           h("button", { class: "pay", title: `${c.name}에게 우리반 점수 주기`, onclick: e => rwMenu(e.currentTarget, 1, [c.p], { hw: d.id }, show) }, reward.log.some(l => l.hw === d.id && l.d > 0 && l.who.includes(c.p)) ? "🏅 받음 · 더 주기" : "🏅 점수 주기"),
-          h("span", { class: "zm" }, h("button", { title: "작게 (-)", "aria-label": "작게", onclick: () => zoom(-1) }, "−"), zl, h("button", { title: "크게 (+) · 크게 하면 끌어서 움직여요", "aria-label": "크게", onclick: () => zoom(1) }, "+")),
           h("button", { title: "전체 화면", onclick: () => document.fullscreenElement ? document.exitFullscreen() : v.requestFullscreen?.().catch(() => {}) }, "⛶ 전체 화면"), h("button", { onclick: shut }, "✕ 닫기")),
         h("div", { class: "stage" }, h("div", { class: "vb" }, c.v.text ? h("p", { class: "txt" }, ...hwText(c.v.text)) : null, imgs.length ? h("div", { class: "ims" }, ...imgs.map(f => { const im = h("img", { src: f.file, alt: f.fname || "사진", draggable: "false" }); if (f.id && drvOk()) drvApi(`files/${f.id}?alt=media`).then(r => r.blob()).then(b => { im.src = URL.createObjectURL(b); }).catch(() => {}); return im; })) : null,
             others.length ? h("div", { class: "hw-files" }, ...others.map(f => h("button", { class: "hw-fl", onclick: () => hwOpenFile(f) }, iconEl("file-text"), f.fname || "파일"))) : null,
             u ? h("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, "🔗 " + u) : null),
           h("button", { class: "nav l", title: "이전 학생 (←)", "aria-label": "이전 학생", ...(cards.length < 2 ? { disabled: "" } : {}), onclick: () => { i = (i + cards.length - 1) % cards.length; show(); } }, "◀"),
+          h("span", { class: "zm" }, h("button", { title: "작게 (-)", "aria-label": "작게", onclick: () => zoom(-1) }, "−"), zl, h("button", { title: "크게 (+) · 크게 하면 끌어서 움직여요", "aria-label": "크게", onclick: () => zoom(1) }, "+")), // 확대·축소: 제출물 오른쪽 아래
           h("button", { class: "nav r", title: "다음 학생 (→)", "aria-label": "다음 학생", ...(cards.length < 2 ? { disabled: "" } : {}), onclick: () => { i = (i + 1) % cards.length; show(); } }, "▶")),
         h("div", { class: "rep" }, h("div", { class: "thr" }, ...hwThread(c.v.msgs, c.rep?.msgs).map(m => h("p", { class: m.me ? "kid" : "tch" }, h("small", {}, (m.me ? c.name : "선생님") + " · " + new Date(m.at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })), ...hwText(m.t)))),
           h("div", { class: "hw-row" }, rIn, h("button", { onclick: send }, "남기기"))));
