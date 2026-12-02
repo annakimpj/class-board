@@ -1814,7 +1814,7 @@ function acctPane() {
 }
 // ── 휴대폰 알림 (웹 푸시): 일지를 닫아 둬도 알람 시간에 휴대폰에 알림. 보내는 건 Apps Script(push-sender.gs)가 1분마다 push/{uid}를 보고 Firebase 메시징으로
 // push/{uid} = { alarms: [{ at(ms), title, body, tag }], due(가장 이른 at), tokens: { 해시: { t, at, ua } } } — 알림에 뜰 글이라 잠그지 않음 (일지의 나머지는 그대로 잠금)
-const JPUSH_VAPID = ""; // Firebase 콘솔 → 프로젝트 설정 → 클라우드 메시징 → 웹 푸시 인증서의 '키 쌍'(공개 키). 비어 있으면 휴대폰 알림 단추가 '준비 중'
+const JPUSH_VAPID = "BLBJbotH-ECkAAReOeIYdMrhIkvHwb3w-dx3_UGRqcWWcVzt0INzwFs4fN3pl6PYdav3VmA3ITY9UD9lb0l8ST8"; // Firebase 콘솔 → 프로젝트 설정 → 클라우드 메시징 → 웹 푸시 인증서의 '키 쌍'(공개 키). 비어 있으면 휴대폰 알림 단추가 '준비 중'
 const pushHash = t => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
 var pushT = 0; function pushSoon() { clearTimeout(pushT); pushT = setTimeout(() => pushSched().catch(() => {}), 3000); } // var·function: 위쪽 store()가 먼저 불려도 되게
 async function pushSched() { // 앞으로 30일 동안 알람을 켠 일정 → 서버의 알림 시간표 (일정을 고칠 때마다 다시 씀)
