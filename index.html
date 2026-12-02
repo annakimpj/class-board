@@ -231,6 +231,7 @@
   /* 우리반 규칙: 한 줄씩 번호 붙은 목록. Enter를 치면 다음 번호 */
   .card.pinned .rule-list { overflow: hidden; } /* 고정한 규칙: 스크롤 대신 글씨를 줄여 다 보이게 (noteFit) */
   .rule-list { margin: 0; padding: 0; list-style: none; counter-reset: rule; }
+  [data-card="memo"] .note, [data-card="rules"] .note { font-size: var(--subj-fs, 26px); } /* 기본 글씨 = 시간표의 큰 과목 글씨와 같게 (A−·A+로 바꾼 건 그대로) */
   .rule-list li { counter-increment: rule; padding: .25em 0; border-bottom: 2px dashed var(--line); line-height: 1.4; }
   .rule-list li::before { content: counter(rule); display: inline-block; width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 50%; margin-right: .45em;
                           text-align: center; font-size: .75em; vertical-align: .15em; background: var(--accent); color: #fff; }
@@ -4175,6 +4176,11 @@ function ttRender() {
 }
 setInterval(ttRender, 20000);
 ttRender();
+{ // 시간표의 큰 과목 글씨 크기를 메모·우리반 규칙 기본 글씨로 (시간표 카드가 보일 때 재고, 안 보이면 마지막 값)
+  const main = document.getElementById("tt-main"), set = v => v && document.documentElement.style.setProperty("--subj-fs", v);
+  try { set(localStorage.getItem("subj-fs")); } catch (e) {}
+  new ResizeObserver(() => { if (!main.offsetWidth) return; const v = getComputedStyle(main).fontSize; set(v); try { localStorage.setItem("subj-fs", v); } catch (e) {} }).observe(main);
+}
 
 // 설정 → 시간표: 시정표 입력칸과 주별 시간표 고치기
 function ttEditor() {
@@ -7762,7 +7768,7 @@ const syncBlobs = new Set(), wbUp = new Set(); // 올려야 할 사진·화이�
 Storage.prototype.setItem = function (k, v) { const old = this.getItem(k); SET.call(this, k, v); if (this === localStorage && old !== String(v)) syncMark(k); };
 Storage.prototype.removeItem = function (k) { const had = this.getItem(k) !== null; DEL.call(this, k); if (this === localStorage && had) syncMark(k); };
 // 기기마다 따로 (동기화 안 함): sync-*, 교사 일지의 마지막 탭·창 자리. 예전엔 PC 일지 탭이 휴대폰으로 넘어와 '학생 기록'을 눌러도 '학생 정보'로 바뀜
-const DEV_KEYS = new Set(["journal-tab", "journal-sub", "teacher-win"]), devKey = k => k.startsWith("sync-") || DEV_KEYS.has(k);
+const DEV_KEYS = new Set(["journal-tab", "journal-sub", "teacher-win", "subj-fs"]), devKey = k => k.startsWith("sync-") || DEV_KEYS.has(k);
 function syncMark(k) {
   if (devKey(k)) return;
   lsSet("sync-dirty", "1");
