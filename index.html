@@ -8,6 +8,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><!-- 화면 글꼴: Pretendard -->
 <meta name="theme-color" content="#fbf3e4">
 <link rel="icon" href="icon-192.png">
+<script>if (/[?&]m=journal\b/.test(location.search)) { // 휴대폰 교사 일지 주소: 홈 화면에 추가하면 교사 일지 아이콘(파란 연필)·이름으로
+  document.querySelector('link[rel="manifest"]').href = "journal.webmanifest"; document.querySelector('link[rel="icon"]').href = "icon-j-192.png?v=2";
+  document.write('<link rel="apple-touch-icon" href="icon-j-192.png?v=2"><meta name="apple-mobile-web-app-title" content="교사일지">'); document.title = "교사일지"; }</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Emoji:wght@500&display=swap"><!-- 아이콘을 흑백으로: 컬러 이모지 대신 한 가지 색 이모지 글꼴 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap"><!-- 급훈 명조 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap"><!-- 떠든 사람: 분필 손글씨 -->
@@ -562,8 +565,6 @@
   #panel nav button:hover { color: var(--ink); }
   #panel nav .on { background: #fff; color: var(--ink); box-shadow: inset 3px 0 0 var(--accent), 0 1px 3px rgba(60, 40, 20, .08); }
   .mj-frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 250; background: #f6f3ee; }
-  .mj-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 260; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px; background: #f6f3ee; color: #8d8279; border-top: 1px solid #e7e0d6; font-size: 14px; }
-  .mj-bar button { border: 0; border-radius: 8px; padding: 6px 14px; background: #3b82f6; color: #fff; font: inherit; }
   #mj-qr canvas { width: 180px; height: 180px; margin-top: 8px; }
   /* 작은 창(기본): 보드 가운데에 떠 있고 바깥은 흐리게. ⛶를 누르면 화면 전체(.big) */
   #panel:not([hidden]):not(.big) { inset: 0; margin: auto; width: min(1040px, calc(100vw - 32px)); height: min(760px, calc(100vh - 32px)); padding: 16px 20px 16px; border-radius: 16px;
@@ -2166,9 +2167,8 @@ const APP_URL = location.href.replace(/[?#].*$/, "").replace(/index\.html$/, "")
 // 📱 휴대폰 교사 일지 (?m=journal): 보드는 뒤에서 로그인·동기화만 하고, 화면은 교사 일지로 꽉 채움 (일지에서 쓴 것은 보드가 서버로 올림)
 const MJ = new URLSearchParams(location.search).get("m") === "journal";
 if (MJ) setTimeout(() => {
-  const fr = h("iframe", { src: "journal.html", class: "mj-frame", title: "교사 일지" }), bar = h("div", { class: "mj-bar" }, "로그인하면 컴퓨터의 교사 일지와 같아져요", h("button", { onclick: () => { togglePanel(true); openTab("account"); } }, "구글 로그인"));
-  document.body.append(fr, bar); document.title = "교사 일지 · 우리반 보드";
-  const chk = () => { bar.hidden = !!fbUser; }; chk(); setInterval(chk, 2000);
+  const fr = h("iframe", { src: "journal.html", class: "mj-frame", title: "교사 일지" }); // 로그인은 교사 일지 화면이 직접 물어봄 (아래 로그인 줄은 없앰: 로그인돼 있어도 떠서 헷갈림)
+  document.body.append(fr); document.title = "교사일지";
 });
 document.getElementById("share-url").value = APP_URL;
 // 여러 기능이 있는 설정 칸(제목 h3가 둘 이상): 맨 위 작은 탭으로 하나씩 (긴 스크롤 대신)

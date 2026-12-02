@@ -1,15 +1,25 @@
 {
   "id": "./journal.html",
-  "name": "교사 일지 · 우리반 보드",
-  "short_name": "교사 일지",
+  "name": "교사일지",
+  "short_name": "교사일지",
   "start_url": "./journal.html",
   "scope": "./journal.html",
   "display": "standalone",
-  "display_override": ["window-controls-overlay"],
+  "display_override": [
+    "window-controls-overlay"
+  ],
   "background_color": "#d6effb",
   "theme_color": "#e9e2d6",
   "icons": [
-    { "src": "icon-j-192.png?v=2", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-j-512.png?v=2", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "icon-j-192.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-j-512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
