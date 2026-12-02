@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#e9e2d6"><!-- 창 위 버튼 줄과 머리줄을 같은 색으로: 잡고 옮기는 곳이 보이게 -->
 <title>교사일지</title>
 <link rel="icon" href="icon-j-192.png?v=2">
-<link rel="manifest" href="journal.webmanifest"><link rel="apple-touch-icon" href="icon-j-192.png?v=2"><meta name="apple-mobile-web-app-title" content="교사일지"><!-- 교사 일지는 따로 설치하는 앱 (보드에서 여는 창은 그대로) -->
+<link rel="manifest" href="journal.webmanifest"><script src="qr.js"></script><link rel="apple-touch-icon" href="icon-j-192.png?v=2"><meta name="apple-mobile-web-app-title" content="교사일지"><!-- 교사 일지는 따로 설치하는 앱 (보드에서 여는 창은 그대로) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   /* 교사 일지: 보드에서 열면 메인 모니터에 뜨는 선생님 전용 창. 달력에서 일정·학생 기록·상담·일지를 바로 (학생 화면에는 안 나옴) */
@@ -237,7 +237,8 @@
     header { flex-wrap: wrap; gap: 2px; padding: 8px 10px 0; padding-right: 10px; min-height: 0; app-region: none; -webkit-app-region: none; }
     header h1 { display: none; } header .hright { margin-left: auto; align-self: center; } header .tab { padding: 5px 12px 6px; font-size: 14px; margin-bottom: 0; } header .tab.on { padding: 7px 14px 7px; }
     .pinfo { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1px solid var(--muted); color: var(--muted); font: italic 700 11px Georgia, serif; background: none; opacity: .45; }
-    header .today, #jinst, .cal-head .hint, #rec-copy, #rec-print, #cs-copy, #cs-print, #att-copy, #att-print, #info-xl, #info-up { display: none !important; }
+    header .today, .cal-head .hint, #rec-copy, #rec-print, #cs-copy, #cs-print, #att-copy, #att-print, #info-xl, #info-up { display: none !important; }
+    header .jinst { width: 26px; height: 26px; padding: 0; font-size: 17px; line-height: 1; display: grid; place-items: center; flex: none; animation: none; } header .dday { white-space: nowrap; }
     main { overflow: visible; padding: 8px; position: relative; } .subtabs { overflow-x: auto; }
     .subtabs { display: none; position: absolute; top: 2px; z-index: 60; background: #fff; border-radius: 10px; box-shadow: 0 4px 14px #0002; padding: 4px; } .subtabs.open { display: flex; } /* 휴대폰: 위 탭을 누르면 아래 칸 고르기가 떴다가 고르면 닫힘 */
     .pane, #p-cal, #p-rec, #p-cs, #p-note, #p-info { height: auto; grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -940,12 +941,17 @@ function jrSettings(anchor) {
     cs: [grp("상담 대상", words(targets, L => J.targets = L, "학생, 학부모, 기타"), el("p", { class: "tip" }, "쉼표(,)로 나눠 써요.")),
       grp("상담 방법", words(ways, L => J.ways = L, "대면, 전화, 문자"))],
     doc: [grp("출결 필요 서류", el("p", { class: "tip" }, "출결을 적을 때 종류 + 분류에 맞는 서류가 '필요'로 채워져요. 서류는 쉼표(,)로 나눠요. 비워 두면 필요 서류 없음."), docRules)],
+    mob: [grp("휴대폰으로 보기", el("p", { class: "tip" }, "휴대폰 카메라로 QR을 찍거나 주소를 보내 열어요. 처음 한 번 구글 로그인(과 동기화 비밀번호)을 하면 이 일지와 같아져요."),
+      el("div", { class: "row" }, el("input", { type: "text", class: "grow", readonly: "", value: JURL, onclick: ev => ev.target.select() }),
+        el("button", { type: "button", onclick: ev => (navigator.share && PHONE.matches ? navigator.share({ title: "교사일지", url: JURL }) : navigator.clipboard.writeText(JURL).then(() => ev.target.textContent = "복사됐어요!")).catch(() => {}) }, navigator.share && PHONE.matches ? "공유" : "복사")),
+      qrCanvas(JURL, 180), el("p", { class: "tip" }, "휴대폰에서 연 뒤 '앱 추가'(맨 위 파란 ＋)를 누르면 홈 화면에 교사일지 아이콘이 생겨요."),
+      PHONE.matches && !jStandalone ? el("div", { class: "row" }, el("button", { type: "button", class: "main", onclick: jAdd }, "＋ 앱 추가 (홈 화면에)")) : null)],
     bak: [grp("백업", el("p", { class: "tip" }, "일지 전체를 파일로 내보내 보관하거나 다른 컴퓨터에서 불러와요. 읽거나 인쇄하려면 각 탭의 '출력'에서 PDF로 저장해요."),
       el("div", { class: "row" }, el("button", { type: "button", onclick: backup }, "파일로 내보내기")), el("div", { class: "dzw" }, dzBtn(() => file.click(), "교사 일지 백업 파일 (.json)"), file))],
   };
   const body = el("div", { class: "spane" }), tabs = el("div", { class: "stabs" });
   const show = k => { setTab = k; tabs.querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.k === k)); body.replaceChildren(...panes[k]); };
-  tabs.append(...[["gen", "일반"], ["kind", "종류 · 색"], ["cs", "상담"], ["doc", "출결 서류"], ["bak", "백업"]].map(([k, t]) => el("button", { type: "button", "data-k": k, onclick: () => show(k) }, t)));
+  tabs.append(...[["gen", "일반"], ["kind", "종류 · 색"], ["cs", "상담"], ["doc", "출결 서류"], ["mob", "모바일 웹"], ["bak", "백업"]].map(([k, t]) => el("button", { type: "button", "data-k": k, onclick: () => show(k) }, t)));
   show(setTab);
   const close = pop(anchor, "설정", "gear", [tabs, body], () => {}, { noSave: true });
   tabs.closest(".pop").classList.add("setpop");
@@ -1427,7 +1433,16 @@ addEventListener("beforeinstallprompt", e => { e.preventDefault(); jInst = e; $(
 addEventListener("appinstalled", () => { $("jinst").hidden = true; try { localStorage.setItem("jr-installed", "1"); } catch (e) {} }); // 보드의 '일지 앱 설치' 버튼도 숨김
 if (matchMedia("(display-mode: standalone), (display-mode: window-controls-overlay)").matches && matchMedia("(pointer: fine)").matches && outerWidth < 900) try { resizeTo(Math.min(1200, screen.availWidth), Math.min(820, screen.availHeight)); } catch (e) {} // PC 앱 창이 좁게 열리면 넓게
 if (matchMedia("(display-mode: standalone), (display-mode: window-controls-overlay)").matches) try { localStorage.setItem("jr-installed", "1"); } catch (e) {} // 앱으로 켜졌으면 이미 설치됨
-$("jinst").onclick = () => jInst?.prompt().catch(() => {});
+const JURL = new URL("journal.html", location.href).href;
+function qrCanvas(text, size) { const M = qrMake(text), cv = el("canvas", { class: "jqr" }); if (!M) return cv; const n = M.length + 8, u = Math.max(2, Math.floor(size / n)), g = cv.getContext("2d"); cv.width = cv.height = n * u;
+  g.fillStyle = "#fff"; g.fillRect(0, 0, n * u, n * u); g.fillStyle = "#000"; M.forEach((r, y) => r.forEach((v, x) => v && g.fillRect((x + 4) * u, (y + 4) * u, u, u))); return cv; }
+// 휴대폰: 앱으로 안 켰으면 늘 '앱 추가' (안드로이드 크롬은 바로 설치 창, 아이폰·그 밖에는 홈 화면에 추가하는 법)
+const jStandalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+if (PHONE.matches && !jStandalone) { $("jinst").hidden = false; $("jinst").textContent = "＋"; $("jinst").title = "앱 추가 (홈 화면에)"; $("jinst").setAttribute("aria-label", "앱 추가"); } // 머리줄이 좁아서 동그란 ＋만
+const jAdd = () => jInst ? jInst.prompt().catch(() => {}) : ask(/iPhone|iPad/.test(navigator.userAgent)
+  ? "사파리 아래쪽의 공유 버튼(□↑)을 누르고\n'홈 화면에 추가'를 누르면 교사일지 아이콘이 생겨요.\n(크롬이면 주소창 오른쪽 공유 버튼에서)"
+  : "브라우저 메뉴(⋮)에서 '홈 화면에 추가' 또는 '앱 설치'를 누르면\n교사일지 아이콘이 생겨요.", "알겠어요", null);
+$("jinst").onclick = jAdd;
 // 파일 끌어 놓기: 놓은 곳에서 가까운 파일 칸(카드·창·탭 안의 input[type=file])에 넣고 change를 일으킴. 따로 받는 곳(화이트보드 등)은 그쪽이 먼저
 { let box = null; const STOP = ".card, .pop, section, form, .modal, .hw-it, .hw-new, .card-ed, #panel";
   const find = t => { for (let e = t; e && e !== document.body; e = e.parentElement) { const f = e.querySelector?.("input[type=file]"); if (f) return [e, f]; if (e.matches?.(STOP)) break; } return []; };
