@@ -536,7 +536,7 @@ function kidLast() { // 이 기기에서 들어왔던 반 코드·번호를 칸�
 function enter(l) { // 내 문서와 반 설정을 계속 들음 (점수가 바뀌면 바로 보임)
   unsubs.forEach(u => u()); unsubs = [];
   unsubs.push(hwListen(l), ntListen(l), nbListen(l));
-  unsubs.push(fs.onSnapshot(fs.doc(db, "classes", l.code), s => { if (!s.exists()) return logout("학생 입장이 꺼졌어요. 선생님께 물어보세요."); cls = s.data(); document.body.classList.toggle("nopts", cls.pts === false); document.body.classList.toggle("noav", cls.pts === false || cls.av === false); // 개별 보상이나 아바타를 안 쓰면 아바타 없음 dressBack(); if (me) show("app"); if (me && !dressOk() && !hwOpen) { hwOpen = true; toast("선생님이 꾸미기를 닫았어요."); } if (me) { draw(); hwDraw(); } }, () => {}));
+  unsubs.push(fs.onSnapshot(fs.doc(db, "classes", l.code), s => { if (!s.exists()) return logout("학생 입장이 꺼졌어요. 선생님께 물어보세요."); cls = s.data(); document.body.classList.toggle("nopts", cls.pts === false); document.body.classList.toggle("noav", cls.pts === false || cls.av === false); /* 개별 보상이나 아바타를 안 쓰면 아바타 없음 */ dressBack(); if (me) show("app"); if (me && !dressOk() && !hwOpen) { hwOpen = true; toast("선생님이 꾸미기를 닫았어요."); } if (me) { draw(); hwDraw(); } }, () => {}));
   unsubs.push(fs.onSnapshot(kidRef(l), s => {
     if (!s.exists()) return logout("비밀번호가 지워졌어요. 다시 들어와서 새 비밀번호를 정해요.");
     me = s.data(); dressBack();
