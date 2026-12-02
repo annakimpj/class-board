@@ -75,6 +75,7 @@
   .cal-head .sp { flex: 1; } .cal-head .hint { position: relative; color: var(--muted); opacity: .45; cursor: help; display: flex; padding: 4px; border-radius: 8px; outline: none; } .cal-head .hint svg { width: 22px; height: 22px; }
   .cal-head .hint:hover, .cal-head .hint:focus { opacity: 1; } .cal-head .hint .tipbox { display: none; position: absolute; right: 0; top: 100%; z-index: 30; background: #fff; color: var(--ink); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 13px; line-height: 1.7; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
   .cal-head .hint:hover .tipbox, .cal-head .hint:focus .tipbox { display: block; }
+  .pinfo { display: none; } .ptip { position: fixed; z-index: 90; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.7; box-shadow: 0 6px 18px #0002; white-space: pre-line; }
   .cal { user-select: none; -webkit-user-select: none; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto repeat(6, minmax(0, 1fr)); gap: 4px; }
   .cal .dw { text-align: center; font-size: 13px; color: var(--muted); } .cal .dw.sun { color: #e03131; } .cal .dw.sat { color: #1c7ed6; }
   .day { position: relative; border-radius: 10px; background: #faf8f5; padding: 4px 6px; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; gap: 2px; min-height: 0; }
@@ -235,12 +236,13 @@
     html, body { height: auto; min-height: 100%; } body { display: block; }
     header { flex-wrap: wrap; gap: 2px; padding: 8px 10px 0; padding-right: 10px; min-height: 0; app-region: none; -webkit-app-region: none; }
     header h1 { display: none; } header .hright { margin-left: auto; align-self: center; } header .tab { padding: 5px 12px 6px; font-size: 14px; margin-bottom: 0; } header .tab.on { padding: 7px 14px 7px; }
+    .pinfo { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1.5px solid var(--muted); color: var(--muted); font: italic 700 14px Georgia, serif; background: none; }
     header .today, #jinst, .cal-head .hint, #rec-copy, #rec-print, #cs-copy, #cs-print, #att-copy, #att-print, #info-xl, #info-up { display: none !important; }
     main { overflow: visible; padding: 8px; position: relative; } .subtabs { overflow-x: auto; }
     .subtabs { display: none; position: absolute; top: 2px; z-index: 60; background: #fff; border-radius: 10px; box-shadow: 0 4px 14px #0002; padding: 4px; } .subtabs.open { display: flex; } /* 휴대폰: 위 탭을 누르면 아래 칸 고르기가 떴다가 고르면 닫힘 */
     .pane, #p-cal, #p-rec, #p-cs, #p-note, #p-info { height: auto; grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .box { padding: 10px 12px; } .scroll { flex: none; overflow: visible; } .side { grid-template-rows: auto; }
-    #p-cal > .box:first-child { height: 68vh; } .cal-head b { font-size: 16px; min-width: 90px; } .cal { gap: 2px; }
+    #p-cal > .box:first-child { height: 68vh; } .cal-head { gap: 2px; } .cal-head b { font-size: 14.5px; min-width: 0; white-space: nowrap; } .cal-head > * { white-space: nowrap; } .cal-head > button { padding: 4px 6px; } .cal-head .sp { flex: 1; } .cal-head > .pinfo { padding: 0; flex: none; } .cal { gap: 2px; }
     .day { padding: 2px 3px; border-radius: 6px; } .day .n { font-size: 12px; } .day .ev, .spbar { font-size: 10px; padding: 0 3px; margin: 0 2px; } .day .holi { font-size: 9px; } .day .plus { display: none; }
     .box:has(> .kids) { padding: 8px; } .box:has(> .kids) > h2 { display: none; } .kids { overflow: visible !important; }
     .kid-sel { width: 100%; font-family: inherit; font-size: 16px; font-weight: 600; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); } /* 학생 고르기: 드롭다운 */
@@ -335,7 +337,7 @@
   <section class="pane" id="p-cal" hidden>
     <div class="box">
       <div class="cal-head"><button id="cal-prev" aria-label="지난달">◀</button><b id="cal-title"></b><button id="cal-next" aria-label="다음 달">▶</button><button id="cal-today">오늘</button>
-        <span class="sp"></span><span class="hint" tabindex="0" data-i="bulb" aria-label="도움말"><span class="tipbox">빈 칸 더블클릭: 일정 등록<br>일정 클릭: 완료<br>더블클릭: 수정<br>드래그: 옮기기<br>스크롤해서 넘기기</span></span></div>
+        <span class="sp"></span><button type="button" class="pinfo" id="cal-info" aria-label="쓰는 법">i</button><span class="hint" tabindex="0" data-i="bulb" aria-label="도움말"><span class="tipbox">빈 칸 더블클릭: 일정 등록<br>일정 클릭: 완료<br>더블클릭: 수정<br>드래그: 옮기기<br>스크롤해서 넘기기</span></span></div>
       <div class="cal" id="cal"></div>
     </div>
     <div class="side">
@@ -676,7 +678,7 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
     e ? el("div", { class: "btns" }, el("button", { type: "button", class: "danger", onclick: async ev => { if (await evDel(e, date, ev.currentTarget)) close(); } }, "지우기")) : null], saveFn, { head: d, noFoot: true, opened: () => { // 처음 한 번 사용법
     if (localStorage.getItem("journal-tip-ev")) return;
     try { localStorage.setItem("journal-tip-ev", "1"); } catch (er) {}
-    ask("일정을 쓰고 Enter를 누르면 이어서 계속 써요.\n\n시간을 넣고 싶으면 앞에 14:00처럼 써요.\n(오후 2시, 2시 반도 알아봐요)\n입력칸의 🕒를 눌러 골라도 돼요.\n\n시간이 있는 일정은 🔔를 누르면 알람이 켜져요.\n(한 번 더: 10분 전 · 한 번 더: 원하는 분 전 · 한 번 더: 꺼짐)\n\n" + (PHONE.matches ? "일정을 꾹 누른 채 끌면 다른 날로 옮겨요. 두 번 누르면 고쳐요." : "일정은 끌어서 달력의 다른 날로 옮길 수 있어요.") + "", "알겠어요", null);
+    ask("일정을 쓰고 Enter를 누르면 이어서 계속 써요.\n\n시간을 넣고 싶으면 앞에 14:00처럼 써요.\n(오후 2시, 2시 반도 알아봐요)\n입력칸의 🕒를 눌러 골라도 돼요.\n\n시간이 있는 일정은 🔔를 누르면 알람이 켜져요.\n(한 번 더: 10분 전 · 한 번 더: 원하는 분 전 · 한 번 더: 꺼짐)\n\n" + (PHONE.matches ? "일정을 누르면 완료, 두 번 누르면 고쳐요. 꾹 누른 채 끌면 다른 날로 옮겨요. (달력 위 ⓘ에서 다시 볼 수 있어요)" : "일정은 끌어서 달력의 다른 날로 옮길 수 있어요.") + "", "알겠어요", null);
   } });
 }
 const startKids = w => tab !== "cal" && w ? [w] : []; // 학생 기록·상담 탭에서 고른 학생으로 시작 (창을 닫으면 풀림)
@@ -1003,7 +1005,7 @@ function calWeek() {
       el("div", { class: "wh" }, el("b", {}, "일월화수목금토"[wd]), el("span", {}, `${d.getMonth() + 1}/${d.getDate()}`)),
       ho ? el("div", { class: "wholi" }, ho) : null, bd[s.slice(5)] ? el("div", { class: "wholi bd" }, "🎂 " + bd[s.slice(5)].join(", ")) : null,
       ...evs.map(e => wkDrag(el("div", { class: "wev" + (isDone(e, s) ? " done" : ""), style: evStyle(e) ? `--ec:${evColor(e)}` : "",
-        onclick: ev => { if (ev.target.tagName !== "INPUT") wkTap(ev); }, "data-s": s, "data-id": e.id },
+        onclick: ev => { if (ev.target.tagName !== "INPUT") { wkHit = !!ev.target.closest("span"); wkTap(ev); } }, "data-s": s, "data-id": e.id },
         el("input", { type: "checkbox", ...(isDone(e, s) ? { checked: "" } : {}), onchange: () => { setDone(e, s); calDraw(); } }),
         el("span", {}, e.time ? el("b", {}, e.time + " ") : null, e.text, e.end ? el("small", {}, ` ~${+e.end.slice(5, 7)}/${+e.end.slice(8)}`) : null)), e, s)),
       el("div", { class: "wpad" }), // 맨 아래 빈 줄: 일정이 많아도 빈 곳을 누르기 쉽게
@@ -1016,9 +1018,16 @@ function wkFit() { // 한 화면에 다 들어오게: 달력 칸 높이 = 화면
   const c = $("cal"); if (!c.classList.contains("wk")) return;
   c.style.height = Math.max(420, innerHeight - c.getBoundingClientRect().top - 10) + "px";
 }
-// 일정 한 번 누르기 = 그날 상세 창, 두 번 = 그 일정 고치기
-const wkTap = tap(a => { const s = a.dataset.s; pick = s; evForm(s, null, a.closest(".wkc")); }, a => { const e = J.events.find(x => x.id === a.dataset.id); if (e) evForm(a.dataset.s, e, a); });
+// 일정 글씨 한 번 누르기 = 완료(줄 긋기), 같은 줄 빈 곳 = 그날 상세 창, 두 번 = 그 일정 고치기
+let wkHit = false;
+const wkTap = tap(a => { const s = a.dataset.s, e = J.events.find(x => x.id === a.dataset.id); if (wkHit && e) { setDone(e, s); calDraw(); } else { pick = s; evForm(s, null, a.closest(".wkc")); } }, a => { const e = J.events.find(x => x.id === a.dataset.id); if (e) evForm(a.dataset.s, e, a); });
 addEventListener("resize", () => PHONE.matches && tab === "cal" && wkFit());
+$("cal-info").onclick = e => { // 휴대폰: 쓰는 법을 잠깐 보여 줌 (몇 초 뒤나 아무 데나 누르면 닫힘)
+  document.querySelector(".ptip")?.remove(); const r = e.currentTarget.getBoundingClientRect();
+  const t = el("div", { class: "ptip", style: `top:${r.bottom + 6}px; right:${innerWidth - r.right}px` }, "좌우로 밀기: 주 넘기기\n일정 누르기: 완료\n빈칸 누르기: 상세 창\n두 번 누르기: 수정\n꾹 눌러 끌기: 다른 날로 옮기기");
+  document.body.append(t); const off = () => { t.remove(); removeEventListener("pointerdown", off, true); };
+  setTimeout(() => addEventListener("pointerdown", off, true)); setTimeout(off, 5000);
+};
 { let sx = 0, sy = 0; // 주간 달력: 왼쪽·오른쪽으로 밀면 다음·지난 주 (꾹 눌러 옮기는 중이면 안 넘김)
   $("cal").addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   $("cal").addEventListener("touchend", e => { if (!$("cal").classList.contains("wk") || dragged || document.querySelector(".ghost")) return;
