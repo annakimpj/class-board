@@ -1720,7 +1720,7 @@
     <button data-tab="time" onclick="openTab('time')">시간표</button>
     <button data-tab="roster" onclick="openTab('roster')">명단</button>
     <button data-tab="kids" onclick="openTab('kids')">학생 페이지</button>
-    <button data-tab="share" onclick="openTab('share')">링크 공유</button>
+    <button data-tab="share" onclick="openTab('share')">보드 알리기</button>
     <button data-tab="help" onclick="openTab('help')">사용 방법</button>
     <button data-tab="account" onclick="openTab('account')">로그인</button>
     <button data-tab="reset" onclick="openTab('reset')">초기화</button>
@@ -1759,8 +1759,8 @@
     <button class="roster-add" onclick="rosterAdd()">+ 한 명 더하기</button>
   </section>
   <section id="tab-share" hidden>
-    <h3>다른 선생님께 보드 공유</h3>
-    <p>이 주소를 다른 선생님께 보내 주세요. 열어서 앱으로 설치하면 바로 쓸 수 있어요.</p>
+    <h3>다른 선생님께도 우리반 보드를 알려 주세요</h3>
+    <p>아래 주소로 들어가면 <b>새 우리반 보드</b>를 처음부터 만들어 쓸 수 있어요.<br>내 보드의 명단·메모·설정은 함께 가지 않아요. (내 보드는 내 계정에만 있어요)</p>
     <div class="row"><input id="share-url" readonly onclick="this.select()"><button onclick="copyLink()">복사</button></div>
     <p id="copied" class="sum"></p>
   </section>
