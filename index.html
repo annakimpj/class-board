@@ -1084,7 +1084,7 @@
   .rl-info { inset: auto; margin: 0; max-width: 300px; padding: 12px 14px; border: 0; border-radius: 12px; background: #fff; color: var(--ink); box-shadow: 0 10px 30px rgba(60, 40, 20, .22); font: 16px/1.5 "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .rl-info b { display: block; color: #2b8a3e; font-size: 18px; margin-bottom: 4px; } .rl-info p { margin: 0; white-space: pre-line; } .rl-info small { display: block; margin-top: 6px; color: #a6730c; }
   .rl-foot { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; padding-right: 8px; } .rl-foot .sp { flex: 1; }
-  .rl-sum { font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
+  .rl-sum { flex: none; align-self: flex-end; margin: -2px 4px 0; font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
   .tool-card .rl-foot button { font-size: 13px; padding: 3px 10px; border-radius: 8px; } .tool-card .rl-foot .main { padding: 3px 12px; }
   .rl-set { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
   .rl-set input { font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 6px; padding: 3px 6px; }
@@ -1609,8 +1609,9 @@
     <p class="label">🧹 1인 1역</p>
     <p class="rl-period sub" id="rl-period" title="눌러서 기간 바꾸기" onclick="rlPeriodEdit()"></p>
     <div class="rl-grid" id="rl-grid"></div>
+    <span class="rl-sum" id="rl-sum"></span>
     <div class="rl-pool" id="rl-pool" title="이름을 끌어 역할 칸에 놓아요"></div>
-    <div class="rl-foot"><span class="rl-sum" id="rl-sum"></span><span class="sp"></span><button class="rl-give pts" id="rl-give" onclick="rlGive(this)" title="역할마다 정한 포인트를 맡은 사람에게 → 우리반 점수" hidden>🏅 포인트 주기</button><button class="rl-hist" onclick="rlHist(this)">📜 기록</button><button class="rl-print" onclick="rlPrint()" title="A4 세로 표로 출력">🖨︎ 출력</button><button class="rl-reset" onclick="rlReset()" title="초기화">↺ 초기화</button><button class="rl-edit" onclick="rlEdit()">✎ 역할 정하기</button><button class="rl-save" onclick="rlSave(this)">💾 저장</button><button class="main rl-rand" onclick="rlRandom()">🎲 랜덤 배치</button></div>
+    <div class="rl-foot"><button class="main rl-rand" onclick="rlRandom()">🎲 랜덤 배치</button><span class="sp"></span><button class="rl-give pts" id="rl-give" onclick="rlGive(this)" title="역할마다 정한 포인트를 맡은 사람에게 → 우리반 점수" hidden>🏅 포인트 주기</button><button class="rl-hist" onclick="rlHist(this)">📜 기록</button><button class="rl-print" onclick="rlPrint()" title="A4 세로 표로 출력">🖨︎ 출력</button><button class="rl-reset" onclick="rlReset()" title="초기화">↺ 초기화</button><button class="rl-edit" onclick="rlEdit()">✎ 역할 정하기</button><button class="rl-save" onclick="rlSave(this)">💾 저장</button></div>
   </section>
   <section class="card tool-card" data-card="check" id="ch-card">
     <p class="label">✅ 체크표</p>
