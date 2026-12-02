@@ -201,7 +201,7 @@
   .att th.n, .att th.nm { background: #faf8f5; z-index: 3; }
   .att td.c { cursor: pointer; font-weight: 700; } .att td.c:hover { background: var(--soft); } .att td.c.on { background: #fbf7f1; } .att .today { background: #fff8e1; }
   .att tr:hover > td, .att .hc { box-shadow: inset 0 0 0 999px rgba(59, 130, 246, .08); } .att tr:hover > td.hc { box-shadow: inset 0 0 0 999px rgba(59, 130, 246, .2); } /* 마우스 댄 학생 줄·날짜 열 */
-  .att .sum { background: #faf8f5; } .att td.sum { font-weight: 600; color: #5e554e; }
+  .att .wk1 { border-left: 2px solid #c9bfb2; } .att .sum { background: #faf8f5; } .att td.sum { font-weight: 600; color: #5e554e; }
   .att td.c { position: relative; } .att i.doc, .att-legend i.doc, .att-key i.doc { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #fd7e14; vertical-align: middle; } .att i.doc.ok, .att-legend i.doc.ok, .att-key i.doc.ok { background: #2f9e44; }
   .att td.c i.doc { position: absolute; top: 3px; right: 3px; }
   .att-key { display: none; border-collapse: collapse; margin: 0 0 4mm; font-size: 9pt; } .att-key th, .att-key td { border: 1px solid #ccc; padding: 2px 10px; text-align: center; } .att-key th { background: #f1f3f5; } .att-key td.kd { text-align: left; color: #666; }
@@ -1342,6 +1342,7 @@ function attRows() { // [학생, {결석: n…}, [자세히]]
     days.forEach(s => { const a = A[s]?.[p]; if (a) { cnt[a.t]++; det.push(`${+s.slice(5, 7)}/${+s.slice(8)} ${a.r}${a.t}${a.m ? `(${a.m})` : ""}${attDocLeft(a).length ? ` [서류 아직: ${attDocLeft(a).join(", ")}]` : ""}`); } });
     return [p, cnt, det]; });
 }
+const wk1 = s => { const L = attDays(), i = L.indexOf(s); return i > 0 && new Date(L[i] + "T12:00").getDay() <= new Date(L[i - 1] + "T12:00").getDay(); }; // 새 주의 첫날: 왼쪽에 굵은 선
 function attDraw() {
   const days = attDays(), t = today(), A = J.att || {};
   $("att-title").textContent = `${attMonth.getFullYear()}년 ${attMonth.getMonth() + 1}월 출결`;
@@ -1351,9 +1352,9 @@ function attDraw() {
   if (!people().length) return $("att").replaceChildren(el("tr", {}, el("td", { class: "empty" }, "보드 ⚙ 설정 → 명단에 학생을 넣어 주세요.")));
   const cols = el("colgroup", {}, el("col", { class: "n" }), el("col", { class: "nm" }), ...days.map(() => el("col")), ...ATT_T.map(() => el("col", { class: "sum" })));
   const head = el("tr", {}, el("th", { class: "n" }, "번호"), el("th", { class: "nm" }, "이름"),
-    ...days.map(s => el("th", { class: s === t ? "today" : "" }, String(+s.slice(8)), el("small", {}, "일월화수목금토"[new Date(s + "T12:00").getDay()]))), ...ATT_T.map(k => el("th", { class: "sum" }, k)));
+    ...days.map(s => el("th", { class: (s === t ? "today" : "") + (wk1(s) ? " wk1" : "") }, String(+s.slice(8)), el("small", {}, "일월화수목금토"[new Date(s + "T12:00").getDay()]))), ...ATT_T.map(k => el("th", { class: "sum" }, k)));
   $("att").replaceChildren(cols, head, ...attRows().map(([p, cnt]) => el("tr", {}, el("td", { class: "n" }, numOf(p)), el("td", { class: "nm" }, nameOf(p)),
-    ...days.map(s => { const a = A[s]?.[p]; return el("td", { class: "c" + (s === t ? " today" : "") + (a ? " on" : ""), title: a ? `${dayName(s)} ${a.r}${a.t}${a.m ? " · " + a.m : ""}${a.d ? "\n서류: " + Object.entries(a.d).map(([k, v]) => `${k} ${v ? "✓" : "아직"}`).join(", ") : ""}` : `${dayName(s)} 출석 (누르면 결석·지각…)`, style: a ? `color:${attColor(a.r)}` : "", onclick: ev => attForm(s, p, ev.currentTarget) }, a ? ATT_SYM[a.t] : "", Object.keys(a?.d || {}).length ? el("i", { class: attDocLeft(a).length ? "doc" : "doc ok" }) : null); }), // 서류: 다 냄 초록 · 하나라도 아직 주황
+    ...days.map(s => { const a = A[s]?.[p]; return el("td", { class: "c" + (s === t ? " today" : "") + (a ? " on" : "") + (wk1(s) ? " wk1" : ""), title: a ? `${dayName(s)} ${a.r}${a.t}${a.m ? " · " + a.m : ""}${a.d ? "\n서류: " + Object.entries(a.d).map(([k, v]) => `${k} ${v ? "✓" : "아직"}`).join(", ") : ""}` : `${dayName(s)} 출석 (누르면 결석·지각…)`, style: a ? `color:${attColor(a.r)}` : "", onclick: ev => attForm(s, p, ev.currentTarget) }, a ? ATT_SYM[a.t] : "", Object.keys(a?.d || {}).length ? el("i", { class: attDocLeft(a).length ? "doc" : "doc ok" }) : null); }), // 서류: 다 냄 초록 · 하나라도 아직 주황
     ...ATT_T.map(k => el("td", { class: "sum" }, cnt[k] ? String(cnt[k]) : "")))));
   attFit();
   if (PHONE.matches) { const c = $("att").querySelector("th.today"); if (c) $("att-wrap").scrollLeft = c.offsetLeft - 140; } // 휴대폰: 옆으로 넘기며 보고, 처음엔 오늘 칸이 보이게
