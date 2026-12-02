@@ -47,7 +47,9 @@
   .ddl { display: grid; gap: 6px; } .ddl .row { display: flex; gap: 6px; align-items: center; } .ddl .row > * { min-width: 0; } .ddl .row .dbox { flex: none; width: 140px; } .ddl .dtext.bad { border-color: #e03131; color: #e03131; }
   :is(.pop, .pop-in) .tip { margin: 0 0 4px; font-size: 12px; color: var(--muted); line-height: 1.5; } .ddl .grow { flex: 1; width: 0; } .ddl .row .x { flex: none; }
   header .jset { border: 0; background: none; padding: 5px; border-radius: 8px; color: var(--muted); display: grid; place-items: center; margin-left: 4px; } header .jset:hover { background: var(--soft); color: var(--accent); }
-  .setpop { width: min(400px, calc(100vw - 16px)); } .stabs { overflow-x: auto; } .stabs button { white-space: nowrap; flex: none; } .setpop .row > span, .setpop .row > .chk { white-space: nowrap; } .acct .row { gap: 8px; margin: 6px 0; flex-wrap: wrap; } .acct h4 { margin: 14px 0 4px; } .acct .rcode { font-family: monospace; letter-spacing: 1px; } .stabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .setpop { width: min(400px, calc(100vw - 16px)); } .stabs { overflow-x: auto; } .stabs button { white-space: nowrap; flex: none; } .setpop .row > span, .setpop .row > .chk { white-space: nowrap; } .setpop .sgroup > .chk { white-space: normal; } .setpop .sgroup { box-sizing: border-box; max-width: 100%; min-width: 0; } .setpop .sgroup .row { flex-wrap: wrap; } .setpop .spane { min-width: 0; overflow-x: hidden; } .slist { display: flex; flex-direction: column; } .slist button { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--line); background: none; padding: 14px 6px; font-size: 16px; color: var(--ink); text-align: left; } .slist button b { font-size: 22px; color: var(--muted); font-weight: 400; }
+  .sback { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 6px; } .sback button { border: 0; background: none; font-size: 26px; line-height: 1; padding: 0 10px 2px 2px; color: var(--accent); } .sback b { font-size: 16px; }
+  .acct .row { gap: 8px; margin: 6px 0; flex-wrap: wrap; } .acct h4 { margin: 14px 0 4px; } .acct .rcode { font-family: monospace; letter-spacing: 1px; } .stabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
   .stabs button { border: 0; background: none; padding: 5px 12px; border-radius: 999px; font-size: 14px; color: var(--muted); } .stabs button.on { background: var(--soft); color: var(--accent); font-weight: 600; }
   .spane { display: grid; gap: 10px; min-height: 160px; align-content: start; }
   .sgroup { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; } .sgroup h4 { margin: 0; font-size: 13px; color: var(--ink); }
@@ -951,10 +953,17 @@ function jrSettings(anchor) {
       el("div", { class: "row" }, el("button", { type: "button", onclick: backup }, "파일로 내보내기")), el("div", { class: "dzw" }, dzBtn(() => file.click(), "교사 일지 백업 파일 (.json)"), file))],
   };
   const body = el("div", { class: "spane" }), tabs = el("div", { class: "stabs" });
+  let close = () => {}; // 백업 불러오기가 닫을 때 씀
+  const TABS_S = [["gen", "일반"], ["kind", "종류 · 색"], ["cs", "상담"], ["doc", "출결 서류"], ["acct", "로그인"], ["mob", "모바일 웹"], ["bak", "백업"]];
+  if (PHONE.matches) { // 휴대폰: 세로 목록에서 › 를 누르면 그 칸으로, 왼쪽 위 ‹ 로 목록에 돌아옴
+    const list = () => { tabs.className = "slist"; tabs.replaceChildren(...TABS_S.map(([k, t]) => el("button", { type: "button", onclick: () => open(k, t) }, el("span", {}, t), el("b", {}, "›")))); body.replaceChildren(); };
+    const open = (k, t) => { setTab = k; tabs.className = "sback"; tabs.replaceChildren(el("button", { type: "button", onclick: list, "aria-label": "뒤로" }, "‹"), el("b", {}, t)); body.replaceChildren(...panes[k]); };
+    list(); close = pop(anchor, "설정", "gear", [tabs, body], () => {}, { noSave: true }); tabs.closest(".pop").classList.add("setpop"); return;
+  }
   const show = k => { setTab = k; tabs.querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.k === k)); body.replaceChildren(...panes[k]); };
-  tabs.append(...[["gen", "일반"], ["kind", "종류 · 색"], ["cs", "상담"], ["doc", "출결 서류"], ["acct", "로그인"], ["mob", "모바일 웹"], ["bak", "백업"]].map(([k, t]) => el("button", { type: "button", "data-k": k, onclick: () => show(k) }, t)));
+  tabs.append(...TABS_S.map(([k, t]) => el("button", { type: "button", "data-k": k, onclick: () => show(k) }, t)));
   show(setTab);
-  const close = pop(anchor, "설정", "gear", [tabs, body], () => {}, { noSave: true });
+  close = pop(anchor, "설정", "gear", [tabs, body], () => {}, { noSave: true });
   tabs.closest(".pop").classList.add("setpop");
 }
 let setTab = "gen";
