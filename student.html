@@ -351,6 +351,9 @@ async function shrink(file) { // 사진을 긴 쪽 1280px JPEG로 줄임. 4장�
 }
 let reps = {}, repUnsub = null; // reps: 과제마다 선생님의 한마디 { msgs }
 const repRef = id => fs.doc(db, "classes", hwL.code, "hw", id, "reply", hwL.key);
+// 읽기만 하는 과제를 열어 봤는지: 이 기기에만 적어 둠 (shortcut: 다른 기기에서 열면 다시 '아직 안 읽었어요', 선생님이 봐야 하면 서버에 올리기)
+const readSet = () => { try { return new Set(JSON.parse(localStorage.getItem(`hw-read-${hwL.code}-${hwL.key}`) || "[]")); } catch (e) { return new Set(); } };
+const markRead = id => { const S = readSet(); if (S.has(id)) return; S.add(id); try { localStorage.setItem(`hw-read-${hwL.code}-${hwL.key}`, JSON.stringify([...S])); } catch (e) {} };
 function hwDraw() {
   const todo = hws.filter(x => x.kind !== "topic" && !x.noSub && !sent(mine[x.id])).length; // 제출 없는 과제는 안 셈
   $("hw-btn").replaceChildren("🏠 홈", ...(todo ? [el("b", {}, String(todo))] : [])); $("hw-btn").hidden = hwOpen; $("dress-btn").hidden = !hwOpen || !dressOk(); // 꾸미기는 선생님이 허용했을 때만 // 홈(과제)은 왼쪽, 꾸미기는 오른쪽 위
@@ -361,11 +364,13 @@ function hwDraw() {
   if (!hwSel && !hw.length) return $("hw").replaceChildren(el("p", { class: "hw-none" }, "아직 과제가 없어요."));
   const name = x => x.title || (x.t || "").split("\n")[0].slice(0, 40) || "과제";
   const sel = hws.find(x => x.id === hwSel);
-  if (!sel) return $("hw").replaceChildren(el("div", { class: "hw-cards" }, ...hw.map(x => el("button", { class: "hw-card" + (sent(mine[x.id]) ? " done" : "") + (x.kind === "topic" ? " topic" : ""), onclick: () => hwOpenOne(x.id) },
+  const rd = readSet();
+  if (!sel) return $("hw").replaceChildren(el("div", { class: "hw-cards" }, ...hw.map(x => el("button", { class: "hw-card" + ((x.noSub ? rd.has(x.id) : sent(mine[x.id])) ? " done" : "") + (x.kind === "topic" ? " topic" : ""), onclick: () => hwOpenOne(x.id) },
     el("b", {}, name(x)), x.t ? el("span", {}, x.t.slice(0, 60)) : null, el("small", {}, new Date(x.at).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })),
-    el("em", { class: x.noSub ? "nosub" : "" }, x.noSub ? "📖 읽기만 (제출 없음)" : sent(mine[x.id]) ? "✅ 냈어요" : "아직 안 냄", reps[x.id]?.msgs?.length ? el("i", { class: "rp" }, "💬 선생님의 한마디") : null)))));
+    el("em", {}, x.noSub ? (rd.has(x.id) ? "✅ 읽었어요" : "아직 안 읽었어요") : sent(mine[x.id]) ? "✅ 냈어요" : "아직 안 냈어요", reps[x.id]?.msgs?.length ? el("i", { class: "rp" }, "💬 선생님의 한마디") : null)))));
   const x = sel, s = mine[x.id], dr = hwDraft[x.id] ||= { text: s?.text || "", files: [...filesOf(s)], edit: !sent(s) };
   let me;
+  if (x.noSub) markRead(x.id);
   if (x.noSub) me = [el("p", { class: "nosub-note" }, "📖 제출하지 않아도 되는 과제예요. 읽고 해 보면 돼요.")]; // 선생님이 '제출 받기'를 끈 과제
   else if (sent(s) && !dr.edit) {
     me = [el("p", { class: "done" }, "✅ 냈어요!"), s.text ? el("p", { class: "mine" }, ...hwText(s.text)) : null, attView(s), okLink(s.link) ? el("a", { href: s.link, target: "_blank", rel: "noopener noreferrer" }, s.link) : null,
