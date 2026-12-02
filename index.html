@@ -979,6 +979,9 @@
   .kid-steps { margin: 4px 0 0; padding-left: 1.4em; font-size: 14px; line-height: 1.7; }
   #panel .kid-big.on, .kid-big.on { border-color: var(--accent); background: var(--accent); color: #fff; } /* 지금 상태(모두 열림·모두 닫힘) */
   .kid-sws { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  .kid-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .kid-status { margin: 0; font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #f1f3f5; color: #868e96; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .kid-status.ok { background: #ebfbee; color: #2b8a3e; } .kid-status.bad { background: #fff4e6; color: #d9480f; white-space: normal; } .kid-status::before { content: "● "; font-size: 9px; vertical-align: 1px; }
+  .kid-end { display: flex; align-items: center; gap: 12px; } .kid-end .kid-sub { flex: 1; margin: 0; } #panel .kid-end .kid-del { border: 1.5px solid #e03131; background: #fff; color: #e03131; } #panel .kid-end .kid-del:hover { background: #fff5f5; }
   /* 설정 → 학생 페이지: 상자 대신 글자 크기로 위계 (켜기 스위치 > 구역 제목 > 칸 이름·설명) */
   #tab-kids .kid-top { border: 0; padding: 4px 0 18px; margin: 0; gap: 24px; } #tab-kids .kid-topr { gap: 10px; }
   #tab-kids .kid-tog b { font-size: 19px; } .kid-lb { width: 64px; flex: none; font-size: 13px; color: var(--muted); }
@@ -7922,7 +7925,11 @@ const kidDoc = (...path) => fb.doc(fb.db, "classes", reward.cls.code, ...path);
 let kidSeen = {}, kidClaims = {}, kidT = 0, kidUnsubs = [], kidClsSent = "", kidReady = 0, kidStatus = "", kidRetry = 0;
 const kidBusy = new Set();
 const kidOn = () => !!(reward.cls?.code && fbUser);
-function kidSay(t) { kidStatus = t; const el = rwCard.querySelector(".kid-status"); if (el) el.textContent = t; }
+function kidSay(t) { kidStatus = t; document.querySelectorAll(".kid-status").forEach(kidBadge); }
+function kidBadge(el = h("span")) { // ✅·⚠︎로 시작하는 글을 배지 색으로 바꿈
+  const t = kidStatus || "", st = t.startsWith("✅") ? "ok" : t.startsWith("⚠") ? "bad" : "wait";
+  el.className = "kid-status " + st; el.textContent = t.replace(/^(✅|⚠︎?)\s*/u, ""); el.hidden = !t; el.title = el.textContent; return el;
+}
 function kidSoon() { if (kidOn()) { clearTimeout(kidT); kidT = setTimeout(() => kidPush().catch(e => kidSay("⚠︎ 서버에 올리지 못했어요. 인터넷 연결이나 Firestore 규칙을 확인해 주세요.")), 1500); } }
 let kidStale = false; // 새 버전이 올라옴: 옛 코드로 학생 것을 받거나 올리면 새 물건(여러 펫·소품 등)이 지워지므로 멈춤
 avStaleWatch(() => { kidStale = true; avStaleBar("새 버전이 나왔어요. 새로고침해 주세요."); });
@@ -7951,7 +7958,7 @@ async function kidPush() { // 교사 쪽에서 바뀐 것만 올림 (서버에 �
   if (ptNew) { try { localStorage.setItem("reward", JSON.stringify(reward)); } catch (e) {} rwDraw(); }
   for (const key in kidSeen) if (!live.has(key)) { delete kidSeen[key]; await fb.deleteDoc(kidDoc("kids", key)).catch(() => {}); } // 명단에서 빠졌거나 비밀번호를 지움
   for (const n in kidClaims) if (!open.has(n)) { delete kidClaims[n]; await fb.deleteDoc(kidDoc("claim", n)).catch(() => {}); }
-  kidSay(`✅ 서버와 연결됐어요. 비밀번호를 정한 학생 ${live.size}명 · 아직 안 정한 학생 ${open.size}명`);
+  kidSay(`✅ 연결됨 · 비밀번호 정한 학생 ${live.size}명 · 아직 ${open.size}명`);
 }
 async function kidListen() { // 학생이 정한 비밀번호, 꾸미거나 산 것을 받아 옴
   kidUnsubs.forEach(u => u()); kidUnsubs = []; kidSeen = {}; kidClaims = {}; kidClsSent = ""; kidReady = 0; clearTimeout(kidRetry);
@@ -8228,15 +8235,15 @@ h("table", { class: "kid-tb" }, h("tr", {}, h("th", {}, "번호"), h("th", {}, "
           if (!await seConfirm(host, `${seName(p)}의 비밀번호를 지울까요?\n다음에 들어올 때 새로 정해요.`, "지우기")) return;
           delete pins[p]; rwStore(); redraw();
         } }, "지우기") : "")))));
-  return h("div", {}, tabs, h("div", { class: "kid-top" }, h("div", { class: "kid-qr" }, kidQr(170), h("p", { class: "kq-h" }, "학생 들어오는 방법"), h("ol", { class: "kid-steps" }, ...KID_STEPS.map(t => h("li", {}, t)))), h("div", { class: "kid-topr" }, tog,
+  return h("div", {}, tabs, h("div", { class: "kid-top" }, h("div", { class: "kid-qr" }, kidQr(170), h("p", { class: "kq-h" }, "학생 들어오는 방법"), h("ol", { class: "kid-steps" }, ...KID_STEPS.map(t => h("li", {}, t)))), h("div", { class: "kid-topr" }, h("div", { class: "kid-head" }, tog, kidBadge()),
       h("div", { class: "kid-code" }, h("span", { class: "kid-lb" }, "반 코드"), h("b", {}, reward.cls.code), h("button", { onclick: () => kidSetCode(host, redraw) }, "바꾸기")),
       h("div", { class: "kid-url" }, h("span", { class: "kid-lb" }, "학생 주소"), h("code", {}, url), copy),
-      h("div", { class: "kid-acts" }, h("button", { class: "main", onclick: () => { setLayout("kidin", { mode: "board" }); togglePanel(false); } }, "📌 보드에 띄우기"), h("button", { onclick: kidPrint }, "🖨︎ 입장 안내 출력"),
-        h("span", { class: "sp" }), h("button", { class: "kid-del", onclick: async () => {
+      h("div", { class: "kid-acts" }, h("button", { class: "main", onclick: () => { setLayout("kidin", { mode: "board" }); togglePanel(false); } }, "📌 보드에 띄우기"), h("button", { onclick: kidPrint }, "🖨︎ 입장 안내 출력")))),
+    kidSwitches(),
+    h("div", { class: "kid-sec kid-end" }, h("p", { class: "kid-sub" }, "반 코드·과제·학생이 낸 것을 모두 지워요"), h("button", { class: "kid-del", onclick: async () => {
         if (!await seConfirm(host, "학생 페이지를 지울까요?\n학생 페이지가 사라지고, 지금 들어와 있는 학생도 나가져요.\n\n사라지는 것\n· 반 코드와 학생 주소 (학생 비밀번호도 다시 정해야 해요)\n· 과제, 학생이 낸 글·사진·파일, 답장\n\n남는 것\n· 우리반 점수와 아바타, 보드의 다른 내용\n· 구글 드라이브에 받아 둔 큰 파일\n\n잠깐만 막으려면 위의 '학생 페이지 열기'를 끄세요.", "지우기")) return;
         await kidClear(reward.cls.code); reward.cls.code = ""; rwStore(); redraw();
-      } }, "학생 페이지 지우기")))),
-    h("p", { class: "kid-status rw-h" }, kidStatus), kidSwitches()); // 들어오는 방법은 QR 아래에
+      } }, "학생 페이지 지우기"))); // 들어오는 방법은 QR 아래에, 지우기는 맨 아래
 }
 function kidPrint() { // A4 한 장: 학생 주소 + 반 코드 + 들어오는 방법 (칠판에 붙이거나 나눠 줌)
   const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"), url = kidUrl();
