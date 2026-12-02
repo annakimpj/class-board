@@ -2233,7 +2233,15 @@ function panelPop(quiet) {
   if (panelWin) return panelBack();
   const w = openOnMain("", "board-settings", 1040, 760);
   if (!w) return quiet ? false : seConfirm(panel, "새 창을 열지 못했어요. 주소창 오른쪽에서 팝업을 허용해 주세요.", "확인", null);
-  panel.hidden = false; if (screen.isExtended) teachPlace(w).catch(() => {});
+  panel.hidden = false;
+  if (screen.isExtended) (async () => { // 모니터가 둘이면 보드가 아닌 쪽으로 옮김. 막 연 창은 자리를 늦게 알려 주니 조금 기다렸다가 두 번 확인
+    if (!scrDet) await screensInit(true); // 처음 한 번 '창 관리' 허락
+    for (const t of [80, 500]) {
+      await new Promise(r => setTimeout(r, t)); if (w.closed) return;
+      const p = teacherSpot(1040, 760); if (!p || awayFromBoard(w)) continue;
+      try { w.resizeTo(Math.round(p.w), Math.round(p.h)); w.moveTo(Math.round(p.x), Math.round(p.y)); } catch (e) {}
+    }
+  })().catch(() => {});
   const spot = setInterval(() => w.closed ? clearInterval(spot) : saveSpot(w), 5000);
   const d = winSetup(w, "설정"), mark = document.createComment("panel");
   winFix(panel); panel.before(mark); panel.classList.add("big", "popped"); d.body.append(d.adoptNode(panel));
