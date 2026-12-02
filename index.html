@@ -1810,7 +1810,7 @@
   <section id="tab-contact" hidden>
     <p>고장 난 곳, 있었으면 하는 기능, 궁금한 점을 메일로 보내 주세요.</p>
     <div class="row"><a class="mail-btn" href="mailto:annakim.pj@gmail.com?subject=%EC%9A%B0%EB%A6%AC%EB%B0%98%20%EB%B3%B4%EB%93%9C%20%EB%AC%B8%EC%9D%98">✉︎ 메일 보내기</a>
-      <input id="dev-mail" readonly value="annakim.pj@gmail.com" onclick="this.select()" aria-label="개발자 메일 주소"><button onclick="navigator.clipboard.writeText('annakim.pj@gmail.com').then(() => this.textContent = '복사했어요')">주소 복사</button></div>
+      <input id="dev-mail" readonly value="annakim.pj@gmail.com" onclick="this.select()" aria-label="개발자 메일 주소"><button onclick="copyText('annakim.pj@gmail.com').then(() => this.textContent = '복사했어요')">주소 복사</button></div>
     <p class="sum">메일 프로그램이 안 열리면 주소를 복사해서 보내 주세요.</p>
   </section>
   <section id="tab-reset" hidden>
@@ -2223,6 +2223,8 @@ function togglePanel(open) { // 설정은 메인 모니터에 따로 창으로 (
 }
 // 설정 창 떼기: 카드처럼 다른 창으로 옮김 (닫거나 ⧉를 다시 누르면 보드로 돌아오고 설정은 닫힘)
 let panelWin = null;
+// 복사: 눌린 창(따로 뗀 설정·카드 창)의 클립보드로 (보드 창은 포커스가 없어서 복사가 막혔음)
+function copyText(t) { const w = [panelWin?.w, ...wins, ...Object.values(pops).map(p => p.w)].find(x => x && !x.closed && x.document.hasFocus()) || window; return w.navigator.clipboard.writeText(t); }
 function panelPopIcon(on) { // 카드의 떼기 단추와 같은 그림: 떼기 = 네모 밖으로 화살표, 돌려놓기 = 안으로
   const b = panel.querySelector("nav .pop");
   b.innerHTML = `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:middle"><path d="M7 2H2v12h12V9"/><path d="${on ? "M15 1L8 8M8 3v5h5" : "M9 1h6v6M15 1L8 8"}"/></svg>`;
@@ -2289,7 +2291,7 @@ function topicFind(btn) {
 }
 async function copyLink() {
   const msg = document.getElementById("copied");
-  try { await navigator.clipboard.writeText(APP_URL); msg.textContent = "복사됐어요!"; }
+  try { await copyText(APP_URL); msg.textContent = "복사됐어요!"; }
   catch (e) { document.getElementById("share-url").select(); msg.textContent = "Ctrl+C를 눌러 복사하세요"; }
 }
 async function resetHw() {
@@ -7832,7 +7834,7 @@ const pwAsk = async (text, twice) => { // 새 비밀번호(두 번) 또는 비�
 };
 function rcShow(code) { // 복구 키 보여 주기: 복사·출력, '보관했어요'를 눌러야 닫힘
   return new Promise(res => {
-    const copy = h("button", { onclick: () => { navigator.clipboard?.writeText(code); copy.textContent = "복사했어요"; } }, "복사");
+    const copy = h("button", { onclick: () => { copyText(code); copy.textContent = "복사했어요"; } }, "복사");
     const printIt = h("button", { onclick: () => { const w = open("", "_blank"); if (!w) return; w.document.write(`<!doctype html><meta charset="utf-8"><title>우리반 보드 복구 키</title><body style="font-family:sans-serif;padding:20mm"><h2>우리반 보드 · 복구 키</h2><p>동기화 비밀번호를 잊었을 때 이 키로 새 비밀번호를 정해요. 안전한 곳에 보관하고 다른 사람에게 보여 주지 마세요.</p><p style="font:700 22pt monospace;letter-spacing:.05em">${code}</p><p>만든 날: ${new Date().toLocaleDateString("ko-KR")}</p></body>`); w.document.close(); w.print(); } }, "출력");
     const box = h("div", { class: "se-ask" }, h("div", {}, h("p", {}, "🔑 복구 키예요. 동기화 비밀번호를 잊었을 때 이 키로 새 비밀번호를 정해요.\n지금 출력하거나 복사해서 안전한 곳에 보관해 주세요. 다시 보여 줄 수 없어요."),
       h("p", { class: "rcode" }, code), h("div", { class: "row" }, copy, printIt, h("button", { class: "main", onclick: () => { box.remove(); res(); } }, "보관했어요"))));
@@ -8304,7 +8306,7 @@ function vacPanel(cardEl, redraw) {
     if (u) { msg.textContent = "연결 확인 중…"; try { if ((await (await fetch(u)).json()).app !== "class-board-vac") throw 0; } catch (e) { return msg.textContent = "⚠︎ 연결이 안 돼요. 배포할 때 '액세스 권한: 모든 사용자'로 했는지 확인해 주세요."; } }
     reward.vac = u; rwStore(); kidSoon(); redraw(); msg.textContent = u ? "✅ 방학 모드를 켰어요. 보드를 오래 안 열어도 학생 큰 파일(35MB까지)이 선생님 드라이브로 가요." : "방학 모드를 껐어요.";
   };
-  const copy = h("button", { onclick: () => navigator.clipboard.writeText(VAC_GS).then(() => { copy.textContent = "✅ 복사했어요"; setTimeout(() => copy.textContent = "스크립트 복사", 2000); }) }, "스크립트 복사");
+  const copy = h("button", { onclick: () => copyText(VAC_GS).then(() => { copy.textContent = "✅ 복사했어요"; setTimeout(() => copy.textContent = "스크립트 복사", 2000); }) }, "스크립트 복사");
   const ed = h("div", { class: "card-ed vac-ed" },
     h("div", { class: "card-ed-head" }, h("b", {}, "🏖 방학 모드"), h("button", { class: "main", onclick: () => ed.remove() }, "닫기")),
     h("div", { class: "card-ed-list" },
@@ -8375,7 +8377,7 @@ function kidPanel(host, redraw) { // ⚙ 설정 → 학생 입장
   if (!fbUser) return h("p", { class: "rw-h" }, "학생 화면은 로그인해야 쓸 수 있어요. 이 설정의 '로그인' 탭에서 구글로 로그인해 주세요.");
   if (!reward.cls?.code) return h("div", {}, h("p", { class: "rw-h" }, "학생이 태블릿·노트북에서 반 코드 + 번호 + 비밀번호(4자리)로 들어와 자기 아바타를 꾸미고, 모은 점수로 물건을 사요. 비밀번호는 학생이 처음 들어올 때 직접 정하고, 여기서 보고 지울 수 있어요."),
     h("button", { class: "main", onclick: () => kidSetCode(host, redraw) }, "반 코드 정하고 시작하기"));
-  const pins = reward.cls.pins ||= {}, url = kidUrl(), copy = h("button", { onclick: () => { navigator.clipboard?.writeText(url); copy.textContent = "복사했어요"; setTimeout(() => copy.textContent = "주소 복사", 1500); } }, "주소 복사");
+  const pins = reward.cls.pins ||= {}, url = kidUrl(), copy = h("button", { onclick: () => { copyText(url); copy.textContent = "복사했어요"; setTimeout(() => copy.textContent = "주소 복사", 1500); } }, "주소 복사");
   const tog = h("button", { class: "kid-tog" + (reward.kidOff ? "" : " on"), role: "switch", "aria-checked": String(!reward.kidOff), title: "닫으면 학생이 들어와도 '닫혀 있어요'만 보여요 (비밀번호·꾸민 것은 그대로)",
     onclick: () => { reward.kidOff = !reward.kidOff; rwStore(); kidSoon(); redraw(); } }, h("i"), h("b", {}, reward.kidOff ? "학생 페이지 닫힘" : "학생 페이지 열림"));
   const tabs = h("div", { class: "kid-tabs" }, ...[["main", "학생 페이지 관리"], ["pins", "학생 비밀번호 관리"]].map(([k, t]) => h("button", { class: kidSub === k ? "on" : "", onclick: () => { kidSub = k; redraw(); } }, t)));
