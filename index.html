@@ -1066,7 +1066,7 @@
   .rl-period input { font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 6px; padding: 1px 4px; }
   .tool-card .rl-period button { font-size: 12px; padding: 1px 8px; }
   .rl-grid { flex: 1; min-height: 96px; overflow-y: auto; user-select: none; display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; gap: 6px; padding: 3px; } /* padding: 이름을 끌어 놓을 때 칸 테두리 빛이 잘리지 않게 */
-  .rl-grid:empty::before { content: "'✎ 역할 정하기'에서 역할을 넣어요."; grid-column: 1 / -1; margin: auto; padding: 20px 0; color: var(--muted); font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+  .rl-grid:empty::before { content: "'✎ 역할 목록'에서 역할을 넣어요."; grid-column: 1 / -1; margin: auto; padding: 20px 0; color: var(--muted); font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .rl-tile { position: relative; background: #fff; border-radius: 10px; padding: 6px 10px 8px; border: 1.5px solid var(--line); font: 15px/1.35 "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; min-height: 60px; cursor: pointer; word-break: keep-all; overflow-wrap: anywhere; } /* 줄은 낱말 단위로 (체육/부장 X) */
   .rl-tile.drop { border-color: var(--accent); background: var(--card); box-shadow: 0 0 0 2px var(--accent); }
   .rl-tile > b { display: block; font-weight: 600; font-size: 18px; color: var(--accent); }
@@ -1612,7 +1612,7 @@
     <div class="rl-grid" id="rl-grid"></div>
     <span class="rl-sum" id="rl-sum"></span>
     <div class="rl-pool" id="rl-pool" title="이름을 끌어 역할 칸에 놓아요"></div>
-    <div class="rl-foot"><button class="main rl-rand" onclick="rlRandom()">🎲 랜덤 배치</button><span class="sp"></span><button class="rl-give pts" id="rl-give" onclick="rlGive(this)" title="역할마다 정한 포인트를 맡은 사람에게 → 우리반 점수" hidden>🏅 포인트 주기</button><button class="rl-hist" onclick="rlHist(this)">📜 기록</button><button class="rl-print" onclick="rlPrint()" title="A4 세로 표로 출력">🖨︎ 출력</button><button class="rl-reset" onclick="rlReset()" title="초기화">↺ 초기화</button><button class="rl-edit" onclick="rlEdit()">✎ 역할 정하기</button><button class="rl-save" onclick="rlSave(this)">💾 저장</button></div>
+    <div class="rl-foot"><button class="main rl-rand" onclick="rlRandom()">🎲 랜덤 배치</button><span class="sp"></span><button class="rl-give pts" id="rl-give" onclick="rlGive(this)" title="역할마다 정한 포인트를 맡은 사람에게 → 우리반 점수" hidden>🏅 포인트 주기</button><button class="rl-hist" onclick="rlHist(this)">📜 기록</button><button class="rl-print" onclick="rlPrint()" title="A4 세로 표로 출력">🖨︎ 출력</button><button class="rl-reset" onclick="rlReset()" title="초기화">↺ 초기화</button><button class="rl-edit" onclick="rlEdit()">✎ 역할 목록</button><button class="rl-save" onclick="rlSave(this)">💾 저장</button></div>
   </section>
   <section class="card tool-card" data-card="check" id="ch-card">
     <p class="label">✅ 체크표</p>
@@ -4885,7 +4885,7 @@ function rlDraw(anim) {
   $s("rl-sum").textContent = roles.list.length ? `역할 ${roles.list.length}개 · ${need}명 / 학생 ${ppl.length}명` : "";
   if (anim) tiles.forEach((t, i) => setTimeout(() => { t.classList.add("pop"); tone(600 + i * 25, 0, .05, "triangle", .1); }, i * 70));
 }
-function rlPeriodEdit() { // 카드에서 바로 기간 고치기 (역할 정하기를 열지 않아도 됨). 바꾸는 대로 저장
+function rlPeriodEdit() { // 카드에서 바로 기간 고치기 (역할 목록을 열지 않아도 됨). 바꾸는 대로 저장
   const per = $s("rl-period");
   if (per.querySelector("input")) return;
   const from = h("input", { type: "date", value: roles.from || "" }), to = h("input", { type: "date", value: roles.to || "" });
@@ -4898,7 +4898,7 @@ function rlPeriodEdit() { // 카드에서 바로 기간 고치기 (역할 정하
 function rlInfo(tile, r) { // 역할 칸을 누르면 하는 일 (바깥을 누르면 닫힘)
   const d = tile.ownerDocument, W = d.defaultView, unit = reward.unit.trim() || "점";
   d.querySelector(".rl-info")?.remove();
-  const m = h("div", { class: "rl-info", popover: "auto" }, h("b", {}, r.job || "역할"), h("p", {}, r.task || "하는 일을 아직 안 적었어요. '✎ 역할 정하기'에서 적어요."), r.pt ? h("small", {}, `하면 +${r.pt} ${unit}`) : null);
+  const m = h("div", { class: "rl-info", popover: "auto" }, h("b", {}, r.job || "역할"), h("p", {}, r.task || "하는 일을 아직 안 적었어요. '✎ 역할 목록'에서 적어요."), r.pt ? h("small", {}, `하면 +${r.pt} ${unit}`) : null);
   d.body.append(m); m.addEventListener("toggle", e => { if (e.newState === "closed") m.remove(); }); m.showPopover();
   const t = tile.getBoundingClientRect();
   m.style.left = Math.max(8, Math.min(t.left, W.innerWidth - m.offsetWidth - 8)) + "px";
@@ -5207,7 +5207,7 @@ function rlEdit() { // 기간 + 역할마다 이름 · 몇 명 · 포인트(우�
     Object.assign(roles, { list: list.filter(r => r.job), from: from.value, to: to.value });
     rlStore(); rlDraw(); ed.remove();
   } }, "완료");
-  const ed = h("div", { class: "card-ed" }, h("div", { class: "card-ed-head" }, h("b", {}, "역할 정하기"), ok),
+  const ed = h("div", { class: "card-ed" }, h("div", { class: "card-ed-head" }, h("b", {}, "역할 목록"), ok),
     h("div", { class: "card-ed-list" }, h("div", { class: "rl-set" }, h("label", {}, "기간 ", from, " ~ ", to), h("span", {}, `포인트는 우리반 점수에 더해져요 (단위: ${reward.unit.trim() || "점"}). 비우면 포인트 없이`)), rows),
     h("div", { class: "card-ed-foot" }, add, total));
   rlCard.append(ed);
