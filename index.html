@@ -982,7 +982,7 @@
   .rw-item .avp { height: 84px; margin-bottom: 2px; }
  .avthumb { position: relative; display: block; overflow: hidden; border-radius: 8px; background: #f3f5f8; flex: none; } .avthumb img { position: absolute; display: block; } .avthumb .avb { position: absolute; } .avthumb .avb img { left: 0; width: 100%; bottom: 0; } .avthumb .avb img.low { bottom: -3.627%; } /* 입고 있는 것 작은 그림 */
   .hw-big { background: #fff !important; } .hw-nosub { display: inline-flex; white-space: nowrap; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); margin-right: auto; cursor: pointer; } .hw-tc-b .nosub { font-size: 11px; color: var(--muted); } .hw-vac.on { background: #e7f5ff !important; border-color: #74c0fc !important; } .vac-cmp { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 8px; } .vac-cmp th, .vac-cmp td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; } .vac-cmp tr:first-child th { background: var(--card); } .vac-cmp td:last-child { background: #f1f8ff; }
-  .vac-acct { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: #fff8e1; font-size: 14px; } .vac-steps { padding-left: 20px; display: grid; gap: 8px; font-size: 14px; } .vac-steps input { width: 100%; margin: 4px 0; padding: 4px 8px; } .hw-big.on { background: #fff4e6 !important; border-color: #ffc078 !important; }
+  .vac-ico { width: 1.25em; height: 1.25em; vertical-align: -.25em; } .vac-acct { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: #fff8e1; font-size: 14px; } .vac-steps { padding-left: 20px; display: grid; gap: 8px; font-size: 14px; } .vac-steps input { width: 100%; margin: 4px 0; padding: 4px 8px; } .hw-big.on { background: #fff4e6 !important; border-color: #ffc078 !important; }
   .kid-top { display: flex; gap: 16px; align-items: flex-start; margin: 4px 0 10px; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; } .kid-top canvas { width: 130px; height: 130px; image-rendering: pixelated; flex: none; }
   .kid-topr { flex: 1; min-width: 0; display: grid; gap: 6px; } .kid-topr .kid-sw { font-size: 17px; font-weight: 700; } .kid-topr .kid-code, .kid-topr .kid-url { margin: 0; }
   .kid-bigs { display: flex; gap: 6px; margin: 4px 0 8px; } .kid-big { font: 600 14px "Pretendard Variable", "Malgun Gothic", sans-serif; padding: 6px 16px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
@@ -8281,7 +8281,7 @@ async function hwUpPool(force) { // classes/{코드}/up/{번호-비밀번호} = 
     if (ok || !people().some(p => pins[p])) { reward.upAt = Date.now(); rwStore(); }
   } catch (e) { if (/drive 403/.test(e.message)) drvQ = 0, drvQuota(); } finally { upBusy = false; }
 }
-// 🏖 방학 모드: 선생님이 보드를 오래 안 열어도(올릴 자리가 끊겨도) 학생 큰 파일이 선생님 드라이브로 가게.
+// 방학 모드: 선생님이 보드를 오래 안 열어도(올릴 자리가 끊겨도) 학생 큰 파일이 선생님 드라이브로 가게.
 // 선생님이 만든 구글 앱스 스크립트(웹 앱, 선생님 계정으로 계속 실행)가 받아서 '우리반 보드 과제/과제 이름' 폴더에 저장. 한 개 35MB까지
 const VAC_GS = `// 우리반 보드 방학 모드: 학생이 보낸 파일을 이 구글 드라이브의 '우리반 보드 과제' 폴더에 저장해요
 function doPost(e) {
@@ -8298,6 +8298,7 @@ function doPost(e) {
 function doGet() { return out_({ ok: true, app: 'class-board-vac' }); }
 function folder_(p, n) { var it = p.getFoldersByName(n); return it.hasNext() ? it.next() : p.createFolder(n); }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }`;
+const VAC_ICO = '<svg class="vac-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6V3.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V6"/><rect x="5.5" y="6" width="13" height="13" rx="2.5"/><path d="M9.5 9.5v6M12 9.5v6M14.5 9.5v6"/><circle cx="8.5" cy="21" r="1.2"/><circle cx="15.5" cy="21" r="1.2"/></svg>'; // 방학 모드: 바퀴 달린 여행 가방
 function vacPanel(cardEl, redraw) {
   cardEl.querySelector(".card-ed")?.remove();
   const url = h("input", { value: reward.vac || "", placeholder: "https://script.google.com/macros/s/…/exec", "aria-label": "웹 앱 주소" }), msg = h("p", { class: "rw-h" });
@@ -8308,10 +8309,10 @@ function vacPanel(cardEl, redraw) {
   };
   const copy = h("button", { onclick: () => copyText(VAC_GS).then(() => { copy.textContent = "✅ 복사했어요"; setTimeout(() => copy.textContent = "스크립트 복사", 2000); }) }, "스크립트 복사");
   const ed = h("div", { class: "card-ed vac-ed" },
-    h("div", { class: "card-ed-head" }, h("b", {}, "🏖 방학 모드"), h("button", { class: "main", onclick: () => ed.remove() }, "닫기")),
+    h("div", { class: "card-ed-head" }, Object.assign(h("b"), { innerHTML: VAC_ICO + " 방학 모드" }), h("button", { class: "main", onclick: () => ed.remove() }, "닫기")),
     h("div", { class: "card-ed-list" },
       h("table", { class: "vac-cmp" },
-        h("tr", {}, h("th"), h("th", {}, "평소"), h("th", {}, "🏖 방학 모드")),
+        h("tr", {}, h("th"), h("th", {}, "평소"), h("th", {}, "방학 모드")),
         h("tr", {}, h("th", {}, "언제"), h("td", {}, "보드를 일주일에 한 번 이상 쓸 때"), h("td", {}, "방학·긴 출장처럼 일주일 넘게 보드를 안 열 때")),
         h("tr", {}, h("th", {}, "왜"), h("td", {}, "보드를 쓸 때마다 학생이 올릴 자리가 저절로 채워져요"), h("td", {}, "보드를 안 열어도 큰 파일을 계속 받으려고")),
         h("tr", {}, h("th", {}, "할 일"), h("td", {}, "없어요"), h("td", {}, "방학 전에 아래 설정 한 번")),
@@ -8715,7 +8716,8 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
   // 예전 방식으로 서버에 남은 큰 파일 조각이 있으면만 보임 (지금은 학생이 선생님 드라이브로 바로 올림)
   const bigB = h("button", { class: "hw-big on", hidden: "", onclick: () => bigMove(true) });
   bigDraw = () => { bigB.hidden = !bigN; bigB.textContent = bigBusy ? "📁 드라이브로 옮기는 중…" : `📁 큰 파일 ${bigN}개 드라이브로 옮기기`; }; bigDraw();
-  const vacB = h("button", { class: "hw-vac" + (reward.vac ? " on" : ""), title: "방학처럼 보드를 오래 안 열 때: 학생 큰 파일이 계속 선생님 드라이브로", onclick: () => vacPanel(vacB.closest(".card"), () => { vacB.textContent = reward.vac ? "🏖 방학 모드 켜짐" : "🏖 방학 모드"; vacB.classList.toggle("on", !!reward.vac); }) }, reward.vac ? "🏖 방학 모드 켜짐" : "🏖 방학 모드");
+  const vacLb = () => { vacB.innerHTML = VAC_ICO; vacB.append(reward.vac ? " 방학 모드 켜짐" : " 방학 모드"); };
+  const vacB = h("button", { class: "hw-vac" + (reward.vac ? " on" : ""), title: "방학처럼 보드를 오래 안 열 때: 학생 큰 파일이 계속 선생님 드라이브로", onclick: () => vacPanel(vacB.closest(".card"), () => { vacLb(); vacB.classList.toggle("on", !!reward.vac); }) }); vacLb();
   return h("div", {}, h("div", { class: "hw-head" }, h("b", {}, "과제"), kidCodeChip(), bigB, vacB, ntB, addB), ntRow, form, body);
 }
 // 메인 보드 📮 과제함 카드: 점수 설정 → 과제 탭과 같은 화면. 로그인·반 코드가 바뀌면 새로 그림
