@@ -7995,7 +7995,7 @@ async function syncPush(all) {
     for (const k of Object.keys(localStorage)) if (!devKey(k)) PHOTO_KEY.test(k) ? photos.push(k) : ls[k] = lsGet(k);
     const at = Date.now(); syncMine = at; // 내가 올린 것: 서버 지켜보기에서 다시 받지 않게
     await fb.setDoc(boardRef(), { lock: syncLock, box: await seal(JSON.stringify({ ls, photos })), updatedAt: at }); // 예전 ls(잠그지 않은 것)는 이때 지워짐
-    lsSet("sync-at", String(at)); lsDel("sync-dirty"); lsDel("sync-keys"); syncShow();
+    lsSet("sync-at", String(at)); lsDel("sync-dirty"); lsDel("sync-keys"); if (ls.reward) lsSet("sync-rwbase", JSON.stringify(rwPtsOf(ls.reward))); syncShow();
   } catch (e) {
     todo.forEach(b => syncBlobs.add(b)); // 다음에 다시 올림
     syncShow("저장하지 못했어요. 인터넷 연결을 확인해 주세요. 고친 내용은 이 컴퓨터에 남아 있어요.");
@@ -8003,6 +8003,23 @@ async function syncPush(all) {
     syncBusy = false;
     if (syncAgain) { syncAgain = false; syncPush(false); }
   }
+}
+// 점수 합치기: 두 컴퓨터에서 같이 주거나 빼도 둘 다 남게 (10점에서 A가 -2, B가 -4 → 4점)
+// sync-rwbase = 마지막으로 서버와 맞췄을 때의 점수 { 학생: pt }. 이 컴퓨터가 그 뒤로 바꾼 만큼(차이)만 서버 점수에 더함
+const rwPtsOf = j => { try { return Object.fromEntries(Object.entries(JSON.parse(j || "{}").st || {}).map(([p, s]) => [p, s.pt || 0])); } catch (e) { return {}; } };
+function rwMerge(mineJ, srvJ, baseJ) {
+  try {
+    const m = JSON.parse(mineJ), sv = JSON.parse(srvJ), base = JSON.parse(baseJ || "{}"), now = Date.now();
+    for (const [p, s] of Object.entries(m.st || {})) {
+      const o = sv.st?.[p]; if (!o) continue;
+      const pt = (o.pt || 0) + (s.pt || 0) - (p in base ? base[p] : o.pt || 0);
+      s.ptAt = pt !== s.pt && pt !== o.pt ? now : Math.max(s.ptAt || 0, o.ptAt || 0); s.pt = pt; // 새로 합친 점수면 학생 화면에도 다시 올림
+      s.own = [...new Set([...(s.own || []), ...(o.own || [])])];
+    }
+    const seen = new Set((m.log || []).map(x => `${x.at}|${x.d}|${x.why}|${(x.who || []).join()}`)); // 점수 기록도 합침
+    m.log = [...(m.log || []), ...(sv.log || []).filter(x => !seen.has(`${x.at}|${x.d}|${x.why}|${(x.who || []).join()}`))].sort((a, b) => b.at - a.at).slice(0, 1000);
+    return JSON.stringify(m);
+  } catch (e) { return mineJ; }
 }
 // 서버 보드로 이 컴퓨터를 바꾸고 다시 불러옴
 async function syncPull(d, keepMine = true) {
@@ -8022,9 +8039,10 @@ async function syncPull(d, keepMine = true) {
     await idb("readwrite", s => s.put({ objs, strokes, hist: [], srcs: {} }, pg.id)); have.add(pg.id);
   }
   for (const k of WB_KEYS) if (!have.has(k)) await idb("readwrite", s => s.delete(k));
-  for (const [k, v] of mine) v === null ? lsDel(k) : lsSet(k, v);
+  for (const [k, v] of mine) v === null ? lsDel(k) : lsSet(k, k === "reward" && d.ls.reward ? rwMerge(v, d.ls.reward, lsGet("sync-rwbase")) : v);
+  if (d.ls.reward) lsSet("sync-rwbase", JSON.stringify(rwPtsOf(d.ls.reward)));
   lsSet("sync-at", String(d.updatedAt));
-  if (mine.length) lsSet("sync-dirty", "1"); else { lsDel("sync-dirty"); lsDel("sync-keys"); } // 남긴 칸이 있으면 다시 켤 때 서버에 올림
+  if (mine.length) { lsSet("sync-dirty", "1"); if (fbUser) { clearTimeout(syncT); syncT = setTimeout(() => syncPush(false), 1000); } } else { lsDel("sync-dirty"); lsDel("sync-keys"); } // 남긴 칸이 있으면 다시 켤 때 서버에 올림
   // 교사 일지(휴대폰·다른 창)나 우리반 점수만 바뀌었으면 화면을 다시 불러오지 않고 그 자리에서 바꿈 (보드가 저절로 새로고침되지 않게)
   const changed = [...new Set([...Object.keys(before), ...Object.keys(localStorage)])].filter(k => before[k] !== localStorage.getItem(k) && !/^sync-/.test(k));
   let wbCh = false; for (const k of WB_KEYS) if (JSON.stringify((await idb("readonly", st => st.get(k)).catch(() => null)) || null, (key, v) => key === "hist" ? undefined : v) !== wbBefore[k]) wbCh = true;
@@ -8070,7 +8088,7 @@ async function kidPush() { // 교사 쪽에서 바뀐 것만 올림 (서버에 �
     }
     const s = rwSt(p), key = kidKey(p), was = kidSeen[key] || {}; live.add(key);
     if (kidBusy.has(key)) continue; // 학생 것을 받는 중
-    if (typeof was.pt === "number" && (was.ptAt || 0) > (s.ptAt || 0)) { s.pt = was.pt; s.ptAt = was.ptAt; rwPts[p] = s.pt; ptNew = true; } // 서버 점수가 더 나중 것(다른 보드에서 주거나 학생이 삼): 이 보드가 따라감
+    if (!dataKey && typeof was.pt === "number" && (was.ptAt || 0) > (s.ptAt || 0)) { s.pt = was.pt; s.ptAt = was.ptAt; rwPts[p] = s.pt; ptNew = true; } // 서버 점수가 더 나중 것(다른 보드에서 주거나 학생이 삼): 이 보드가 따라감. 보드 동기화가 켜져 있으면 그쪽에서 점수를 합치므로 안 따라감 (두 번 세지 않게)
     const now = { n: kidNum(p), pt: s.pt, ptAt: s.ptAt || 0, av: s.av, wear: rwWear(p, s.wear), own: s.own, hair0: rwWear(p, {}).hair }; // 이름은 서버에 안 올림 (번호만). hair0: 기본 머리 (학생 화면 '원래대로'용)
     const same = (k, v) => k === "wear" ? JSON.stringify(v) === JSON.stringify(rwWear(p, was.wear || {})) : k === "own" ? (v || []).every(id => (was.own || []).includes(id)) && (was.own || []).every(id => v.includes(id)) : JSON.stringify(v) === JSON.stringify(was[k]); // 입은 것은 같은 모양으로 맞춰 비교, 가진 것은 순서 상관없이
     now.own = [...new Set([...s.own, ...(was.own || [])])]; // 서버에 있는 가진 것은 지우지 않음 (다른 컴퓨터의 보드가 받은 것, 이 보드가 모르는 새 물건)
@@ -8129,7 +8147,7 @@ async function kidTake(p, ref) { // 학생이 산 것: 교사 보드 가격으�
     const s = rwSt(p);
     const got = await fb.runTransaction(fb.db, async tx => {
       const v = (await tx.get(ref)).data(); if (!v) return null;
-      const base = typeof v.pt === "number" && (v.ptAt || 0) > (s.ptAt || 0) ? v.pt : s.pt; // 서버 점수가 더 나중 것(다른 보드에서 줌)이면 그걸에서 뺌
+      const base = !dataKey && typeof v.pt === "number" && (v.ptAt || 0) > (s.ptAt || 0) ? v.pt : s.pt; // 동기화 없이 보드가 여럿이면 더 나중 서버 점수에서 뺌 (동기화가 켜져 있으면 보드끼리 합침)
       const buys = (v.buys || []).filter(b => avItem(b.id)), spent = buys.reduce((a, b) => a + avPrice(avItem(b.id)), 0);
       const own = [...new Set([...s.own, ...(v.own || []), ...(v.buys || []).map(b => b.id)])]; // 가진 것은 더하기만: 이 보드·서버·새로 산 것을 모두 합침 (다른 컴퓨터의 보드가 받은 것을 지우지 않게)
       tx.update(ref, { buys: [], pt: base - spent, ptAt: Date.now(), own });
