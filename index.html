@@ -7652,7 +7652,7 @@ async function hpDraw(k = hpTopic) {
   try { if (run === hpRun) hpBuild(k); } finally { if (hide) { c.classList.remove("hp-measure"); c.hidden = true; } }
 }
 function hpBuild(k) {
-  const tb = t => h("button", { class: t === k || HP_SUB[k]?.[0] === t ? "on" : "", onclick: () => hpDraw(t) }, TOURS[t].name), all = hpTopics().map(([t]) => t), start = ["install", "board", "etc", "links"];
+  const tb = t => h("button", { class: t === k || HP_SUB[k]?.[0] === t ? "on" : "", onclick: () => hpDraw(t) }, TOURS[t].name), all = hpTopics().map(([t]) => t), start = ["install", "board", "etc"]; // 즐겨찾기는 아래쪽 바 버튼이라 카드 줄에
   $s("hp-tabs").replaceChildren(h("div", { class: "hp-grp" }, h("span", {}, "시작하기"), h("div", {}, ...all.filter(t => start.includes(t)).map(tb))),
     h("div", { class: "hp-grp" }, h("span", {}, "카드"), h("div", {}, ...all.filter(t => !start.includes(t)).map(tb))));
   const T = TOURS[k], live = k === "board" || CARDS.some(c => c[0] === k);
