@@ -989,6 +989,7 @@
   .kid-steps { margin: 4px 0 0; padding-left: 1.4em; font-size: 14px; line-height: 1.7; }
   #panel .kid-big.on, .kid-big.on { border-color: var(--accent); background: var(--accent); color: #fff; } /* 지금 상태(모두 열림·모두 닫힘) */
   .kid-sws { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  .ny-box { padding: 0 0 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); } .ny-box > b { font-size: 16px; } .ny-box p { margin: 4px 0; } .ny-box .ny-k { font-size: 13px; color: var(--muted); } .ny-box .ny-k span { display: inline-block; min-width: 72px; font-weight: 700; color: var(--ink); } .ny-box button { margin-top: 8px; }
   .kid-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .kid-status { margin: 0; font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #f1f3f5; color: #868e96; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .kid-status.ok { background: #ebfbee; color: #2b8a3e; } .kid-status.bad { background: #fff4e6; color: #d9480f; white-space: normal; } .kid-status::before { content: "● "; font-size: 9px; vertical-align: 1px; }
   .kid-end { display: flex; align-items: center; gap: 12px; } .kid-end .kid-sub { flex: 1; margin: 0; } #panel .kid-end .kid-del { border: 1.5px solid #e03131; background: #fff; color: #e03131; } #panel .kid-end .kid-del:hover { background: #fff5f5; }
@@ -1791,6 +1792,11 @@
     <p class="sum">메일 프로그램이 안 열리면 주소를 복사해서 보내 주세요.</p>
   </section>
   <section id="tab-reset" hidden>
+    <div class="ny-box"><b>새 학년도 시작</b>
+      <p>지난 학년도 기록(학생 기록·상담·교사 일지·출결·학생 정보·명단)을 먼저 파일 하나로 저장한 뒤, 학년이 바뀌면 새로 쓸 것을 비워요.</p>
+      <p class="ny-k"><span>비워지는 것</span> 명단·성별, 자리(자리배치도 포함), 뽑기, 체크표, 우리반 점수·학생 페이지(반 코드·과제), 1인 1역, 성적, 받아쓰기, 알림장 기록, 떠든 사람, 토너먼트, 온도계, 주제 기록, 시간표, 일지의 학생 기록·상담·교사 일지·출결·학생 정보</p>
+      <p class="ny-k"><span>남는 것</span> 우리반 규칙, 급훈, 메모, 준비물·숙제 칸, 화이트보드, 사진, 즐겨찾기, 카드 배치, 달력 일정, 설정</p>
+      <button class="main" onclick="newYear()">새 학년도 시작하기</button></div>
     <p>주제 사용 기록을 모두 지우고, 모든 주제가 다시 나오게 해요.</p>
     <button class="danger" onclick="resetAll()">주제 기록 초기화</button>
     <p style="margin-top:16px">보드 카드의 자리와 크기를 처음처럼 되돌려요. 적어 둔 내용은 그대로예요.</p>
@@ -2278,6 +2284,49 @@ async function resetEverything() {
   for (const k of Object.keys(localStorage)) if (!k.startsWith("sync-")) lsDel(k); // sync-*: 로그인 표시만 남김
   if (lsGet("sync-uid")) lsSet("sync-dirty", "1"); // 서버가 아직 안 붙었으면 다음에 켤 때 빈 보드를 올림
   if (fbUser) { syncShow("서버 보드도 지우는 중…"); await syncPush(true).catch(() => {}); }
+  location.reload();
+}
+// 새 학년도: 지난 기록을 읽기 좋은 파일(HTML, 맨 아래에 원본 자료도 같이)로 받은 뒤 비움. 규칙·급훈·메모·카드 배치·화이트보드·사진·즐겨찾기·설정은 남김
+const NY_DEL = ["roster", "gender", "seat", "seat-secret", "pick", "pick-groups", "pick-direct", "checks", "reward", "roles", "scores", "sc-seen", "dict",
+  "talk", "bracket", "thermo", "noise-count", "notice-hist", "notice-day", "timetable", KEY, "current", "local-journal"];
+function nyFile() {
+  const now = new Date(), yr = now.getMonth() < 2 ? now.getFullYear() - 1 : now.getFullYear(); // 1·2월이면 아직 지난 학년도
+  let J = {}; try { J = JSON.parse(localStorage.getItem("journal")) || {}; } catch (e) {}
+  const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const nm = p => esc(String(p).replace(/^(\d+)번 /, "$1. "));
+  const tb = (title, head, rows) => `<h2>${title} <small>${rows.length}</small></h2>` + (rows.length ? `<table><tr>${head.map(x => `<th>${x}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>` : "<p class=none>없음</p>");
+  const byDate = (a, b) => String(a.date).localeCompare(String(b.date));
+  const att = Object.entries(J.att || {}).sort().flatMap(([d, o]) => Object.entries(o).map(([p, x]) => [esc(d), nm(p), esc(x.t), esc(x.r), esc(x.m)]));
+  const INF = [["birth", "생년월일"], ["phone", "연락처"], ["addr", "주소"], ["g1rel", "보호자1"], ["g1name", "이름"], ["g1phone", "연락처"], ["g2rel", "보호자2"], ["g2name", "이름"], ["g2phone", "연락처"], ["memo", "특이사항"]];
+  const raw = {}; for (const k of [...NY_DEL, "journal"]) { const v = localStorage.getItem(k); if (v != null) raw[k] = v; }
+  for (const k of Object.keys(localStorage)) if (k.startsWith("cls-data:")) raw[k] = localStorage.getItem(k); // 전담 모드 다른 반
+  const body = `<h1>${yr}학년도 우리반 기록</h1><p class=sub>${now.toLocaleString("ko-KR")}에 저장 · 우리반 보드</p>`
+    + tb("명단", ["번호·이름"], people().map(p => [nm(p)]))
+    + tb("학생 기록", ["날짜", "학생", "종류", "내용"], (J.recs || []).slice().sort(byDate).map(r => [esc(r.date), (r.ps || []).map(nm).join(", "), esc(r.kind), esc(r.text)]))
+    + tb("상담 일지", ["날짜", "학생", "대상", "방법", "주제", "내용", "후속 조치"], (J.counsels || []).slice().sort(byDate).map(c => [esc(c.date + (c.time ? " " + c.time : "")), (c.ps || []).map(nm).join(", "), esc(c.target), esc(c.way), esc(c.topic), esc(c.text), esc(c.next)]))
+    + tb("교사 일지", ["날짜", "내용"], Object.entries(J.notes || {}).sort().map(([d, t]) => [esc(d), esc(t)]))
+    + tb("출결", ["날짜", "학생", "구분", "사유", "메모"], att)
+    + tb("학생 정보", ["학생", ...INF.map(x => x[1])], Object.entries(J.info || {}).map(([p, v]) => [nm(p), ...INF.map(([k]) => esc(v[k]))]));
+  const html = `<!doctype html><meta charset="utf-8"><title>${yr}학년도 우리반 기록</title><style>body{font:14px/1.6 "Malgun Gothic",sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222}h1{margin:0}.sub{color:#888;margin:2px 0 20px}h2{margin:28px 0 8px;font-size:18px}h2 small{color:#999;font-weight:normal}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:4px 8px;text-align:left;vertical-align:top;white-space:pre-wrap}th{background:#f5f1ea}.none{color:#999}@media print{h2{break-after:avoid}tr{break-inside:avoid}}</style>`
+    + body + `<script type="application/json" id="raw">${JSON.stringify(raw).replace(/</g, "\\u003c")}</` + `script>`; // 원본 자료: 나중에 되살릴 때 쓰려고
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = `${yr}학년도 우리반 기록.html`;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  return a.download;
+}
+async function newYear() {
+  const host = document.getElementById("panel");
+  if (!await seConfirm(host, "새 학년도를 시작할까요?\n먼저 지난 학년도 기록을 파일로 저장해요.", "파일 저장하기")) return;
+  const name = nyFile();
+  if (!await seConfirm(host, `'${name}' 파일을 다운로드 폴더에 저장했어요. 파일이 잘 열리는지 확인해 보세요.\n\n이제 명단·자리·점수·시간표·일지 기록 등을 비울까요? 되돌릴 수 없어요.`, "새 학년도 시작")) return;
+  const code = reward.cls?.code;
+  if (fbUser && code) { syncShow?.("학생 페이지를 지우는 중…"); await kidClear(code).catch(() => {}); }
+  for (const k of NY_DEL) lsDel(k);
+  for (const k of Object.keys(localStorage)) if (k.startsWith("cls-data:")) try { // 전담 모드: 다른 반 것도 같이 비움
+    const o = JSON.parse(localStorage.getItem(k)) || {}; NY_DEL.forEach(x => delete o[x]); localStorage.setItem(k, JSON.stringify(o));
+  } catch (e) {}
+  try { const J = JSON.parse(localStorage.getItem("journal")) || {}; Object.assign(J, { recs: [], counsels: [], notes: {}, info: {}, att: {} }); localStorage.setItem("journal", JSON.stringify(J)); } catch (e) {} // 달력 일정·일지 설정은 남김
+  if (lsGet("sync-uid")) lsSet("sync-dirty", "1"); // 서버가 아직 안 붙었으면 다음에 켤 때 올림
+  if (fbUser) { syncShow?.("서버에도 올리는 중…"); await syncPush(true).catch(() => {}); }
   location.reload();
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) togglePanel(false); });
