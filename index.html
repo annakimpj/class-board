@@ -2538,6 +2538,8 @@ function winSetup(w, title) {
   d.body.className = document.body.className + " pop-body";
   const bar = d.createElement("div"); bar.className = "pop-title"; bar.textContent = title; d.body.append(bar); // 설치한 앱에서만 보이는 맨 위 줄 (창 끌기)
   docEvents.forEach(([t, f, o]) => d.addEventListener(t, f, o));
+  new MutationObserver(ms => { for (const m of ms) m.type === "characterData" ? iconize(m.target) : m.addedNodes.forEach(iconize); }) // 뗀 창(설정·카드)에서도 이모지를 보드와 같은 아이콘으로
+    .observe(d.body, { childList: true, subtree: true, characterData: true });
   return d;
 }
 // onclick="함수()" 같은 글자 이벤트는 다른 창에서 그 함수를 못 찾으므로 이 창의 함수로 바꿔 붙임
@@ -3921,7 +3923,7 @@ function ttImport(rows) {
     const g = parseWeekGrid(rows);
     if (g && !g.start) {
       tt.base = g.days; ttSave(); document.getElementById("tt-week").value = "base"; ttEditor();
-      msg.textContent = "주간 시간표를 '매주 기본 시간표'로 넣었어요. 아래에서 확인하고 고칠 수 있어요."; return;
+      msg.textContent = "주간 시간표를 '매주 기본 시간표'로 넣었어요. 위 '시간표 고치기' 탭에서 확인하고 고칠 수 있어요."; return;
     }
     if (g) weeks = [g];
   }
@@ -3929,7 +3931,7 @@ function ttImport(rows) {
   const keys = new Set(weeks.map(w => monday(w.start)));
   tt.weeks = tt.weeks.filter(w => !keys.has(monday(w.start))).concat(weeks).sort((a, b) => a.start.localeCompare(b.start));
   ttSave(); ttEditor();
-  msg.textContent = `${weeks.length}주 시간표를 가져왔어요 (${weeks[0].start} ~ ${weeks[weeks.length - 1].end}). 아래에서 확인하고 고칠 수 있어요.`;
+  msg.textContent = `${weeks.length}주 시간표를 가져왔어요 (${weeks[0].start} ~ ${weeks[weeks.length - 1].end}). 위 '시간표 고치기' 탭에서 확인하고 고칠 수 있어요.`;
 }
 document.getElementById("tt-file").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = "";
@@ -7579,6 +7581,21 @@ const TOURS = {
   thermo: { name: "🌡︎ 학급 온도계", steps: [
     { at: ".th-pen", text: "연필: 5°마다 보상을 정해요 (비워 둬도 돼요)." },
     { at: ".th-goal", text: "다음 보상이 여기 보여요." }] },
+  motto: { name: "🏫 급훈", steps: [
+    { at: "#motto", text: "급훈을 눌러 바로 써요. 카드 크기에 맞춰 글씨가 저절로 커지고 작아져요." },
+    { text: "카드의 글자 도구로 색과 굵기를 바꿔요. 쓴 것은 바로 저장돼요." }] },
+  kidin: { name: "🚪 우리반 입장", steps: [
+    { at: "#kidin-host", text: "학생이 자기 기기로 들어오는 방법이에요. QR을 찍거나 주소를 쳐서 들어와요." },
+    { text: "반 코드와 내 번호를 쓰고, 처음이면 비밀번호 숫자 4자리를 직접 정해요. 다음부터는 그 비밀번호로 들어와요." },
+    { text: "반 코드·비밀번호 확인·학생 페이지 켜고 끄기는 ⚙ 설정 → 학생 페이지에서 해요." }] },
+  youtube: { name: "📺 유튜브", steps: [
+    { at: "#yt-form", text: "검색어를 쓰거나 유튜브 주소를 붙여 넣고 검색해요. 광고·추천 영상 없이 카드 안에서 바로 틀어요." },
+    { at: "#yt-form button[title]", text: "검색은 처음 한 번 '검색용 API 키'를 넣어야 해요 (⚙︎). 주소를 붙여 넣는 건 키 없이도 돼요." },
+    { text: "⛶ 전체 화면으로 크게 보여 줘요. '← 목록'으로 검색 결과로 돌아가요." }] },
+  talk: { name: "🔇 떠든 사람", steps: [
+    { at: "#tk-in", text: "떠든 사람 이름을 쓰고 Enter. 칠판에 이름이 적히고, 또 쓰면 옆에 횟수가 늘어요." },
+    { at: ".tk-erase", text: "이름을 누르면 한 번 더, 옆의 −는 하나 빼기예요. '지우기'로 칠판을 모두 지워요." },
+    { at: ".tk-foot .main", text: "개별 보상(우리반 점수)을 쓰면 적힌 횟수만큼 점수를 한꺼번에 빼요. 명단에 없는 이름은 그대로 남아요." }] },
   qr: { name: "🔳 QR 만들기", steps: [
     { at: ".qr-keep", text: "자주 쓰는 건 '☆ 저장'으로 보관함에 넣어요." },
     { at: ".qr-shelf-btn", text: "보관함에서 눌러 바로 띄워요." },
