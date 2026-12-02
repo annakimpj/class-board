@@ -1780,7 +1780,7 @@
       <button id="acct-now" onclick="syncPush(true)" hidden>지금 모두 저장</button>
       <button id="acct-out" onclick="syncLogout()" hidden>로그아웃</button>
     </div>
-    <div class="row" id="acct-lock" hidden><button onclick="lockUnlockAgain()" id="acct-unlock">동기화 비밀번호 넣기</button><button onclick="lockChangePw()" id="acct-pw">동기화 비밀번호 바꾸기</button><button onclick="lockNewRecovery()" id="acct-rc">복구 키 새로 만들기</button></div>
+    <div class="row" id="acct-lock" hidden><button onclick="lockUnlockAgain()" id="acct-unlock">동기화 비밀번호 넣기</button><button onclick="lockChangePw()" id="acct-pw">동기화 비밀번호 바꾸기</button><button onclick="lockSetHint()" id="acct-hint">비밀번호 힌트</button><button onclick="lockNewRecovery()" id="acct-rc">복구 키 새로 만들기</button></div>
     <p class="sum">로그아웃해도 이 컴퓨터의 보드는 그대로 남아요. 여럿이 쓰는 컴퓨터라면 로그아웃한 뒤 '초기화'에서 지워 주세요.</p>
   </section>
   <section id="tab-contact" hidden>
@@ -7755,6 +7755,10 @@ function rcShow(code) { // 복구 키 보여 주기: 복사·출력, '보관했�
     document.body.append(box);
   });
 }
+// 비밀번호 힌트: 잠그지 않고 서버에 둠 (교사 일지·다른 컴퓨터에서 비밀번호 넣을 때 보임). 비밀번호 자체는 쓰지 않게 안내
+const hintAsk = async () => { const v = await seAskText(document.body, "비밀번호 힌트를 써 주세요 (안 쓰려면 비워 두기)\n예) 첫 글자 a, 숫자 6자리\n⚠︎ 힌트는 잠그지 않고 저장돼요. 비밀번호를 그대로 쓰지 마세요.", syncLock?.hint || "", "저장"); return v || ""; };
+const hintLine = () => syncLock?.hint ? `\n💡 힌트: ${syncLock.hint}` : "";
+async function lockSetHint() { if (!dataKey || !syncLock) return; syncLock.hint = await hintAsk(); if (!syncLock.hint) delete syncLock.hint; await lockPut(); syncShow(syncLock.hint ? "비밀번호 힌트를 정했어요." : "비밀번호 힌트를 지웠어요."); }
 async function lockPut() { await fb.setDoc(boardRef(), { lock: syncLock }, { merge: true }); }
 // 서버와 맞추기 전에 열쇠 준비: 이 컴퓨터에 있으면 그대로, 서버 잠금만 있으면 비밀번호(또는 복구 키)로 열기, 둘 다 없으면 새로 정하기
 async function lockReady(d) {
@@ -7768,12 +7772,13 @@ async function lockReady(d) {
   dataKey = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
   const rc = rcMake();
   syncLock = { v: 1, pw: await keyWrap(pw), r: await keyWrap(rcNorm(rc)), check: await seal("class-board") };
+  const hint = await hintAsk(); if (hint) syncLock.hint = hint;
   await rcShow(rc); await lockPut(); await keyKeep();
   return true;
 }
 async function lockOpen() { // 이 컴퓨터에서 처음: 비밀번호로 열기. 잊었으면 복구 키
   for (;;) {
-    const how = await seChoose(document.body, "🔒 이 보드는 잠가서 저장돼 있어요.\n동기화 비밀번호를 넣어 열어 주세요. (이 컴퓨터에서는 처음 한 번만)", [["비밀번호 넣기", "pw"], ["비밀번호를 잊었어요 (복구 키)", "rc"], ["둘 다 잊었어요 (이 컴퓨터 보드로 새로 시작)", "reset"]]);
+    const how = await seChoose(document.body, "🔒 이 보드는 잠가서 저장돼 있어요.\n동기화 비밀번호를 넣어 열어 주세요. (이 컴퓨터에서는 처음 한 번만)" + hintLine(), [["비밀번호 넣기", "pw"], ["비밀번호를 잊었어요 (복구 키)", "rc"], ["둘 다 잊었어요 (이 컴퓨터 보드로 새로 시작)", "reset"]]);
     if (!how) return false;
     if (how === "reset") { // 마지막 방법: 서버의 잠근 자료를 지우고 이 컴퓨터의 보드를 새 비밀번호로 다시 올림 (구글 로그인한 본인만 할 수 있음)
       if (!await seConfirm(document.body, "서버에 잠가 둔 보드를 지우고, 지금 이 컴퓨터의 보드를 새 비밀번호로 다시 올릴까요?\n\n· 이 컴퓨터에 있는 내용은 그대로예요.\n· 다른 컴퓨터에만 있고 이 컴퓨터에 없는 내용은 서버에서 사라져요.\n· 다른 컴퓨터는 다음에 새 비밀번호를 넣어야 해요.", "지우고 새로 시작")) continue;
@@ -7782,7 +7787,7 @@ async function lockOpen() { // 이 컴퓨터에서 처음: 비밀번호로 열�
       return lockReady(null);
     }
     try {
-      if (how === "pw") { const pw = await pwAsk("동기화 비밀번호를 넣어 주세요."); if (!pw) continue; dataKey = await keyUnwrap(syncLock.pw, pw); }
+      if (how === "pw") { const pw = await pwAsk("동기화 비밀번호를 넣어 주세요." + hintLine()); if (!pw) continue; dataKey = await keyUnwrap(syncLock.pw, pw); }
       else {
         const v = await seAskFields(document.body, "복구 키를 넣어 주세요. (예: ABCD-EFGH-…)", [{ placeholder: "복구 키 20자" }], "열기"); if (!v) continue;
         dataKey = await keyUnwrap(syncLock.r, rcNorm(v[0]));
@@ -7797,7 +7802,7 @@ async function lockChangePw() { // 이미 열린 컴퓨터: 옛 비밀번호 없
   if (!dataKey || !syncLock) return;
   const pw = await pwAsk("새 동기화 비밀번호를 정해 주세요.\n(옛 비밀번호는 몰라도 돼요. 다른 컴퓨터는 열린 그대로예요)", true);
   if (!pw) return;
-  syncLock.pw = await keyWrap(pw); await lockPut(); syncShow("동기화 비밀번호를 바꿨어요.");
+  syncLock.pw = await keyWrap(pw); const hint = await hintAsk(); if (hint) syncLock.hint = hint; else delete syncLock.hint; await lockPut(); syncShow("동기화 비밀번호를 바꿨어요.");
 }
 async function lockNewRecovery() { // 복구 키를 잃어버렸을 때: 새로 만들면 옛 복구 키는 못 씀
   if (!dataKey || !syncLock || !await seConfirm(document.body, "복구 키를 새로 만들까요?\n옛 복구 키는 더 쓸 수 없어요.", "새로 만들기")) return;
@@ -7811,7 +7816,7 @@ function syncShow(msg) {
   const st = document.getElementById("acct-status");
   document.getElementById("acct-in").hidden = !!fbUser;
   document.getElementById("acct-out").hidden = document.getElementById("acct-now").hidden = !fbUser;
-  document.getElementById("acct-lock").hidden = !fbUser; document.getElementById("acct-unlock").hidden = !!dataKey; document.getElementById("acct-pw").hidden = document.getElementById("acct-rc").hidden = !dataKey;
+  document.getElementById("acct-lock").hidden = !fbUser; document.getElementById("acct-unlock").hidden = !!dataKey; document.getElementById("acct-pw").hidden = document.getElementById("acct-rc").hidden = document.getElementById("acct-hint").hidden = !dataKey;
   const who = document.getElementById("acct-who"); who.hidden = !fbUser; who.replaceChildren("로그인한 계정: ", h("b", {}, fbUser?.email || "")); // 알림 글이 바뀌어도 계정은 늘 보이게
   const at = +lsGet("sync-at");
   st.textContent = msg || (fbUser ? `${fbUser.email}로 로그인했어요.` + (at ? ` 마지막 저장: ${new Date(at).toLocaleString("ko-KR")}` : "") : "로그인하지 않았어요. 보드는 이 컴퓨터에만 저장돼요.");

@@ -286,7 +286,7 @@
   }
   .gate { position: fixed; inset: 0; z-index: 10000; background: var(--bg, #f6f1ea); display: grid; place-items: center; padding: 20px; } /* 로그인 전에는 일지를 가림 */
   .gate .gbox { max-width: 360px; width: 100%; display: grid; gap: 12px; text-align: center; } .gate .gbox b { font-size: 22px; } .gate .gbox p { margin: 0; white-space: pre-line; line-height: 1.6; color: var(--muted); }
-  .gate input { font-size: 16px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; } .gate button { font: inherit; font-size: 16px; padding: 10px; text-align: center; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; }
+  .gate input { font-size: 16px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; } .shico svg { width: 1.2em; height: 1.2em; vertical-align: -.2em; color: #3b82f6; } .gate .ghint { font-size: 14px; color: var(--accent) !important; } .gate button { justify-content: center; font: inherit; font-size: 16px; padding: 10px; text-align: center; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; }
   .gate button.main { background: #2f6fb0; border-color: #2f6fb0; color: #fff; font-weight: 700; } .gate .gm { font-size: 13px; color: #c92a2a !important; min-height: 1em; }
   .jsync { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 9000; background: rgba(40, 32, 24, .85); color: #fff; font-size: 13px; padding: 6px 14px; border-radius: 999px; pointer-events: none; } .jsync.bad { background: #c92a2a; }
   @media print {
@@ -1439,8 +1439,9 @@ function qrCanvas(text, size) { const M = qrMake(text), cv = el("canvas", { clas
 // 휴대폰: 앱으로 안 켰으면 늘 '앱 추가' (안드로이드 크롬은 바로 설치 창, 아이폰·그 밖에는 홈 화면에 추가하는 법)
 const jStandalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 if (PHONE.matches && !jStandalone) { $("jinst").hidden = false; $("jinst").textContent = "＋"; $("jinst").title = "앱 추가 (홈 화면에)"; $("jinst").setAttribute("aria-label", "앱 추가"); } // 머리줄이 좁아서 동그란 ＋만
+const shareIco = () => { const i = el("span", { class: "shico" }); i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-2"/><path d="M12 15V3M8 7l4-4 4 4"/></svg>'; return i; }; // 아이폰 공유 모양
 const jAdd = () => jInst ? jInst.prompt().catch(() => {}) : ask(/iPhone|iPad/.test(navigator.userAgent)
-  ? "사파리 아래쪽의 공유 버튼(□↑)을 누르고\n'홈 화면에 추가'를 누르면 교사일지 아이콘이 생겨요.\n(크롬이면 주소창 오른쪽 공유 버튼에서)"
+  ? el("span", {}, "사파리 아래쪽의 공유 버튼 ", shareIco(), " 을 누르고\n'홈 화면에 추가'를 누르면 교사일지 아이콘이 생겨요.\n(크롬이면 주소창 오른쪽 ", shareIco(), " 에서)")
   : "브라우저 메뉴(⋮)에서 '홈 화면에 추가' 또는 '앱 설치'를 누르면\n교사일지 아이콘이 생겨요.", "알겠어요", null);
 $("jinst").onclick = jAdd;
 // 파일 끌어 놓기: 놓은 곳에서 가까운 파일 칸(카드·창·탭 안의 input[type=file])에 넣고 change를 일으킴. 따로 받는 곳(화이트보드 등)은 그쪽이 먼저
@@ -1727,7 +1728,7 @@ function gate(kind, msg) { // 로그인 / 동기화 비밀번호 / 안내 화면
     const i = el("input", { type: "password", placeholder: "동기화 비밀번호", autocomplete: "current-password" });
     const go = async () => { if (!i.value) return; m.textContent = "여는 중…"; try { jKey = await jUnwrap(jLock.pw, i.value); await jUnseal(jLock.check); localStorage.setItem("sync-key", jb64(await crypto.subtle.exportKey("raw", jKey))); gate(); jSyncStart(); } catch (e) { jKey = null; m.textContent = "비밀번호가 달라요."; } };
     i.onkeydown = e => { if (e.key === "Enter") go(); };
-    g.replaceChildren(el("div", { class: "gbox" }, el("b", {}, "동기화 비밀번호"), el("p", {}, "보드에서 정한 동기화 비밀번호를 넣어 주세요. 이 기기에서 한 번만 넣으면 돼요."), i, el("button", { type: "button", class: "main", onclick: go }, "열기"), m));
+    g.replaceChildren(el("div", { class: "gbox" }, el("b", {}, "동기화 비밀번호"), el("p", {}, "보드에서 정한 동기화 비밀번호를 넣어 주세요. 이 기기에서 한 번만 넣으면 돼요."), jLock?.hint ? el("p", { class: "ghint" }, "💡 힌트: " + jLock.hint) : el("p", { class: "ghint" }, "힌트는 PC 보드 ⚙ 설정 → 로그인 → '비밀번호 힌트'에서 정할 수 있어요."), i, el("button", { type: "button", class: "main", onclick: go }, "열기"), m));
     setTimeout(() => i.focus(), 50);
   } else g.replaceChildren(el("div", { class: "gbox" }, el("b", {}, "교사 일지"), el("p", {}, msg), el("button", { type: "button", onclick: () => location.reload() }, "다시 해 보기")));
 }
