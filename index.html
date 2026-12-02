@@ -466,9 +466,10 @@
   .mail-btn { display: inline-block; padding: 6px 16px; border-radius: 8px; background: #e2643f; color: #fff; text-decoration: none; white-space: nowrap; }
   #seat-ed.hp-measure { left: -10000px !important; right: auto !important; visibility: hidden; }
   .board > .card.hp-measure { position: fixed !important; left: -10000px !important; top: 0 !important; width: 460px !important; height: 380px !important; visibility: hidden; } /* 사용 방법 그림용으로 잠깐 */
-  .hp-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; }
-  .hp-tabs button { font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid #e6dccf; background: #fff; color: var(--ink); border-radius: 7px; padding: 4px 12px; cursor: pointer; }
-  .hp-tabs button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .hp-tabs { display: grid; gap: 8px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .hp-grp { display: flex; gap: 12px; align-items: baseline; } .hp-grp > span { flex: none; width: 56px; font-size: 12px; color: var(--muted); } .hp-grp > div { display: flex; flex-wrap: wrap; gap: 2px 2px; }
+  #panel .hp-tabs button { font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 0; background: none; color: var(--muted); border-radius: 999px; padding: 4px 10px; cursor: pointer; } #panel .hp-tabs button:hover { color: var(--ink); background: var(--card); }
+  #panel .hp-tabs button.on { background: var(--card); color: var(--accent); font-weight: 700; } .hp-tabs svg, .hp-tabs .ic { display: none; } /* 탭에서는 그림 빼고 글자만 */
   .hp-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .hp-head h3 { margin: 0; font-weight: normal; font-size: 20px; flex: 1; }
   #panel .hp-head button { font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 0; border-radius: 7px; padding: 7px 18px; background: #2f7d8c; color: #fff; cursor: pointer; } /* 설정 창 단추보다 눈에 띄게 */
   .hp-sub { display: flex; gap: 4px; margin-top: 10px; }
@@ -1704,7 +1705,6 @@
   <nav>
     <button data-tab="time" onclick="openTab('time')">시간표</button>
     <button data-tab="roster" onclick="openTab('roster')">명단</button>
-    <button data-tab="history" onclick="openTab('history')">주제 찾기·기록</button>
     <button data-tab="kids" onclick="openTab('kids')">학생 페이지</button>
     <button data-tab="share" onclick="openTab('share')">링크 공유</button>
     <button data-tab="help" onclick="openTab('help')">사용 방법</button>
@@ -1744,7 +1744,6 @@
     <table class="roster-table"><thead><tr><th>번호</th><th>이름</th><th>성별</th><th></th></tr></thead><tbody id="roster-rows"></tbody></table>
     <button class="roster-add" onclick="rosterAdd()">+ 한 명 더하기</button>
   </section>
-  <section id="tab-history" hidden></section>
   <section id="tab-share" hidden>
     <h3>다른 선생님께 보드 공유</h3>
     <p>이 주소를 다른 선생님께 보내 주세요. 열어서 앱으로 설치하면 바로 쓸 수 있어요.</p>
@@ -2165,7 +2164,6 @@ function openTab(name) {
   panel.querySelectorAll("nav [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   panel.querySelectorAll("section").forEach(s => s.hidden = s.id !== "tab-" + name);
   const sec = panel.querySelector("#tab-" + name); if (sec) setSubs(sec);
-  if (name === "history") renderHistory();
   if (name === "help") hpDraw(); else $s("hp-body")?.replaceChildren(); // 화면 조각(복사본)은 볼 때만 둠
   if (name === "time") ttEditor();
   if (name === "kids") kidTab();
@@ -2195,45 +2193,6 @@ function panelBack() {
   if (!panelWin) return; const { w, mark } = panelWin; panelWin = null; wins.delete(w);
   mark.replaceWith(document.adoptNode(panel)); panel.classList.remove("big", "popped"); panel.hidden = true; panelPopIcon(false);
   if (!w.closed) w.close();
-}
-function renderHistory() {
-  const rows = Object.entries(used).sort((a, b) => b[1].localeCompare(a[1]));
-  const box = document.getElementById("tab-history");
-  box.replaceChildren();
-  // 주제 찾기: 낱말로 찾아서 누르면 오늘의 주제로 띄움 (띄어쓰기는 무시)
-  const q = document.createElement("input"), found = document.createElement("div");
-  q.placeholder = "주제 찾기 (예: 피자, 친구, AI)"; q.setAttribute("aria-label", "주제 찾기"); found.className = "topic-find";
-  q.oninput = () => {
-    const w = q.value.replace(/\s/g, "");
-    found.replaceChildren();
-    if (!w) return;
-    const hits = TOPICS.filter(t => t.replace(/\s/g, "").includes(w));
-    if (!hits.length) { found.textContent = "찾는 주제가 없어요."; return; }
-    found.append(...hits.slice(0, 40).map(t => {
-      const b = document.createElement("button");
-      b.textContent = t + (used[t] ? ` · ${used[t].slice(5).replace("-", "/")} 사용` : "");
-      b.title = "오늘의 주제로 띄우기"; b.onclick = () => { setCurrent(t); location.reload(); };
-      return b;
-    }));
-  };
-  box.append(q, found);
-  setTimeout(() => q.focus());
-  const sum = document.createElement("p");
-  sum.className = "sum";
-  sum.textContent = `사용한 주제 ${rows.length}개 · 남은 주제 ${TOPICS.length - rows.length}개`;
-  box.append(sum);
-  if (!rows.length) { const p = document.createElement("p"); p.textContent = "아직 사용 체크한 주제가 없어요."; box.append(p); return; }
-  const ol = document.createElement("ol");
-  for (const [t, d] of rows) {
-    const li = document.createElement("li");
-    // 날짜를 누르면 그 주제를 메인 화면에 띄움
-    const b = document.createElement("button");
-    b.className = "date"; b.textContent = d; b.title = "이 주제를 화면에 띄우기";
-    b.onclick = () => { setCurrent(t); location.reload(); };
-    li.append(b, " " + t);
-    ol.append(li);
-  }
-  box.append(ol);
 }
 // 오늘의 주제 '📜 기록': 사용 체크한 주제를 최근 순으로. 누르면 그 주제를 띄우고, ✕로 기록을 지우면 다시 나올 수 있어요
 function topicHist(btn) {
@@ -7605,7 +7564,9 @@ async function hpDraw(k = hpTopic) {
   try { if (run === hpRun) hpBuild(k); } finally { if (hide) { c.classList.remove("hp-measure"); c.hidden = true; } }
 }
 function hpBuild(k) {
-  $s("hp-tabs").replaceChildren(...hpTopics().map(([t]) => h("button", { class: t === k || HP_SUB[k]?.[0] === t ? "on" : "", onclick: () => hpDraw(t) }, TOURS[t].name)));
+  const tb = t => h("button", { class: t === k || HP_SUB[k]?.[0] === t ? "on" : "", onclick: () => hpDraw(t) }, TOURS[t].name), all = hpTopics().map(([t]) => t), start = ["install", "board", "etc", "links"];
+  $s("hp-tabs").replaceChildren(h("div", { class: "hp-grp" }, h("span", {}, "시작하기"), h("div", {}, ...all.filter(t => start.includes(t)).map(tb))),
+    h("div", { class: "hp-grp" }, h("span", {}, "카드"), h("div", {}, ...all.filter(t => !start.includes(t)).map(tb))));
   const T = TOURS[k], live = k === "board" || CARDS.some(c => c[0] === k);
   const go = live ? h("button", { onclick: () => { togglePanel(false); if (k !== "board" && lay(k).mode !== "board") showCard(k); setTimeout(() => tourRun(k), 450); } }, "▶ 화면에서 따라 하기") : null;
   const shots = [];
