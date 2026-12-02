@@ -262,13 +262,13 @@
     /* 주 단위 달력 (휴대폰): 두 줄 카드 */
     #p-cal > .box:first-child:has(.cal.wk) { height: auto; background: none; padding: 0; } .cal.wk { display: grid !important; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 6px; flex: none; } /* 네 줄 다 같은 높이 (작은 달력도 칸 높이에 맞춰 줄어듦) */ .cal.wk .mline { display: none; }
     #p-cal:has(.cal.wk) .side { display: none; } #p-cal:has(.cal.wk) .cal-head { margin-bottom: 4px; } /* 그날 목록은 카드를 눌러서 (한 화면에 다 들어오게) */
-    .wkc.drop { outline: 2px dashed var(--accent); } .wev.moving { opacity: .4; } .wev { touch-action: none; } .wkc .wmore { margin: 0 auto 0 6px; font-size: 11px; color: var(--accent); font-weight: 600; }
+    .wkc.drop { outline: 2px dashed var(--accent); } .wev.moving { opacity: .4; } .wev { touch-action: pan-y; -webkit-touch-callout: none; user-select: none; } .wkc:not(.wkmini) { overflow-y: auto; overscroll-behavior: contain; } .wkc .wpad { flex: none; min-height: 24px; } .wkc .wmore { margin: 0 auto 0 6px; font-size: 11px; color: var(--accent); font-weight: 600; }
     .wkc { background: var(--wbg, #fff); border-radius: 12px; padding: 6px 8px 8px; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 3px; cursor: pointer; border: 2px solid transparent; }
     .wkc.today { border-color: var(--accent); } .wkc.sel:not(.today) { border-color: #c9d6e6; }
     .wkc .wh { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 2px; } .wkc .wh b { font-size: 14px; } .wkc .wh span { font-size: 12px; color: var(--muted); }
     .wkc.sun .wh b, .wkc.sun .wh span { color: #e03131; } .wkc.sat .wh b, .wkc.sat .wh span { color: #1c7ed6; }
     .wev { display: flex; align-items: center; gap: 5px; font-size: 12.5px; line-height: 1.35; padding: 1px 0; cursor: default; } .wev input { margin: 0; width: 14px; height: 14px; flex: none; accent-color: var(--ec, var(--accent)); }
-    .wev span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid var(--ec, transparent); padding-left: 4px; cursor: pointer; } .wev span b { color: var(--accent); font-weight: 600; } .wev span small { color: var(--muted); }
+    .wev span { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid var(--ec, transparent); padding-left: 4px; cursor: pointer; } .wev span b { color: var(--accent); font-weight: 600; } .wev span small { color: var(--muted); }
     .wev.done span { text-decoration: line-through; color: var(--muted); }
     .wkc .wholi { font-size: 11.5px; color: #e8590c; } .wkc .wholi.bd { color: #c2255c; } .wkc .wmk { margin-top: auto; font-size: 11px; color: var(--muted); }
     .wkmini { background: #fff; cursor: default; } .wkmini .mh { display: flex; align-items: center; justify-content: space-between; } .wkmini .mh b { font-size: 13px; } .wkmini .mh button { padding: 0 8px; font-size: 16px; }
@@ -676,7 +676,7 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
     e ? el("div", { class: "btns" }, el("button", { type: "button", class: "danger", onclick: async ev => { if (await evDel(e, date, ev.currentTarget)) close(); } }, "지우기")) : null], saveFn, { head: d, noFoot: true, opened: () => { // 처음 한 번 사용법
     if (localStorage.getItem("journal-tip-ev")) return;
     try { localStorage.setItem("journal-tip-ev", "1"); } catch (er) {}
-    ask("일정을 쓰고 Enter를 누르면 이어서 계속 써요.\n\n시간을 넣고 싶으면 앞에 14:00처럼 써요.\n(오후 2시, 2시 반도 알아봐요)\n입력칸의 🕒를 눌러 골라도 돼요.\n\n시간이 있는 일정은 🔔를 누르면 알람이 켜져요.\n(한 번 더: 10분 전 · 한 번 더: 원하는 분 전 · 한 번 더: 꺼짐)\n\n일정은 끌어서 달력의 다른 날로 옮길 수 있어요.", "알겠어요", null);
+    ask("일정을 쓰고 Enter를 누르면 이어서 계속 써요.\n\n시간을 넣고 싶으면 앞에 14:00처럼 써요.\n(오후 2시, 2시 반도 알아봐요)\n입력칸의 🕒를 눌러 골라도 돼요.\n\n시간이 있는 일정은 🔔를 누르면 알람이 켜져요.\n(한 번 더: 10분 전 · 한 번 더: 원하는 분 전 · 한 번 더: 꺼짐)\n\n" + (PHONE.matches ? "일정을 꾹 누른 채 끌면 다른 날로 옮겨요. 두 번 누르면 고쳐요." : "일정은 끌어서 달력의 다른 날로 옮길 수 있어요.") + "", "알겠어요", null);
   } });
 }
 const startKids = w => tab !== "cal" && w ? [w] : []; // 학생 기록·상담 탭에서 고른 학생으로 시작 (창을 닫으면 풀림)
@@ -773,6 +773,7 @@ function itemEv(e, refresh = calDraw, day = e.date, icon = false) {
   return el("div", { class: "item" + (isDone(e, day) ? " done" : ""), "data-id": e.id, "data-day": day, title: "누르면 줄 긋기 · 더블클릭으로 수정 · 끌면 옮기기 · 오른쪽 버튼: 메뉴", oncontextmenu: ev => evCtx(ev, e, day, refresh),
     onclick: tap(() => { setDone(e, day); refresh(); }, a => evForm(day, e, a)) }, el("i", { class: "cdot", style: `background:${evColor(e) || evBase()[1]}` }), e.time ? el("span", { class: "t" }, e.time) : null,
     el("span", { class: "x2" }, icon ? evIcon(e) : null, e.text), bell,
+    PHONE.matches ? el("button", { type: "button", class: "x ed", title: "고치기", "aria-label": "고치기", onclick: ev => evForm(day, e, ev.currentTarget) }, "✎") : null,
     el("button", { type: "button", class: "x", title: "지우기", onclick: async ev => { if (await evDel(e, day, ev.currentTarget)) refresh(); } }, "✕"));
 }
 const dayAt = (x, y) => document.elementsFromPoint(x, y).find(n => n.classList?.contains("day"))?.dataset.d; // 그 자리의 달력 날짜
@@ -1000,33 +1001,35 @@ function calWeek() {
       onclick: e => { if (e.target.closest(".wev, input")) return; pick = s; evForm(s, null, card); } }, // 빈 곳: 그날 상세 창
       el("div", { class: "wh" }, el("b", {}, "일월화수목금토"[wd]), el("span", {}, `${d.getMonth() + 1}/${d.getDate()}`)),
       ho ? el("div", { class: "wholi" }, ho) : null, bd[s.slice(5)] ? el("div", { class: "wholi bd" }, "🎂 " + bd[s.slice(5)].join(", ")) : null,
-      ...evs.map(e => wkDrag(el("label", { class: "wev" + (isDone(e, s) ? " done" : ""), style: evStyle(e) ? `--ec:${evColor(e)}` : "" },
+      ...evs.map(e => wkDrag(el("div", { class: "wev" + (isDone(e, s) ? " done" : ""), style: evStyle(e) ? `--ec:${evColor(e)}` : "",
+        onclick: ev => { if (ev.target.tagName !== "INPUT") wkTap(ev); }, "data-s": s, "data-id": e.id },
         el("input", { type: "checkbox", ...(isDone(e, s) ? { checked: "" } : {}), onchange: () => { setDone(e, s); calDraw(); } }),
-        el("span", { onclick: ev => { ev.preventDefault(); if (!dragged) evForm(s, e, ev.currentTarget); } }, e.time ? el("b", {}, e.time + " ") : null, e.text, e.end ? el("small", {}, ` ~${+e.end.slice(5, 7)}/${+e.end.slice(8)}`) : null)), e, s)),
+        el("span", {}, e.time ? el("b", {}, e.time + " ") : null, e.text, e.end ? el("small", {}, ` ~${+e.end.slice(5, 7)}/${+e.end.slice(8)}`) : null)), e, s)),
+      el("div", { class: "wpad" }), // 맨 아래 빈 줄: 일정이 많아도 빈 곳을 누르기 쉽게
       nr || nc || nt ? el("small", { class: "wmk" }, [nr ? `기록 ${nr}` : "", nc ? `상담 ${nc}` : "", nt ? "일지" : ""].filter(Boolean).join(" · ")) : null);
     return card;
   }));
   sideDraw(); wkFit();
 }
-function wkFit() { // 한 화면에 다 들어오게: 달력 칸 높이 = 화면 남은 높이, 카드에 넘치는 일정은 '+n'으로
+function wkFit() { // 한 화면에 다 들어오게: 달력 칸 높이 = 화면 남은 높이 (일정이 많으면 카드 안에서 스크롤)
   const c = $("cal"); if (!c.classList.contains("wk")) return;
   c.style.height = Math.max(420, innerHeight - c.getBoundingClientRect().top - 10) + "px";
-  c.querySelectorAll(".wkc:not(.wkmini)").forEach(card => {
-    card.querySelector(".wmore")?.remove(); const L = [...card.querySelectorAll(".wev")]; L.forEach(x => x.hidden = false);
-    let n = 0; while (card.scrollHeight > card.clientHeight + 1 && n < L.length) L[L.length - 1 - n++].hidden = true;
-    if (n) card.querySelector(".wh b").after(el("small", { class: "wmore" }, `+${n}`)); // 머리줄에 붙여서 일정 한 줄을 더 보여 줌
-  });
 }
+// 일정 한 번 누르기 = 그날 상세 창, 두 번 = 그 일정 고치기
+const wkTap = tap(a => { const s = a.dataset.s; pick = s; evForm(s, null, a.closest(".wkc")); }, a => { const e = J.events.find(x => x.id === a.dataset.id); if (e) evForm(a.dataset.s, e, a); });
 addEventListener("resize", () => PHONE.matches && tab === "cal" && wkFit());
 function wkDrag(row, e, from) { // 주간 카드: 일정을 다른 날 카드로 끌어 옮기기 (조금만 움직이면 그냥 누르기)
   row.onpointerdown = p => {
     if (p.button || p.target.tagName === "INPUT") return;
-    const sx = p.clientX, sy = p.clientY, gh = el("div", { class: "ghost", hidden: "" }, e.text); let on = false, to = null;
+    const sx = p.clientX, sy = p.clientY, gh = el("div", { class: "ghost", hidden: "" }, e.text); let on = false, to = null, lx = sx, ly = sy;
     const at = (x, y) => document.elementsFromPoint(x, y).find(n => n.classList?.contains("wkc") && n.dataset.d)?.dataset.d;
     const mark = d => document.querySelectorAll(".wkc").forEach(c => c.classList.toggle("drop", !!d && c.dataset.d === d));
-    const mv = ev => { if (!on && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return; if (!on) { on = true; document.body.append(gh); row.classList.add("moving"); }
+    const start = () => { on = true; document.body.append(gh); row.classList.add("moving"); navigator.vibrate?.(15); gh.hidden = false; gh.style.left = lx + 12 + "px"; gh.style.top = ly + 8 + "px"; };
+    const hold = setTimeout(start, 350); // 꾹 누르면 옮기기 (그냥 밀면 카드 스크롤)
+    const tm = ev => { if (on) ev.preventDefault(); }; row.addEventListener("touchmove", tm, { passive: false });
+    const mv = ev => { lx = ev.clientX; ly = ev.clientY; if (!on) { if (Math.hypot(lx - sx, ly - sy) > 8) clearTimeout(hold); return; }
       ev.preventDefault(); to = at(ev.clientX, ev.clientY); gh.hidden = false; gh.style.left = ev.clientX + 12 + "px"; gh.style.top = ev.clientY + 8 + "px"; mark(to !== from && to); };
-    const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); gh.remove(); mark(null);
+    const up = () => { clearTimeout(hold); row.removeEventListener("touchmove", tm); removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); gh.remove(); mark(null);
       if (!on) return; dragged = true; setTimeout(() => dragged = false, 80);
       if (to && to !== from && moveDay(e, to, from)) calDraw(); else row.classList.remove("moving"); };
     addEventListener("pointermove", mv, { passive: false }); addEventListener("pointerup", up); addEventListener("pointercancel", up);
