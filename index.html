@@ -3128,6 +3128,7 @@ try { tmTab(localStorage.getItem("timer-tab") || "timer"); } catch (e) {}
 function timerReset() { timerStop(); tTotal = tLeft = 0; timerCard.classList.remove("done"); timerDraw(); } // 00:00으로. + 버튼으로 다시 맞춤
 // 효과음: 파일 없이 브라우저에서 바로 만든 소리
 function tone(freq, at, dur, type = "sine", vol = .25) {
+  if (MJ) return; // 휴대폰 교사 일지: 뒤의 보드 소리(타이머·칭찬 등)는 안 냄
   try {
     actx = actx || new AudioContext(); actx.resume();
     const t0 = actx.currentTime + at, o = actx.createOscillator(), g = actx.createGain();
@@ -6587,6 +6588,7 @@ function noiseWarn() {
 function noiseResetCount() { nCount.n = 0; nShowCount(); }
 function noiseLevel(db) { return Math.max(0, Math.min(100, (db + 75) * 1.6)); } // 대략 조용한 교실 ≈ 30, 떠들썩 ≈ 70+
 async function noiseToggle() {
+  if (MJ) return; // 휴대폰 교사 일지에서는 마이크를 켜지 않음
   if (nStream) { // 멈추기
     cancelAnimationFrame(nRaf); nStream.getTracks().forEach(t => t.stop()); nStream = null;
     nGo.textContent = "측정 시작"; nInfo.textContent = "측정을 멈췄어요"; nFill.style.width = "0"; nFace.textContent = "🤫";
@@ -8716,6 +8718,7 @@ function camMsg(text, retry) {
   m.replaceChildren(...(text ? [h("span", {}, text), retry ? h("button", { onclick: () => camStart() }, "다시 해 보기") : null] : []));
 }
 async function camStart() {
+  if (MJ) return; // 휴대폰 교사 일지: 뒤에서 동기화만 하는 보드라 카메라를 켜지 않음
   camStop();
   if (!navigator.mediaDevices?.getUserMedia) return camMsg("이 브라우저에서는 카메라를 쓸 수 없어요.");
   camMsg("카메라를 켜는 중…\n처음이면 위에 뜨는 '카메라 허용'을 눌러 주세요.");
