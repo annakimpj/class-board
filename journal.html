@@ -582,7 +582,8 @@ const bellBtn = (get, set) => { // 종: 누를 때마다 꺼짐 → 정시 → 1
   b.onclick = () => {
     const a = get();
     const dm = String(jset().amin || 10); // 설정의 '미리 알림' 분
-    if (!a) set("0"); else if (a === "0") set(dm); else if (a === dm) return minAsk(b, n => { set(n ? String(n) : ""); show(); }); else set("");
+    if (!a) { set("0"); try { if (window.Notification?.permission === "default") Notification.requestPermission(); } catch (e) {} } // 처음 켤 때: 다른 창 위로도 뜨게 알림 허락을 물음
+    else if (a === "0") set(dm); else if (a === dm) return minAsk(b, n => { set(n ? String(n) : ""); show(); }); else set("");
     show();
   };
   b.show = show; show(); return b;
@@ -1191,6 +1192,7 @@ setInterval(() => {
     const [h, mi] = e.time.split(":").map(Number), at = h * 60 + mi - (+e.alarm || 0), key = e.id + t + "@" + at;
     if (now !== at || rung.has(key)) continue;
     rung.add(key); ask(`⏰ ${+e.alarm ? `${e.alarm}분 뒤` : "지금"} ${e.time}\n${e.text}`, "확인", null);
+    try { if (window.Notification?.permission === "granted") new Notification(`⏰ ${e.time} ${+e.alarm ? `(${e.alarm}분 뒤)` : ""}`, { body: e.text, requireInteraction: true, tag: key }); } catch (er) {} // 컴퓨터 알림: 다른 창을 보고 있어도 화면 구석에 뜸
     if (!jset().mute) try { const a = new AudioContext(); [880, 1175, 880, 1175].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(), s0 = a.currentTime + i * .18; o.frequency.value = f; o.type = "triangle"; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.18, s0); g.gain.exponentialRampToValueAtTime(.001, s0 + .16); o.start(s0); o.stop(s0 + .16); }); } catch (er) {}
     window.focus();
   }
