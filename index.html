@@ -593,7 +593,8 @@
   #tab-reset .rs-row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; } #tab-reset .rs-row + .rs-row { border-top: 1px solid var(--line, #e7e0d6); }
   #tab-reset .rs-row > div { flex: 1; min-width: 0; } #tab-reset .rs-row p { margin: 2px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; } #tab-reset .rs-row button { flex: none; white-space: nowrap; }
   #tab-account .row { flex-wrap: wrap; gap: 10px; margin: 12px 0; }
-  .roster-cls { margin: 0 0 10px; } .roster-cls > b { display: block; font-size: 26px; font-weight: 800; color: var(--ink, #2b2420); margin-top: 10px; }
+  .roster-cls { margin: 0 0 10px; } .roster-cls > small { display: block; color: var(--muted); font-size: 13px; } #tab-roster .dz { padding: 10px 14px; flex-direction: row; justify-content: center; gap: 10px; } #tab-roster .dz svg { width: 26px; height: 26px; } /* 명단 파일 칸: 작게 한 줄 */
+  .roster-cls > b { display: block; font-size: 26px; font-weight: 800; color: var(--ink, #2b2420); margin-top: 10px; }
   #tab-roster .rc-tabs { display: flex; flex-wrap: wrap; gap: 6px; } #tab-roster .rc-tabs button { border-radius: 999px; padding: 5px 14px; } #tab-roster .rc-tabs button.on { background: #3b82f6; border-color: #3b82f6; color: #fff; font-weight: 700; }
   .no-pts .pts { display: none !important; } /* 개별 보상을 끄면 점수 버튼 숨김 */ #tab-feat .feat-row { margin-bottom: 18px; } #tab-feat .feat-row .cls-on small { display: block; }
   #tab-feat .cls-on > input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 42px; height: 24px; margin: 0 4px 0 0; border-radius: 999px; background: #d6cfc6; position: relative; cursor: pointer; transition: background .15s; } /* 기능 켜기·끄기: ON/OFF 스위치 */
@@ -2207,7 +2208,7 @@ function openTab(name) {
   if (name === "help") hpDraw(); else $s("hp-body")?.replaceChildren(); // 화면 조각(복사본)은 볼 때만 둠
   if (name === "time") ttEditor();
   if (name === "kids") kidTab();
-  if (name === "roster") rosterCls();
+  if (name === "roster") { if (rcView) { rcView = null; rosterTable(); } rosterCls(); }
   if (name === "feat") { clsSettings(); document.getElementById("pts-on").checked = !reward.off; }
 
   if (name === "account") fbLoad().catch(() => {}); // 로그인 버튼을 누르기 전에 미리 불러 둠 (누른 뒤 불러오면 팝업이 막힐 수 있음)
@@ -3194,8 +3195,9 @@ try {
 } catch (e) {}
 const pkSave = () => { try { localStorage.setItem("pick", JSON.stringify(pk)); } catch (e) {} };
 const lines = v => [...new Set(v.split("\n").map(s => s.trim()).filter(Boolean))];
-function people() { // "1번 김하늘"처럼 번호와 이름을 붙여서. 번호가 없으면 줄 순서로
-  const v = roster.value.trim();
+function people() { return pplOf(roster.value); }
+function pplOf(v0) { // "1번 김하늘"처럼 번호와 이름을 붙여서. 번호가 없으면 줄 순서로
+  const v = (v0 || "").trim();
   if (/^\d+$/.test(v)) return Array.from({ length: Math.min(+v, 200) }, (_, i) => (i + 1) + "번");
   return lines(v).map((l, i) => {
     if (/^\d+$/.test(l)) return l + "번"; // 이름 없이 번호만
@@ -3206,10 +3208,18 @@ function people() { // "1번 김하늘"처럼 번호와 이름을 붙여서. 번
 const rosterRows = document.getElementById("roster-rows");
 let gender = {};
 try { gender = JSON.parse(localStorage.getItem("gender")) || {}; } catch (e) {}
+// 전담 모드: 설정 → 명단에서 다른 반 탭을 고르면 반을 바꾸지 않고(새로고침 없이) 그 반에 보관된 명단(cls-data:반)을 바로 고침
+let rcView = null;
+const rcData = () => { try { return JSON.parse(localStorage.getItem("cls-data:" + rcView)) || {}; } catch (e) { return {}; } };
+function rcPut(v, g) { const d = rcData(); d.roster = v; d.gender = JSON.stringify(g); try { localStorage.setItem("cls-data:" + rcView, JSON.stringify(d)); } catch (e) {} }
 function rosterTable() {
-  let v = roster.value.trim();
+  if (rcView) { const d = rcData(); let g = {}; try { g = JSON.parse(d.gender || "{}"); } catch (e) {} return rosterFill2(d.roster || "", g); }
+  rosterFill2(roster.value, gender);
+}
+function rosterFill2(v0, gender) {
+  let v = v0.trim();
   if (/^\d+$/.test(v)) v = Array.from({ length: Math.min(+v, 200) }, (_, i) => i + 1).join("\n"); // 예전 "25" 같은 번호만 명단
-  const ppl = people();
+  const ppl = pplOf(v);
   rosterRows.replaceChildren(...lines(v).map((l, i) => { const m = l.match(/^(\d+)\s*(?:번|\.|\)|-)?\s*(.*)$/); return rosterRow(m ? m[1] : "", m ? m[2] : l, gender[ppl[i]]); }));
   if (!rosterRows.children.length) rosterRows.append(rosterRow("1", ""));
 }
@@ -3233,6 +3243,7 @@ function rosterRow(n, name, g = "") {
 }
 function rosterSync(done) {
   const rows = [...rosterRows.children].map(tr => { const [n, nm] = tr.querySelectorAll("input"); return [`${n.value.trim()} ${nm.value.trim()}`.trim(), tr.dataset.g]; }).filter(r => r[0]);
+  if (rcView) { const v = rows.map(r => r[0]).join("\n"), p = pplOf(v), g = {}; rows.forEach((r, i) => { if (r[1] && p[i]) g[p[i]] = r[1]; }); return rcPut(v, g); } // 다른 반: 그 반 보관함에만
   roster.value = rows.map(r => r[0]).join("\n");
   const ppl = people();
   for (const k in gender) delete gender[k]; // 자리배치도 같은 gender를 씀
@@ -3302,7 +3313,8 @@ document.getElementById("roster-file").addEventListener("change", async e => {
   try {
     const list = parseRoster(await readTables(f));
     if (!list.length) { msg.textContent = "번호와 이름을 찾지 못했어요. 번호·이름 칸이 있는 명렬표인지 확인해 주세요."; return; }
-    if (roster.value.trim() && !await seConfirm(document.getElementById("panel"), `${list.length}명을 가져왔어요. 지금 명단을 바꿀까요?`, "바꾸기")) { msg.textContent = ""; return; }
+    if ((rcView ? rcData().roster || "" : roster.value).trim() && !await seConfirm(document.getElementById("panel"), `${list.length}명을 가져왔어요. 지금 명단을 바꿀까요?`, "바꾸기")) { msg.textContent = ""; return; }
+    if (rcView) { const g = {}; list.forEach(x => { if (x.g) g[`${x.n}번 ${x.name}`] = x.g; }); rcPut(list.map(x => `${x.n} ${x.name}`).join("\n"), g); rosterTable(); msg.textContent = `${list.length}명을 가져왔어요.`; return; }
     roster.value = list.map(x => `${x.n} ${x.name}`).join("\n");
     for (const k in gender) delete gender[k];
     list.forEach(x => { if (x.g) gender[`${x.n}번 ${x.name}`] = x.g; });
@@ -8855,9 +8867,10 @@ async function clsSwitch(to) {
 // 전담 모드: 설정 → 명단 위에 반 탭 (누르면 그 반으로 바꾸고 다시 명단을 열어 줌) + 지금 반 이름을 크게
 function rosterCls() {
   const r = document.getElementById("roster-cls"); r.hidden = !classes.on; if (!classes.on) return r.replaceChildren();
-  r.replaceChildren(h("div", { class: "rc-tabs" }, ...classes.list.map(c => h("button", { class: c.id === classes.cur ? "on" : "", onclick: () => {
-    if (c.id === classes.cur) return; try { sessionStorage.setItem("open-tab", "roster"); } catch (e) {} clsSwitch(c.id); } }, c.name))),
-    h("b", {}, `${clsCur()?.name || ""} 명단`));
+  const vid = rcView || classes.cur, vc = classes.list.find(c => c.id === vid);
+  r.replaceChildren(h("div", { class: "rc-tabs" }, ...classes.list.map(c => h("button", { class: c.id === vid ? "on" : "", onclick: () => {
+    rcView = c.id === classes.cur ? null : c.id; document.getElementById("roster-msg").textContent = ""; rosterTable(); rosterCls(); } }, c.name))),
+    h("b", {}, `${vc?.name || ""} 명단`), rcView ? h("small", {}, `지금 보드는 ${clsCur()?.name || ""}이에요. 여기서 고친 명단은 왼쪽 위에서 그 반으로 바꾸면 보드에 나와요.`) : null);
 }
 try { const t = sessionStorage.getItem("open-tab"); if (t) { sessionStorage.removeItem("open-tab"); setTimeout(() => { togglePanel(true); openTab(t); }, 300); } } catch (e) {} // 반을 바꾼 뒤 보던 설정 칸으로
 function clsDraw() {
