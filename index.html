@@ -7696,7 +7696,7 @@ const syncBlobs = new Set(), wbUp = new Set(); // 올려야 할 사진·화이�
 Storage.prototype.setItem = function (k, v) { const old = this.getItem(k); SET.call(this, k, v); if (this === localStorage && old !== String(v)) syncMark(k); };
 Storage.prototype.removeItem = function (k) { const had = this.getItem(k) !== null; DEL.call(this, k); if (this === localStorage && had) syncMark(k); };
 // 기기마다 따로 (동기화 안 함): sync-*, 교사 일지의 마지막 탭·창 자리. 예전엔 PC 일지 탭이 휴대폰으로 넘어와 '학생 기록'을 눌러도 '학생 정보'로 바뀜
-const DEV_KEYS = new Set(["journal-tab", "journal-sub", "teacher-win", "subj-fs", "card-z"]), devKey = k => k.startsWith("sync-") || DEV_KEYS.has(k);
+const DEV_KEYS = new Set(["journal-tab", "journal-sub", "teacher-win", "subj-fs", "card-z", "jr-zoom"]), devKey = k => k.startsWith("sync-") || DEV_KEYS.has(k);
 function syncMark(k) {
   if (devKey(k)) return;
   lsSet("sync-dirty", "1");
