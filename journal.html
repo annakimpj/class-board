@@ -1018,6 +1018,11 @@ function wkFit() { // 한 화면에 다 들어오게: 달력 칸 높이 = 화면
 // 일정 한 번 누르기 = 그날 상세 창, 두 번 = 그 일정 고치기
 const wkTap = tap(a => { const s = a.dataset.s; pick = s; evForm(s, null, a.closest(".wkc")); }, a => { const e = J.events.find(x => x.id === a.dataset.id); if (e) evForm(a.dataset.s, e, a); });
 addEventListener("resize", () => PHONE.matches && tab === "cal" && wkFit());
+{ let sx = 0, sy = 0; // 주간 달력: 왼쪽·오른쪽으로 밀면 다음·지난 주 (꾹 눌러 옮기는 중이면 안 넘김)
+  $("cal").addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  $("cal").addEventListener("touchend", e => { if (!$("cal").classList.contains("wk") || dragged || document.querySelector(".ghost")) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) $(dx < 0 ? "cal-next" : "cal-prev").click(); }); }
 function wkDrag(row, e, from) { // 주간 카드: 일정을 다른 날 카드로 끌어 옮기기 (조금만 움직이면 그냥 누르기)
   row.onpointerdown = p => {
     if (p.button || p.target.tagName === "INPUT") return;
