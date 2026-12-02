@@ -49,6 +49,8 @@
   header .jset { border: 0; background: none; padding: 5px; border-radius: 8px; color: var(--muted); display: grid; place-items: center; margin-left: 4px; } header .jset:hover { background: var(--soft); color: var(--accent); }
   .setpop { width: min(400px, calc(100vw - 16px)); } .stabs { overflow-x: auto; } .stabs button { white-space: nowrap; flex: none; } .setpop .row > span, .setpop .row > .chk { white-space: nowrap; } .setpop .sgroup > .chk { white-space: normal; } .setpop .sgroup { box-sizing: border-box; max-width: 100%; min-width: 0; } .setpop .sgroup .row { flex-wrap: wrap; } .setpop .spane { min-width: 0; overflow-x: hidden; } .slist { display: flex; flex-direction: column; } .slist button { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--line); background: none; padding: 14px 6px; font-size: 16px; color: var(--ink); text-align: left; } .slist button b { font-size: 22px; color: var(--muted); font-weight: 400; }
   .sback { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 6px; } .sback button { border: 0; background: none; font-size: 26px; line-height: 1; padding: 0 10px 2px 2px; color: var(--accent); } .sback b { font-size: 16px; }
+  .fold { border-top: 1px solid var(--line); padding: 2px 0; } .fold summary { list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 12px 2px; font-weight: 600; cursor: pointer; }
+  .fold summary::-webkit-details-marker { display: none; } .fold summary::after { content: ""; width: 8px; height: 8px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); margin: 0 6px 4px 0; transition: transform .15s; } .fold[open] summary::after { transform: rotate(-135deg); margin-bottom: -2px; }
   .acct .row { gap: 8px; margin: 6px 0; flex-wrap: wrap; } .acct h4 { margin: 14px 0 4px; } .acct .rcode { font-family: monospace; letter-spacing: 1px; } .stabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
   .stabs button { border: 0; background: none; padding: 5px 12px; border-radius: 999px; font-size: 14px; color: var(--muted); } .stabs button.on { background: var(--soft); color: var(--accent); font-weight: 600; }
   .spane { display: grid; gap: 10px; min-height: 160px; align-content: start; }
@@ -938,8 +940,9 @@ function jrSettings(anchor) {
   const panes = {
     gen: [grp("달력", el("div", { class: "row" }, el("span", {}, "한 주 시작"), ...[[false, "일요일"], [true, "월요일"]].map(([v, t]) => el("label", { class: "chk" }, el("input", { type: "radio", name: "wkst", ...(!!st.mon === v ? { checked: "" } : {}), onchange: () => { st.mon = v; store(); draw(); } }), t))), el("label", { class: "chk" }, el("input", { type: "checkbox", ...(st.hideBd ? {} : { checked: "" }), onchange: ev => { st.hideBd = !ev.target.checked; store(); draw(); } }), "학생 생일 보기 (학생 정보의 생년월일)")),
       grp("알람", el("div", { class: "row" }, el("span", {}, "미리 알림"), amin, el("span", {}, "분 전"), el("span", { class: "sp" }), chk("mute", "소리 끄기"))),
+      grp("일정 종류 (달력 색)", cats),
       grp("디데이", chk("noToday", "출근일에서 오늘은 빼고 세기"), el("button", { type: "button", onclick: () => ddayForm(anchor) }, "디데이 · 재량휴업일 정하기"))],
-    kind: [grp("일정 종류 (달력 색)", cats), grp("학생 기록 종류", kds)],
+    rec: [grp("학생 기록 종류", kds)],
     cs: [grp("상담 대상", words(targets, L => J.targets = L, "학생, 학부모, 기타"), el("p", { class: "tip" }, "쉼표(,)로 나눠 써요.")),
       grp("상담 방법", words(ways, L => J.ways = L, "대면, 전화, 문자"))],
     doc: [grp("출결 필요 서류", el("p", { class: "tip" }, "출결을 적을 때 종류 + 분류에 맞는 서류가 '필요'로 채워져요. 서류는 쉼표(,)로 나눠요. 비워 두면 필요 서류 없음."), docRules)],
@@ -954,7 +957,8 @@ function jrSettings(anchor) {
   };
   const body = el("div", { class: "spane" }), tabs = el("div", { class: "stabs" });
   let close = () => {}; // 백업 불러오기가 닫을 때 씀
-  const TABS_S = [["gen", "일반"], ["kind", "종류 · 색"], ["cs", "상담"], ["doc", "출결 서류"], ["acct", "로그인"], ["mob", "모바일 웹"], ["bak", "백업"]];
+  if (!panes[setTab]) setTab = "gen"; // 예전 '종류 · 색' 칸을 마지막에 봤으면
+  const TABS_S = [["gen", "달력"], ["rec", "학생 기록"], ["cs", "상담"], ["doc", "출결 서류"], ["acct", "로그인"], ["mob", "모바일 웹"], ["bak", "백업"]];
   if (PHONE.matches) { // 휴대폰: 세로 목록에서 › 를 누르면 그 칸으로, 왼쪽 위 ‹ 로 목록에 돌아옴
     const list = () => { tabs.className = "slist"; tabs.replaceChildren(...TABS_S.map(([k, t]) => el("button", { type: "button", onclick: () => open(k, t) }, el("span", {}, t), el("b", {}, "›")))); body.replaceChildren(); };
     const open = (k, t) => { setTab = k; tabs.className = "sback"; tabs.replaceChildren(el("button", { type: "button", onclick: list, "aria-label": "뒤로" }, "‹"), el("b", {}, t)); body.replaceChildren(...panes[k]); };
@@ -1454,6 +1458,11 @@ const jAdd = () => jInst ? jInst.prompt().catch(() => {}) : ask(/iPhone|iPad/.te
   ? el("span", {}, "사파리 아래쪽의 공유 버튼 ", shareIco(), " 을 누르고\n'홈 화면에 추가'를 누르면 교사일지 아이콘이 생겨요.\n(크롬이면 주소창 오른쪽 ", shareIco(), " 에서)")
   : "브라우저 메뉴(⋮)에서 '홈 화면에 추가' 또는 '앱 설치'를 누르면\n교사일지 아이콘이 생겨요.", "알겠어요", null);
 $("jinst").onclick = jAdd;
+async function jAddOnce() { // 휴대폰 웹: 로그인하고 일지가 열리면 처음 한 번 '앱으로 추가할까요?' (설치 창은 누를 때만 뜰 수 있어서 버튼으로)
+  if (!PHONE.matches || jStandalone || !$("gate").hidden || document.querySelector(".ring")) return;
+  try { if (localStorage.getItem("jr-addask")) return; localStorage.setItem("jr-addask", "1"); } catch (e) { return; }
+  if (await ask("교사일지를 휴대폰 홈 화면에 앱으로 추가할까요?\n다음부터 아이콘을 눌러 바로 열 수 있어요.\n(나중에 맨 위 파란 ＋로도 할 수 있어요)", "추가하기", "나중에")) jAdd();
+}
 // 파일 끌어 놓기: 놓은 곳에서 가까운 파일 칸(카드·창·탭 안의 input[type=file])에 넣고 change를 일으킴. 따로 받는 곳(화이트보드 등)은 그쪽이 먼저
 { let box = null; const STOP = ".card, .pop, section, form, .modal, .hw-it, .hw-new, .card-ed, #panel";
   const find = t => { for (let e = t; e && e !== document.body; e = e.parentElement) { const f = e.querySelector?.("input[type=file]"); if (f) return [e, f]; if (e.matches?.(STOP)) break; } return []; };
@@ -1736,7 +1745,7 @@ function gate(kind, msg) { // 로그인 / 동기화 비밀번호 / 안내 화면
     el("button", { type: "button", class: "main", onclick: jLogin }, "구글로 로그인"), m));
   else if (kind === "pw") {
     const i = el("input", { type: "password", placeholder: "동기화 비밀번호", autocomplete: "current-password" });
-    const go = async () => { if (!i.value) return; m.textContent = "여는 중…"; try { jKey = await jUnwrap(jLock.pw, i.value); await jUnseal(jLock.check); localStorage.setItem("sync-key", jb64(await crypto.subtle.exportKey("raw", jKey))); gate(); jSyncStart(); } catch (e) { jKey = null; m.textContent = "비밀번호가 달라요."; } };
+    const go = async () => { if (!i.value) return; m.textContent = "여는 중…"; try { jKey = await jUnwrap(jLock.pw, i.value); await jUnseal(jLock.check); localStorage.setItem("sync-key", jb64(await crypto.subtle.exportKey("raw", jKey))); gate(); jSyncStart(); setTimeout(jAddOnce, 800); } catch (e) { jKey = null; m.textContent = "비밀번호가 달라요."; } };
     i.onkeydown = e => { if (e.key === "Enter") go(); };
     g.replaceChildren(el("div", { class: "gbox" }, el("b", {}, "동기화 비밀번호"), el("p", {}, "보드에서 정한 동기화 비밀번호를 넣어 주세요. 이 기기에서 한 번만 넣으면 돼요."), jLock?.hint ? el("p", { class: "ghint" }, "💡 힌트: " + jLock.hint) : el("p", { class: "ghint" }, "힌트는 PC 보드 ⚙ 설정 → 로그인 → '비밀번호 힌트'에서 정할 수 있어요."), i, el("button", { type: "button", class: "main", onclick: go }, "열기"), m));
     setTimeout(() => i.focus(), 50);
@@ -1761,6 +1770,7 @@ async function jLockReady() { // 열쇠·잠금 정보 (보드가 같은 기기�
   return !!(jLock && jKey);
 }
 const jLockPut = () => jfb.setDoc(jRef(), { lock: jLock }, { merge: true });
+const fold = (title, ...kids) => el("details", { class: "fold" }, el("summary", {}, title), ...kids); // 평소엔 접어 두고 오른쪽 꺾쇠로 펼침
 function acctPane() {
   const box = el("div", { class: "sgroup acct" }), say = el("p", { class: "tip" });
   const draw = async () => {
@@ -1771,17 +1781,17 @@ function acctPane() {
     const run = async (f, done) => { say.textContent = "저장하는 중…"; try { await f(); say.textContent = done; } catch (e) { say.textContent = "저장하지 못했어요. 인터넷 연결을 확인해 주세요."; } };
     box.replaceChildren(el("h4", {}, "로그인"), el("p", {}, "로그인한 계정: ", el("b", {}, jUser.email || "")),
       ...(ok ? [
-        el("h4", {}, "비밀번호 힌트"), el("p", { class: "tip" }, "동기화 비밀번호를 넣을 때 보여요. 잠그지 않고 저장되니 비밀번호를 그대로 쓰지 마세요."),
-        el("div", { class: "row" }, hint, el("button", { type: "button", onclick: () => run(async () => { const v = hint.value.trim(); if (v) jLock.hint = v; else delete jLock.hint; await jLockPut(); }, "힌트를 저장했어요.") }, "저장")),
-        el("h4", {}, "동기화 비밀번호 바꾸기"), el("p", { class: "tip" }, "옛 비밀번호는 몰라도 돼요. 이미 열린 기기는 그대로예요."),
-        el("div", { class: "row" }, p1), el("div", { class: "row" }, p2, el("button", { type: "button", onclick: () => {
+        fold("비밀번호 힌트", el("p", { class: "tip" }, "동기화 비밀번호를 넣을 때 보여요. 잠그지 않고 저장되니 비밀번호를 그대로 쓰지 마세요."),
+          el("div", { class: "row" }, hint, el("button", { type: "button", onclick: () => run(async () => { const v = hint.value.trim(); if (v) jLock.hint = v; else delete jLock.hint; await jLockPut(); }, "힌트를 저장했어요.") }, "저장"))),
+        fold("동기화 비밀번호 바꾸기", el("p", { class: "tip" }, "옛 비밀번호는 몰라도 돼요. 이미 열린 기기는 그대로예요."),
+          el("div", { class: "row" }, p1), el("div", { class: "row" }, p2, el("button", { type: "button", onclick: () => {
           if (p1.value.length < 6) return say.textContent = "6자 이상으로 정해 주세요."; if (p1.value !== p2.value) return say.textContent = "두 칸이 달라요.";
-          run(async () => { jLock.pw = await jWrap(p1.value); await jLockPut(); p1.value = p2.value = ""; }, "동기화 비밀번호를 바꿨어요."); } }, "바꾸기")),
-        el("h4", {}, "복구 키"), el("div", { class: "row" }, el("button", { type: "button", onclick: async () => {
+          run(async () => { jLock.pw = await jWrap(p1.value); await jLockPut(); p1.value = p2.value = ""; }, "동기화 비밀번호를 바꿨어요."); } }, "바꾸기"))),
+        fold("복구 키", el("p", { class: "tip" }, "비밀번호를 잊었을 때 쓰는 키예요. 잃어버렸으면 새로 만들어요."), el("div", { class: "row" }, el("button", { type: "button", onclick: async () => {
           if (!await ask("복구 키를 새로 만들까요?\n옛 복구 키는 더 쓸 수 없어요.", "새로 만들기")) return;
           const rc = jRcMake(); await run(async () => { jLock.r = await jWrap(rc.replace(/-/g, "").match(/.{1,4}/g).join("-")); await jLockPut(); }, "");
           say.replaceChildren("🔑 새 복구 키: ", el("b", { class: "rcode" }, rc), " ", el("button", { type: "button", onclick: ev => navigator.clipboard?.writeText(rc).then(() => ev.target.textContent = "복사했어요") }, "복사"), el("br"), "비밀번호를 잊었을 때 써요. 다시 보여 줄 수 없으니 지금 보관해 주세요.");
-        } }, "복구 키 새로 만들기"))]
+        } }, "복구 키 새로 만들기")))]
       : [el("p", { class: "tip" }, "동기화 비밀번호를 넣은 뒤에 힌트·비밀번호를 바꿀 수 있어요.")]),
       el("div", { class: "row" }, el("button", { type: "button", class: "danger", onclick: async () => {
         if (!await ask("로그아웃할까요?\n이 기기의 보드도 함께 로그아웃돼요.", "로그아웃")) return;
@@ -1799,7 +1809,7 @@ async function jStart() {
     jUser = u;
     if (!u) return gate("login");
     navigator.storage?.persist?.().catch(() => {}); // 휴대폰이 저장 공간을 비울 때 로그인 정보까지 지우지 않게
-    gate(); if (!jBoard) jSyncStart().catch(() => jSay("⚠︎ 서버에 연결하지 못했어요. 인터넷이 되면 다시 해요.", true));
+    gate(); setTimeout(jAddOnce, 1500); if (!jBoard) jSyncStart().catch(() => jSay("⚠︎ 서버에 연결하지 못했어요. 인터넷이 되면 다시 해요.", true));
   });
 }
 async function jSyncStart() {
