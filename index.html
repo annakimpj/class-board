@@ -270,7 +270,7 @@
   .pick-edit > [data-edit] { flex: 1; min-height: 0; }
   .lad-ed:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .lad-ed label { display: flex; flex-direction: column; gap: 4px; min-height: 0; font-size: 13px; }
   .lad-ed label b { display: inline; } .lad-ed label small { color: var(--muted); font-size: 11px; } .lad-ed textarea { flex: 1; min-height: 0; resize: none; font: inherit; font-size: 15px; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 8px; }
-  .lad-ed #lad-fill { align-self: flex-start; font-size: 12px; padding: 1px 8px; border-radius: 6px; } canvas.lad { display: block; width: 100%; height: 100%; } /* 사다리 */
+  .lad-ed #lad-fill { align-self: flex-start; font-size: 12px; padding: 2px 10px; border-radius: 6px; margin: 2px 0 6px; } /* 명단 넣기: 제목·글 칸과 떨어지게 */ canvas.lad { display: block; width: 100%; height: 100%; } /* 사다리 */
   /* 방법마다 정할 것: 알약 버튼과 다르게 밑줄 글자 버튼·숫자 칸 */
   /* 뽑기 아래 줄: 가운데 뽑기·처음부터, 오른쪽 끝에 방법마다 정할 것(작은 네모 버튼) */
   .pick-bottom { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; } /* 좁으면 오른쪽 버튼이 아랫줄로 (찌그러져 안 보이던 것) */
@@ -3360,7 +3360,7 @@ function pickInfo() {
   pickLeft.textContent = pkOrdSel && pk.mode === "order" ? `${all.length}명 골랐어요 · 카드를 눌러 빼거나 넣고 '✓ 완료'` : !all.length ? empty[pk.mode] : pk.mode !== "order" ? `남은 ${left.length} / ${all.length}`
     : pk.order ? "빠진 순서예요" : `${all.length}명 · '뽑기'를 누르면 구슬이 떨어져요`;
   document.querySelectorAll(".modes [data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === pk.mode));
-  editBtn.hidden = pk.mode === "group" || pk.mode === "select"; document.getElementById("pick-clear").hidden = !["direct", "select", "order"].includes(pk.mode); pickFilter.hidden = !pkChoosing() || !people().length; if (!pickFilter.hidden) pickFilters(); groupsRow.hidden = pk.mode !== "group"; document.getElementById("pick-hist").hidden = pk.mode !== "order";
+  editBtn.hidden = pk.mode === "group" || pk.mode === "select"; document.getElementById("pick-clear").hidden = !["direct", "select", "order", "ladder"].includes(pk.mode); pickFilter.hidden = !pkChoosing() || !people().length; if (!pickFilter.hidden) pickFilters(); groupsRow.hidden = pk.mode !== "group"; document.getElementById("pick-hist").hidden = pk.mode !== "order";
   editBtn.textContent = pickEdit.hidden && !(pk.mode === "order" && pkOrdSel) ? EDIT_LABEL[pk.mode] : "✓ 완료";
   if (pickGo.disabled) return left; // 뽑는 중에는 카드를 다시 그리지 않음
   if (pk.mode === "ladder") { // 사다리: 카드 대신 사다리 그림 (탄 뒤에는 결과 그대로)
@@ -3402,13 +3402,14 @@ function setMode(mode) {
 }
 // 초기화: 카드까지 새로 (직접 입력은 쓴 글, 선택·순서는 고른 학생). 처음부터는 뽑힌 기록만
 async function pickClear() {
-  if (pickGo.disabled || !await seConfirm(card("picker"), pk.mode === "direct" ? "쓴 카드를 모두 지우고 새로 쓸까요?" : "고른 학생과 뽑은 기록을 모두 지울까요?", "초기화")) return;
+  if (pickGo.disabled || !await seConfirm(card("picker"), pk.mode === "direct" ? "쓴 카드를 모두 지우고 새로 쓸까요?" : pk.mode === "ladder" ? "사다리를 처음처럼 비울까요?\n위(누가)·아래(무엇)에 쓴 것과 탄 결과가 모두 지워져요." : "고른 학생과 뽑은 기록을 모두 지울까요?", "초기화")) return;
   pk.picked[pk.mode] = []; pkWin = null;
   if (pk.mode === "direct") { direct.value = ""; try { localStorage.setItem("pick-direct", ""); } catch (e) {} }
   if (pk.mode === "select") pk.chosen = [];
   if (pk.mode === "order") { pk.ochosen = []; delete pk.order; }
+  if (pk.mode === "ladder") { pk.lad = { top: "", bot: "" }; ladTop.value = ladBot.value = ""; ladLast = null; } // 카드까지 처음처럼
   pkSave(); pickInfo();
-  if (pk.mode === "direct") toggleEdit(true);
+  if (pk.mode === "direct" || pk.mode === "ladder") toggleEdit(true);
 }
 new ResizeObserver(() => pickInfo()).observe(pickName);
 pickName.addEventListener("click", e => { // 선택 뽑기: 카드를 누르면 고르기·빼기
