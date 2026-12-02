@@ -81,7 +81,7 @@
   .cal-head .hint:hover .tipbox, .cal-head .hint:focus .tipbox { display: block; }
   .pinfo, .jreload { display: none; }
   @media (display-mode: standalone) and (pointer: coarse) and (max-width: 700px) { header { padding-top: 22px !important; } } /* 아이폰 홈 화면 앱(iOS 26): 맨 위가 뿌옇게 흐려지는 자리에 빈 띠를 두어 탭이 흐려지지 않게 */
-  .wev, .day .ev, .side .item, .pane:not(#p-cal) { zoom: var(--jz, 1); } /* 설정 → 글씨 크기 */ .ptip { position: fixed; z-index: 90; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.7; box-shadow: 0 6px 18px #0002; white-space: pre-line; }
+  .wev, .day .ev, .side .item, .pane:not(#p-cal), .pop .plist { zoom: var(--jz, 1); } /* 설정 → 글씨 크기 (상세 창 등 작은 창 안의 글도) */ .ptip { position: fixed; z-index: 90; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.7; box-shadow: 0 6px 18px #0002; white-space: pre-line; }
   .cal { user-select: none; -webkit-user-select: none; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto repeat(6, minmax(0, 1fr)); gap: 4px; }
   .cal .dw { text-align: center; font-size: 13px; color: var(--muted); } .cal .dw.sun { color: #e03131; } .cal .dw.sat { color: #1c7ed6; }
   .day { position: relative; border-radius: 10px; background: #faf8f5; padding: 4px 6px; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; gap: 2px; min-height: 0; }
@@ -1910,7 +1910,8 @@ document.addEventListener("visibilitychange", () => document.hidden ? jPush() : 
 jStart();
 document.documentElement.style.setProperty("--jz", jZoom());
 load(); showTab(tab);
-{ let day = today(); setInterval(() => { if (day !== today() && tab === "cal" && !document.querySelector(".pop-wrap, .addmenu")) { day = today(); calDraw(); } }, 60000); } // 날이 바뀌면 오늘 표시 (그 밖에는 다시 그리지 않음: 휴대폰에서 카드를 스크롤하는 중에 끊기지 않게)
+{ let day = today(); const newDay = () => { if (day !== today() && tab === "cal" && !document.querySelector(".pop-wrap, .addmenu")) { if (pick === day) pick = today(); day = today(); calDraw(); } }; // 어제 고른 날(외곽선)도 오늘로
+  setInterval(newDay, 60000); document.addEventListener("visibilitychange", () => !document.hidden && newDay()); } // 휴대폰 앱을 아침에 다시 열 때 바로 // 날이 바뀌면 오늘 표시 (그 밖에는 다시 그리지 않음: 휴대폰에서 카드를 스크롤하는 중에 끊기지 않게)
 </script>
 </body>
 </html>
