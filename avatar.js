@@ -61,6 +61,7 @@ const AV_BACK = new Set(["acc-1", "acc-3", "acc-9", "acc-10", "acc-11", "acc-12"
 const AV_TABS = [["eye", "눈"], ["mouth", "입"], ["cheek", "볼터치"], ["hair", "헤어"], ["cap", "모자"], ["top", "상의"], ["bottom", "하의"], ["full", "한벌"], ["shoes", "신발"], ["acc", "장신구"], ["pet", "펫"], ["deco", "소품"], ["bg", "배경"]];
 const AV_FULL = new Set(["top-124", "top-123", "top-78", "top-79", "top-80", "top-81", "top-82", "top-83", "top-84", "top-85", "top-86", "top-87", "top-88", "top-89", "top-90", "top-91", "top-92", "top-93", "top-94", "top-95", "top-50","top-51","top-52","top-45","top-47","top-48","top-49","top-17","top-18","top-19","top-20","top-21","top-22","top-23","top-24","top-25","top-26","top-27","top-28","top-29","top-30","top-31","top-32", "top-96", "top-97", "top-98", "top-99", "top-100", "top-101", "top-102", "top-103", "top-104", "top-105", "top-106", "top-107", "top-108", "top-109", "top-110", "top-111", "top-112", "top-113", "top-114", "top-115", "top-116", "top-117", "top-118", "top-122"]); // 위아래 한 벌 옷: 입으면 하의를 안 그림. 가게에서는 '한벌' 칸
 const AV_V = "?v=123"; // 그림 주소 뒤에 붙는 숫자: 이미 있는 그림을 고쳤을 때만 올림 (올리면 모든 학생이 그림 700여 장을 다시 받아서 느려짐. 새 그림만 더할 땐 그대로)
+const avVer = s => /\/mouth-\d+\.png$/.test(s) ? "?v=m2" : AV_V; // 입 그림만 새로 받음 (2026-12: 원래 입을 더 쨍하게). 다른 그림은 저장해 둔 그대로
 const AV_CODE = "124"; // 물건 목록·코드가 바뀌면 올림 → 켜 둔 보드·학생 화면에 '새로고침' 알림
 const AV_HAT = new Set(["hair-60", "hair-12", "hair-13", "hair-24", "hair-29", "hair-25", "hair-26", "hair-27", "hair-28", "hair-30", "hair-31", "hair-32", "hair-33", "hair-34", "hair-35", "hair-36", "hair-37", "hair-38", "hair-39", "hair-40", "hair-41", "hair-42", "hair-43", "hair-44", "hair-45", "hair-46", "hair-47", "hair-48", "hair-49", "hair-50", "hair-51", "hair-52", "hair-53", "hair-54", "hair-55", "hair-56", "hair-57", "hair-58", "hair-59"]); // 36~: 머리카락이 같이 그려진 새 그림 (머리색 안 칠함) // 모자·헬멧 (헤어 칸): 머리색을 안 칠함, 귀도 안 올림
 const AV_HATBACK = new Set(["hair-32"]); // 뒷자락(av/hair-N-b.png)이 있어 몸 뒤에 까는 모자 (복건)
@@ -133,7 +134,7 @@ const AV_BOX = {"acc-1":[17,187,236,307],"acc-2":[51,208,212,287],"acc-3":[132,2
 const AV_SLOTBOX = { hair: [14, -30, 244, 230], cap: [10, -34, 248, 200], top: [36, 168, 222, 338], bottom: [56, 248, 202, 386], shoes: [58, 318, 200, 400], eye: [50, 120, 208, 200], mouth: [90, 170, 168, 230] };
 function avThumb(it, T = 44) {
   const [x0, y0, x1, y1] = AV_BOX[it.id] || AV_SLOTBOX[it.slot] || [0, -34, 258, 386], k = T / (Math.max(x1 - x0, y1 - y0) + 10);
-  const l = T / 2 - (x0 + x1) / 2 * k, t = T / 2 - (y0 + y1) / 2 * k, src = it.img + AV_V;
+  const l = T / 2 - (x0 + x1) / 2 * k, t = T / 2 - (y0 + y1) / 2 * k, src = it.img + avVer(it.img);
   if (it.slot === "deco" && avDecoN(it.id) < 18) { const k = T / 250; return `<span class="avthumb" style="width:${T}px;height:${T}px"><img src="${src}" alt="" draggable="false" style="left:${T / 2 - 39 * k}px;top:${4 - 4 * k}px;width:${378 * k}px"></span>`; } // 족자·네온: 왼쪽 위만 크게
   if (it.slot === "bg" || it.slot === "deco") return `<span class="avthumb" style="width:${T}px;height:${T}px"><img src="${src}" alt="" draggable="false" style="left:0;top:0;width:100%;height:100%;object-fit:cover"></span>`; // 배경: 칸에 꽉 채워
   return `<span class="avthumb" style="width:${T}px;height:${T}px">` + (it.slot === "pet" ? `<img src="${src}" alt="" draggable="false" style="left:${l}px;top:${t}px;width:${378 * k}px">`
@@ -143,7 +144,7 @@ function avThumb(it, T = 44) {
 // 처음 그릴 때 모든 그림을 미리 받아 풀어 둠: 색·옷을 바꿀 때 새 <img>가 잠깐 비었다가 뜨지 않게 (Image를 잡아 둬야 풀린 채로 남음)
 let avPre = null;
 const avPreload = () => avPre ||= [...AV_SKIN.map((_, i) => `av/base-${i}.png`), ...AV_ITEMS.filter(it => it.id !== "pet-0" && it.id !== "shoes-0" && it.id !== "acc-0" && it.id !== "deco-0" && it.slot !== "bg").map(it => it.img), ...AV_ITEMS.filter(it => it.slot === "hair" && !AV_HAT.has(it.id)).map(it => it.img.replace(".png", "-g.png")), ...AV_FRECK.map(i => `av/cheek-${i}-f.png`), ...[...AV_LID].map(id => `av/${id}-l.png`), ...[...AV_IRIS].map(id => `av/${id}-i.png`), ...AV_SKIN.map((_, i) => `av/ear-${i}.png`), ...[...AV_HATBACK].map(id => `av/${id}-b.png`), ...[...AV_CAPMASK].map(id => `av/${id}-m.png`)]
-  .map(s => { const im = new Image(); im.src = s + AV_V; im.decode?.().catch(() => {}); return im; });
+  .map(s => { const im = new Image(); im.src = s + avVer(s); im.decode?.().catch(() => {}); return im; });
 // 소품 움직임 (네온 반짝임·날씨 내림): 처음 그릴 때 한 번 <style>을 붙임. 컴퓨터가 '움직임 줄이기'면 네온은 안 깜빡이고 날씨는 3배 느리게
 let avCssOn = false;
 function avCss() {
@@ -174,7 +175,7 @@ const avSeen = new Set(); // 한 번 받은 그림: 다시 그릴 때는 기다�
 function avLoaded(im) { avSeen.add(im.getAttribute("src")); const p = im.closest(".avp"); if (p && [...p.querySelectorAll(".avb img")].every(x => x.complete)) p.classList.remove("avwait"); }
 function avPic(av, wear = {}) { // 그림을 한꺼번에 미리 받지 않음(avPreload 안 씀): 반 전체가 같은 학교 IP라 수백 장씩 받으면 GitHub Pages가 막음(Rate limit exceeded)
   const w = avWear(wear), skin = AV_SKIN[av?.skin] ? av.skin : 0, hc = AV_HAIR[av?.hc] && av.hc, cc = AV_CHEEK[av?.cc] ? av.cc : 0, ec = AV_EYEC[av?.ec] ? av.ec : 0;
-  const img = s => `<img src="${s}${AV_V}" alt="" draggable="false" onload="avLoaded(this)" onerror="avLoaded(this)">`, hair = avItem(w.hair).img;
+  const img = s => `<img src="${s}${avVer(s)}" alt="" draggable="false" onload="avLoaded(this)" onerror="avLoaded(this)">`, hair = avItem(w.hair).img;
   const hairL0 = !hc || AV_HAT.has(w.hair) ? img(hair) : (g => img(g) + `<i style="background:${AV_HAIR[hc][0]};-webkit-mask-image:url(${g}${AV_V});mask-image:url(${g}${AV_V})"></i>`)(hair.replace(".png", "-g.png"));
   // 모자를 쓰면 챙 위로 튀어나온 머리카락은 가림 (가리개 그림은 258×420, 아래끝 맞춤)
   const hm = AV_CAPMASK.has(w.cap) && `url(av/${w.cap}-m.png${AV_V}) 0 0/100% 100% no-repeat`;
