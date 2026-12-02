@@ -47,7 +47,7 @@
   .ddl { display: grid; gap: 6px; } .ddl .row { display: flex; gap: 6px; align-items: center; } .ddl .row > * { min-width: 0; } .ddl .row .dbox { flex: none; width: 140px; } .ddl .dtext.bad { border-color: #e03131; color: #e03131; }
   :is(.pop, .pop-in) .tip { margin: 0 0 4px; font-size: 12px; color: var(--muted); line-height: 1.5; } .ddl .grow { flex: 1; width: 0; } .ddl .row .x { flex: none; }
   header .jset { border: 0; background: none; padding: 5px; border-radius: 8px; color: var(--muted); display: grid; place-items: center; margin-left: 4px; } header .jset:hover { background: var(--soft); color: var(--accent); }
-  .setpop { width: min(400px, calc(100vw - 16px)); } .stabs { overflow-x: auto; } .stabs button { white-space: nowrap; flex: none; } .setpop .row > span, .setpop .row > .chk { white-space: nowrap; } .stabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .setpop { width: min(400px, calc(100vw - 16px)); } .stabs { overflow-x: auto; } .stabs button { white-space: nowrap; flex: none; } .setpop .row > span, .setpop .row > .chk { white-space: nowrap; } .acct .row { gap: 8px; margin: 6px 0; flex-wrap: wrap; } .acct h4 { margin: 14px 0 4px; } .acct .rcode { font-family: monospace; letter-spacing: 1px; } .stabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
   .stabs button { border: 0; background: none; padding: 5px 12px; border-radius: 999px; font-size: 14px; color: var(--muted); } .stabs button.on { background: var(--soft); color: var(--accent); font-weight: 600; }
   .spane { display: grid; gap: 10px; min-height: 160px; align-content: start; }
   .sgroup { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; } .sgroup h4 { margin: 0; font-size: 13px; color: var(--ink); }
@@ -941,6 +941,7 @@ function jrSettings(anchor) {
     cs: [grp("상담 대상", words(targets, L => J.targets = L, "학생, 학부모, 기타"), el("p", { class: "tip" }, "쉼표(,)로 나눠 써요.")),
       grp("상담 방법", words(ways, L => J.ways = L, "대면, 전화, 문자"))],
     doc: [grp("출결 필요 서류", el("p", { class: "tip" }, "출결을 적을 때 종류 + 분류에 맞는 서류가 '필요'로 채워져요. 서류는 쉼표(,)로 나눠요. 비워 두면 필요 서류 없음."), docRules)],
+    acct: [acctPane()],
     mob: [grp("휴대폰으로 보기", el("p", { class: "tip" }, "휴대폰 카메라로 QR을 찍거나 주소를 보내 열어요. 처음 한 번 구글 로그인(과 동기화 비밀번호)을 하면 이 일지와 같아져요."),
       el("div", { class: "row" }, el("input", { type: "text", class: "grow", readonly: "", value: JURL, onclick: ev => ev.target.select() }),
         el("button", { type: "button", onclick: ev => (navigator.share && PHONE.matches ? navigator.share({ title: "교사일지", url: JURL }) : navigator.clipboard.writeText(JURL).then(() => ev.target.textContent = "복사됐어요!")).catch(() => {}) }, navigator.share && PHONE.matches ? "공유" : "복사")),
@@ -951,7 +952,7 @@ function jrSettings(anchor) {
   };
   const body = el("div", { class: "spane" }), tabs = el("div", { class: "stabs" });
   const show = k => { setTab = k; tabs.querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.k === k)); body.replaceChildren(...panes[k]); };
-  tabs.append(...[["gen", "일반"], ["kind", "종류 · 색"], ["cs", "상담"], ["doc", "출결 서류"], ["mob", "모바일 웹"], ["bak", "백업"]].map(([k, t]) => el("button", { type: "button", "data-k": k, onclick: () => show(k) }, t)));
+  tabs.append(...[["gen", "일반"], ["kind", "종류 · 색"], ["cs", "상담"], ["doc", "출결 서류"], ["acct", "로그인"], ["mob", "모바일 웹"], ["bak", "백업"]].map(([k, t]) => el("button", { type: "button", "data-k": k, onclick: () => show(k) }, t)));
   show(setTab);
   const close = pop(anchor, "설정", "gear", [tabs, body], () => {}, { noSave: true });
   tabs.closest(".pop").classList.add("setpop");
@@ -1735,6 +1736,49 @@ function gate(kind, msg) { // 로그인 / 동기화 비밀번호 / 안내 화면
 async function jLogin() {
   try { const pv = new jfb.GoogleAuthProvider(); await jfb.signInWithPopup(jfb.auth, pv); }
   catch (e) { if (!/popup-closed|cancelled-popup/.test(e.code || "")) $("gate").querySelector(".gm").textContent = e.code === "auth/popup-blocked" ? "로그인 창이 막혔어요. 한 번 더 눌러 주세요." : "로그인하지 못했어요. 홈 화면 앱이면 사파리·크롬 브라우저에서 열어 로그인해 주세요. (" + (e.code || e.message) + ")"; }
+}
+// ── 설정 → 로그인: 계정 보기, 비밀번호 힌트·바꾸기, 복구 키 새로 만들기, 로그아웃 (보드 설정의 로그인 칸과 같은 일)
+const JRC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", jRcMake = () => Array.from(crypto.getRandomValues(new Uint8Array(20)), b => JRC[b % 32]).join("").match(/.{4}/g).join("-");
+async function jWrap(secret) { // 보드 keyWrap과 같은 꼴 { salt, iv, k }
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const base = await crypto.subtle.importKey("raw", jTE.encode(secret), "PBKDF2", false, ["deriveKey"]);
+  const kek = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 310000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["wrapKey"]);
+  return { salt: jb64(salt), iv: jb64(iv), k: jb64(await crypto.subtle.wrapKey("raw", jKey, kek, { name: "AES-GCM", iv })) };
+}
+async function jLockReady() { // 열쇠·잠금 정보 (보드가 같은 기기에 켜져 있어 일지가 직접 안 열었어도)
+  if (!jfb || !jUser) return false;
+  if (!jLock) jLock = (await jfb.getDoc(jRef())).data()?.lock || null;
+  if (!jKey) try { const r = localStorage.getItem("sync-key"); jKey = r ? await crypto.subtle.importKey("raw", junb64(r), { name: "AES-GCM" }, true, ["encrypt", "decrypt"]) : null; } catch (e) {}
+  return !!(jLock && jKey);
+}
+const jLockPut = () => jfb.setDoc(jRef(), { lock: jLock }, { merge: true });
+function acctPane() {
+  const box = el("div", { class: "sgroup acct" }), say = el("p", { class: "tip" });
+  const draw = async () => {
+    if (!jUser) return box.replaceChildren(el("h4", {}, "로그인"), el("p", {}, "로그인하지 않았어요."), el("div", { class: "row" }, el("button", { type: "button", class: "main", onclick: jLogin }, "구글로 로그인")));
+    const ok = await jLockReady().catch(() => false);
+    const hint = el("input", { type: "text", class: "grow", value: jLock?.hint || "", placeholder: "예) 첫 글자 a, 6자리", maxlength: "40" });
+    const p1 = el("input", { type: "password", class: "grow", placeholder: "새 비밀번호 (6자 이상)", autocomplete: "new-password" }), p2 = el("input", { type: "password", class: "grow", placeholder: "한 번 더", autocomplete: "new-password" });
+    const run = async (f, done) => { say.textContent = "저장하는 중…"; try { await f(); say.textContent = done; } catch (e) { say.textContent = "저장하지 못했어요. 인터넷 연결을 확인해 주세요."; } };
+    box.replaceChildren(el("h4", {}, "로그인"), el("p", {}, "로그인한 계정: ", el("b", {}, jUser.email || "")),
+      ...(ok ? [
+        el("h4", {}, "비밀번호 힌트"), el("p", { class: "tip" }, "동기화 비밀번호를 넣을 때 보여요. 잠그지 않고 저장되니 비밀번호를 그대로 쓰지 마세요."),
+        el("div", { class: "row" }, hint, el("button", { type: "button", onclick: () => run(async () => { const v = hint.value.trim(); if (v) jLock.hint = v; else delete jLock.hint; await jLockPut(); }, "힌트를 저장했어요.") }, "저장")),
+        el("h4", {}, "동기화 비밀번호 바꾸기"), el("p", { class: "tip" }, "옛 비밀번호는 몰라도 돼요. 이미 열린 기기는 그대로예요."),
+        el("div", { class: "row" }, p1), el("div", { class: "row" }, p2, el("button", { type: "button", onclick: () => {
+          if (p1.value.length < 6) return say.textContent = "6자 이상으로 정해 주세요."; if (p1.value !== p2.value) return say.textContent = "두 칸이 달라요.";
+          run(async () => { jLock.pw = await jWrap(p1.value); await jLockPut(); p1.value = p2.value = ""; }, "동기화 비밀번호를 바꿨어요."); } }, "바꾸기")),
+        el("h4", {}, "복구 키"), el("div", { class: "row" }, el("button", { type: "button", onclick: async () => {
+          if (!await ask("복구 키를 새로 만들까요?\n옛 복구 키는 더 쓸 수 없어요.", "새로 만들기")) return;
+          const rc = jRcMake(); await run(async () => { jLock.r = await jWrap(rc.replace(/-/g, "").match(/.{1,4}/g).join("-")); await jLockPut(); }, "");
+          say.replaceChildren("🔑 새 복구 키: ", el("b", { class: "rcode" }, rc), " ", el("button", { type: "button", onclick: ev => navigator.clipboard?.writeText(rc).then(() => ev.target.textContent = "복사했어요") }, "복사"), el("br"), "비밀번호를 잊었을 때 써요. 다시 보여 줄 수 없으니 지금 보관해 주세요.");
+        } }, "복구 키 새로 만들기"))]
+      : [el("p", { class: "tip" }, "동기화 비밀번호를 넣은 뒤에 힌트·비밀번호를 바꿀 수 있어요.")]),
+      el("div", { class: "row" }, el("button", { type: "button", class: "danger", onclick: async () => {
+        if (!await ask("로그아웃할까요?\n이 기기의 보드도 함께 로그아웃돼요.", "로그아웃")) return;
+        try { localStorage.removeItem("sync-key"); } catch (e) {} jKey = null; await jfb.signOut(jfb.auth).catch(() => {}); document.querySelector(".pop-wrap")?.remove(); } }, "로그아웃")), say);
+  };
+  draw(); return box;
 }
 async function jStart() {
   jBoard = await jBoardHere();
