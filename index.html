@@ -3808,7 +3808,7 @@ function ladMake(top) {
 }
 function ladDraw(lad, t) { // lad 없으면 세로줄만 (가로줄은 숨김), t: 0~1 타고 내려간 만큼
   let cv = pickName.querySelector("canvas.lad");
-  if (!cv) { cv = h("canvas", { class: "lad" }); pickName.replaceChildren(cv); }
+  if (!cv) { cv = document.createElement("canvas"); cv.className = "lad"; pickName.replaceChildren(cv); } /* h()는 아래쪽에서 만들어져서 켤 때 쓰면 안 됨 */
   const top = lad?.top || candidates("ladder"), n = top.length, bot = lad?.res || top.map((_, i) => lines(pk.lad.bot)[i] || "꽝");
   const bw = cv.clientWidth, bh = cv.clientHeight, dpr = devicePixelRatio || 1; if (!bw || !bh) return;
   cv.width = bw * dpr; cv.height = bh * dpr; const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, bw, bh);
