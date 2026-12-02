@@ -7998,6 +7998,8 @@ async function syncPull(d, keepMine = true) {
   if (d.box) d = { ...d, ...JSON.parse(await unseal(d.box)) }; // 잠근 것 풀기 (예전 자료는 ls 그대로)
   let keys = []; try { keys = keepMine && lsGet("sync-dirty") ? JSON.parse(lsGet("sync-keys") || "[]") : []; } catch (e) {}
   const mine = keys.map(k => [k, lsGet(k)]); // 아직 안 올린 이 컴퓨터의 바뀐 칸 (예: 방금 한 사용 체크) → 서버 것 위에 다시 얹고 올림
+  const before = Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])), wbBefore = {}; // 무엇이 바뀌었는지 보려고 (다시 불러올지 정함)
+  for (const k of WB_KEYS) wbBefore[k] = JSON.stringify((await idb("readonly", st => st.get(k)).catch(() => null)) || null, (key, v) => key === "hist" ? undefined : v);
   for (const k of Object.keys(localStorage)) if (!devKey(k) && !(k in d.ls) && !d.photos.includes(k)) lsDel(k);
   for (const k in d.ls) if (!devKey(k)) lsSet(k, d.ls[k]); // 서버에 남은 예전 일지 탭 등은 받지 않음
   for (const k of d.photos) { const b = await fb.getDoc(blobRef(k)); if (b.exists()) lsSet(k, await unseal(b.data().data)); }
@@ -8011,6 +8013,14 @@ async function syncPull(d, keepMine = true) {
   for (const [k, v] of mine) v === null ? lsDel(k) : lsSet(k, v);
   lsSet("sync-at", String(d.updatedAt));
   if (mine.length) lsSet("sync-dirty", "1"); else { lsDel("sync-dirty"); lsDel("sync-keys"); } // 남긴 칸이 있으면 다시 켤 때 서버에 올림
+  // 교사 일지(휴대폰·다른 창)나 우리반 점수만 바뀌었으면 화면을 다시 불러오지 않고 그 자리에서 바꿈 (보드가 저절로 새로고침되지 않게)
+  const changed = [...new Set([...Object.keys(before), ...Object.keys(localStorage)])].filter(k => before[k] !== localStorage.getItem(k) && !/^sync-/.test(k));
+  let wbCh = false; for (const k of WB_KEYS) if (JSON.stringify((await idb("readonly", st => st.get(k)).catch(() => null)) || null, (key, v) => key === "hist" ? undefined : v) !== wbBefore[k]) wbCh = true;
+  if (!wbCh && changed.every(k => /^journal/.test(k) || k === "reward" || k === "talk")) {
+    if (changed.includes("reward")) { try { reward = Object.assign({ unit: "포인트", reasons: RW_REASONS, st: {}, log: [], prices: {} }, JSON.parse(localStorage.getItem("reward"))); } catch (e) {} rwPts = Object.fromEntries(Object.entries(reward.st || {}).map(([p, s]) => [p, s.pt])); rwDraw(); }
+    if (changed.includes("talk")) { try { talk = Object.assign({ list: [], per: 1 }, JSON.parse(localStorage.getItem("talk"))); } catch (e) {} tkDraw(); }
+    syncShow("✅ 서버와 맞췄어요."); return;
+  }
   location.reload();
 }
 // ───── 학생 화면(student.html): 반 코드 + 번호 + 비밀번호 4자리. 반 코드는 교사가, 비밀번호는 학생이 처음 들어올 때 직접 정함
