@@ -978,7 +978,15 @@
   .kid-qr .kid-steps { font-size: 12px; line-height: 1.55; padding-left: 1.3em; }
   .kid-steps { margin: 4px 0 0; padding-left: 1.4em; font-size: 14px; line-height: 1.7; }
   #panel .kid-big.on, .kid-big.on { border-color: var(--accent); background: var(--accent); color: #fff; } /* 지금 상태(모두 열림·모두 닫힘) */
-  .kid-sws { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 4px 0 14px; padding: 10px 12px; background: #f6f9ff; border: 1.5px solid #dbe6fb; border-radius: 10px; } .kid-sw { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; cursor: pointer; } .kid-sw input { width: 18px; height: 18px; } /* 설정 → 학생 페이지: 켜고 끄기 */
+  .kid-sws { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  /* 설정 → 학생 페이지: 상자 대신 글자 크기로 위계 (켜기 스위치 > 구역 제목 > 칸 이름·설명) */
+  #tab-kids .kid-top { border: 0; padding: 4px 0 18px; margin: 0; gap: 24px; } #tab-kids .kid-topr { gap: 10px; }
+  #tab-kids .kid-tog b { font-size: 19px; } .kid-lb { width: 64px; flex: none; font-size: 13px; color: var(--muted); }
+  #tab-kids .kid-code { gap: 10px; } #tab-kids .kid-code b { font-size: 34px; } #tab-kids .kid-url { gap: 10px; margin: 0; }
+  #tab-kids .kid-acts { margin: 4px 0 0; } #tab-kids .kid-status:empty { display: none; } #tab-kids .kid-status { margin: 0; font-size: 13px; }
+  .kid-sec { border-top: 1px solid var(--line); padding: 16px 0 18px; } .kid-sec h4 { margin: 0; font-size: 16px; color: var(--ink); } .kid-sec .kid-sub { margin: 2px 0 12px; font-size: 13px; color: var(--muted); }
+  #tab-kids .kid-dress { border: 0; padding: 0; gap: 10px; } #tab-kids .kd-l { min-width: 64px; font-weight: 400; font-size: 13px; color: var(--muted); }
+  #tab-kids .kq-h { font-size: 13px; color: var(--ink); margin-top: 10px; } #tab-kids .kid-qr .kid-steps { color: var(--muted); } .kid-sw { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; cursor: pointer; } .kid-sw input { width: 18px; height: 18px; } /* 설정 → 학생 페이지: 켜고 끄기 */
   .rw-worn { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; } .rw-worn button { position: relative; padding: 0; border: 0; background: none; border-radius: 8px; cursor: pointer; } .rw-worn i { position: absolute; right: -4px; top: -4px; width: 16px; height: 16px; border-radius: 50%; background: #868e96; color: #fff; font: 700 12px/16px sans-serif; font-style: normal; text-align: center; } .rw-worn button:hover i { background: #e03131; } .rw-worn .saved i { display: none; } .rw-worn .saved:hover i { display: block; } .rw-worn .fix { cursor: default; }
 
   .rw-item small { display: block; min-height: 1.4em; color: var(--muted); font-weight: 600; }
@@ -8055,15 +8063,15 @@ function kidSwitches() { // 학생 페이지 기능 켜고 끄기 + 아바타 �
   const allB = [["모두 열기", true], ["모두 닫기", false]].map(([t, on]) => h("button", { class: "kid-big", "data-on": on, onclick: () => { reward.dress = on; reward.dressKids = []; rwStore(); kidSoon(); mark(); locks.draw(); } }, t));
   const mark = () => allB.forEach(b => b.classList.toggle("on", String(!!reward.dress) === b.dataset.on && !reward.dressKids?.length)); // 모두 열림/닫힘일 때 표시
   mark();
-  return h("div", {}, h("p", { class: "sum" }, "학생 페이지 기능 관리"),
+  return h("div", {}, h("div", { class: "kid-sec" }, h("h4", {}, "기능"), h("p", { class: "kid-sub" }, "학생 홈에 보일 것을 골라요"),
     h("div", { class: "kid-sws" },
       kidSw("오늘의 주제 글쓰기", () => reward.kidTopic !== false, v => reward.kidTopic = v, "학생 홈에 오늘의 주제가 보이고 글을 쓸 수 있어요"),
       kidSw("알림장", () => reward.kidNb !== false, v => reward.kidNb = v, "학생 홈에 알림장이 보여요"),
-      kidSw("과제함", () => reward.kidHw !== false, v => reward.kidHw = v, "학생 홈에 과제 목록이 보이고 과제를 낼 수 있어요")),
-    h("p", { class: "sum" }, "아바타 꾸미기 열기·닫기"), h("div", { class: "kid-dress" }, // 모두 / 한 명씩: 한 기능이라 한 상자에
+      kidSw("과제함", () => reward.kidHw !== false, v => reward.kidHw = v, "학생 홈에 과제 목록이 보이고 과제를 낼 수 있어요"))),
+    h("div", { class: "kid-sec" }, h("h4", {}, "아바타 꾸미기"), h("p", { class: "kid-sub" }, "열린 학생만 자기 아바타를 꾸밀 수 있어요"), h("div", { class: "kid-dress" }, // 모두 / 한 명씩: 한 기능이라 한 묶음에
       h("div", { class: "kd-row" }, h("span", { class: "kd-l" }, "모두"), h("div", { class: "kid-bigs" }, ...allB)),
       h("div", { class: "kd-row" }, h("span", { class: "kd-l" }, "한 명씩"), h("small", {}, "이름을 누르면 열고 닫혀요 · ", h("i", { class: "kd-on" }), " 초록 = 열림 ", h("i", { class: "kd-off" }), " 회색 = 닫힘")),
-      h("div", { class: "kid-locks" }, locks)));
+      h("div", { class: "kid-locks" }, locks))));
 }
 // 큰 파일(압축파일 등, 30MB까지): 학생이 낼 때 서버에 조각으로 올려 둠(classes/{코드}/big/{번호-비밀번호_시각} + /c/{0..}) →
 // 선생님 보드가 선생님 구글 드라이브 '우리반 보드 과제/과제 이름' 폴더로 옮기고 조각은 지움. 낸 것에는 드라이브 링크만 남김
@@ -8221,8 +8229,8 @@ h("table", { class: "kid-tb" }, h("tr", {}, h("th", {}, "번호"), h("th", {}, "
           delete pins[p]; rwStore(); redraw();
         } }, "지우기") : "")))));
   return h("div", {}, tabs, h("div", { class: "kid-top" }, h("div", { class: "kid-qr" }, kidQr(170), h("p", { class: "kq-h" }, "학생 들어오는 방법"), h("ol", { class: "kid-steps" }, ...KID_STEPS.map(t => h("li", {}, t)))), h("div", { class: "kid-topr" }, tog,
-      h("div", { class: "kid-code" }, "반 코드", h("b", {}, reward.cls.code), h("button", { onclick: () => kidSetCode(host, redraw) }, "바꾸기")),
-      h("div", { class: "kid-url" }, "학생 주소", h("code", {}, url), copy),
+      h("div", { class: "kid-code" }, h("span", { class: "kid-lb" }, "반 코드"), h("b", {}, reward.cls.code), h("button", { onclick: () => kidSetCode(host, redraw) }, "바꾸기")),
+      h("div", { class: "kid-url" }, h("span", { class: "kid-lb" }, "학생 주소"), h("code", {}, url), copy),
       h("div", { class: "kid-acts" }, h("button", { class: "main", onclick: () => { setLayout("kidin", { mode: "board" }); togglePanel(false); } }, "📌 보드에 띄우기"), h("button", { onclick: kidPrint }, "🖨︎ 입장 안내 출력"),
         h("span", { class: "sp" }), h("button", { class: "kid-del", onclick: async () => {
         if (!await seConfirm(host, "학생 페이지를 지울까요?\n학생 페이지가 사라지고, 지금 들어와 있는 학생도 나가져요.\n\n사라지는 것\n· 반 코드와 학생 주소 (학생 비밀번호도 다시 정해야 해요)\n· 과제, 학생이 낸 글·사진·파일, 답장\n\n남는 것\n· 우리반 점수와 아바타, 보드의 다른 내용\n· 구글 드라이브에 받아 둔 큰 파일\n\n잠깐만 막으려면 위의 '학생 페이지 열기'를 끄세요.", "지우기")) return;
