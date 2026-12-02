@@ -1769,7 +1769,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
     <div class="tt-bells" id="tt-bells"></div>
     <h3>3. 시간표 고치기</h3>
     <p class="sum">'매주 기본 시간표'는 연간시간표에 없는 주에 쓰여요. 칸을 고치면 바로 저장돼요.</p>
-    <div class="row"><select id="tt-week" aria-label="고칠 주"></select><button onclick="ttClearWeeks()">가져온 연간시간표 지우기</button></div>
+    <div class="row"><button onclick="ttStep(-1)" title="지난 주" aria-label="지난 주">◀</button><select id="tt-week" aria-label="고칠 주"></select><button onclick="ttStep(1)" title="다음 주" aria-label="다음 주">▶</button><button onclick="ttClearWeeks()">가져온 연간시간표 지우기</button></div>
     <div class="tt-grid" id="tt-grid"></div>
   </section>
   <section id="tab-feat" hidden>
@@ -4347,6 +4347,7 @@ function ttGrid(sel = document.getElementById("tt-week"), grid = document.getEle
   };
 }
 document.getElementById("tt-week").addEventListener("change", () => ttGrid());
+function ttStep(d) { const s = document.getElementById("tt-week"), i = s.selectedIndex + d; if (i < 0 || i >= s.options.length) return; s.selectedIndex = i; ttGrid(); } // ◀▶: 드롭다운 옆에서 한 주씩
 async function ttClearWeeks() {
   if (!await seConfirm(document.getElementById("panel"), "가져온 연간시간표를 모두 지울까요? 시정표와 매주 기본 시간표는 남아요.", "지우기")) return;
   tt.weeks = []; ttSave(); ttEditor();
