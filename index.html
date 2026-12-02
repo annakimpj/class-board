@@ -7918,9 +7918,9 @@ async function syncLogin() {
   syncShow("로그인 창을 여는 중…");
   try {
     const f = fb || await fbLoad(); // 미리 불러 뒀으면 기다리지 않고 바로 팝업 (클릭 직후라야 팝업이 안 막힘)
-    const pv = new f.GoogleAuthProvider(); pv.addScope("https://www.googleapis.com/auth/drive.file"); // 로그인할 때 구글 드라이브(이 앱이 만든 파일만)도 같이 허락 → 학생 과제 파일이 선생님 드라이브로
+    const pv = new f.GoogleAuthProvider(); if (!MJ) pv.addScope("https://www.googleapis.com/auth/drive.file"); // 로그인할 때 구글 드라이브(이 앱이 만든 파일만)도 같이 허락 → 학생 과제 파일이 선생님 드라이브로
     const tk = f.GoogleAuthProvider.credentialFromResult(await f.signInWithPopup(f.auth, pv))?.accessToken;
-    if (tk) { drvTok = tk; drvExp = Date.now() + 50 * 60e3; setTimeout(() => hwUpPool(true).catch(() => {}), 4000); }
+    if (tk && !MJ) { drvTok = tk; drvExp = Date.now() + 50 * 60e3; setTimeout(() => hwUpPool(true).catch(() => {}), 4000); }
   } catch (e) {
     syncShow(e.code in LOGIN_ERR ? LOGIN_ERR[e.code] : `로그인하지 못했어요. 다시 눌러 주세요. (${e.code || e.message})`);
   }
@@ -8234,7 +8234,7 @@ const upStale = () => Date.now() - (reward.upAt || 0) > UP_RENEW;
 const upAskOk = () => Date.now() - (+localStorage.getItem("sync-up-ask") || 0) > 12 * 36e5; // sync-: 동기화 안 하고, 다시 불러와도 남음
 const upAsked = () => lsSet("sync-up-ask", String(Date.now()));
 document.addEventListener("pointerdown", () => {
-  if (!fbUser || !kidOn() || !upStale() || !upAskOk()) return;
+  if (MJ || !fbUser || !kidOn() || !upStale() || !upAskOk()) return; // 휴대폰 교사 일지에서는 드라이브 창을 안 띄움
   upAsked(); (drvOk() ? Promise.resolve() : drvAuth()).then(() => hwUpPool()).catch(() => {});
 }, true);
 let upBusy = false;
