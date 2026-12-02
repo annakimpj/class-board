@@ -231,7 +231,7 @@
   /* 우리반 규칙: 한 줄씩 번호 붙은 목록. Enter를 치면 다음 번호 */
   .card.pinned .rule-list { overflow: hidden; } /* 고정한 규칙: 스크롤 대신 글씨를 줄여 다 보이게 (noteFit) */
   .rule-list { margin: 0; padding: 0; list-style: none; counter-reset: rule; }
-  [data-card="memo"] .note, [data-card="rules"] .note { font-size: var(--subj-fs, 26px); } /* 기본 글씨 = 시간표의 큰 과목 글씨와 같게 (A−·A+로 바꾼 건 그대로) */
+  [data-card^="memo"] .note, [data-card="rules"] .note { font-size: var(--subj-fs, 26px); } /* 기본 글씨 = 시간표의 큰 과목 글씨와 같게 (A−·A+로 바꾼 건 그대로) */
   .rule-list li { counter-increment: rule; padding: .25em 0; border-bottom: 2px dashed var(--line); line-height: 1.4; }
   .rule-list li::before { content: counter(rule); display: inline-block; width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 50%; margin-right: .45em;
                           text-align: center; font-size: .75em; vertical-align: .15em; background: var(--accent); color: #fff; }
