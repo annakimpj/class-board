@@ -79,7 +79,7 @@
   .cal-head .sp { flex: 1; } .cal-head .hint { position: relative; color: var(--muted); opacity: .45; cursor: help; display: flex; padding: 4px; border-radius: 8px; outline: none; } .cal-head .hint svg { width: 22px; height: 22px; }
   .cal-head .hint:hover, .cal-head .hint:focus { opacity: 1; } .cal-head .hint .tipbox { display: none; position: absolute; right: 0; top: 100%; z-index: 30; background: #fff; color: var(--ink); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 13px; line-height: 1.7; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
   .cal-head .hint:hover .tipbox, .cal-head .hint:focus .tipbox { display: block; }
-  .pinfo { display: none; } .ptip { position: fixed; z-index: 90; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.7; box-shadow: 0 6px 18px #0002; white-space: pre-line; }
+  .pinfo, .jreload { display: none; } .ptip { position: fixed; z-index: 90; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.7; box-shadow: 0 6px 18px #0002; white-space: pre-line; }
   .cal { user-select: none; -webkit-user-select: none; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto repeat(6, minmax(0, 1fr)); gap: 4px; }
   .cal .dw { text-align: center; font-size: 13px; color: var(--muted); } .cal .dw.sun { color: #e03131; } .cal .dw.sat { color: #1c7ed6; }
   .day { position: relative; border-radius: 10px; background: #faf8f5; padding: 4px 6px; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; gap: 2px; min-height: 0; }
@@ -241,7 +241,8 @@
     header { flex-wrap: wrap; gap: 2px; padding: 8px 10px 0; padding-right: 10px; min-height: 0; app-region: none; -webkit-app-region: none; }
     header h1 { display: none; } header .hright { margin-left: auto; align-self: center; } header .tab { padding: 5px 12px 6px; font-size: 14px; margin-bottom: 0; } header .tab.on { padding: 7px 14px 7px; }
     .pinfo { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1px solid var(--muted); color: var(--muted); font: italic 700 11px Georgia, serif; background: none; opacity: .45; }
-    header .today, .cal-head .hint, #rec-copy, #rec-print, #cs-copy, #cs-print, #att-copy, #att-print, #info-xl, #info-up { display: none !important; }
+    header .today, #jinst, .cal-head .hint, #rec-copy, #rec-print, #cs-copy, #cs-print, #att-copy, #att-print, #info-xl, #info-up { display: none !important; }
+    header .jreload { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 20px; line-height: 1; flex: none; } /* 휴대폰: 홈 화면 앱은 당겨서 새로고침이 안 돼서 */
     header .jinst { width: 26px; height: 26px; padding: 0; font-size: 17px; line-height: 1; display: grid; place-items: center; flex: none; animation: none; } header .dday { white-space: nowrap; }
     main { overflow: visible; padding: 8px; position: relative; } .subtabs { overflow-x: auto; }
     .subtabs { display: none; position: absolute; top: 2px; z-index: 60; background: #fff; border-radius: 10px; box-shadow: 0 4px 14px #0002; padding: 4px; } .subtabs.open { display: flex; } /* 휴대폰: 위 탭을 누르면 아래 칸 고르기가 떴다가 고르면 닫힘 */
@@ -335,7 +336,7 @@
 <header>
   <h1 data-i="book">교사 일지</h1>
   <button class="tab" data-tab="cal" data-i="cal">달력</button><button class="tab" data-tab="stu" data-i="pen">학생</button><button class="tab" data-tab="box" data-i="box">보관함</button>
-  <div class="hright"><button class="dday" id="dday" title="디데이·재량휴업일 정하기"></button><button class="jinst" id="jinst" hidden>⬇ 교사 일지 앱으로 설치</button><span class="today" id="today"></span><button class="jset" id="jset" title="설정" aria-label="설정" data-i="gear"></button></div>
+  <div class="hright"><button class="dday" id="dday" title="디데이·재량휴업일 정하기"></button><button class="jinst" id="jinst" hidden>⬇ 교사 일지 앱으로 설치</button><button class="jreload" id="jreload" title="새로고침" aria-label="새로고침" onclick="location.reload()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 5v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4"/></svg></button><span class="today" id="today"></span><button class="jset" id="jset" title="설정" aria-label="설정" data-i="gear"></button></div>
 </header>
 <main>
   <nav class="subtabs" id="subnav"></nav>
@@ -950,7 +951,7 @@ function jrSettings(anchor) {
     mob: [grp("휴대폰으로 보기", el("p", { class: "tip" }, "휴대폰 카메라로 QR을 찍거나 주소를 보내 열어요. 처음 한 번 구글 로그인(과 동기화 비밀번호)을 하면 이 일지와 같아져요."),
       el("div", { class: "row" }, el("input", { type: "text", class: "grow", readonly: "", value: JURL, onclick: ev => ev.target.select() }),
         el("button", { type: "button", onclick: ev => (navigator.share && PHONE.matches ? navigator.share({ title: "교사일지", url: JURL }) : navigator.clipboard.writeText(JURL).then(() => ev.target.textContent = "복사됐어요!")).catch(() => {}) }, navigator.share && PHONE.matches ? "공유" : "복사")),
-      qrCanvas(JURL, 180), el("p", { class: "tip" }, "휴대폰에서 연 뒤 '앱 추가'(맨 위 파란 ＋)를 누르면 홈 화면에 교사일지 아이콘이 생겨요."),
+      qrCanvas(JURL, 180), el("p", { class: "tip" }, "휴대폰에서 연 뒤 아래 '앱 추가'를 누르면 홈 화면에 교사일지 아이콘이 생겨요."),
       PHONE.matches && !jStandalone ? el("div", { class: "row" }, el("button", { type: "button", class: "main", onclick: jAdd }, "＋ 앱 추가 (홈 화면에)")) : null)],
     bak: [grp("백업", el("p", { class: "tip" }, "일지 전체를 파일로 내보내 보관하거나 다른 컴퓨터에서 불러와요. 읽거나 인쇄하려면 각 탭의 '출력'에서 PDF로 저장해요."),
       el("div", { class: "row" }, el("button", { type: "button", onclick: backup }, "파일로 내보내기")), el("div", { class: "dzw" }, dzBtn(() => file.click(), "교사 일지 백업 파일 (.json)"), file))],
@@ -1447,7 +1448,7 @@ function qrCanvas(text, size) { const M = qrMake(text), cv = el("canvas", { clas
   g.fillStyle = "#fff"; g.fillRect(0, 0, n * u, n * u); g.fillStyle = "#000"; M.forEach((r, y) => r.forEach((v, x) => v && g.fillRect((x + 4) * u, (y + 4) * u, u, u))); return cv; }
 // 휴대폰: 앱으로 안 켰으면 늘 '앱 추가' (안드로이드 크롬은 바로 설치 창, 아이폰·그 밖에는 홈 화면에 추가하는 법)
 const jStandalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-if (PHONE.matches && !jStandalone) { $("jinst").hidden = false; $("jinst").textContent = "＋"; $("jinst").title = "앱 추가 (홈 화면에)"; $("jinst").setAttribute("aria-label", "앱 추가"); } // 머리줄이 좁아서 동그란 ＋만
+// 휴대폰: 맨 위 앱 설치 버튼은 안 보임 (CSS). 앱 추가는 처음 로그인 뒤 한 번 묻고, 설정 → 모바일 웹에서
 const shareIco = () => { const i = el("span", { class: "shico" }); i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-2"/><path d="M12 15V3M8 7l4-4 4 4"/></svg>'; return i; }; // 아이폰 공유 모양
 const jAdd = () => jInst ? jInst.prompt().catch(() => {}) : ask(/iPhone|iPad/.test(navigator.userAgent)
   ? el("span", {}, "사파리 아래쪽의 공유 버튼 ", shareIco(), " 을 누르고\n'홈 화면에 추가'를 누르면 교사일지 아이콘이 생겨요.\n(크롬이면 주소창 오른쪽 ", shareIco(), " 에서)")
@@ -1456,7 +1457,7 @@ $("jinst").onclick = jAdd;
 async function jAddOnce() { // 휴대폰 웹: 로그인하고 일지가 열리면 처음 한 번 '앱으로 추가할까요?' (설치 창은 누를 때만 뜰 수 있어서 버튼으로)
   if (!PHONE.matches || jStandalone || !$("gate").hidden || document.querySelector(".ring")) return;
   try { if (localStorage.getItem("jr-addask")) return; localStorage.setItem("jr-addask", "1"); } catch (e) { return; }
-  if (await ask("교사일지를 휴대폰 홈 화면에 앱으로 추가할까요?\n다음부터 아이콘을 눌러 바로 열 수 있어요.\n(나중에 맨 위 파란 ＋로도 할 수 있어요)", "추가하기", "나중에")) jAdd();
+  if (await ask("교사일지를 휴대폰 홈 화면에 앱으로 추가할까요?\n다음부터 아이콘을 눌러 바로 열 수 있어요.\n(나중에 설정 → 모바일 웹에서도 할 수 있어요)", "추가하기", "나중에")) jAdd();
 }
 // 파일 끌어 놓기: 놓은 곳에서 가까운 파일 칸(카드·창·탭 안의 input[type=file])에 넣고 change를 일으킴. 따로 받는 곳(화이트보드 등)은 그쪽이 먼저
 { let box = null; const STOP = ".card, .pop, section, form, .modal, .hw-it, .hw-new, .card-ed, #panel";
