@@ -26,7 +26,7 @@ const enc_ = x => x === null || x === undefined ? { nullValue: null } : typeof x
   : Array.isArray(x) ? { arrayValue: { values: x.map(enc_) } } : { mapValue: { fields: Object.fromEntries(Object.entries(x).map(([k, y]) => [k, enc_(y)])) } };
 function send_(tok, to, a) { // 한 휴대폰에 보내기. 없어진 주소면 false
   const r = UrlFetchApp.fetch(`https://fcm.googleapis.com/v1/projects/${PROJECT}/messages:send`, { method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { Authorization: "Bearer " + tok },
-    payload: JSON.stringify({ message: { token: to, data: { title: a.title || "교사일지", body: a.body || "", tag: a.tag || "", url: "journal.html" }, webpush: { headers: { Urgency: "high", TTL: "900" } } } }) });
+    payload: JSON.stringify({ message: { token: to, data: { title: a.title || "교사일지", body: a.body || "", tag: a.tag || "", silent: a.silent || "", url: "journal.html" }, webpush: { headers: { Urgency: "high", TTL: "900" } } } }) });
   return !(r.getResponseCode() === 404 || /UNREGISTERED|INVALID_ARGUMENT/.test(r.getContentText()));
 }
 function tick() {

@@ -2,7 +2,7 @@
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data.json(); } catch (er) {}
   const m = d.data || d.notification || d;
-  e.waitUntil(self.registration.showNotification(m.title || "교사일지", { body: m.body || "", icon: "icon-j-192.png?v=2", badge: "icon-j-192.png?v=2", tag: m.tag || undefined, data: { url: m.url || "journal.html" } }));
+  e.waitUntil(self.registration.showNotification(m.title || "교사일지", { body: m.body || "", icon: "icon-j-192.png?v=2", badge: "icon-j-192.png?v=2", tag: m.tag || undefined, silent: m.silent === "1", data: { url: m.url || "journal.html" } }));
 });
 self.addEventListener("notificationclick", e => { // 누르면 열려 있는 일지로, 없으면 새로 염
   e.notification.close();

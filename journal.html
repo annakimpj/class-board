@@ -47,7 +47,7 @@
   .ddl { display: grid; gap: 6px; } .ddl .row { display: flex; gap: 6px; align-items: center; } .ddl .row > * { min-width: 0; } .ddl .row .dbox { flex: none; width: 140px; } .ddl .dtext.bad { border-color: #e03131; color: #e03131; }
   :is(.pop, .pop-in) .tip { margin: 0 0 4px; font-size: 12px; color: var(--muted); line-height: 1.5; } .ddl .grow { flex: 1; width: 0; } .ddl .row .x { flex: none; }
   header .jset { border: 0; background: none; padding: 5px; border-radius: 8px; color: var(--muted); display: grid; place-items: center; margin-left: 4px; } header .jset:hover { background: var(--soft); color: var(--accent); }
-  .setpop { width: min(400px, calc(100vw - 16px)); } .stabs { overflow-x: auto; } .stabs button { white-space: nowrap; flex: none; } .setpop .row > span, .setpop .row > .chk { white-space: nowrap; } .setpop .sgroup > .chk { white-space: normal; } .setpop .sgroup { box-sizing: border-box; max-width: 100%; min-width: 0; } .setpop .sgroup .row { flex-wrap: wrap; } .setpop .spane { min-width: 0; overflow-x: hidden; } .slist { display: flex; flex-direction: column; } .slist button { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--line); background: none; padding: 14px 6px; font-size: 16px; color: var(--ink); text-align: left; } .slist button b { font-size: 22px; color: var(--muted); font-weight: 400; }
+  .setpop { width: min(400px, calc(100vw - 16px)); } .stabs { overflow-x: auto; } .stabs button { white-space: nowrap; flex: none; } .setpop .row > span, .setpop .row > .chk { white-space: nowrap; } .setpop .sgroup > .chk { white-space: normal; } .setpop .sgroup { box-sizing: border-box; max-width: 100%; min-width: 0; } .setpop .sgroup .row { flex-wrap: wrap; } .setpop .sgroup .row.wrap > span:not(:first-child), .setpop .sgroup .row.wrap > span.nl { white-space: normal; min-width: 0; font-size: 13px; } .setpop .sgroup > * { min-width: 0; } /* 알람 칸: 긴 설명은 줄을 바꿈 */ .setpop .spane { min-width: 0; overflow-x: hidden; } .slist { display: flex; flex-direction: column; } .slist button { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--line); background: none; padding: 14px 6px; font-size: 16px; color: var(--ink); text-align: left; } .slist button b { font-size: 22px; color: var(--muted); font-weight: 400; }
   .sback { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 6px; } .sback button { border: 0; background: none; font-size: 26px; line-height: 1; padding: 0 10px 2px 2px; color: var(--accent); } .sback b { font-size: 16px; }
   .fold { border-top: 1px solid var(--line); padding: 2px 0; } .fold summary { list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 12px 2px; font-weight: 600; cursor: pointer; }
   .fold summary::-webkit-details-marker { display: none; } .fold summary::after { content: ""; width: 8px; height: 8px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); margin: 0 6px 4px 0; transition: transform .15s; } .fold[open] summary::after { transform: rotate(-135deg); margin-bottom: -2px; }
@@ -576,13 +576,15 @@ function parseTime(s) {
   return { time: t, text: rest || s.trim() };
 }
 const alarmName = a => a === "0" ? "정시" : `${a}분 전`;
-const bellBtn = (get, set) => { // 종: 누를 때마다 꺼짐 → 정시 → 10분 전 → ( )분 전 → 꺼짐 (켜지면 색이 바뀜)
+const ADAY = () => jset().aday || "08:00"; // 종일 일정 알림 시각 (설정 → 달력 → 알람)
+const bellBtn = (get, set, allDay = () => false) => { // 종: 누를 때마다 꺼짐 → 정시 → 10분 전 → ( )분 전 → 꺼짐 (켜지면 색이 바뀜). 종일 일정은 켜기·끄기만 (정한 시각에)
   const b = el("button", { type: "button", class: "x bell" });
-  const show = () => { const a = get(); b.classList.toggle("on", !!a); b.title = a ? `알람: ${alarmName(a)} (누르면 바꿔요)` : "알람 꺼짐 (누르면 켜요)"; b.replaceChildren(ico(a ? "bell" : "belloff"), a && a !== "0" ? a : ""); };
+  const show = () => { const a = get(), ad = allDay(); b.classList.toggle("on", !!a); b.title = a ? (ad ? `알림: 그날 ${ADAY()} (설정에서 바꿔요)` : `알람: ${alarmName(a)} (누르면 바꿔요)`) : "알림 꺼짐 (누르면 켜요)"; b.replaceChildren(ico(a ? "bell" : "belloff"), a && a !== "0" && !ad ? a : ""); };
   b.onclick = () => {
     const a = get();
+    if (allDay()) { set(a ? "" : "0"); if (!a) try { if (window.Notification?.permission === "default") Notification.requestPermission(); } catch (e) {} return show(); }
     const dm = String(jset().amin || 10); // 설정의 '미리 알림' 분
-    if (!a) { set("0"); try { if (window.Notification?.permission === "default") Notification.requestPermission(); } catch (e) {} } // 처음 켤 때: 다른 창 위로도 뜨게 알림 허락을 물음
+    if (!a) { set("0"); try { if (window.Notification?.permission === "default") Notification.requestPermission(); } catch (e) {} } // 켤 때: 다른 창 위로도 뜨게 알림 허락을 물음 (아직 안 정했으면)
     else if (a === "0") set(dm); else if (a === dm) return minAsk(b, n => { set(n ? String(n) : ""); show(); }); else set("");
     show();
   };
@@ -620,8 +622,8 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
     const t = parseTime(x.value).time; if (t) { const [H, M] = t.split(":").map(Number); setPm(H >= 12); hh.value = String(H % 12 || 12); mm.value = String(M).padStart(2, "0"); } else { hh.value = mm.value = ""; setPm(new Date().getHours() >= 12); }
     tbox.hidden = false; hh.focus(); hh.select(); } }, ico("clock"));
   let alarm = e?.alarm || "";
-  const bell = bellBtn(() => alarm, v => alarm = v);
-  const upd = () => bell.hidden = !parseTime(x.value).time; // 시간이 있을 때만 종
+  const bell = bellBtn(() => alarm, v => alarm = v, () => !parseTime(x.value).time);
+  const upd = () => bell.show(); // 시간을 쓰거나 지우면 종 모양(정시·분 전 / 종일)이 바뀜
   x.oninput = upd; upd();
   const d = e ? dateIn(e.date) : null, list = el("div", { class: "plist" });
   let mode = e?.end ? "span" : e?.rep ? "rep" : "", endV = e?.end || "", untilV = e ? e.until || "" : schoolEnd(date); // 새 반복 일정은 종업식까지
@@ -655,16 +657,16 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
   const drawList = () => { list.replaceChildren(...evOf(date).map(v => itemEv(v, redraw, date, true))); sortable(list, redraw); };
   if (!e) drawList();
   const saveB = el("button", { class: "main" }, e ? "저장" : "추가");
-  const addRow = el("div", { class: "row addrow" }, el("span", { class: "inbox" }, x, clock), bell, saveB), modeRow = el("div", { class: "row modes" }, catC.box, spanB, repB);
+  const addRow = el("div", { class: "row addrow" }, el("span", { class: "inbox" }, x, clock), saveB), modeRow = el("div", { class: "row modes" }, catC.box, spanB, repB, bell); // 종은 연속·반복 옆
   let close = () => {};
   const saveFn = () => {
     if (!x.value.trim() || !tput()) return false;
     const v = x.value.trim(); tbox.hidden = true; hh.value = mm.value = "";
     const { time, text } = parseTime(v);
     const clean = o => { for (const k in o) if (o[k] === undefined) delete o[k]; return o; };
-    if (e && !e.rep) { const st = d.value || e.date; clean(Object.assign(e, { date: st, time, text, alarm: time ? alarm : "" }, modeOf(st))); store(); return; }
+    if (e && !e.rep) { const st = d.value || e.date; clean(Object.assign(e, { date: st, time, text, alarm }, modeOf(st))); store(); return; }
     if (e) { // 반복 일정: 어디까지 고칠지 묻기 (date = 더블클릭한 그날)
-      const fields = { time, text, alarm: time ? alarm : "" };
+      const fields = { time, text, alarm };
       askPick("반복 일정을 어떻게 고칠까요?", [["이 일정만", "one"], ["이 날부터 앞으로의 일정", "next"], ["모든 일정", "all"]], saveB, false).then(how => {
         if (!how) return;
         if (how === "all" || (how === "next" && date <= e.date)) { const st = d.value || e.date; clean(Object.assign(e, { date: st, ...fields }, modeOf(st))); }
@@ -679,7 +681,7 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
       });
       return false;
     }
-    J.events.push(clean({ id: uid(), date, time, text, done: false, alarm: time ? alarm : "", ord: evOf(date).length, ...modeOf(date) })); store();
+    J.events.push(clean({ id: uid(), date, time, text, done: false, alarm, ord: evOf(date).length, ...modeOf(date) })); store();
     x.value = ""; alarm = ""; bell.show(); upd(); setMode(""); redraw(); x.focus(); return false; // 닫지 않고 이어서 (종·연속·반복은 다시 꺼짐)
   };
   if (host) { host.dataset.date = date; host.replaceChildren(addRow, tbox, modeRow, spanRow, repRow); host.onsubmit = ev => { ev.preventDefault(); saveFn(); }; return; }
@@ -780,7 +782,7 @@ async function evDel(e, day, btn) { // 반복 일정은 이 일정만 / 앞으�
   J.events = J.events.filter(x => x !== e); store(); return true;
 }
 function itemEv(e, refresh = calDraw, day = e.date, icon = false) {
-  const bell = e.time ? bellBtn(() => e.alarm || "", v => { e.alarm = v; store(); }) : null; // 시간이 있는 일정만 (종은 그 자리에서 바뀜)
+  const bell = bellBtn(() => e.alarm || "", v => { e.alarm = v; store(); }, () => !e.time); // 종은 그 자리에서 바뀜. 종일 일정은 정한 시각(설정)에
   return el("div", { class: "item" + (isDone(e, day) ? " done" : ""), "data-id": e.id, "data-day": day, title: "누르면 줄 긋기 · 더블클릭으로 수정 · 끌면 옮기기 · 오른쪽 버튼: 메뉴", oncontextmenu: ev => evCtx(ev, e, day, refresh),
     onclick: tap(() => { setDone(e, day); refresh(); }, a => evForm(day, e, a)) }, el("i", { class: "cdot", style: `background:${evColor(e) || evBase()[1]}` }), e.time ? el("span", { class: "t" }, e.time) : null,
     el("span", { class: "x2" }, icon ? evIcon(e) : null, e.text), bell,
@@ -943,7 +945,11 @@ function jrSettings(anchor) {
   drawDocs();
   const panes = {
     gen: [grp("달력", el("div", { class: "row" }, el("span", {}, "한 주 시작"), ...[[false, "일요일"], [true, "월요일"]].map(([v, t]) => el("label", { class: "chk" }, el("input", { type: "radio", name: "wkst", ...(!!st.mon === v ? { checked: "" } : {}), onchange: () => { st.mon = v; store(); draw(); } }), t))), el("label", { class: "chk" }, el("input", { type: "checkbox", ...(st.hideBd ? {} : { checked: "" }), onchange: ev => { st.hideBd = !ev.target.checked; store(); draw(); } }), "학생 생일 보기 (학생 정보의 생년월일)")),
-      grp("알람", el("div", { class: "row" }, el("span", {}, "미리 알림"), amin, el("span", {}, "분 전"), el("span", { class: "sp" }), chk("mute", "소리 끄기"))),
+      grp("알람", el("div", { class: "row wrap" }, el("span", {}, "미리 알림"), amin, el("span", {}, "분 전"), el("span", { class: "sp" }), chk("mute", "소리 끄기")),
+        el("div", { class: "row wrap" }, el("span", {}, "종일 일정 알림"), el("input", { type: "time", value: ADAY(), onchange: ev => { jset().aday = ev.target.value || "08:00"; store(); } }), el("span", { class: "tip" }, "시간 없는 일정의 🔔은 그날 이 시각에")),
+        el("p", { class: "tip" }, "'소리 끄기'를 켜면 일지 안 알림, 컴퓨터 알림, 휴대폰 알림 모두 소리 없이 떠요."),
+        PHONE.matches || !window.Notification ? null : (() => { const st = el("span", { class: "nl" }), b = el("button", { type: "button" }, "컴퓨터 알림 허용하기"), draw = () => { const p = Notification.permission; st.textContent = p === "granted" ? "🖥 컴퓨터 알림: 켜짐 (일지 창이 열려 있을 때 화면 구석에 떠요)" : p === "denied" ? "🖥 컴퓨터 알림: 막혀 있어요. 주소창 왼쪽 아이콘 → 사이트 설정 → 알림 '허용'" : "🖥 컴퓨터 알림: 아직 허용 안 함"; b.hidden = p !== "default"; };
+          b.onclick = () => Notification.requestPermission().then(draw); draw(); return el("div", { class: "row wrap" }, st, b); })()),
       grp("일정 종류 (달력 색)", cats),
       grp("디데이", chk("noToday", "출근일에서 오늘은 빼고 세기"), el("button", { type: "button", onclick: () => ddayForm(anchor) }, "디데이 · 재량휴업일 정하기"))],
     rec: [grp("학생 기록 종류", kds)],
@@ -1194,11 +1200,12 @@ const rung = new Set();
 setInterval(() => {
   const n = new Date(), now = n.getHours() * 60 + n.getMinutes(), t = today();
   for (const e of J.events) {
-    if (!occurs(e, t) || !e.time || !e.alarm || isDone(e, t)) continue;
-    const [h, mi] = e.time.split(":").map(Number), at = h * 60 + mi - (+e.alarm || 0), key = e.id + t + "@" + at;
+    if (!occurs(e, t) || !e.alarm || isDone(e, t)) continue;
+    const [h, mi] = (e.time || ADAY()).split(":").map(Number), at = h * 60 + mi - (e.time ? +e.alarm || 0 : 0), key = e.id + t + "@" + at; // 종일 일정: 설정의 시각에
     if (now !== at || rung.has(key)) continue;
-    rung.add(key); ask(`⏰ ${+e.alarm ? `${e.alarm}분 뒤` : "지금"} ${e.time}\n${e.text}`, "확인", null);
-    try { if (window.Notification?.permission === "granted") new Notification(`⏰ ${e.time} ${+e.alarm ? `(${e.alarm}분 뒤)` : ""}`, { body: e.text, requireInteraction: true, tag: key }); } catch (er) {} // 컴퓨터 알림: 다른 창을 보고 있어도 화면 구석에 뜸
+    const head = e.time ? `⏰ ${+e.alarm ? `${e.alarm}분 뒤` : "지금"} ${e.time}` : "⏰ 오늘 일정";
+    rung.add(key); ask(`${head}\n${e.text}`, "확인", null);
+    try { if (window.Notification?.permission === "granted") new Notification(head, { body: e.text, requireInteraction: true, tag: key, silent: !!jset().mute }); } catch (er) {} // 컴퓨터 알림: 다른 창을 보고 있어도 화면 구석에 뜸
     if (!jset().mute) try { const a = new AudioContext(); [880, 1175, 880, 1175].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(), s0 = a.currentTime + i * .18; o.frequency.value = f; o.type = "triangle"; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.18, s0); g.gain.exponentialRampToValueAtTime(.001, s0 + .16); o.start(s0); o.stop(s0 + .16); }); } catch (er) {}
     window.focus();
   }
@@ -1821,8 +1828,9 @@ async function pushSched() { // 앞으로 30일 동안 알람을 켠 일정 → 
   if (!jfb || !jUser || !jset().push) return;
   const now = Date.now(), out = [];
   for (let k = 0; k < 30; k++) { const d = addDays(today(), k);
-    for (const e of J.events) { if (!e.time || !e.alarm || !occurs(e, d) || isDone(e, d)) continue;
-      const at = new Date(`${d}T${e.time}:00`).getTime() - (+e.alarm || 0) * 60000; if (at > now + 20000) out.push({ at, title: `⏰ ${e.time}${+e.alarm ? ` (${e.alarm}분 뒤)` : ""}`, body: e.text, tag: `${e.id}@${d}` }); } }
+    for (const e of J.events) { if (!e.alarm || !occurs(e, d) || isDone(e, d)) continue;
+      const at = new Date(`${d}T${e.time || ADAY()}:00`).getTime() - (e.time ? +e.alarm || 0 : 0) * 60000; // 종일 일정은 설정의 시각에
+      if (at > now + 20000) out.push({ at, title: e.time ? `⏰ ${e.time}${+e.alarm ? ` (${e.alarm}분 뒤)` : ""}` : "⏰ 오늘 일정", body: e.text, tag: `${e.id}@${d}`, ...(jset().mute ? { silent: "1" } : {}) }); } }
   out.sort((a, b) => a.at - b.at); const alarms = out.slice(0, 300);
   await jfb.setDoc(jfb.doc(jfb.db, "push", jUser.uid), { alarms, due: alarms[0]?.at ?? null, at: now }, { merge: true });
 }
