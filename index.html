@@ -2385,8 +2385,8 @@ const CARDS = [["topic", "✏︎ 오늘의 주제", "board", "2", [340, 200]], [
   ["scores", "📊 성적 알리미", "popup", "2", [320, 280]], ["roles", "🧹 1인 1역", "popup", "2", [360, 360]], ["reward", "🏅 우리반 점수", "popup", "4", [470, 440]],
   ["check", "✅ 체크표", "popup", "2", [340, 300]], ["bracket", "🏆 토너먼트", "popup", "4", [420, 320]], ["dict", "🗣︎ 받아쓰기", "popup", "4", [420, 340]],
   ["youtube", "📺 유튜브", "popup", "4", [420, 320]], ["doccam", "📷︎ 실물화상기", "popup", "4", [380, 300]], ["talk", "🔇 떠든 사람", "popup", "2", [260, 240]]];
-const FITS = ["rules", "notice"]; // 글이 넘치면 카드가 아래로 커지는 카드
-const minOf = k => { const m = CARDS.find(c => c[0] === k)[4]; return FITS.includes(k) && !layout[k]?.pinned ? [m[0], Math.max(m[1], noteNeed(k))] : m; }; // 고정한 카드는 글 길이로 안 커짐
+const FITS = ["rules", "notice"]; // 고정하면 넘칠 때 글씨를 줄이는 카드 (크기는 안 바꿈)
+const minOf = k => CARDS.find(c => c[0] === k)[4]; // 글이 많아도 카드 크기는 안 바꿈 (새로고침 때 글꼴이 늦게 와서 재면 카드가 커지던 것) // 고정한 카드는 글 길이로 안 커짐
 function noteNeed(k) { // 글이 스크롤 없이 다 보이는 카드 높이(px)
   const c = card(k), n = c.querySelector(".note");
   if (c.hidden || !c.offsetHeight) return 0;
@@ -2402,7 +2402,7 @@ function noteFit(k) {
     while (n.scrollHeight > n.clientHeight + 1 && f > 5) n.style.fontSize = (f -= .5) + "px";
     return;
   }
-  if (l.rect.h * B < need - 1) { l.rect.h = Math.min(1, need / B); l.rect.y = Math.min(l.rect.y, 1 - l.rect.h); c.style.top = l.rect.y * 100 + "%"; c.style.height = l.rect.h * 100 + "%"; saveLayout(); }
+  // 고정 안 한 카드: 크기는 그대로, 넘치면 카드 안에서 스크롤
 }
 const board = document.querySelector(".board");
 let layout = {}, zTop = 1;
