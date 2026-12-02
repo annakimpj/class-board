@@ -982,7 +982,7 @@
   .rw-item .avp { height: 84px; margin-bottom: 2px; }
  .avthumb { position: relative; display: block; overflow: hidden; border-radius: 8px; background: #f3f5f8; flex: none; } .avthumb img { position: absolute; display: block; } .avthumb .avb { position: absolute; } .avthumb .avb img { left: 0; width: 100%; bottom: 0; } .avthumb .avb img.low { bottom: -3.627%; } /* 입고 있는 것 작은 그림 */
   .hw-big { background: #fff !important; } .hw-nosub { display: inline-flex; white-space: nowrap; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); margin-right: auto; cursor: pointer; } .hw-tc-b .nosub { font-size: 11px; color: var(--muted); } .hw-vac.on { background: #e7f5ff !important; border-color: #74c0fc !important; } .vac-cmp { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 8px; } .vac-cmp th, .vac-cmp td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; } .vac-cmp tr:first-child th { background: var(--card); } .vac-cmp td:last-child { background: #f1f8ff; }
-  .vac-steps { padding-left: 20px; display: grid; gap: 8px; font-size: 14px; } .vac-steps input { width: 100%; margin: 4px 0; padding: 4px 8px; } .hw-big.on { background: #fff4e6 !important; border-color: #ffc078 !important; }
+  .vac-acct { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: #fff8e1; font-size: 14px; } .vac-steps { padding-left: 20px; display: grid; gap: 8px; font-size: 14px; } .vac-steps input { width: 100%; margin: 4px 0; padding: 4px 8px; } .hw-big.on { background: #fff4e6 !important; border-color: #ffc078 !important; }
   .kid-top { display: flex; gap: 16px; align-items: flex-start; margin: 4px 0 10px; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; } .kid-top canvas { width: 130px; height: 130px; image-rendering: pixelated; flex: none; }
   .kid-topr { flex: 1; min-width: 0; display: grid; gap: 6px; } .kid-topr .kid-sw { font-size: 17px; font-weight: 700; } .kid-topr .kid-code, .kid-topr .kid-url { margin: 0; }
   .kid-bigs { display: flex; gap: 6px; margin: 4px 0 8px; } .kid-big { font: 600 14px "Pretendard Variable", "Malgun Gothic", sans-serif; padding: 6px 16px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
@@ -8317,6 +8317,7 @@ function vacPanel(cardEl, redraw) {
         h("tr", {}, h("th", {}, "할 일"), h("td", {}, "없어요"), h("td", {}, "방학 전에 아래 설정 한 번")),
         h("tr", {}, h("th", {}, "큰 파일"), h("td", {}, "영상까지 2GB"), h("td", {}, "한 개 35MB까지 (짧은 영상)"))),
       h("p", { class: "rw-h" }, "사진·작은 파일(학습지 사진, PDF 등)은 평소든 방학이든 늘 낼 수 있어요. 방학 모드는 '보드를 오래 안 열 때 영상 같은 큰 파일'만을 위한 거예요."),
+      h("p", { class: "vac-acct" }, fbUser ? h("span", {}, "✔ 스크립트는 지금 보드에 로그인한 계정 ", h("b", {}, fbUser.email || ""), "과 같은 계정으로 만들어요. (다른 계정이면 파일이 그 계정 드라이브로 가요)") : "먼저 ⚙ 설정 → 로그인에서 구글로 로그인해 주세요. 스크립트는 그 계정과 같은 계정으로 만들어요."),
       h("ol", { class: "vac-steps" },
         h("li", {}, copy, " 를 누르고 ", h("a", { href: "https://script.new", target: "_blank", rel: "noopener" }, "새 Apps Script 프로젝트"), "를 열어 원래 글을 지우고 붙여 넣은 뒤 저장(💾)해요.",
           h("br"), h("small", {}, "⚠︎ '현재 파일을 열 수 없습니다'가 뜨면: 크롬에 구글 계정이 여러 개 로그인돼 있어서 그래요. 시크릿 창(Ctrl+Shift+N)에서 쓸 계정 하나로만 로그인해 다시 해요.")),
