@@ -290,6 +290,23 @@ const hwText = t => {
 };
 const okLink = u => /^https?:\/\/\S+$/i.test(u || "") ? u : ""; // javascript: 같은 주소는 안 씀
 const subRef = id => fs.doc(db, "classes", hwL.code, "hw", id, "sub", hwL.key);
+// .zip 안의 사진 꺼내기 (브라우저에서 바로: 저장(0)·deflate(8)만, 암호·zip64는 못 함). 이름은 UTF-8 표시가 없으면 윈도우 한글(euc-kr)로
+async function unzipPics(f) {
+  const buf = new Uint8Array(await f.arrayBuffer()), dv = new DataView(buf.buffer), u16 = o => dv.getUint16(o, true), u32 = o => dv.getUint32(o, true);
+  let e = buf.length - 22; while (e >= Math.max(0, buf.length - 65557) && u32(e) !== 0x06054b50) e--; if (e < 0 || u32(e) !== 0x06054b50) throw new Error("zip");
+  const out = [], TYPES = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif", webp: "image/webp", bmp: "image/bmp", heic: "image/heic", heif: "image/heif" };
+  for (let i = 0, p = u32(e + 16), n = u16(e + 10); i < n; i++) {
+    if (u32(p) !== 0x02014b50) break;
+    const flag = u16(p + 8), method = u16(p + 10), csize = u32(p + 20), nl = u16(p + 28), xl = u16(p + 30), cl = u16(p + 32), lo = u32(p + 42);
+    const name = new TextDecoder(flag & 0x800 ? "utf-8" : "euc-kr").decode(buf.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+    const base = name.split("/").pop(), ext = (base.match(/\.(\w+)$/) || [])[1]?.toLowerCase();
+    if (!TYPES[ext] || name.startsWith("__MACOSX/") || base.startsWith(".") || flag & 1 || csize === 0xFFFFFFFF || (method !== 0 && method !== 8)) continue;
+    const start = lo + 30 + u16(lo + 26) + u16(lo + 28), raw = buf.subarray(start, start + csize);
+    const data = method === 0 ? raw : await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();
+    out.push(new File([data], base, { type: TYPES[ext] }));
+  }
+  return out;
+}
 const filesOf = v => v?.files || (v?.file || v?.img ? [{ file: v.file || v.img, fname: v.fname || "" }] : []); // 예전 file·img 하나짜리도
 const isImg = f => f.file?.startsWith("data:image/");
 function openFile(f) { // PDF 등은 새 탭에서 (data: 주소는 브라우저가 바로 못 열어서 blob으로). 큰 파일은 선생님 드라이브로 보낸 것 (이름만 보임)
@@ -379,7 +396,15 @@ function hwDraw() {
     const text = el("textarea", { rows: x.kind === "topic" ? "7" : "4", placeholder: x.kind === "topic" ? "주제에 맞게 내 생각을 써요" : "내용을 써요 (링크도 붙여 넣을 수 있어요)" }), file = el("input", { type: "file", multiple: "", hidden: "" });
     const cnt = el("small", { class: "cnt" }), fit = () => { text.style.height = "auto"; text.style.height = Math.min(text.scrollHeight + 4, innerHeight * .6) + "px"; cnt.textContent = text.value.length ? `${text.value.length}자` : ""; }; // 긴 글: 칸이 글에 맞춰 늘어나고(화면 60%까지) 글자 수
     text.value = dr.text; text.oninput = () => { dr.text = text.value; fit(); }; requestAnimationFrame(fit);
-    file.onchange = async () => { const L = [...file.files]; file.value = ""; if (!L.length) return; toast("파일 넣는 중…");
+    file.onchange = async () => { let L = [...file.files]; file.value = ""; if (!L.length) return; toast("파일 넣는 중…");
+      L = (await Promise.all(L.map(async f => { // 압축 파일(.zip): 안의 사진만 꺼내서 넣음
+        if (/\.(alz|egg)$/i.test(f.name)) { toast(`${f.name}: 알집 전용 압축(.alz·.egg)은 풀 수 없어요. 그대로 내요. (알집에서 zip으로 압축하면 사진만 꺼내 줘요)`); return [f]; }
+        if (!/\.zip$/i.test(f.name)) return [f];
+        const pics = await unzipPics(f).catch(() => null);
+        if (!pics) { toast(`${f.name}: 압축을 풀 수 없어서 그대로 내요.`); return [f]; }
+        if (!pics.length) { toast(`${f.name}: 안에 사진이 없어서 그대로 내요.`); return [f]; }
+        toast(`${f.name}: 사진 ${pics.length}장을 꺼냈어요.${pics.length + dr.files.length > 4 ? " (4장까지만 넣어요)" : ""}`); return pics;
+      }))).flat();
       for (const f of L) { if (dr.files.length >= 4) { toast("사진·파일은 4개까지 넣을 수 있어요."); break; } try {
           if (cls.big) { // 선생님 드라이브로 (낼 때 올림). 사진은 작은 미리보기만 서버에, 작은 파일은 드라이브가 안 될 때를 대비해 들고 있음
             if (f.size > BIG_MAX) throw new Error("huge");
