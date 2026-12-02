@@ -1773,6 +1773,7 @@
   <section id="tab-account" hidden>
     <p class="sum">구글 계정으로 로그인하면 이 보드(명단·메모·급훈·시간표·카드 배치·사진·화이트보드·교사 일지)가 서버에 저장돼요. 다른 컴퓨터에서 같은 계정으로 로그인하면 같은 보드가 나와요. 고칠 때마다 몇 초 뒤 저절로 저장돼요.</p>
     <p class="sum">🔒 서버에는 <b>잠근 상태로만</b> 올라가요. 선생님이 정한 '동기화 비밀번호'로 이 컴퓨터에서 잠근 뒤 올려서, 서버가 해킹되거나 개발자가 봐도 학생 이름·기록·학생 정보·출결을 읽을 수 없어요. 비밀번호는 컴퓨터마다 처음 한 번만 넣어요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
+    <p id="acct-who" class="acct-who" hidden></p>
     <p id="acct-status"></p>
     <div class="row">
       <button id="acct-in" onclick="syncLogin()">구글로 로그인</button>
@@ -7811,6 +7812,7 @@ function syncShow(msg) {
   document.getElementById("acct-in").hidden = !!fbUser;
   document.getElementById("acct-out").hidden = document.getElementById("acct-now").hidden = !fbUser;
   document.getElementById("acct-lock").hidden = !fbUser; document.getElementById("acct-unlock").hidden = !!dataKey; document.getElementById("acct-pw").hidden = document.getElementById("acct-rc").hidden = !dataKey;
+  const who = document.getElementById("acct-who"); who.hidden = !fbUser; who.replaceChildren("로그인한 계정: ", h("b", {}, fbUser?.email || "")); // 알림 글이 바뀌어도 계정은 늘 보이게
   const at = +lsGet("sync-at");
   st.textContent = msg || (fbUser ? `${fbUser.email}로 로그인했어요.` + (at ? ` 마지막 저장: ${new Date(at).toLocaleString("ko-KR")}` : "") : "로그인하지 않았어요. 보드는 이 컴퓨터에만 저장돼요.");
 }
