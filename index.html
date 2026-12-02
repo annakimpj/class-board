@@ -596,7 +596,7 @@
   .roster-cls { margin: 0 0 10px; } .roster-cls > small { display: block; color: var(--muted); font-size: 13px; } #tab-roster .dz { padding: 10px 14px; flex-direction: row; justify-content: center; gap: 10px; } #tab-roster .dz svg { width: 26px; height: 26px; } /* 명단 파일 칸: 작게 한 줄 */
   .roster-cls > b { display: block; font-size: 26px; font-weight: 800; color: var(--ink, #2b2420); margin-top: 10px; }
   #tab-roster .rc-tabs { display: flex; flex-wrap: wrap; gap: 6px; } #tab-roster .rc-tabs button { border-radius: 999px; padding: 5px 14px; } #tab-roster .rc-tabs button.on { background: #3b82f6; border-color: #3b82f6; color: #fff; font-weight: 700; }
-  .no-pts .pts { display: none !important; } /* 개별 보상을 끄면 점수 버튼 숨김 */ #tab-feat .feat-row { margin-bottom: 18px; } #tab-feat .feat-row .cls-on small { display: block; }
+  .no-pts .pts { display: none !important; } /* 개별 보상을 끄면 점수 버튼 숨김 */ #tab-feat .feat-row { margin-bottom: 18px; } #tab-feat .feat-row .cls-on small { display: block; } #tab-feat .feat-sub { margin: 12px 0 0 46px; padding-top: 12px; border-top: 1px dashed var(--line, #e7e0d6); } #tab-feat .feat-sub[hidden] { display: none; }
   #tab-feat .cls-on > input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 42px; height: 24px; margin: 0 4px 0 0; border-radius: 999px; background: #d6cfc6; position: relative; cursor: pointer; transition: background .15s; } /* 기능 켜기·끄기: ON/OFF 스위치 */
   #tab-feat .cls-on > input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0003; transition: left .15s; }
   #tab-feat .cls-on > input[type=checkbox]:checked { background: #3b82f6; } #tab-feat .cls-on > input[type=checkbox]:checked::after { left: 21px; }
@@ -1763,7 +1763,10 @@
     <div class="tt-grid" id="tt-grid"></div>
   </section>
   <section id="tab-feat" hidden>
-    <div class="cls-set feat-row"><label class="cls-on"><input type="checkbox" id="pts-on" onchange="ptsSet(this.checked)"><b>개별 보상 (우리반 점수)</b><small>학생마다 점수를 주고, 점수로 아바타를 꾸며요. 끄면 우리반 점수 카드가 서랍으로 들어가고, 과제함·체크표·1인 1역·떠든 사람의 점수 버튼과 학생 화면의 점수·아바타가 안 보여요. 점수 기록은 남아서 다시 켜면 돌아와요.</small></label></div>
+    <div class="cls-set feat-row"><label class="cls-on"><input type="checkbox" id="pts-on" onchange="ptsSet(this.checked)"><b>개별 보상 (우리반 점수)</b><small>학생마다 점수를 주고, 점수로 아바타를 꾸며요. 끄면 우리반 점수 카드가 서랍으로 들어가고, 과제함·체크표·1인 1역·떠든 사람의 점수 버튼과 학생 화면의 점수·아바타가 안 보여요. 점수 기록은 남아서 다시 켜면 돌아와요.</small></label>
+      <label class="cls-on feat-sub" id="dress-row"><input type="checkbox" id="dress-on" onchange="featDress(this.checked)"><b>아바타 꾸미기</b><small>끄면 카드의 👕 꾸미기 버튼이 없어지고, 학생 화면에서도 꾸미기가 닫혀요. 가진 물건은 그대로예요.</small></label></div>
+    <div class="cls-set feat-row"><label class="cls-on"><input type="checkbox" id="kid-on" onchange="featKids(this.checked)"><b>학생 페이지</b><small>학생이 자기 기기로 들어와 과제를 내고 알림장·점수를 봐요. 끄면 학생이 들어올 수 없고, 과제함·우리반 입장 카드가 서랍으로 들어가요.</small></label></div>
+    <div class="cls-set feat-row"><label class="cls-on"><input type="checkbox" id="sfx-on" onchange="featSfx(this.checked)"><b>효과음</b><small>점수 주기·뽑기·칭찬 등의 소리예요. 끄면 조용해져요. (타이머 소리는 타이머 카드에서 따로 정해요)</small></label></div>
     <div class="cls-set" id="cls-set"></div>
   </section>
   <section id="tab-roster" hidden>
@@ -2209,11 +2212,15 @@ function openTab(name) {
   if (name === "time") ttEditor();
   if (name === "kids") kidTab();
   if (name === "roster") { if (rcView) { rcView = null; rosterTable(); } rosterCls(); }
-  if (name === "feat") { clsSettings(); document.getElementById("pts-on").checked = !reward.off; }
+  if (name === "feat") featDraw();
 
   if (name === "account") fbLoad().catch(() => {}); // 로그인 버튼을 누르기 전에 미리 불러 둠 (누른 뒤 불러오면 팝업이 막힐 수 있음)
 }
-function togglePanel(open) { if (!open && panelWin) return panelBack(); if (open && panelWin) return panelWin.w.focus(); panel.hidden = !open; if (open) openTab("time"); }
+function togglePanel(open) { // 설정은 메인 모니터에 따로 창으로 (학생이 보는 보드에는 안 나옴). 창을 못 열면 보드 위에
+  if (!open && panelWin) return panelBack(); if (open && panelWin) return panelWin.w.focus();
+  if (open && !MJ && panelPop(true)) return openTab("time");
+  panel.hidden = !open; if (open) openTab("time");
+}
 // 설정 창 떼기: 카드처럼 다른 창으로 옮김 (닫거나 ⧉를 다시 누르면 보드로 돌아오고 설정은 닫힘)
 let panelWin = null;
 function panelPopIcon(on) { // 카드의 떼기 단추와 같은 그림: 떼기 = 네모 밖으로 화살표, 돌려놓기 = 안으로
@@ -2222,14 +2229,17 @@ function panelPopIcon(on) { // 카드의 떼기 단추와 같은 그림: 떼기 
   b.title = on ? "보드로 돌려놓기" : "다른 창으로 떼기 (다른 모니터로 옮길 수 있어요)"; b.setAttribute("aria-label", on ? "보드로 돌려놓기" : "다른 창으로 떼기");
 }
 panelPopIcon(false);
-function panelPop() {
+function panelPop(quiet) {
   if (panelWin) return panelBack();
-  const w = open("", "board-settings", "popup,width=1040,height=760");
-  if (!w) return seConfirm(panel, "새 창을 열지 못했어요. 주소창 오른쪽에서 팝업을 허용해 주세요.", "확인", null);
+  const w = openOnMain("", "board-settings", 1040, 760);
+  if (!w) return quiet ? false : seConfirm(panel, "새 창을 열지 못했어요. 주소창 오른쪽에서 팝업을 허용해 주세요.", "확인", null);
+  panel.hidden = false; if (screen.isExtended) teachPlace(w).catch(() => {});
+  const spot = setInterval(() => w.closed ? clearInterval(spot) : saveSpot(w), 5000);
   const d = winSetup(w, "설정"), mark = document.createComment("panel");
   winFix(panel); panel.before(mark); panel.classList.add("big", "popped"); d.body.append(d.adoptNode(panel));
   panelWin = { w, mark }; wins.add(w); panelPopIcon(true);
   w.addEventListener("pagehide", () => panelBack());
+  return true;
 }
 function panelBack() {
   if (!panelWin) return; const { w, mark } = panelWin; panelWin = null; wins.delete(w);
@@ -3094,7 +3104,8 @@ function timerAdd(min) { // 돌아가는 중이면 남은 시간에, 멈춰 있�
   timerCard.classList.remove("done");
   tEnd ? timerTick() : timerDraw();
 }
-function timerToggle() {
+function timerToggle() { toneTimer = true; try { timerToggle0(); } finally { toneTimer = false; } }
+function timerToggle0() {
   if (tEnd) { tLeft = Math.max(0, tEnd - Date.now()); timerStop(); if (tSfx) tone(440, 0, .15); }
   else {
     if (!tLeft) tLeft = tTotal; // 끝난 뒤 다시 누르면 처음 시간으로 다시 시작
@@ -3108,7 +3119,8 @@ function timerToggle() {
   timerDraw();
 }
 let tLastSec = 0;
-function timerTick() {
+function timerTick() { toneTimer = true; try { timerTick0(); } finally { toneTimer = false; } }
+function timerTick0() {
   tLeft = Math.max(0, tEnd - Date.now());
   const sec = Math.ceil(tLeft / 1000);
   if (sec && sec <= 3 && sec !== tLastSec) tone(1000, 0, .08, "square", .08); // 마지막 3초 똑딱
@@ -3151,8 +3163,9 @@ document.querySelectorAll("#timer-card [data-tm]").forEach(b => b.onclick = () =
 try { tmTab(localStorage.getItem("timer-tab") || "timer"); } catch (e) {}
 function timerReset() { timerStop(); tTotal = tLeft = 0; timerCard.classList.remove("done"); timerDraw(); } // 00:00으로. + 버튼으로 다시 맞춤
 // 효과음: 파일 없이 브라우저에서 바로 만든 소리
+let toneTimer = false; // 타이머 소리는 '효과음 끄기'와 상관없이 (타이머 카드의 소리 단추가 따로 있음)
 function tone(freq, at, dur, type = "sine", vol = .25) {
-  if (MJ) return; // 휴대폰 교사 일지: 뒤의 보드 소리(타이머·칭찬 등)는 안 냄
+  if (MJ || (!toneTimer && sfxOff())) return; // 휴대폰 교사 일지: 뒤의 보드 소리(타이머·칭찬 등)는 안 냄
   try {
     actx = actx || new AudioContext(); actx.resume();
     const t0 = actx.currentTime + at, o = actx.createOscillator(), g = actx.createGain();
@@ -4528,14 +4541,27 @@ function rwSt(p) { // 처음 보는 학생은 이름으로 피부·머리색을 
 }
 // 입은 것 + 기본 머리(명단 성별: 남 짧은 머리, 여 긴 생머리, 모르면 이름으로). 물건은 남녀 없이 모두 고를 수 있음
 const rwWear = (p, wear = {}) => ({ ...avWear(wear), ...(avItem(wear.hair)?.slot === "hair" ? {} : { hair: gender[p] === "M" ? "hair-8" : gender[p] === "F" ? "hair-4" : rwHash(seName(p)) % 5 < 2 ? "hair-8" : "hair-4" }) });
+// 설정 → 기능: 켜고 끄기 (개별 보상 ⊃ 아바타 꾸미기, 학생 페이지, 효과음, 전담 모드)
+function featDraw() {
+  clsSettings(); $s("pts-on").checked = !reward.off; $s("dress-row").hidden = !!reward.off; $s("dress-on").checked = !reward.noDress;
+  $s("kid-on").checked = !reward.kidOff; $s("sfx-on").checked = !sfxOff();
+}
+function featDress(on) { if (on) delete reward.noDress; else reward.noDress = true; rwStore(); rwDraw(); }
+function featSfx(on) { try { on ? localStorage.removeItem("sfx-off") : localStorage.setItem("sfx-off", "1"); } catch (e) {} }
+const sfxOff = () => { try { return !!localStorage.getItem("sfx-off"); } catch (e) { return false; } };
+function cardsToDrawer(keys, put) { // 기능을 끄면 그 카드를 내려 서랍으로, 켜면 서랍에서 아래쪽 바로
+  for (const k of keys) { if (put && (lay(k).mode === "board" || pops[k])) toggleCard(k); drawer = put ? [...new Set([...drawer, k])] : drawer.filter(x => x !== k); }
+  try { localStorage.setItem("drawer", JSON.stringify(drawer)); } catch (e) {} applyLayout();
+}
+async function featKids(on) {
+  if (!on && !await seConfirm(panel, "학생 페이지를 끌까요?\n학생이 들어올 수 없고, 과제함·우리반 입장 카드가 서랍으로 들어가요.\n낸 과제와 비밀번호는 그대로 남아요.", "끄기")) return featDraw();
+  reward.kidOff = !on; rwStore(); kidSoon(); cardsToDrawer(["hw", "kidin"], !on); rwSettingsRedraw?.();
+}
 // 개별 보상 끄기: 점수 버튼을 모두 숨기고(.pts) 우리반 점수 카드는 서랍으로. 점수·기록은 그대로 (다시 켜면 돌아옴)
 async function ptsSet(on) {
   if (!on && !await seConfirm(panel, "개별 보상을 끌까요?\n우리반 점수 카드가 서랍으로 들어가고, 점수 버튼과 학생 화면의 점수·아바타가 안 보여요.\n점수 기록은 남아서 다시 켜면 돌아와요.", "끄기")) { document.getElementById("pts-on").checked = true; return; }
   if (on) delete reward.off; else reward.off = true;
-  if (!on) { if (lay("reward").mode === "board" || pops.reward) toggleCard("reward"); if (!drawer.includes("reward")) drawer = [...drawer, "reward"]; }
-  else drawer = drawer.filter(x => x !== "reward");
-  try { localStorage.setItem("drawer", JSON.stringify(drawer)); } catch (e) {}
-  rwStore(); rwDraw(); applyLayout();
+  cardsToDrawer(["reward"], !on); rwStore(); rwDraw(); featDraw();
 }
 function rwDraw() {
   const ppl = people(), unit = reward.unit.trim() || "점";
@@ -4636,17 +4662,12 @@ function rwSettings() {
   const price = Object.fromEntries(AV_ITEMS.filter(it => it.price).map(it => [it.id, avPrice(it)])), chosen = new Set();
   const bulk = h("input", { type: "number", min: "0", max: "999", value: "5", "aria-label": "가격" });
   const SAMPLE = { skin: 0, hair: 1 };
-  let noDress = !!reward.noDress;
   const draw = () => {
-    const tabs = h("div", { class: "rw-tabs" }, [["reason", "점수 버튼"], ["prize", "점수 약속"], ["shop", "가게 가격"], ["dress", "꾸미기"]].map(([k, t]) => h("button", { class: rwSetTab === k ? "on" : "", onclick: () => { rwSetTab = k; draw(); } }, t)), kidCodeChip());
+    const tabs = h("div", { class: "rw-tabs" }, [["reason", "점수 버튼"], ["prize", "점수 약속"], ["shop", "가게 가격"]].map(([k, t]) => h("button", { class: rwSetTab === k ? "on" : "", onclick: () => { rwSetTab = k; draw(); } }, t)), kidCodeChip());
     if (rwSetTab === "kids" || rwSetTab === "hw") rwSetTab = "reason"; // 학생 입장은 ⚙ 설정, 과제는 📮 과제함 카드로 옮김
     if (rwSetTab === "prize") return body.replaceChildren(tabs, h("p", { class: "rw-h", style: "white-space:pre-line" }, "학생들이 보는 안내예요. 카드의 📋 점수 약속에 보여요.\n· 점수로 할 수 있는 것은 그냥 숫자 (예: 자리 바꾸기 10)\n· 점수가 빠지는 것은 − (예: 숙제 안 하기 −5)"), pzRows,
       h("button", { class: "rw-add", onclick: () => { prizes.push({ t: "", pt: 10 }); drawPz(); pzRows.querySelectorAll("input")[pzRows.querySelectorAll("input").length - 2]?.focus(); } }, "+ 줄 추가"));
-    if (rwSetTab === "dress") {
-      const on = h("input", { type: "checkbox" }); on.checked = !noDress; on.onchange = () => noDress = !on.checked;
-      return body.replaceChildren(tabs, h("label", { class: "rw-h rw-unitrow" }, on, h("b", {}, "아바타 꾸미기 사용")),
-        h("p", { class: "rw-h" }, "끄면 카드의 👕 꾸미기 버튼이 없어지고, 학생 화면에서도 꾸미기가 닫혀요. 점수·가진 물건은 그대로 남아서 다시 켜면 돌아와요."));
-    }
+    if (rwSetTab === "dress") rwSetTab = "reason"; // 꾸미기 켜기·끄기는 ⚙ 설정 → 기능으로 옮김
     if (rwSetTab === "reason") {
       body.replaceChildren(tabs, h("p", { class: "rw-h" }, "칭찬해요(+)·노력해요(−)를 누르면 나오는 버튼이에요. 고르면 바로 점수를 주거나 빼요."), h("label", { class: "rw-h rw-unitrow" }, "점수 단위", unit), rows,
         h("button", { class: "rw-add", onclick: () => { list.push({ t: "", pt: 1 }); drawRows(); rows.querySelectorAll("input")[rows.querySelectorAll("input").length - 2]?.focus(); } }, "+ 이유 추가"));
@@ -4671,7 +4692,6 @@ function rwSettings() {
   };
   draw();
   const ok = h("button", { class: "main", onclick: () => {
-    if (noDress) reward.noDress = true; else delete reward.noDress;
     reward.unit = unit.value.trim() || "포인트"; reward.reasons = list.filter(r => r.t && r.pt); reward.prizes = prizes.filter(p => p.t && p.pt);
     reward.prices = Object.fromEntries(Object.entries(price).filter(([id, v]) => v !== avItem(id).price));
     rwStore(); rwDraw(); ed.remove();
@@ -8197,6 +8217,7 @@ function kidSwitches() { // 학생 페이지 기능 켜고 끄기 + 아바타 �
       kidSw("오늘의 주제 글쓰기", () => reward.kidTopic !== false, v => reward.kidTopic = v, "학생 홈에 오늘의 주제가 보이고 글을 쓸 수 있어요"),
       kidSw("알림장", () => reward.kidNb !== false, v => reward.kidNb = v, "학생 홈에 알림장이 보여요"),
       kidSw("과제함", () => reward.kidHw !== false, v => reward.kidHw = v, "학생 홈에 과제 목록이 보이고 과제를 낼 수 있어요"))),
+    reward.off || reward.noDress ? h("p", { class: "kid-sub" }) : // 개별 보상이나 꾸미기를 끄면 꾸미기 열기·닫기 자체가 없음
     h("div", { class: "kid-sec" }, h("h4", {}, "아바타 꾸미기"), h("p", { class: "kid-sub" }, "열린 학생만 자기 아바타를 꾸밀 수 있어요"), h("div", { class: "kid-dress" }, // 모두 / 한 명씩: 한 기능이라 한 묶음에
       h("div", { class: "kd-row" }, h("span", { class: "kd-l" }, "모두"), h("div", { class: "kid-bigs" }, ...allB)),
       h("div", { class: "kd-row" }, h("span", { class: "kd-l" }, "한 명씩"), h("small", {}, "이름을 누르면 열고 닫혀요 · ", h("i", { class: "kd-on" }), " 초록 = 열림 ", h("i", { class: "kd-off" }), " 회색 = 닫힘")),
