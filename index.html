@@ -593,7 +593,8 @@
   #tab-reset .rs-row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; } #tab-reset .rs-row + .rs-row { border-top: 1px solid var(--line, #e7e0d6); }
   #tab-reset .rs-row > div { flex: 1; min-width: 0; } #tab-reset .rs-row p { margin: 2px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; } #tab-reset .rs-row button { flex: none; white-space: nowrap; }
   #tab-account .row { flex-wrap: wrap; gap: 10px; margin: 12px 0; }
-  .roster-cls { margin: 0 0 10px; font-size: 26px; font-weight: 800; color: var(--ink, #2b2420); }
+  .roster-cls { margin: 0 0 10px; } .roster-cls > b { display: block; font-size: 26px; font-weight: 800; color: var(--ink, #2b2420); margin-top: 10px; }
+  #tab-roster .rc-tabs { display: flex; flex-wrap: wrap; gap: 6px; } #tab-roster .rc-tabs button { border-radius: 999px; padding: 5px 14px; } #tab-roster .rc-tabs button.on { background: #3b82f6; border-color: #3b82f6; color: #fff; font-weight: 700; }
   .no-pts .pts { display: none !important; } /* 개별 보상을 끄면 점수 버튼 숨김 */ #tab-feat .feat-row { margin-bottom: 18px; } #tab-feat .feat-row .cls-on small { display: block; }
   #tab-feat .cls-on > input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 42px; height: 24px; margin: 0 4px 0 0; border-radius: 999px; background: #d6cfc6; position: relative; cursor: pointer; transition: background .15s; } /* 기능 켜기·끄기: ON/OFF 스위치 */
   #tab-feat .cls-on > input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0003; transition: left .15s; }
@@ -1764,7 +1765,7 @@
     <div class="cls-set" id="cls-set"></div>
   </section>
   <section id="tab-roster" hidden>
-    <p class="roster-cls" id="roster-cls" hidden></p>
+    <div class="roster-cls" id="roster-cls" hidden></div>
     <p class="sum">뽑기와 자리배치에 쓰는 우리 반 명단이에요. 성별(남·여)은 자리배치의 짝꿍 조건에 써요. 한글·PDF 명렬표 파일에서 가져오거나, 아래 표에 번호와 이름을 직접 쓰세요. 가져온 뒤에도 표에서 바로 고칠 수 있어요. 이름 없이 번호만 써도 번호로 뽑아요. 쓰는 대로 저장돼요.</p>
     <div class="row">
       <button class="dz" onclick="document.getElementById('roster-file').click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8a4.5 4.5 0 0 1-.5 10"/><path d="M12 20v-9M8.5 14 12 10.5l3.5 3.5"/></svg><b>여기로 파일을 끌어다 놓거나</b><u>눌러서 파일 고르기</u><small>한글 · 워드 · PDF · 사진</small></button>
@@ -2205,7 +2206,7 @@ function openTab(name) {
   if (name === "help") hpDraw(); else $s("hp-body")?.replaceChildren(); // 화면 조각(복사본)은 볼 때만 둠
   if (name === "time") ttEditor();
   if (name === "kids") kidTab();
-  if (name === "roster") { const r = document.getElementById("roster-cls"); r.hidden = !classes.on; r.textContent = classes.on ? `${clsCur()?.name || ""} 명단` : ""; } // 전담 모드: 어느 반 명단인지 크게
+  if (name === "roster") rosterCls();
   if (name === "feat") { clsSettings(); document.getElementById("pts-on").checked = !reward.off; }
 
   if (name === "account") fbLoad().catch(() => {}); // 로그인 버튼을 누르기 전에 미리 불러 둠 (누른 뒤 불러오면 팝업이 막힐 수 있음)
@@ -8850,6 +8851,14 @@ async function clsSwitch(to) {
   if (fbUser) await syncPush(true).catch(() => {}); // 바뀐 화이트보드까지 서버에 (다시 불러오면 안 올라가서)
   location.reload();
 }
+// 전담 모드: 설정 → 명단 위에 반 탭 (누르면 그 반으로 바꾸고 다시 명단을 열어 줌) + 지금 반 이름을 크게
+function rosterCls() {
+  const r = document.getElementById("roster-cls"); r.hidden = !classes.on; if (!classes.on) return r.replaceChildren();
+  r.replaceChildren(h("div", { class: "rc-tabs" }, ...classes.list.map(c => h("button", { class: c.id === classes.cur ? "on" : "", onclick: () => {
+    if (c.id === classes.cur) return; try { sessionStorage.setItem("open-tab", "roster"); } catch (e) {} clsSwitch(c.id); } }, c.name))),
+    h("b", {}, `${clsCur()?.name || ""} 명단`));
+}
+try { const t = sessionStorage.getItem("open-tab"); if (t) { sessionStorage.removeItem("open-tab"); setTimeout(() => { togglePanel(true); openTab(t); }, 300); } } catch (e) {} // 반을 바꾼 뒤 보던 설정 칸으로
 function clsDraw() {
   const b = document.getElementById("cls-btn"); b.hidden = !classes.on;
   if (classes.on) b.replaceChildren(h("span", {}, clsCur()?.name || "반"), h("i", {}, "▾"));
