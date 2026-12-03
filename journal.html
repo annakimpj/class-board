@@ -953,7 +953,12 @@ function jrSettings(anchor) {
         el("div", { class: "row wrap" }, el("span", {}, "종일 일정 알림"), el("input", { type: "time", value: ADAY(), onchange: ev => { jset().aday = ev.target.value || "08:00"; store(); } }), el("span", { class: "tip" }, "시간 없는 일정의 🔔은 그날 이 시각에")),
         el("p", { class: "tip" }, "'소리 끄기'를 켜면 일지 안 알림, 컴퓨터 알림, 휴대폰 알림 모두 소리 없이 떠요."),
         PHONE.matches || !window.Notification ? null : (() => { const st = el("span", { class: "nl" }), b = el("button", { type: "button" }, "컴퓨터 알림 허용하기"), draw = () => { const p = Notification.permission; st.textContent = p === "granted" ? "🖥 컴퓨터 알림: 켜짐 (일지 창이 열려 있을 때 화면 구석에 떠요)" : p === "denied" ? "🖥 컴퓨터 알림: 막혀 있어요. 주소창 왼쪽 아이콘 → 사이트 설정 → 알림 '허용'" : "🖥 컴퓨터 알림: 아직 허용 안 함"; b.hidden = p !== "default"; };
-          b.onclick = () => Notification.requestPermission().then(draw); draw(); return el("div", { class: "row wrap" }, st, b); })()),
+          b.onclick = () => Notification.requestPermission().then(draw); draw();
+          const tb = el("button", { type: "button", onclick: async () => { // 시험: 5초 뒤 띄움 (그사이 다른 창을 눌러 두면 다른 창 위로 뜨는지 볼 수 있음)
+            if (Notification.permission !== "granted") { await Notification.requestPermission(); draw(); if (Notification.permission !== "granted") return; }
+            tb.textContent = "5초 뒤에 떠요… 다른 창을 눌러 두세요"; setTimeout(() => { tb.textContent = "시험 알림"; try { const n = new Notification("⏰ 시험 알림", { body: "교사일지 컴퓨터 알림이 잘 떠요!", requireInteraction: true, silent: !!jset().mute }); n.onerror = () => tb.textContent = "알림을 띄우지 못했어요"; } catch (e) { tb.textContent = "알림을 띄우지 못했어요 (" + e.message + ")"; } }, 5000); } }, "시험 알림");
+          return el("div", {}, el("div", { class: "row wrap" }, st, b, tb),
+            el("p", { class: "tip" }, "시험 알림이 화면 오른쪽 아래에 안 뜨면 윈도우 쪽이에요: 윈도우 설정 → 시스템 → 알림에서 ① 알림 켬 ② 'Google Chrome' 켬 ③ '방해 금지' 끔 ④ '디스플레이를 복제할 때 방해 금지'(교실 TV에 화면을 같이 띄울 때 저절로 켜짐)를 끔.")); })()),
       grp("일정 종류 (달력 색)", cats),
       grp("디데이", chk("noToday", "출근일에서 오늘은 빼고 세기"), el("button", { type: "button", onclick: () => ddayForm(anchor) }, "디데이 · 재량휴업일 정하기"))],
     rec: [grp("학생 기록 종류", kds)],
