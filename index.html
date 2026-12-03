@@ -318,6 +318,10 @@
   .note-pop .dot.on { box-shadow: 0 0 0 2px var(--ink); }
   .tt-big { flex: 1; display: grid; place-items: center; align-content: center; gap: 4px; text-align: center; font-size: clamp(18px, min(7cqw, 14cqh), 42px); line-height: 1.2; min-height: 0; }
   .tt-big small { display: block; font-size: .5em; color: var(--muted); }
+  .tt-now { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--card); } /* 지금 상태: 따로 칸으로 강조 */
+  .tt-now .tt-big { flex: 0 1 auto; font-weight: 700; color: var(--ink); } .tt-now .tt-big small { font-weight: 400; } .tt-now .sub { margin: 0; text-align: center; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tt-state { float: right; margin-left: auto; font-size: 12.5px; font-weight: 500; padding: 2px 9px; border-radius: 99px; background: var(--card); color: var(--accent); }
+  .tt-state.off { color: var(--muted); } .card:is(:hover, :focus-within) .tt-state { visibility: hidden; } /* 마우스를 올리면 카드 버튼 자리 */
   .tt-today { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; }
   .tt-today span { display: inline-flex; align-items: center; justify-content: center; line-height: 1.4; font-size: 13px; min-width: 26px; text-align: center; padding: 1px 6px; border-radius: 6px; background: #fff; border: 1.5px solid var(--line); }
   .tt-today span.past { color: #cdbba6; }
@@ -1709,12 +1713,12 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
     <div class="wb-pop" id="wb-pop" popover><div class="wb-sizes"></div><div class="wb-colors"></div><div class="wb-widths"></div></div>
   </section>
   <section class="card tool-card" data-card="timetable">
-    <p class="label">🕘 시간표</p>
+    <p class="label">🕘 시간표<span class="tt-state" id="tt-state" hidden></span></p>
     <div class="tt-split">
       <div class="tt-left">
         <button class="tt-edit" onclick="ttCardEdit()" title="시간표 고치기" aria-label="시간표 고치기">✎</button>
-        <div class="tt-big" id="tt-main" aria-live="polite"></div>
-        <p class="sub" id="tt-time"></p>
+        <div class="tt-now"><div class="tt-big" id="tt-main" aria-live="polite"></div>
+        <p class="sub" id="tt-time"></p></div>
         <div class="tt-today" id="tt-today"></div>
       </div>
       <div class="tt-right">
@@ -4319,7 +4323,8 @@ function ttRender() {
   const time = document.getElementById("tt-time"), today = document.getElementById("tt-today"), pen = document.querySelector('[data-card="timetable"] .tt-edit');
   const has = tt.weeks.length || tt.base.some(d => d.some(Boolean));
   today.replaceChildren(pen); // ✎는 과목 줄 맨 오른쪽 (과목은 그 앞에 넣음)
-  if (!has) { main.innerHTML = "<small>✎ 시간표를 넣어 주세요</small>"; time.textContent = ""; return; }
+  const st = document.getElementById("tt-state"), state = (t, off) => { st.hidden = !t; st.textContent = t || ""; st.classList.toggle("off", !!off); };
+  if (!has) { main.innerHTML = "<small>✎ 시간표를 넣어 주세요</small>"; time.textContent = ""; state(""); return; }
   const plan = dayPlan(now) || [];
   const slots = tt.bells.slice(0, NP).map((b, i) => ({ i, subj: plan[i] || "", s: toMin(b.s), e: toMin(b.e), b })).filter(x => x.subj && !x.b.off);
   const cur = slots.find(x => x.s <= mins && mins < x.e);
@@ -4330,13 +4335,13 @@ function ttRender() {
     if (x === cur || (!cur && x === next)) sp.className = "on"; else if (x.e <= mins) sp.className = "past";
     pen.before(sp);
   }
-  const big = (label, x) => { main.textContent = ""; const sm = document.createElement("small"); sm.textContent = label; main.append(sm, `${x.i + 1}교시 ${fullName(x.subj)}`); };
+  const big = (label, x) => { main.textContent = ""; const sm = document.createElement("small"); sm.textContent = label; main.append(sm, fullName(x.subj)); };
   if (cur) {
-    big("지금", cur);
-    time.textContent = `${cur.b.s}~${cur.b.e} · ${cur.e - mins}분 남음`;
+    big(`지금은 ${cur.i + 1}교시`, cur); state("진행 중");
+    time.textContent = `${cur.b.s} ~ ${cur.b.e} · ${cur.e - mins}분 남음`;
   } else if (next) {
-    big(slots[0] === next ? "첫 시간" : "다음 시간", next); time.textContent = `${next.b.s} 시작 · ${next.s - mins}분 뒤`;
-  } else { main.innerHTML = `<small>${plan.length ? "오늘 수업 끝" : "오늘은 수업이 없어요"}</small>`; time.textContent = ""; }
+    big(`${slots[0] === next ? "첫 시간" : "다음 시간"} · ${next.i + 1}교시`, next); state(slots[0] === next ? "수업 전" : "쉬는 시간", true); time.textContent = `${next.b.s} 시작 · ${next.s - mins}분 뒤`;
+  } else { main.innerHTML = `<small>${plan.length ? "오늘 수업 끝" : "오늘은 수업이 없어요"}</small>`; time.textContent = ""; state(plan.length ? "수업 끝" : "", true); }
 }
 setInterval(ttRender, 20000);
 ttRender();
