@@ -455,6 +455,7 @@ const DEF_CATS = [["학교 행사", "#1c7ed6"], ["업무", "#2f9e44"], ["개인"
 const kinds = () => J.kinds || DEF_KINDS, evCats = () => J.evCats || DEF_CATS;
 const kindColor = k => (kinds().find(x => x[0] === k) || [, "#868e96"])[1];
 const evBase = () => J.evBase || ["기본", "#4a7fb5"];
+const evOrder = () => { const c = evCats().map(x => x[0]).filter(k => k !== evBase()[0]), i = Math.min(J.evBaseAt || 0, c.length); return [...c.slice(0, i), evBase()[0], ...c.slice(i)]; }; // 일정 종류 순서 (기본 자리 J.evBaseAt 포함)
 const evColor = e => e.cat ? (evCats().find(x => x[0] === e.cat) || [])[1] : J.evBase?.[1];
 const evStyle = e => { const c = evColor(e); return c ? `background:color-mix(in srgb, ${c} 20%, #fff);color:color-mix(in srgb, ${c} 75%, #000)` : ""; };
 const TARGETS = ["학생", "학부모", "학생·학부모", "기타"], WAYS = ["대면", "전화", "문자", "온라인"];
@@ -649,7 +650,7 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
   const repSub = () => { wdBox.hidden = repSel.value !== "week"; mbySel.hidden = repSel.value !== "month"; };
   repSel.onchange = repSub; repSub();
   const base = evBase()[0];
-  const catC = chips([base, ...evCats().map(x => x[0]).filter(k => k !== base)], e?.cat && evCats().some(x => x[0] === e.cat) ? e.cat : base, k => (evCats().find(x => x[0] === k) || [, evBase()[1]])[1]);
+  const catC = chips(evOrder(), e?.cat && evCats().some(x => x[0] === e.cat) ? e.cat : base, k => (evCats().find(x => x[0] === k) || [, evBase()[1]])[1]);
   const spanB = el("button", { type: "button", class: "mode", title: "여러 날 이어지는 일정", onclick: () => setMode(mode === "span" ? "" : "span") }, ico("span"), "연속");
   const repB = el("button", { type: "button", class: "mode", title: "되풀이되는 일정", onclick: () => setMode(mode === "rep" ? "" : "rep") }, ico("rep"), "반복");
   const spanRow = el("div", { class: "row moderow" }, el("span", {}, "끝나는 날"), endF), repRow = el("div", { class: "moderow col" }, el("div", { class: "row" }, repSel, mbySel, wdBox), el("div", { class: "row" }, el("span", {}, "끝나는 날(없으면 계속)"), untilF));
@@ -770,7 +771,7 @@ const evIcon = e => e.end ? ico("span") : e.rep ? ico("rep") : null;
 // 일정 정렬 (설정 → 달력): ord 등록순(끌어서 바꾼 순서) · cat 카테고리순(일정 종류 순서, 기본이 맨 위) · abc 가나다순(시간 있는 일정은 J.evTimePos 맨 위/맨 아래, 시간순)
 function evCmp(a, b) {
   const m = J.evSort;
-  if (m === "cat") { const ci = e => e.cat ? evCats().findIndex(x => x[0] === e.cat) + 1 : 0; return ci(a) - ci(b); }
+  if (m === "cat") { const o = evOrder(), ci = e => { const i = e.cat ? o.indexOf(e.cat) : -1; return i < 0 ? o.indexOf(evBase()[0]) : i; }; return ci(a) - ci(b); }
   if (m === "abc") {
     if (!!a.time !== !!b.time) return (a.time ? -1 : 1) * (J.evTimePos === "bottom" ? -1 : 1);
     return (a.time || "").localeCompare(b.time || "") || (a.text || "").localeCompare(b.text || "", "ko");
@@ -917,19 +918,21 @@ function dateField(value, set) {
   const btn = el("button", { type: "button", class: "clock", title: "달력에서 고르기", "aria-label": "달력에서 고르기", onclick: () => { dp.value = parseDate(x.value); try { dp.showPicker(); } catch (er) { dp.focus(); } } }, ico("cal"));
   return el("span", { class: "inbox dbox" }, x, btn, dp);
 }
-function colorList(get, set, rename, ph, fixed) { // 이름 + 색 목록 고치기. 이름을 바꾸면 이미 쓴 것도 같이 바뀜. ⠿를 끌면 순서
+function colorList(get, set, rename, ph, fixed, fixedAt) { // fixedAt {get, set}: 고정 줄(기본)도 끌어서 자리를 바꿈 // 이름 + 색 목록 고치기. 이름을 바꾸면 이미 쓴 것도 같이 바뀜. ⠿를 끌면 순서
   const box = el("div", { class: "ddl" });
   const grab = row => el("span", { class: "grab", title: "끌어서 순서 바꾸기", onpointerdown: p => {
     p.preventDefault(); row.classList.add("moving");
     const mv = ev => { const rows = [...box.querySelectorAll(".row.it")].filter(r => r !== row), over = rows.find(r => { const rr = r.getBoundingClientRect(); return ev.clientY < rr.top + rr.height / 2; }); if (over) over.before(row); else rows.at(-1)?.after(row); };
-    const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); const L = get(), byName = Object.fromEntries(L.map(x => [x[0], x])); const N = [...box.querySelectorAll(".row.it")].map(r => byName[r.dataset.n]).filter(Boolean); L.splice(0, L.length, ...N); set(L); draw(); };
+    const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); const L = get(), byName = Object.fromEntries(L.map(x => [x[0], x])); const rows = [...box.querySelectorAll(".row.it")]; if (fixedAt) fixedAt.set(rows.findIndex(r => r.dataset.base)); const N = rows.filter(r => !r.dataset.base).map(r => byName[r.dataset.n]).filter(Boolean); L.splice(0, L.length, ...N); set(L); draw(); };
     addEventListener("pointermove", mv); addEventListener("pointerup", up);
   } }, "⠿");
-  const draw = () => { const L = get(); box.replaceChildren(...(fixed ? [fixed()] : []), ...L.map((it, i) => { const row = el("div", { class: "row it", "data-n": it[0] }); row.append(grab(row), ...[
+  const draw = () => { const L = get(), fr = fixed?.(); if (fr && fixedAt) { fr.classList.add("it"); fr.dataset.base = "1"; fr.firstChild.replaceWith(grab(fr)); }
+    const rows = L.map((it, i) => { const row = el("div", { class: "row it", "data-n": it[0] }); row.append(grab(row), ...[
       el("input", { type: "color", class: "sw", value: it[1], title: "색", oninput: ev => { it[1] = ev.target.value; set(L); } }),
       el("input", { type: "text", class: "grow", value: it[0], placeholder: ph, onchange: ev => { const v = ev.target.value.trim(); if (!v || L.some((x, j) => j !== i && x[0] === v)) { ev.target.value = it[0]; return; } rename(it[0], v); it[0] = v; ev.target.closest(".row").dataset.n = v; set(L); } }),
-      el("button", { type: "button", class: "x", title: "지우기", onclick: () => { L.splice(i, 1); set(L); draw(); } }, "✕")]); return row; }),
-    el("button", { type: "button", onclick: () => { let n = 1; while (L.some(x => x[0] === `새 종류 ${n}`)) n++; L.push([`새 종류 ${n}`, "#868e96"]); set(L); draw(); box.querySelector(".row:last-of-type .grow")?.select(); } }, "+ 종류 더하기")); };
+      el("button", { type: "button", class: "x", title: "지우기", onclick: () => { L.splice(i, 1); set(L); draw(); } }, "✕")]); return row; });
+    if (fr) rows.splice(fixedAt ? Math.min(fixedAt.get(), rows.length) : 0, 0, fr);
+    box.replaceChildren(...rows, el("button", { type: "button", onclick: () => { let n = 1; while (L.some(x => x[0] === `새 종류 ${n}`)) n++; L.push([`새 종류 ${n}`, "#868e96"]); set(L); draw(); box.querySelector(".row:last-of-type .grow")?.select(); } }, "+ 종류 더하기")); };
   draw(); return box;
 }
 function jrSettings(anchor) {
@@ -937,7 +940,7 @@ function jrSettings(anchor) {
     el("input", { type: "color", class: "sw", value: b[1], title: "색", oninput: ev => { b[1] = ev.target.value; store(); } }),
     el("input", { type: "text", class: "grow", value: b[0], placeholder: "기본", onchange: ev => { const v = ev.target.value.trim(); if (v) b[0] = v; else ev.target.value = b[0]; store(); } }),
     el("span", { class: "fixtag", title: "종류를 고르지 않은 일정" }, "기본")); };
-  const cats = colorList(() => J.evCats ||= DEF_CATS.map(x => [...x]), L => { J.evCats = L; store(); }, (a, b) => J.events.forEach(x => { if (x.cat === a) x.cat = b; }), "일정 종류", baseRow);
+  const cats = colorList(() => J.evCats ||= DEF_CATS.map(x => [...x]), L => { J.evCats = L; store(); }, (a, b) => J.events.forEach(x => { if (x.cat === a) x.cat = b; }), "일정 종류", baseRow, { get: () => J.evBaseAt || 0, set: i => { if (i > 0) J.evBaseAt = i; else delete J.evBaseAt; } });
   const kds = colorList(() => J.kinds ||= DEF_KINDS.map(x => [...x]), L => { J.kinds = L; store(); }, (a, b) => J.recs.forEach(x => { if (x.kind === a) x.kind = b; }), "기록 종류");
   const st = jset(), chk = (k, t) => el("label", { class: "chk" }, el("input", { type: "checkbox", ...(st[k] ? { checked: "" } : {}), onchange: ev => { st[k] = ev.target.checked; store(); } }), t);
   const words = (get, setL, ph) => { const x = el("input", { type: "text", class: "grow", value: get().join(", "), placeholder: ph }); x.onchange = () => { const L = x.value.split(/[,，]/).map(v => v.trim()).filter(Boolean); setL(L.length ? L : undefined); store(); x.value = get().join(", "); }; return x; };
@@ -986,8 +989,8 @@ function jrSettings(anchor) {
       grp("일정 종류 (달력 색)", cats),
       (() => { // 일정 정렬
         const seg = (list, cur, pick) => el("div", { class: "chips" }, ...list.map(([v, t]) => el("button", { type: "button", class: cur() === v ? "on" : "", onclick: ev => { pick(v); ev.currentTarget.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === ev.currentTarget)); sub(); store(); draw(); } }, t)));
-        const catTip = el("p", { class: "tip" }, "카테고리 순서는 위 '일정 종류'에서 ⠿를 끌어 바꿔요. 기본은 맨 위예요.");
-        const timeRow = el("div", {}, el("p", { class: "tip" }, "시간이 있는 일정은"), seg([["top", "맨 위 (시간순)"], ["bottom", "맨 아래 (시간순)"]], () => J.evTimePos || "top", v => J.evTimePos = v));
+        const catTip = el("p", { class: "tip" }, "카테고리 순서는 위 '일정 종류'에서 ⠿를 끌어 바꿔요.");
+        const timeRow = el("div", {}, el("p", { class: "tip" }, "시간이 있는 일정 (시간순으로)"), seg([["top", "맨 위"], ["bottom", "맨 아래"]], () => J.evTimePos || "top", v => J.evTimePos = v));
         const sub = () => { catTip.hidden = J.evSort !== "cat"; timeRow.hidden = J.evSort !== "abc"; };
         const g = grp("일정 정렬", seg([["ord", "등록순"], ["cat", "카테고리순"], ["abc", "가나다순"]], () => J.evSort || "ord", v => { if (v === "ord") delete J.evSort; else J.evSort = v; }),
           el("p", { class: "tip" }, "등록순은 쓴 순서예요 (끌어서 바꾼 순서도). 다 한 일정은 늘 아래로 가요."), catTip, timeRow);
