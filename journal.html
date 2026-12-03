@@ -348,6 +348,17 @@
     .rec { grid-template-columns: 24mm 34mm 1fr; break-inside: avoid; font-size: 10.5pt; }
     .att-key { display: table !important; } .att th, .att td { min-width: 0; height: 18px; font-size: 8pt; } .att th small { font-size: 6pt; } .itable { font-size: 9pt; } .itable td { white-space: normal; }
   }
+  @media (max-width: 700px) and (pointer: coarse) { /* 휴대폰 다듬기: 작은 원 체크, 회색 완료, 세그먼트 탭, 부드러운 오늘, 이어진 이번 주 */
+    .wev { gap: 7px; } .wev input[type=checkbox] { width: 14px !important; height: 14px !important; min-width: 14px; max-width: 14px; padding: 0 !important; flex: none !important; box-sizing: border-box; border-radius: 4px !important; border: 1.5px solid var(--ec, #8fa3bf) !important; opacity: 1 !important; }
+    .wev input[type=checkbox]:checked { background: color-mix(in srgb, var(--ec, #8fa3bf) 28%, #fff) !important; border-color: transparent !important; } .wev input[type=checkbox]:checked::after { width: 3px; height: 6px; margin-top: -1px; border-color: #fff; border-width: 0 1.5px 1.5px 0; } /* 완료: 종류 색을 아주 연하게 */
+    .wev.done span, .wev.done span b { color: #b0b8c1 !important; text-decoration-color: #b0b8c1; }
+    header { align-items: center !important; padding-bottom: 8px !important; border-bottom: 0 !important; gap: 0 !important; } header .hright { margin-left: auto; gap: 6px !important; } header .tab { --tc: transparent; margin: 0 !important; padding: 6px 11px !important; background: #e9ebee !important; border-radius: 0 !important; box-shadow: none !important; color: #6b7280 !important; font-size: 13.5px !important; font-weight: 500 !important; align-self: center !important; }
+    header .tab:first-of-type { border-radius: 999px 0 0 999px !important; padding-left: 13px !important; } header .tab:nth-of-type(3) { border-radius: 0 999px 999px 0 !important; padding-right: 13px !important; }
+    header .tab.on { background: #fff !important; color: var(--ink) !important; font-weight: 700 !important; border-radius: 999px !important; box-shadow: 0 0 0 3px #e9ebee, 0 1px 3px rgba(0, 0, 0, .12) !important; position: relative; z-index: 1; } header .tab .i { width: 15px; height: 15px; }
+    .wkc.today { border: 1.5px solid color-mix(in srgb, var(--accent) 45%, #fff) !important; background: color-mix(in srgb, var(--accent) 4%, #fff) !important; } .wkc.today .wmk { background: none; }
+    .wkmini .mg button.in { background: #eef1f5; border-radius: 0; } .wkmini .mg button.in.wk0 { border-radius: 999px 0 0 999px; } .wkmini .mg button.in.wk6 { border-radius: 0 999px 999px 0; } .wkmini .mg button.in.td { border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 #eef1f5; }
+    .wkc .wpad { min-height: 14px; } .wkc.wkmini { min-height: 158px; } #p-cal { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  }
 </style>
 <script>
 // 오류 알림: 보드가 멈출 만한 오류가 나면 구석에 작게 알리고, 누르면 개발자에게 메일(오류 내용이 채워진)로 보냄
@@ -1132,7 +1143,7 @@ function calWeek() {
   const mini = el("div", { class: "wkc wkmini" }, el("div", { class: "mh" }, el("button", { type: "button", onclick: () => { pick = iso(new Date(y, m - 1, 1)); calDraw(); } }, "‹"), el("b", {}, `${y}. ${m + 1}.`), el("button", { type: "button", onclick: () => { pick = iso(new Date(y, m + 1, 1)); calDraw(); } }, "›")),
     el("div", { class: "mg" }, ...[..."일월화수목금토".slice(off), ..."일월화수목금토".slice(0, off)].map(w => el("i", {}, w)),
       ...Array.from({ length: lead }, () => el("span")), ...Array.from({ length: nd }, (_, k) => { const s = iso(new Date(y, m, k + 1)), wd = new Date(y, m, k + 1).getDay();
-        return el("button", { type: "button", class: `${s === t ? "td" : ""}${s >= wk0 && s <= wk6 ? " in" : ""}${wd === 0 || holiName(s) && !offOf(s) ? " su" : wd === 6 ? " sa" : ""}${evOf(s).length ? " has" : ""}`, onclick: () => { pick = s; calDraw(); } }, String(k + 1)); })));
+        return el("button", { type: "button", class: `${s === t ? "td" : ""}${s >= wk0 && s <= wk6 ? " in" : ""}${s === wk0 || k === 0 && s > wk0 && s <= wk6 ? " wk0" : ""}${s === wk6 || k === nd - 1 && s >= wk0 && s < wk6 ? " wk6" : ""}${wd === 0 || holiName(s) && !offOf(s) ? " su" : wd === 6 ? " sa" : ""}${evOf(s).length ? " has" : ""}`, onclick: () => { pick = s; calDraw(); } }, String(k + 1)); })));
   $("cal").classList.add("wk");
   const keep = Object.fromEntries([...$("cal").querySelectorAll(".wkc[data-d]")].map(c => [c.dataset.d, c.scrollTop])); // 다시 그려도 카드 스크롤 자리 그대로
   $("cal").replaceChildren(mini, ...days.filter(d => !jset().noWe || d.getDay() % 6).map(d => {
@@ -1185,7 +1196,7 @@ function wkFit() { // 한 화면에 다 들어오게: 달력 칸 높이 = 화면
   const c = $("cal"); if (!c.classList.contains("wk")) return;
   const vh = Math.min(innerHeight, document.documentElement.clientHeight, visualViewport?.height || innerHeight); // 안드로이드: 실제로 보이는 높이 (아래 메뉴 바 빼고)
   c.style.height = `calc(${Math.max(420, vh - c.getBoundingClientRect().top - (/Android/.test(navigator.userAgent) ? 48 : navigator.standalone ? 40 : 24))}px - env(safe-area-inset-bottom, 0px))`; // 안드로이드는 아래 메뉴 바가 가리고, 아이폰 홈 화면 앱은 둥근 화면 모서리·홈 바까지 내려가서 더 비움
-  c.style.gridTemplateRows = `repeat(${Math.ceil(c.children.length / 2)}, minmax(0, 1fr))`; // 주말 빼기면 3줄
+  c.style.minHeight = c.style.height; c.style.height = ""; c.style.gridTemplateRows = `repeat(${Math.ceil(c.children.length / 2)}, auto)`; // 화면을 채우되, 일정이 많은 줄은 내용만큼 늘어남 (안 잘리게). 주말 빼기면 3줄
 }
 // 일정 글씨 한 번 누르기 = 완료(줄 긋기), 같은 줄 빈 곳 = 그날 상세 창, 두 번 = 그 일정 고치기
 let wkHit = false;
