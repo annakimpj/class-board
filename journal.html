@@ -1109,6 +1109,7 @@ function jThemeSet(k, quiet) { // quiet: 처음 열 때·서버에서 받은 것
   try { k === "base" ? localStorage.removeItem("jr-theme") : localStorage.setItem("jr-theme", k); } catch (e) {}
   let s = document.getElementById("jr-theme-css"); if (!s) { s = document.createElement("style"); s.id = "jr-theme-css"; document.head.append(s); }
   s.textContent = JTH[k]?.css || "";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", (JTH[k]?.css.match(/header \{ background: (#[0-9a-f]{6})/) || [, "#e9e2d6"])[1]); // 창 오른쪽 위 버튼 줄도 머리줄 색으로
 }
 jThemeSet(jTheme(), true);
 // 글씨체: 넣은 글꼴(ufont.js)을 일지 전체에. 이 기기에만 (jr-font)
