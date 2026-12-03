@@ -959,7 +959,7 @@ function jrSettings(anchor) {
           row("종일 일정", el("input", { type: "time", value: ADAY(), onchange: ev => { jset().aday = ev.target.value || "08:00"; store(); } }), el("small", {}, "시간 없는 일정은 이 시각에")),
           row("소리", el("label", { class: "chk" }, mute, "끄기"), el("small", {}, "모든 알림이 소리 없이"))];
         if (!PHONE.matches && window.Notification) {
-          const st2 = el("b", { class: "nst" }), b = el("button", { type: "button" }, "허용하기"), help = el("ol", { class: "nhelp", hidden: "" }, ...["화면 오른쪽 아래 시계 → 🔔 방해 금지 끄기", "윈도우 설정 → 시스템 → 알림 → '자동으로 방해 금지 켜기' → '전체 화면 모드에서 앱을 사용하는 경우' 체크 풀기 (보드를 전체 화면으로 띄우면 저절로 켜짐)", "TV에 뜨면: 윈도우 설정 → 시스템 → 디스플레이 → 선생님 모니터 누르고 '주 모니터로 만들기'", "주소창 왼쪽 아이콘 → 사이트 설정 → 알림 '허용'", "Win+P는 누르지 않기 (서브 모니터·TV 묶음이 풀려요)"].map(t => el("li", {}, t)));
+          const st2 = el("b", { class: "nst" }), b = el("button", { type: "button" }, "허용하기"), help = el("ol", { class: "nhelp", hidden: "" }, ...["윈도우 설정 → 시스템 → 알림 → 맨 위 '방해 금지' 끄기, 그 아래 '자동으로 방해 금지 켜기'를 펼쳐 '전체 화면 모드에서 앱을 사용하는 경우' 체크 풀기", "TV에 뜨면: 윈도우 설정 → 시스템 → 디스플레이 → 선생님 모니터를 누르고 '이 디스플레이를 주 모니터로 만들기' 체크", "위 상태가 '막힘'이면: 크롬 주소창 맨 왼쪽 동그란 아이콘(⚲ 조절 모양) → '알림' 켜기 → 새로고침"].map(t => el("li", {}, t)));
           const draw = () => { const p = Notification.permission; st2.textContent = p === "granted" ? "켜짐" : p === "denied" ? "막힘" : "꺼짐"; st2.className = "nst " + p; b.hidden = p !== "default"; };
           b.onclick = () => Notification.requestPermission().then(draw); draw();
           const tb = el("button", { type: "button", onclick: async () => { // 시험: 5초 뒤 띄움 (그사이 다른 창을 눌러 두면 다른 창 위로 뜨는지 볼 수 있음)
