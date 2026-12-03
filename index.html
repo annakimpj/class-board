@@ -1388,6 +1388,22 @@
   .dc-files .sc-prev { font-size: 13px; color: var(--muted); }
   .dc-files .sc-meta { display: flex; align-items: center; gap: 6px; font-size: 14px; } .dc-files .sc-meta input { flex: 1; min-width: 0; }
   .dc-files .card-ed-list > * + * { margin-top: 8px; }
+  /* ───── 다듬기: 덜 어지럽게 ───── */
+  :root { --th-accent: #e2643f; }
+  /* 카드 색은 하나로: 아이콘·포인트는 테마 색(--th-accent), 옅은 바탕은 회색 */
+  :is(.card, .dock button, .drawer-items button, .note-pop)[data-card] { --accent: var(--th-accent); --card: #f5f4f1; --line: #e6e3dd; }
+  /* 카드 오른쪽 위 버튼(고정·떼기·전체 화면·닫기): 마우스를 올렸을 때만. 고정한 카드의 핀은 늘 */
+  .card > .card-down { opacity: 0; transition: opacity .15s; }
+  .card:hover > .card-down, .card:focus-within > .card-down { opacity: .7; } .card.pinned > .card-pin { opacity: 1; }
+  @media (hover: none) { .card > .card-down { opacity: .7; } } /* 터치 화면은 마우스가 없어 늘 보임 */
+  /* 카드 겉모양: 옅은 그림자, 더 둥글게, 제목 아래 줄 없이 */
+  .card { border-radius: 14px; box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 6px 18px rgba(0, 0, 0, .07); }
+  .card > .label { border-bottom: 0; padding-bottom: 4px; }
+  /* 아래쪽 바: 동그라미 테두리 없이, 띄운 카드는 아이콘 색 + 점 */
+  .dock button i, .drawer-items button i { box-shadow: none !important; background: none; }
+  .dock button.shown i, .drawer-items button.shown i { color: var(--accent); }
+  .dock button:hover { background: #0000000a; } .dock button:hover i { color: var(--accent); }
+  #hint { display: none; } /* (더블클릭해서 수정) 안내 */
 </style>
 <script>
 // 오류 알림: 보드가 멈출 만한 오류가 나면 구석에 작게 알리고, 누르면 개발자에게 메일(오류 내용이 채워진)로 보냄
@@ -4283,7 +4299,7 @@ function ttRender() {
   const time = document.getElementById("tt-time"), today = document.getElementById("tt-today"), pen = document.querySelector('[data-card="timetable"] .tt-edit');
   const has = tt.weeks.length || tt.base.some(d => d.some(Boolean));
   today.replaceChildren(pen); // ✎는 과목 줄 맨 오른쪽 (과목은 그 앞에 넣음)
-  if (!has) { main.innerHTML = "<small>✎ 연필 버튼으로 넣거나<br>설정 → 시간표에서 가져와요</small>"; time.textContent = ""; return; }
+  if (!has) { main.innerHTML = "<small>✎ 시간표를 넣어 주세요</small>"; time.textContent = ""; return; }
   const plan = dayPlan(now) || [];
   const slots = tt.bells.slice(0, NP).map((b, i) => ({ i, subj: plan[i] || "", s: toMin(b.s), e: toMin(b.e), b })).filter(x => x.subj && !x.b.off);
   const cur = slots.find(x => x.s <= mins && mins < x.e);
@@ -4628,7 +4644,7 @@ function featSfx(on) { try { on ? localStorage.removeItem("sfx-off") : localStor
 let look = (() => { try { return JSON.parse(localStorage.getItem("board-look")) || {}; } catch (e) { return {}; } })(), lookImg = "";
 // 색 테마: 바탕·글씨·포인트 색. 안 골랐으면 칠판
 const THEMES = {
-  chalk: { name: "초록 칠판", bg: "#2e4a40", ink: "#1d2a25", muted: "#7d8c86", accent: "#f0a92e", line: "#e3e8e5", head: "#b9c9c1", headB: "#e8efe9" },
+  chalk: { name: "초록 칠판", bg: "#2e4a40", ink: "#1d2a25", muted: "#7d8c86", accent: "#f0a92e", cardAccent: "#2f7a5c", line: "#e3e8e5", head: "#b9c9c1", headB: "#e8efe9" },
   beige: { name: "베이지", bg: "#f4f0e8", ink: "#2b1d14", muted: "#a8927c", accent: "#e2643f", line: "#ead8bf", grid: "#ebe5da" },
   gray: { name: "깨끗한 회색", bg: "#eef1f5", ink: "#1b2430", muted: "#7b8794", accent: "#3563e9", line: "#dde3ea" },
   white: { name: "따뜻한 흰색", bg: "#f4f2ee", ink: "#26221d", muted: "#8a837a", accent: "#1f8a65", line: "#e6e1d9" },
@@ -4638,7 +4654,7 @@ const LOOK_SW = ["#f4f0e8", "#fdf3e1", "#eef4fb", "#eaf5ec", "#fbeef2", "#f1edf9
 function lookCss() {
   const cs = [], f = UF.fam(look.font), t = lookTheme();
   cs.push(`:root { --bg: ${t.bg}; --ink: ${t.ink}; --muted: ${t.muted}; --accent: ${t.accent}; --line: ${t.line}; }`,
-    t.grid ? "" : "html, body { background: var(--bg); }");
+    t.grid ? "" : "html, body { background: var(--bg); }", `:root { --th-accent: ${t.cardAccent || t.accent}; }`);
   if (t.head && look.bg !== "color" && look.bg !== "img") cs.push(`header { color: ${t.head}; } header b { color: ${t.headB}; }`);
   if (f) cs.push(`:root { --uf: ${f}; }`);
   for (const [k, n] of Object.entries(look.cards || {})) if (UF.fam(n)) cs.push(`:is([data-card="${k}"], [data-card^="${k}-"], .note-pop[data-for="${k}"]), :is([data-card="${k}"], [data-card^="${k}-"], .note-pop[data-for="${k}"]) * { font-family: ${UF.fam(n)}, "Noto Emoji", sans-serif !important; }`);
