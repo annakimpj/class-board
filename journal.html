@@ -767,7 +767,17 @@ function occurs(e, d) { // 이 일정이 그날에 있나
 const isDone = (e, d) => e.rep ? !!e.dones?.[d] : !!e.done;
 function setDone(e, d) { if (e.rep) { e.dones ||= {}; if (e.dones[d]) delete e.dones[d]; else e.dones[d] = 1; } else e.done = !e.done; store(); }
 const evIcon = e => e.end ? ico("span") : e.rep ? ico("rep") : null;
-const evOf = d => J.events.filter(e => occurs(e, d)).sort((a, b) => (b.end ? 1 : 0) - (a.end ? 1 : 0) || isDone(a, d) - isDone(b, d) || (a.ord ?? 1e9) - (b.ord ?? 1e9)); // 연속 일정 먼저, 다 한 일정은 아래로, 그다음 끌어서 정한 순서
+// 일정 정렬 (설정 → 달력): ord 등록순(끌어서 바꾼 순서) · cat 카테고리순(일정 종류 순서, 기본이 맨 위) · abc 가나다순(시간 있는 일정은 J.evTimePos 맨 위/맨 아래, 시간순)
+function evCmp(a, b) {
+  const m = J.evSort;
+  if (m === "cat") { const ci = e => e.cat ? evCats().findIndex(x => x[0] === e.cat) + 1 : 0; return ci(a) - ci(b); }
+  if (m === "abc") {
+    if (!!a.time !== !!b.time) return (a.time ? -1 : 1) * (J.evTimePos === "bottom" ? -1 : 1);
+    return (a.time || "").localeCompare(b.time || "") || (a.text || "").localeCompare(b.text || "", "ko");
+  }
+  return 0;
+}
+const evOf = d => J.events.filter(e => occurs(e, d)).sort((a, b) => (b.end ? 1 : 0) - (a.end ? 1 : 0) || isDone(a, d) - isDone(b, d) || evCmp(a, b) || (a.ord ?? 1e9) - (b.ord ?? 1e9)); // 연속 일정 먼저, 다 한 일정은 아래로, 그다음 끌어서 정한 순서
 const recOf = d => J.recs.filter(r => r.date === d).sort((a, b) => (a.ord ?? 1e9) - (b.ord ?? 1e9) || (a.at || 0) - (b.at || 0)), csOf = d => J.counsels.filter(c => c.date === d);
 const toggle = (e, d) => { setDone(e, d); calDraw(); };
 function addMenu(btn, date) { // 칸의 +: 무엇을 쓸지
@@ -974,6 +984,14 @@ function jrSettings(anchor) {
         }
         return el("div", { class: "alarms" }, ...rows); })()),
       grp("일정 종류 (달력 색)", cats),
+      (() => { // 일정 정렬
+        const seg = (list, cur, pick) => el("div", { class: "chips" }, ...list.map(([v, t]) => el("button", { type: "button", class: cur() === v ? "on" : "", onclick: ev => { pick(v); ev.currentTarget.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === ev.currentTarget)); sub(); store(); draw(); } }, t)));
+        const catTip = el("p", { class: "tip" }, "카테고리 순서는 위 '일정 종류'에서 ⠿를 끌어 바꿔요. 기본은 맨 위예요.");
+        const timeRow = el("div", {}, el("p", { class: "tip" }, "시간이 있는 일정은"), seg([["top", "맨 위 (시간순)"], ["bottom", "맨 아래 (시간순)"]], () => J.evTimePos || "top", v => J.evTimePos = v));
+        const sub = () => { catTip.hidden = J.evSort !== "cat"; timeRow.hidden = J.evSort !== "abc"; };
+        const g = grp("일정 정렬", seg([["ord", "등록순"], ["cat", "카테고리순"], ["abc", "가나다순"]], () => J.evSort || "ord", v => { if (v === "ord") delete J.evSort; else J.evSort = v; }),
+          el("p", { class: "tip" }, "등록순은 쓴 순서예요 (끌어서 바꾼 순서도). 다 한 일정은 늘 아래로 가요."), catTip, timeRow);
+        sub(); return g; })(),
       grp("디데이", chk("noToday", "출근일에서 오늘은 빼고 세기"), el("button", { type: "button", onclick: () => ddayForm(anchor) }, "디데이 · 재량휴업일 정하기"))],
     rec: [grp("학생 기록 종류", kds)],
     view: [grp("글씨 크기", el("p", { class: "tip" }, "일지 화면 글씨를 키우거나 줄여요. 이 기기에만 적용돼요."),
