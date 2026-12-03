@@ -72,7 +72,6 @@
   .card .card-pin { right: 86px; }
   .card.pinned > .card-pin { opacity: 1; background: var(--card); color: var(--accent); } .card.pinned > .card-pin svg { fill: currentColor; }
   .card.pinned > .card-grip { display: none; }
-  .board.free.dragging::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(58, 154, 126, .16) 1px, transparent 1px), linear-gradient(rgba(58, 154, 126, .16) 1px, transparent 1px); background-size: 18px 18px; background-position: calc(50% + 9px) calc(50% + 9px); background-attachment: fixed; } /* 끄는 동안: 카드가 맞춰지는 격자선 */ .board.free > .card.pinned .label { cursor: default; }
   /* 다른 창으로 뗀 카드: 창을 꽉 채움 */
   .pop-body { display: block !important; }
   .pop-board { position: fixed !important; inset: env(titlebar-area-height, 0px) 0 0 0; margin: 0 !important; }
@@ -321,6 +320,7 @@
   .tt-now { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--card); } /* 지금 상태: 따로 칸으로 강조 */
   .tt-now .tt-big { flex: 0 1 auto; font-weight: 700; color: var(--ink); } .tt-now .tt-big small { font-weight: 400; } .tt-now .sub { margin: 0; text-align: center; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
   #timer-time, #sw-time, #pick-name, .dust-main { background: var(--card); border-radius: 12px; } /* 중요한 곳만 옅은 카드 색 칸 */
+  .dust-main { flex: 1 0 auto; padding: 10px 14px; } /* 칸이 글씨보다 작아지지 않게 */
   .tt-today { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; }
   .tt-today span { display: inline-flex; align-items: center; justify-content: center; line-height: 1.4; font-size: 13px; min-width: 26px; text-align: center; padding: 1px 6px; border-radius: 6px; background: #fff; border: 1.5px solid var(--line); }
   .tt-today span.past { color: #cdbba6; }
@@ -2717,7 +2717,7 @@ board.addEventListener("pointerdown", e => {
   }
   c.style.zIndex = zUp(c);
   const B = board.getBoundingClientRect(), r = l.rect, r0 = { ...r }, sx = e.clientX, sy = e.clientY, t = e.target;
-  t.setPointerCapture(e.pointerId); e.preventDefault(); board.classList.add("dragging");
+  t.setPointerCapture(e.pointerId); e.preventDefault();
   const move = ev => {
     const dx = (ev.clientX - sx) / B.width, dy = (ev.clientY - sy) / B.height;
     const [mw, mh] = minOf(k); // 이보다 작게는 못 줄임
@@ -2728,7 +2728,7 @@ board.addEventListener("pointerdown", e => {
     else { r.x = Math.min(Math.max(0, snapX(r0.x + dx)), 1 - r.w); r.y = Math.min(Math.max(0, snapY(r0.y + dy)), 1 - r.h); } // 화면 밖으로 못 나감
     [r.x, r.y, r.w, r.h].forEach((v, i) => c.style[POS[i]] = v * 100 + "%");
   };
-  const up = () => { t.removeEventListener("pointermove", move); t.removeEventListener("pointerup", up); board.classList.remove("dragging"); layout[k] = l; saveLayout(); placeCards(); };
+  const up = () => { t.removeEventListener("pointermove", move); t.removeEventListener("pointerup", up); layout[k] = l; saveLayout(); placeCards(); };
   t.addEventListener("pointermove", move); t.addEventListener("pointerup", up);
 });
 const LINKS = ["links", "🌐 즐겨찾기"]; // 아래쪽 바 버튼만 있는 메뉴
