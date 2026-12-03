@@ -278,7 +278,7 @@
     header { flex-wrap: wrap; gap: 2px; padding: 8px 10px 0; padding-right: 10px; min-height: 0; app-region: none; -webkit-app-region: none; }
     header h1 { display: none; } header .hright { margin-left: auto; align-self: center; } header .tab { padding: 5px 12px 6px; font-size: 14px; margin-bottom: 0; } header .tab.on { padding: 7px 14px 7px; }
     .pinfo { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1px solid var(--muted); color: var(--muted); font: italic 700 11px Georgia, serif; background: none; opacity: .45; }
-    header .today, #jinst, .cal-head .hint, #rec-copy, #rec-print, #cs-copy, #cs-print, #att-copy, #att-print, #info-xl, #info-up { display: none !important; }
+    header .today, #jinst, .cal-head .hint, #rec-print, #cs-copy, #cs-print, #att-copy, #att-print, #info-xl, #info-up { display: none !important; }
     .jreload { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); flex: none; } .jreload .i { width: 19px; height: 19px; } .cal-head > .pinfo { display: none !important; } /* 쓰는 법은 설정 맨 위로 */ /* 휴대폰: 홈 화면 앱은 당겨서 새로고침이 안 돼서 */
     header .jinst { width: 26px; height: 26px; padding: 0; font-size: 17px; line-height: 1; display: grid; place-items: center; flex: none; animation: none; } header .dday { white-space: nowrap; }
     main { overflow: visible; padding: 8px; position: relative; } .subtabs { overflow-x: auto; }
@@ -419,8 +419,7 @@
       <p class="print-title" id="rec-ptitle"></p>
       <div class="bar"><b id="rec-title"></b><span class="sp"></span>
         <select id="rec-year" aria-label="학년도"></select><select id="rec-filter" aria-label="종류로 보기"></select><input type="search" id="rec-q" placeholder="찾기">
-        <label title="우리반 점수의 칭찬해요·노력해요 기록도 함께"><input type="checkbox" id="rec-score"> 점수 기록도</label>
-        <button id="rec-copy" title="보이는 기록을 글로 복사 (생기부 쓸 때)">복사</button><button id="rec-print">출력</button><button class="main" id="rec-add" data-i="plus">기록</button></div>
+        <button id="rec-print">출력</button><button class="main" id="rec-add" data-i="plus">기록</button></div>
       <div class="scroll" id="rec-list"></div>
     </div>
   </section>
@@ -1393,14 +1392,9 @@ async function copyRows(btn, lines) { try { await navigator.clipboard.writeText(
 
 // ── 📝 학생 기록
 let who = "", kindFilter = "";
-function scoreLog(p) { // 우리반 점수 기록 (보기만)
-  let r = {}; try { r = JSON.parse(localStorage.getItem("reward")) || {}; } catch (e) {}
-  return (r.log || []).filter(l => !p || (l.who || []).includes(p) || l.from === p).map(l => ({ score: 1, date: iso(new Date(l.at)), ps: l.who || [], kind: "점수", text: `${l.d > 0 ? "+" : ""}${l.d || ""} ${(r.unit || "점").trim()} ${l.why || ""}`.trim(), at: l.at }));
-}
 function recRows() {
   const q = $("rec-q").value.trim();
   let rows = J.recs.filter(r => (!who || r.ps.includes(who)) && (!kindFilter || r.kind === kindFilter) && (!q || r.text.includes(q) || names(r.ps).includes(q)));
-  if ($("rec-score").checked && !kindFilter) rows = rows.concat(scoreLog(who).filter(r => !q || r.text.includes(q)));
   return rows.filter(r => !recYear || schoolYear(r.date) === +recYear).sort((a, b) => b.date.localeCompare(a.date) || (b.at || 0) - (a.at || 0));
 }
 function recDraw() {
@@ -1419,8 +1413,7 @@ $("rec-add").onclick = e => recForm(today(), null, e.currentTarget);
 $("rec-year").onchange = e => { recYear = e.target.value; recDraw(); };
 $("cs-year").onchange = e => { csYear = e.target.value; csDraw(); };
 $("rec-filter").onchange = () => { kindFilter = $("rec-filter").value; recDraw(); };
-$("rec-q").oninput = recDraw; $("rec-score").onchange = recDraw;
-$("rec-copy").onclick = () => copyRows($("rec-copy"), recRows().map(r => `${r.date} ${names(r.ps)} [${r.kind}] ${r.text}`));
+$("rec-q").oninput = recDraw;
 $("rec-print").onclick = () => print();
 
 // ── 💬 상담 일지
