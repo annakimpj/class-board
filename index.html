@@ -19,7 +19,7 @@
   @font-face { font-family: "Wanted Sans"; font-display: swap;
     src: url("https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/static/complete/woff2/WantedSans-Regular.woff2") format("woff2"); }
   /* 색은 두 가지만: 진갈색 글씨 + 주황 포인트 */
-  :root { --uf: "Pretendard Variable"; --bg: #fbf3e4; --card: #fffaf1; --ink: #2b1d14; --accent: #e2643f; --line: #ead8bf; --muted: #a8927c; }
+  :root { --uf: "Gowun Dodum", "Pretendard Variable"; --bg: #fbf3e4; --card: #fffaf1; --ink: #2b1d14; --accent: #e2643f; --line: #ead8bf; --muted: #a8927c; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden;
                font-family: var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   body { display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
@@ -2741,7 +2741,7 @@ function applyLayout() {
   });
   { // 즐겨찾기: 보드 카드가 아니라 누르면 메뉴가 뜨는 버튼
     const [k, name] = LINKS, b = document.createElement("button"), [icon, ...label] = name.split(" "), ic = document.createElement("i");
-    ic.textContent = icon; b.append(ic, label.join(" ")); b.dataset.card = k; b.title = "자주 가는 주소";
+    ic.textContent = icon; b.append(ic, Object.assign(document.createElement("span"), { className: "dk-t", textContent: label.join(" ") })); b.dataset.card = k; b.title = "즐겨찾기 · 자주 가는 주소";
     b.onclick = () => { if (dockDragged) return; const inDrawer = !!b.closest("#drawer"); document.getElementById("drawer").hidePopover(); lkToggle(inDrawer ? document.getElementById("drawer-btn") : b); };
     (drawer.includes(k) ? dIn : launch).append(b);
   }
@@ -4644,14 +4644,14 @@ function featDress(on) { if (on) delete reward.noDress; else reward.noDress = tr
 function featSfx(on) { try { on ? localStorage.removeItem("sfx-off") : localStorage.setItem("sfx-off", "1"); } catch (e) {} }
 // 설정 → 꾸미기: 배경(모눈·단색·사진)과 글씨체(보드 전체·카드마다). 이 기기에만 (board-look, 사진·글꼴은 IndexedDB)
 let look = (() => { try { return JSON.parse(localStorage.getItem("board-look")) || {}; } catch (e) { return {}; } })(), lookImg = "";
-// 색 테마: 바탕·글씨·포인트 색. 안 골랐으면 칠판
+// 색 테마: 바탕·글씨·포인트 색. 안 골랐으면 깨끗한 회색
 const THEMES = {
+  gray: { name: "깨끗한 회색", bg: "#eef1f5", ink: "#1b2430", muted: "#7b8794", accent: "#3563e9", line: "#dde3ea" },
   chalk: { name: "초록 칠판", bg: "#2e4a40", ink: "#1d2a25", muted: "#7d8c86", accent: "#f0a92e", line: "#e3e8e5", head: "#b9c9c1", headB: "#e8efe9" },
   beige: { name: "베이지", bg: "#f4f0e8", ink: "#2b1d14", muted: "#a8927c", accent: "#e2643f", line: "#ead8bf", grid: "#ebe5da" },
-  gray: { name: "깨끗한 회색", bg: "#eef1f5", ink: "#1b2430", muted: "#7b8794", accent: "#3563e9", line: "#dde3ea" },
   white: { name: "따뜻한 흰색", bg: "#f4f2ee", ink: "#26221d", muted: "#8a837a", accent: "#1f8a65", line: "#e6e1d9" },
 };
-const lookTheme = () => THEMES[look.theme] || THEMES.chalk;
+const lookTheme = () => THEMES[look.theme] || THEMES.gray;
 const LOOK_SW = ["#f4f0e8", "#fdf3e1", "#eef4fb", "#eaf5ec", "#fbeef2", "#f1edf9", "#2f4a3c", "#2b2d3a"];
 function lookCss() {
   const cs = [], f = UF.fam(look.font), t = lookTheme();
