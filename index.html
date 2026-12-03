@@ -1798,7 +1798,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
     <p class="sum">보드 바탕을 바꿔요. 고른 사진은 이 컴퓨터에만 저장돼요.</p>
     <div class="lk-bg" id="lk-bg"></div>
     <h3>글씨체</h3>
-    <p class="sum">글꼴 파일(.ttf · .otf · .woff)을 넣으면 바로 써요. 변환할 필요 없어요. 넣은 글꼴은 이 컴퓨터에만 있고, 교사일지에서도 고를 수 있어요.</p>
+    <p class="sum">글꼴 파일(.ttf · .otf · .woff)을 넣으면 바로 써요. .ttf · .otf는 크기를 줄여(.woff) 저장해요. 로그인해 두면 넣은 글꼴이 휴대폰 교사일지·다른 컴퓨터에도 자동으로 가요.</p>
     <div class="lk-font"><b>보드 전체</b><span id="lk-font"></span></div>
     <h4 class="lk-h">카드마다 따로</h4>
     <div class="lk-cards" id="lk-cards"></div>
@@ -4636,6 +4636,7 @@ function lookApply() {
   [document, ...[panelWin?.w, ...wins, ...Object.values(pops).map(p => p.w)].filter(w => w && !w.closed).map(w => w.document)].forEach(d => {
     let s = d.getElementById("look-css"); if (!s) { s = d.createElement("style"); s.id = "look-css"; d.head.append(s); } s.textContent = css; });
 }
+UF.onchange = () => { lookApply(); if (!$s("tab-look").hidden) lookDraw(); }; // 다른 기기에서 넣은·지운 글꼴을 받았을 때
 const lookSave = () => { try { localStorage.setItem("board-look", JSON.stringify(look)); } catch (e) {} lookApply(); };
 UF.load().then(lookApply); if (look.bg === "img") UF.get("bg").then(b => { if (b) { lookImg = URL.createObjectURL(b); lookApply(); } });
 function lookDraw() {
@@ -7913,7 +7914,7 @@ async function fbLoad() { // 필요할 때만 불러옴 (로그인 안 하면 �
     if (!u) return lsDel("sync-uid");
     const first = lsGet("sync-uid") !== u.uid || !lsGet("sync-at"); // 이 컴퓨터에서 이 계정으로 처음 로그인
     if (first) { lsDel("sync-at"); lsSet("sync-dirty", "1"); }
-    lsSet("sync-uid", u.uid);
+    lsSet("sync-uid", u.uid); UF.cloud(fb, u.uid).catch(() => {}); // 내 글꼴: 서버와 맞춤 (휴대폰 교사일지도 받아 감)
     syncStart(first).then(syncListen).catch(() => syncShow("서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요."));
   });
   return fb;

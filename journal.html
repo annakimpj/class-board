@@ -976,7 +976,7 @@ function jrSettings(anchor) {
     rec: [grp("학생 기록 종류", kds)],
     view: [grp("글씨 크기", el("p", { class: "tip" }, "일지 화면 글씨를 키우거나 줄여요. 이 기기에만 적용돼요."),
       el("div", { class: "chips zchips" }, ...JZ.map(([v, t]) => el("button", { type: "button", class: jZoom() === v ? "on" : "", onclick: ev => { jZoomSet(v); ev.currentTarget.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === ev.currentTarget)); } }, t)))),
-      grp("글씨체", el("p", { class: "tip" }, "글꼴 파일(.ttf · .otf · .woff)을 넣으면 바로 써요. 변환할 필요 없어요. 이 기기에만 저장돼요 (보드에서 넣은 글꼴도 여기 나와요)."),
+      grp("글씨체", el("p", { class: "tip" }, "글꼴 파일(.ttf · .otf · .woff)을 넣으면 바로 써요. 고른 글씨체와 넣은 글꼴은 휴대폰·PC·보드에 자동으로 맞춰져요."),
         UF.picker(jFont(), jFontSet), UF.manage(() => jFontSet(UF.names().includes(jFont()) ? jFont() : "")))],
     cs: [grp("상담 대상", words(targets, L => J.targets = L, "학생, 학부모, 기타"), el("p", { class: "tip" }, "쉼표(,)로 나눠 써요.")),
       grp("상담 방법", words(ways, L => J.ways = L, "대면, 전화, 문자"))],
@@ -1075,8 +1075,9 @@ const JZ = [[0.9, "작게"], [1, "보통"], [1.15, "크게"], [1.3, "아주 크�
 const jZoom = () => { try { return +localStorage.getItem("jr-zoom") || 1; } catch (e) { return 1; } };
 // 글씨체: 넣은 글꼴(ufont.js)을 일지 전체에. 이 기기에만 (jr-font)
 const jFont = () => { try { return localStorage.getItem("jr-font") || ""; } catch (e) { return ""; } };
-function jFontSet(n, quiet) {
-  if (!quiet) try { n ? localStorage.setItem("jr-font", n) : localStorage.removeItem("jr-font"); } catch (e) {}
+function jFontSet(n, quiet) { // quiet: true = 보여 주기만, "remote" = 서버에서 받은 것 (저장만, 다시 안 올림)
+  if (!quiet) UF.pref("journal", n);
+  if (quiet !== true) try { n ? localStorage.setItem("jr-font", n) : localStorage.removeItem("jr-font"); } catch (e) {}
   let s = document.getElementById("jr-font-css"); if (!s) { s = document.createElement("style"); s.id = "jr-font-css"; document.head.append(s); }
   s.textContent = UF.fam(n) ? `html, body { font-family: ${UF.fam(n)}, "Pretendard Variable", "Malgun Gothic", sans-serif; }` : "";
 }
@@ -1901,6 +1902,8 @@ async function jStart() {
     jUser = u; jAuthed = true; document.querySelectorAll(".acct").forEach(b => b._draw?.()); // 열려 있는 설정 → 로그인 칸도 바로 바꿈
     if (!u) return gate("login");
     navigator.storage?.persist?.().catch(() => {}); // 휴대폰이 저장 공간을 비울 때 로그인 정보까지 지우지 않게
+    UF.onchange = () => jFontSet(jFont(), true);
+    UF.cloud(jfb, u.uid).then(s => { if ("journal" in s && s.journal !== jFont()) jFontSet(s.journal, "remote"); }).catch(() => {}); // 내 글꼴·고른 글씨체를 PC와 맞춤
     gate(); setTimeout(jAddOnce, 1500); pushSoon(); pushRefresh(); if (!jBoard) jSyncStart().catch(() => jSay("⚠︎ 서버에 연결하지 못했어요. 인터넷이 되면 다시 해요.", true));
   });
 }
