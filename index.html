@@ -18,9 +18,9 @@
   @font-face { font-family: "Wanted Sans"; font-display: swap;
     src: url("https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/static/complete/woff2/WantedSans-Regular.woff2") format("woff2"); }
   /* 색은 두 가지만: 진갈색 글씨 + 주황 포인트 */
-  :root { --bg: #fbf3e4; --card: #fffaf1; --ink: #2b1d14; --accent: #e2643f; --line: #ead8bf; --muted: #a8927c; }
+  :root { --uf: "Pretendard Variable"; --bg: #fbf3e4; --card: #fffaf1; --ink: #2b1d14; --accent: #e2643f; --line: #ead8bf; --muted: #a8927c; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden;
-               font-family: "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+               font-family: var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   body { display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
   header { overflow: hidden; }
   p { margin: 0; word-break: keep-all; }
@@ -37,7 +37,7 @@
   /* 아래쪽 바: 필요할 때 띄우는 도구 (사진·타이머·뽑기·화이트보드) */
   .dock { display: flex; justify-content: safe center; align-items: center; gap: 8px; padding: 6px 12px 10px; overflow-x: auto; }
   .dock button { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 64px; padding: 5px 10px 4px; cursor: pointer;
-                 font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--accent); background: var(--card);
+                 font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--accent); background: var(--card);
                  border: 1.5px solid var(--line); border-bottom: 4px solid var(--accent); border-radius: 14px; flex: none; }
   .dock button i { font-style: normal; font-size: 22px; line-height: 1.1; }
   .dock button:hover { transform: translateY(-2px); }
@@ -75,7 +75,7 @@
   .pop-body { display: block !important; }
   .pop-board { position: fixed !important; inset: env(titlebar-area-height, 0px) 0 0 0; margin: 0 !important; }
   .pop-title { position: fixed; top: 0; left: 0; right: 0; height: env(titlebar-area-height, 0px); overflow: hidden; display: flex; align-items: center; padding-left: 14px;
-               font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); app-region: drag; -webkit-app-region: drag; user-select: none; }
+               font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); app-region: drag; -webkit-app-region: drag; user-select: none; }
   .pop-board > .card { inset: 10px !important; width: auto !important; height: auto !important; min-width: 0 !important; min-height: 0 !important; }
   .pop-board .label { cursor: default; }
   .pop-board .card-grip { display: none; }
@@ -98,13 +98,13 @@
   [data-card="whiteboard"] { --accent: #4a5568; --card: #f7f8fa; --line: #d9dee6; }
 
   /* 화이트보드 */
-  .wb-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+  .wb-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .wb-tools button { font: inherit; border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 0 8px; cursor: pointer;
                      height: 26px; display: inline-flex; align-items: center; gap: 4px; line-height: 1; } /* 이모지·글자 버튼 높이를 맞춤 */
   .wb-tools svg { width: 14px; height: 14px; flex: none; }
   /* 화이트보드 1~4: 제목 줄 오른쪽 (⛶ ✕ 왼쪽) */
   .wb-card > .wb-pages { position: absolute; top: 7px; right: 120px; display: flex; gap: 3px; z-index: 1; }
-  .wb-pages button { font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; cursor: pointer;
+  .wb-pages button { font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; cursor: pointer;
                      background: #f1ede6; color: #8a8178; } /* 흰 제목줄에서도 잘 보이게 */
   .wb-pages button:hover { color: var(--ink); } .wb-pages button.on { background: var(--accent); color: #fff; font-weight: 700; }
   .wb-tools button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -114,7 +114,7 @@
   .wb-pop:popover-open { display: flex; flex-direction: column; gap: 8px; }
   .wb-pop.text .wb-widths, .wb-pop:not(.text) .wb-sizes { display: none; } /* 펜: 색·굵기, Tt: 글씨 크기·색 */
   .wb-sizes { display: flex; gap: 4px; }
-  .wb-sizes button { font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid #d9dee6; background: #fff; border-radius: 6px; padding: 2px 10px; cursor: pointer; }
+  .wb-sizes button { font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid #d9dee6; background: #fff; border-radius: 6px; padding: 2px 10px; cursor: pointer; }
   .wb-tools .wb-tt svg { width: 16px; height: 16px; }
   .wb-colors, .wb-widths { display: flex; gap: 6px; align-items: center; }
   .wb-colors button { width: 24px; height: 24px; padding: 0; border: 2px solid #fff; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 1px #d9dee6; }
@@ -137,10 +137,10 @@
   .wb-ctx .sec { margin: 6px 10px 2px; font-size: 11px; color: var(--muted); font-weight: 600; } .wb-ctx .sec:first-child { margin-top: 2px; }
   .wb-ctx button { display: flex; align-items: center; gap: 8px; } .wb-ctx button .wi { color: #8a8178; } .wb-ctx button:hover .wi { color: var(--accent); }
   .wb-ctx .row4 { display: flex; gap: 2px; padding: 0 4px; } .wb-ctx .row4 button { flex: 1; justify-content: center; padding: 6px 0; }
-  .wb-ctx { position: fixed; z-index: 2147483000; display: flex; flex-direction: column; min-width: 180px; padding: 4px; background: #fff; border-radius: 10px; box-shadow: 0 6px 22px rgba(60, 40, 20, .22); font: 14px "Pretendard Variable", "Malgun Gothic", sans-serif; }
+  .wb-ctx { position: fixed; z-index: 2147483000; display: flex; flex-direction: column; min-width: 180px; padding: 4px; background: #fff; border-radius: 10px; box-shadow: 0 6px 22px rgba(60, 40, 20, .22); font: 14px var(--uf), "Pretendard Variable", "Malgun Gothic", sans-serif; }
   .wb-ctx button { border: 0; background: none; text-align: left; padding: 6px 10px; border-radius: 6px; font: inherit; color: var(--ink); cursor: pointer; } .wb-ctx button:hover { background: #f1ede6; }
   .wb-ctx hr { border: 0; border-top: 1px solid #eee8de; margin: 3px 4px; }
-  .wb-modal { position: fixed; inset: 0; z-index: 2147483000; background: rgba(30, 30, 40, .55); display: grid; place-items: center; font: 14px "Pretendard Variable", "Malgun Gothic", sans-serif; }
+  .wb-modal { position: fixed; inset: 0; z-index: 2147483000; background: rgba(30, 30, 40, .55); display: grid; place-items: center; font: 14px var(--uf), "Pretendard Variable", "Malgun Gothic", sans-serif; }
   .wb-mbox { background: #fff; border-radius: 14px; padding: 12px; display: grid; gap: 10px; max-width: 94vw; max-height: 94vh; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); }
   .wb-mhead { display: flex; align-items: center; gap: 6px; } .wb-mhead .sp, .wb-tbar .sp { flex: 1; }
   .wb-mhead .ttl { display: grid; gap: 1px; } .wb-mhead .ttl b { font-size: 17px; } .wb-mhead .ttl small { color: var(--muted); font-size: 12px; }
@@ -166,7 +166,7 @@
   .wb-cbox .nw { left: -8px; top: -8px; cursor: nwse-resize; } .wb-cbox .se { right: -8px; bottom: -8px; cursor: nwse-resize; }
   .wb-cbox .ne { right: -8px; top: -8px; cursor: nesw-resize; } .wb-cbox .sw { left: -8px; bottom: -8px; cursor: nesw-resize; }
   .wb-obj img { width: 100%; height: 100%; object-fit: fill; display: block; pointer-events: none; user-select: none; }
-  .wb-obj.text { font-family: "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; line-height: 1.3; padding: 2px 4px;
+  .wb-obj.text { font-family: var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; line-height: 1.3; padding: 2px 4px;
                  white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; outline: none; color: var(--ink); }
   .wb-obj.sel { outline: 2px dashed #3a78d4; outline-offset: 1px; }
   /* ✕·크기 점은 모서리에 반쯤 걸치게: 짧은 글상자에서도 둘이 안 겹치고, 보드 가장자리에서도 반은 보임 */
@@ -181,7 +181,7 @@
   .wb-marquee { position: absolute; z-index: 3; border: 1.5px solid #3a78d4; background: rgba(58, 120, 212, .1); pointer-events: none; } /* 끌어서 여러 개 고르기 */
   .wb-selacts { position: absolute; left: -2px; bottom: 100%; margin-bottom: 4px; display: flex; gap: 4px; }
   .wb-selbox.low .wb-selacts { bottom: auto; top: 100%; margin: 4px 0 0; }
-  .wb-selacts button { pointer-events: auto; font: 12px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 0; border-radius: 6px; background: #3a78d4; color: #fff; padding: 3px 8px; cursor: pointer; }
+  .wb-selacts button { pointer-events: auto; font: 12px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 0; border-radius: 6px; background: #3a78d4; color: #fff; padding: 3px 8px; cursor: pointer; }
   .wb-selacts button[hidden], .wb-selbox .grip[hidden] { display: none; }
   .wb-selacts .wb-tt { display: grid; place-items: center; padding: 2px 6px; }
   .wb-selacts .wb-tt svg { width: 15px; height: 15px; }
@@ -196,8 +196,8 @@
   #rule { outline: none; border-radius: 4px; padding: 0 2px; cursor: text; }
   #rule[contenteditable="true"] { background: #fff; box-shadow: 0 0 0 2px var(--line); }
   .hint { font-size: 13px; color: var(--muted); cursor: default; }
-  .tools { flex: none; display: flex; align-items: center; gap: 8px; font-family: "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
-  .tools .tp-hist { white-space: nowrap; flex: none; width: auto; height: auto; font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); background: #fff; color: var(--muted); border-radius: 7px; padding: 4px 10px; cursor: pointer; }
+  .tools { flex: none; display: flex; align-items: center; gap: 8px; font-family: var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+  .tools .tp-hist { white-space: nowrap; flex: none; width: auto; height: auto; font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); background: #fff; color: var(--muted); border-radius: 7px; padding: 4px 10px; cursor: pointer; }
   .tools button { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; color: var(--accent);
                   font-size: 22px; line-height: 1; cursor: pointer; padding: 0; }
   .tools button:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -214,12 +214,12 @@
 
   /* 메모·우리반 규칙: 바로 써서 저장 */
   .card textarea { flex: 1; min-height: 0; resize: none; border: 0; outline: none; background: none; padding: 0; color: var(--ink);
-                   font: 26px/1.5 "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+                   font: 26px/1.5 var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .card textarea::placeholder { color: #cdbba6; }
   .card textarea:focus, .card .note:focus { background: #fff; border-radius: 8px; box-shadow: 0 0 0 6px #fff; }
   /* 메모·규칙·준비물: 몇 글자만 색을 바꿀 수 있게 textarea 대신 contenteditable */
   .card .note { flex: 1; min-height: 0; overflow-y: auto; outline: none; color: var(--ink); white-space: pre-wrap; word-break: keep-all;
-                font: 26px/1.5 "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+                font: 26px/1.5 var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   /* 급훈: 교실 칠판 위에 거는 액자. 나무 테두리 + 한지 + 또렷한 명조, 카드 크기에 맞춰 글씨 크기 조절 */
   .motto-frame { flex: 1; min-height: 0; display: grid; padding: 10px; border-radius: 6px; background: linear-gradient(135deg, #8a5a2b, #5e3b1a 50%, #8a5a2b);
                  box-shadow: inset 0 0 0 2px #c9975c, 0 4px 10px rgba(60, 40, 20, .25); container-type: size; }
@@ -228,7 +228,7 @@
            font: 800 clamp(22px, min(12cqw, 50cqh), 120px)/1.2 "Nanum Myeongjo", "Wanted Sans", serif; color: #1d1410; letter-spacing: .06em; }
   .note-pop .weights { grid-column: span 5; display: flex; gap: 4px; }
   .note-pop .weights button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .motto:empty::before { content: "여기를 눌러 급훈을 쓰세요"; font: 16px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: #b9a98f; }
+  .motto:empty::before { content: "여기를 눌러 급훈을 쓰세요"; font: 16px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: #b9a98f; }
   /* 우리반 규칙: 한 줄씩 번호 붙은 목록. Enter를 치면 다음 번호 */
   .card.pinned .rule-list { overflow: hidden; } /* 고정한 규칙: 스크롤 대신 글씨를 줄여 다 보이게 (noteFit) */
   .rule-list { margin: 0; padding: 0; list-style: none; counter-reset: rule; }
@@ -240,14 +240,14 @@
   /* 사진 */
   .photo-box { flex: 1; min-height: 0; position: relative; border-radius: 10px; overflow: hidden; display: grid; place-items: center; }
   .photo-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } /* 칸 크기와 상관없이 사진 전체가 보이게 */
-  .photo-box .empty, .photo-tools button { font: 15px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px dashed var(--line); background: #fff;
+  .photo-box .empty, .photo-tools button { font: 15px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px dashed var(--line); background: #fff;
                     color: var(--muted); border-radius: 7px; padding: 6px 16px; cursor: pointer; }
   .photo-tools { position: absolute; right: 6px; bottom: 6px; display: flex; gap: 6px; opacity: 0; transition: opacity .15s; }
   .photo-box:hover .photo-tools, .photo-tools:focus-within { opacity: 1; }
   .photo-tools button { border-style: solid; padding: 3px 12px; font-size: 13px; }
   .ph-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; } .ph-empty[hidden] { display: none; }
-  .ph-hint { font: 12px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
-  .ph-empty .ph-shelf { font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 0; background: none; color: var(--muted); cursor: pointer; }
+  .ph-hint { font: 12px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
+  .ph-empty .ph-shelf { font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 0; background: none; color: var(--muted); cursor: pointer; }
 
   /* 타이머·사람 뽑기 */
   .tool-card { container-type: size; align-items: stretch; } /* 카드 너비·높이 둘 다에 맞춰 글자 크기 조절 */
@@ -256,11 +256,11 @@
   .tool-card .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
   .tool-card .bar i { display: block; height: 100%; width: 100%; background: var(--accent); transition: width .3s linear; }
   .tool-card .chips, .tool-card .acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-  .tool-card button { font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); background: #fff; color: var(--ink);
+  .tool-card button { font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); background: #fff; color: var(--ink);
                       border-radius: 7px; padding: 4px 10px; cursor: pointer; }
   .tool-card button:hover { border-color: var(--accent); }
   .tool-card button.main { background: var(--accent); border-color: var(--accent); color: #fff; padding: 6px 18px; font-size: 15px; }
-  .tool-card .sub { text-align: center; font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); min-height: 1.2em; }
+  .tool-card .sub { text-align: center; font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); min-height: 1.2em; }
   .tool-card textarea { font-size: 18px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; padding: 6px 8px; }
   .modes { display: flex; gap: 3px; justify-content: center; }
   .tool-card .modes button { font-size: 12px; padding: 2px 8px; color: var(--muted); }
@@ -280,7 +280,7 @@
   /* 뽑기 아래 줄: 가운데 뽑기·처음부터, 오른쪽 끝에 방법마다 정할 것(작은 네모 버튼) */
   .pick-bottom { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; } /* 좁으면 오른쪽 버튼이 아랫줄로 (찌그러져 안 보이던 것) */
   .pick-bottom .acts { flex: 1 1 auto; }
-  .pick-opt { flex: none; white-space: nowrap; display: flex; font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+  .pick-opt { flex: none; white-space: nowrap; display: flex; font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .tool-card .pick-opt button { border-radius: 6px; padding: 3px 8px; font-size: 13px; color: var(--muted); }
   .pick-opt .groups { display: flex; align-items: center; gap: 4px; color: var(--muted); }
   .pick-opt .groups input { width: 40px; font: inherit; padding: 2px 4px; border: 1.5px solid var(--line); border-radius: 6px; text-align: center; }
@@ -302,7 +302,7 @@
   .tt-box + .tt-box { border-top: 2px dashed var(--line); padding-top: 6px; }
   .tt-box .note-tools { right: 4px; bottom: 0; }
   .card:hover .note-tools, .card:focus-within .note-tools { opacity: 1; }
-  .note-tools button, .note-pop button { font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); background: #fff; color: var(--ink);
+  .note-tools button, .note-pop button { font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); background: #fff; color: var(--ink);
                        border-radius: 6px; padding: 0 6px; height: 22px; cursor: pointer; }
   .note-tools .tt { width: 28px; height: 24px; padding: 0; display: grid; place-items: center; }
   .note-tools .tt svg { width: 18px; height: 18px; }
@@ -311,7 +311,7 @@
               box-shadow: 0 8px 24px rgba(60, 40, 20, .18); }
   .note-pop:popover-open { display: grid; grid-template-columns: repeat(5, auto); gap: 6px; align-items: center; }
   .note-pop .size { grid-column: span 5; display: flex; gap: 4px; }
-  .note-pop small { grid-column: span 5; font: 12px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
+  .note-pop small { grid-column: span 5; font: 12px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
   .note-pop .dot { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
   .note-pop .dot.on { box-shadow: 0 0 0 2px var(--ink); }
   .tt-big { flex: 1; display: grid; place-items: center; align-content: center; gap: 4px; text-align: center; font-size: clamp(18px, min(7cqw, 14cqh), 42px); line-height: 1.2; min-height: 0; }
@@ -330,7 +330,7 @@
   .time-in { width: 5.2ch; font: inherit; text-align: center; border: 0; border-bottom: 3px solid var(--accent); background: none; color: var(--ink); outline: none; padding: 0; }
   .tm-tabs { display: flex; justify-content: center; gap: 4px; }
   .tm-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; } .tm-pane[hidden] { display: none; }
-  .sw-laps { margin: 0; padding: 0 0 0 2.2em; max-height: 30%; overflow-y: auto; font: 15px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); columns: 2; }
+  .sw-laps { margin: 0; padding: 0 0 0 2.2em; max-height: 30%; overflow-y: auto; font: 15px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); columns: 2; }
   .sw-laps:empty { display: none; } .sw-laps li::marker { color: var(--accent); }
   #timer-card.done { animation: blink .5s 6 alternate; }
   #timer-card.done .big { color: var(--accent); }
@@ -381,11 +381,11 @@
   .gear.jr-btn { left: min(calc(env(titlebar-area-x, 0px) + env(titlebar-area-width, 100vw) - 84px), calc(100vw - 84px)); } /* 교사 일지: 설정 왼쪽, 눈에 띄지 않게 */
   .gear:focus-visible { outline: 2px solid var(--accent); }
   .inst { position: fixed; top: env(titlebar-area-y, 4px); height: env(titlebar-area-height, 34px); left: min(calc(env(titlebar-area-x, 0px) + env(titlebar-area-width, 100vw) - 84px), calc(100vw - 84px)); transform: translateX(calc(-100% - 4px)); display: flex; gap: 4px; align-items: center; z-index: 50; app-region: no-drag; -webkit-app-region: no-drag; }
-  .inst button { font: 12px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", sans-serif; padding: 4px 10px; border-radius: 999px; border: 0; background: #3b82f6; color: #fff; cursor: pointer; white-space: nowrap; } .inst button:hover { background: #2563eb; }
+  .inst button { font: 12px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", sans-serif; padding: 4px 10px; border-radius: 999px; border: 0; background: #3b82f6; color: #fff; cursor: pointer; white-space: nowrap; } .inst button:hover { background: #2563eb; }
 
   /* ───── 자리배치 ───── 학급 보드와 같은 색·글꼴·버튼 모양을 그대로 씀 */
   .seat-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .seat-bar select { font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); padding: 3px 8px; max-width: 45%; }
+  .seat-bar select { font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); padding: 3px 8px; max-width: 45%; }
   .seat-tools { margin-left: auto; display: grid; grid-template-columns: auto auto auto 1fr; gap: 4px; align-items: stretch; }
   .tool-card .seat-tools button { border-radius: 8px; padding: 4px 9px; border-color: var(--accent); justify-content: center; } /* 아이콘 버튼도 늘 같은 테두리 */
   .tool-card .seat-bar .seat-star { color: var(--muted); }
@@ -427,9 +427,9 @@
   /* 선생님 모드 화면 */
   #seat-ed:not([hidden]) { --accent: #2f7d8c; --line: #c3e1e6; position: fixed; inset: 0; margin: auto; z-index: 7; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; background: var(--bg); color: var(--ink);
        width: min(1100px, calc(100vw - 32px)); height: min(760px, calc(100vh - 32px)); box-sizing: border-box; border-radius: 16px; box-shadow: 0 0 0 100vmax rgba(40, 30, 20, .35), 0 12px 40px rgba(40, 30, 20, .25);
-       font: 15px/1.5 "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; padding: 14px 16px; app-region: no-drag; -webkit-app-region: no-drag; }
+       font: 15px/1.5 var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; padding: 14px 16px; app-region: no-drag; -webkit-app-region: no-drag; }
   .teach-cover { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; gap: 6px; text-align: center; background: var(--bg); color: var(--muted); user-select: none;
-                 font: 16px/1.5 "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+                 font: 16px/1.5 var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .teach-cover b { font-weight: normal; font-size: 28px; color: var(--ink); }
   #seat-ed:not([hidden]) { top: env(titlebar-area-height, 0px); height: min(760px, calc(100vh - 32px - env(titlebar-area-height, 0px))); } /* 설치한 앱의 맨 위 창 버튼 줄에 안 가리게 */
   #seat-ed button, #seat-ed select { font: inherit; font-size: 14px; border: 1px solid #e6dccf; background: #fff; color: var(--ink); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
@@ -464,12 +464,12 @@
   .tour { position: fixed; inset: 0; z-index: 60; cursor: pointer; } .tour.dim { background: rgba(30, 20, 10, .45); }
   .tour-hole { position: fixed; border: 3px solid #ffd43b; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(30, 20, 10, .45); pointer-events: none; transition: all .25s; }
   .tour-tip { position: fixed; box-sizing: border-box; background: #fff; color: var(--ink); border-radius: 14px; padding: 14px 16px 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, .3);
-              font: 15px/1.5 "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; transition: top .25s, left .25s; }
+              font: 15px/1.5 var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; transition: top .25s, left .25s; }
   .tour-tip small { color: var(--muted); font-size: 12px; }
   .tour-tip { cursor: default; } .tour-any { display: block; margin-top: 8px; text-align: right; }
   .tour-tip p { margin: 4px 0 12px; font-size: 16px; word-break: keep-all; }
   .tour-tip .row { display: flex; gap: 6px; align-items: center; } .tour-tip .sp { flex: 1; }
-  .tour-tip button { font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid #e6dccf; background: #fff; color: var(--ink); border-radius: 7px; padding: 4px 14px; cursor: pointer; }
+  .tour-tip button { font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid #e6dccf; background: #fff; color: var(--ink); border-radius: 7px; padding: 4px 14px; cursor: pointer; }
   .tour-tip button.main { background: #e2643f; border-color: #e2643f; color: #fff; }
   .tour-tip button.go { display: block; margin: -4px 0 12px; background: #2f7d8c; border-color: #2f7d8c; color: #fff; padding: 6px 18px; font-size: 14px; }
   .tour-tip button.lite { border: 0; color: var(--muted); padding: 4px 6px; }
@@ -479,10 +479,10 @@
   .board > .card.hp-measure { position: fixed !important; left: -10000px !important; top: 0 !important; width: 460px !important; height: 380px !important; visibility: hidden; } /* 사용 방법 그림용으로 잠깐 */
   .hp-tabs { display: grid; gap: 8px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
   .hp-grp { display: flex; gap: 12px; align-items: baseline; } .hp-grp > span { flex: none; width: 56px; font-size: 12px; color: var(--muted); } .hp-grp > div { display: flex; flex-wrap: wrap; gap: 2px 2px; }
-  #panel .hp-tabs button { font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 0; background: none; color: var(--muted); border-radius: 999px; padding: 4px 10px; cursor: pointer; } #panel .hp-tabs button:hover { color: var(--ink); background: var(--card); }
+  #panel .hp-tabs button { font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 0; background: none; color: var(--muted); border-radius: 999px; padding: 4px 10px; cursor: pointer; } #panel .hp-tabs button:hover { color: var(--ink); background: var(--card); }
   #panel .hp-tabs button.on { background: var(--card); color: var(--accent); font-weight: 700; } .hp-tabs svg, .hp-tabs .ic { display: none; } /* 탭에서는 그림 빼고 글자만 */
   .hp-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .hp-head h3 { margin: 0; font-weight: normal; font-size: 20px; flex: 1; }
-  #panel .hp-head button { font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 0; border-radius: 7px; padding: 7px 18px; background: #2f7d8c; color: #fff; cursor: pointer; } /* 설정 창 단추보다 눈에 띄게 */
+  #panel .hp-head button { font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 0; border-radius: 7px; padding: 7px 18px; background: #2f7d8c; color: #fff; cursor: pointer; } /* 설정 창 단추보다 눈에 띄게 */
   .hp-sub { display: flex; gap: 4px; margin-top: 10px; }
   #panel .hp-sub button { font-size: 13px; border-radius: 7px; padding: 3px 12px; } #panel .hp-sub button.on { background: #2f7d8c; border-color: #2f7d8c; color: #fff; }
   .hp-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
@@ -497,13 +497,13 @@
   .hp-shot > .hp-wrap.hp-bar { background: var(--accent); border: 0; padding: 6px; overflow: visible; min-width: 0; min-height: 0; } /* 제목 줄 버튼은 흰색이라 카드 색 위에 */
   .hp-wrap { justify-content: center; }
   .hp-wrap .hp-target { position: relative !important; inset: auto !important; transform: none !important; margin: 0 !important; opacity: 1 !important; flex: none; }
-  .hp-ed button { font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1px solid #e6dccf; background: #fff; color: var(--ink); border-radius: 8px; padding: 4px 10px; }
+  .hp-ed button { font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1px solid #e6dccf; background: #fff; color: var(--ink); border-radius: 8px; padding: 4px 10px; }
   .hp-ed button.main { background: #2f7d8c; border-color: #2f7d8c; color: #fff; }
   .hp-auto { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 18px; font-size: 13px; color: var(--muted); align-items: center; }
   .hp-auto button { font: inherit; border: 1.5px solid #e6dccf; background: #fff; border-radius: 7px; padding: 3px 12px; cursor: pointer; }
   /* 카드·창 안에 뜨는 확인 창 */
   .se-ask { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(250, 247, 242, .72); border-radius: inherit; app-region: no-drag; -webkit-app-region: no-drag; }
-  .se-ask > div { max-width: min(400px, 90%); background: #fff; border-radius: 14px; padding: 18px 20px 14px; box-shadow: 0 10px 34px rgba(60, 40, 20, .22); font: 15px/1.55 "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--ink); }
+  .se-ask > div { max-width: min(400px, 90%); background: #fff; border-radius: 14px; padding: 18px 20px 14px; box-shadow: 0 10px 34px rgba(60, 40, 20, .22); font: 15px/1.55 var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--ink); }
   .se-ask p { margin: 0 0 14px; white-space: pre-line; max-height: 50vh; overflow-y: auto; }
   body > .se-ask { position: fixed; z-index: 2147483000; } /* 로그인·잠금 물음은 화면 가운데 */
   .se-ask p.rcode { font: 700 22px ui-monospace, Consolas, monospace; letter-spacing: .06em; text-align: center; background: #f8f9fa; border: 1.5px dashed #ced4da; border-radius: 10px; padding: 10px; user-select: all; white-space: nowrap; }
@@ -532,7 +532,7 @@
   .sf-grp { display: flex; flex-direction: column; gap: 6px; } .se-form .sf-grp button:disabled { opacity: .4; cursor: default; }
   /* 자리 대형 만들기 창: 왼쪽은 고르기, 오른쪽은 미리보기 (직접 그리기는 미리보기 칸을 눌러 고름) */
   .se-form { margin: auto; padding: 18px 22px; border: 0; border-radius: 16px; background: #fff; color: var(--ink); box-shadow: 0 12px 40px rgba(60, 40, 20, .2);
-             font: 15px/1.5 "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; width: min(820px, 94vw); max-height: 92vh; overflow-y: auto; box-sizing: border-box;
+             font: 15px/1.5 var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; width: min(820px, 94vw); max-height: 92vh; overflow-y: auto; box-sizing: border-box;
              app-region: no-drag; -webkit-app-region: no-drag; --accent: #2f7d8c; --line: #c3e1e6; }
   .se-form:popover-open { display: flex; flex-direction: column; gap: 14px; }
   .se-form button, .se-form input:not([type]) { font: inherit; font-size: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 7px; padding: 4px 12px; cursor: pointer; }
@@ -560,7 +560,7 @@
      왼쪽에 조용한 메뉴, 오른쪽에 흰 종이 한 장. 강조색은 고른 메뉴 표시에만 */
   #panel:not([hidden]) { position: fixed; inset: 0; z-index: 6; box-sizing: border-box; display: grid; grid-template-columns: 168px minmax(0, 1fr);
          grid-template-rows: auto minmax(0, 1fr); gap: 0 20px; padding: calc(env(titlebar-area-height, 0px) + 16px) 24px 20px; background: var(--bg); color: var(--ink);
-         font: 16px/1.6 "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; app-region: no-drag; -webkit-app-region: no-drag; }
+         font: 16px/1.6 var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; app-region: no-drag; -webkit-app-region: no-drag; }
   #panel .panel-title { grid-column: 1 / -1; margin: 0 0 14px 12px; font-size: 20px; }
   #panel nav { display: flex; flex-direction: column; gap: 2px; }
   #panel button:not(:where(.hp-wrap *)) { font: inherit; font-size: 15px; border: 1px solid #e6dccf; background: #fff; color: var(--ink); border-radius: 8px; padding: 5px 12px; cursor: pointer; }
@@ -614,7 +614,7 @@
   .roster-table td { padding: 2px 4px; position: relative; }
   .fill-handle { position: absolute; right: 0; bottom: 0; width: 9px; height: 9px; background: var(--accent); border: 2px solid #fff; cursor: crosshair; touch-action: none; }
   .roster-table tr.filling .n { background: #fff4ea; border-color: var(--accent); }
-  .roster-table input { font: 17px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; padding: 4px 8px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; box-sizing: border-box; }
+  .roster-table input { font: 17px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; padding: 4px 8px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; box-sizing: border-box; }
   .roster-table .n { width: 64px; text-align: center; }
   .roster-table .nm { width: min(240px, 50vw); }
   #panel .roster-table button { border: 0; background: none; color: var(--muted); padding: 2px 8px; }
@@ -628,6 +628,19 @@
   #panel .topic-find button:hover { border-color: var(--accent); }
   #panel .danger { background: var(--accent); border-color: var(--accent); color: #fff; }
   #panel h3 { font-weight: normal; font-size: 17px; color: var(--ink); margin: 22px 0 4px; padding-top: 18px; border-top: 1px solid #f1e9dd; }
+  .lk-bg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } #panel .lk-bg .on, .lk-bg label.on { border-color: var(--accent); color: var(--accent); background: #fff6f1; }
+  .lk-bg .sw { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--line); }
+  #panel .lk-bg .sw.on { box-shadow: 0 0 0 2.5px var(--accent); }
+  .lk-bg label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e6dccf; background: #fff; border-radius: 8px; padding: 3px 10px 3px 4px; cursor: pointer; font-size: 15px; }
+  .lk-bg input[type=color] { width: 28px; height: 26px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .lk-font, .lk-cards label { display: flex; align-items: center; gap: 10px; } .lk-font b { font-weight: normal; width: 8em; }
+  .lk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 16px; }
+  .lk-cards label > span { width: 8em; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .uf-pick select { min-width: 0; max-width: 100%; } .uf-pick { flex: 1; min-width: 0; display: flex; } .uf-pick select { flex: 1; }
+  #panel h4.lk-h { font-weight: normal; font-size: 15px; color: var(--muted); margin: 16px 0 6px; }
+  .uf-list { display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 14px; }
+  .uf-list > span { display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 1px solid #e6dccf; border-radius: 999px; padding: 3px 4px 3px 12px; color: var(--ink); font-size: 16px; }
+  #panel .uf-list button { border: 0; background: none; padding: 0 6px; color: var(--muted); }
   #panel h3:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
   /* 글꼴 위아래가 잘리지 않게 줄 높이와 높이를 넉넉히 */
   #panel select:not(:where(.hp-wrap *)) { font: inherit; line-height: 1.4; height: 36px; padding: 0 28px 0 10px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; }
@@ -635,7 +648,7 @@
   .tt-bells > div { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
   .tt-bells .off { margin-left: 6px; color: var(--muted); font-size: 14px; }
   .tt-bells input:disabled { opacity: .45; }
-  .tt-bells input, .tt-grid input { font: 15px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; padding: 2px 4px; border: 1.5px solid var(--line); border-radius: 6px; background: #fff; }
+  .tt-bells input, .tt-grid input { font: 15px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; padding: 2px 4px; border: 1.5px solid var(--line); border-radius: 6px; background: #fff; }
   .tt-grid { display: grid; grid-template-columns: 52px repeat(5, minmax(0, 72px)); gap: 4px; margin-top: 8px; }
   .tt-grid b { font-weight: normal; text-align: center; color: var(--muted); }
   .tt-grid input { width: 100%; box-sizing: border-box; text-align: center; }
@@ -655,9 +668,9 @@
   [data-card="whiteboard"]{ --accent: #475569; --card: #f3f5f8; --line: #d7dde6; }
   header { font-size: 16px; }
   header b { font-size: 20px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
-  .cls-btn { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); background: #fff; border-radius: 8px; padding: 3px 10px; font: 700 16px "Pretendard Variable", "Malgun Gothic", sans-serif; color: var(--accent); cursor: pointer; app-region: no-drag; -webkit-app-region: no-drag; }
+  .cls-btn { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); background: #fff; border-radius: 8px; padding: 3px 10px; font: 700 16px var(--uf), "Pretendard Variable", "Malgun Gothic", sans-serif; color: var(--accent); cursor: pointer; app-region: no-drag; -webkit-app-region: no-drag; }
   .cls-btn i { font-style: normal; font-size: 11px; color: var(--muted); } .cls-btn:hover { border-color: var(--accent); }
-  .cls-menu { inset: auto; margin: 0; min-width: 160px; padding: 6px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(60, 40, 20, .2); font: 15px "Pretendard Variable", "Malgun Gothic", sans-serif; }
+  .cls-menu { inset: auto; margin: 0; min-width: 160px; padding: 6px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(60, 40, 20, .2); font: 15px var(--uf), "Pretendard Variable", "Malgun Gothic", sans-serif; }
   .cls-menu:popover-open { display: flex; flex-direction: column; } .cls-menu p { margin: 2px 8px 6px; font-size: 12px; color: var(--muted); }
   .cls-menu button { border: 0; background: none; text-align: left; padding: 8px 10px; border-radius: 7px; font: inherit; cursor: pointer; color: var(--ink); } .cls-menu button:hover { background: var(--card); }
   .cls-menu button.on { background: var(--accent); color: #fff; font-weight: 700; } .cls-menu .edit { margin-top: 4px; border-top: 1px solid #eee8de; border-radius: 0; font-size: 13px; color: var(--muted); }
@@ -703,12 +716,12 @@
   /* 눈금: 왼쪽에 10도마다 숫자, 5도마다 짧은 금. 보상을 정한 온도는 오른쪽에 🎁 */
   .th-tick { position: absolute; right: calc(100% + 3px); width: 6px; height: 0; border-top: 1.5px solid #c9a0a0; }
   .th-tick.major { width: 10px; }
-  .th-tick span { position: absolute; right: 13px; top: -.65em; font: 11px/1.2 "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
+  .th-tick span { position: absolute; right: 13px; top: -.65em; font: 11px/1.2 var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
   .th-gift { position: absolute; right: calc(100% + 40px); transform: translateY(50%); font-size: 12px; line-height: 1; filter: grayscale(1); opacity: .55; transition: filter .3s, opacity .3s; }
   .th-gift.got { filter: none; opacity: 1; }
   .th-info { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
   .tool-card .th-info .big { flex: none; color: var(--accent); font-size: clamp(28px, min(18cqw, 20cqh), 72px); }
-  .th-goal { display: flex; align-items: center; justify-content: center; gap: 4px; font: 15px/1.4 "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--ink); text-align: center; }
+  .th-goal { display: flex; align-items: center; justify-content: center; gap: 4px; font: 15px/1.4 var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--ink); text-align: center; }
   .th-goal span b { color: var(--accent); }
   .tool-card .th-pen { width: 32px; padding: 0; display: inline-grid; place-items: center; color: var(--accent); }
   .th-pen svg { width: 16px; height: 16px; }
@@ -718,7 +731,7 @@
   /* 카드 안 편집 창: 카드 가운데 떠 있는 창 (카드 전체를 덮지 않음) */
   .card-ed { position: absolute; box-sizing: border-box; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(620px, calc(100% - 24px)); max-height: calc(100% - 24px); z-index: 4; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: #fff;
              border-radius: 16px; border: 1.5px solid var(--line); box-shadow: 0 14px 44px rgba(30, 40, 70, .28);
-             font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--ink); }
+             font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--ink); }
   .card-ed > .card-ed-list { flex: 0 1 auto; }
   .zoomy > :not(.label, .card-down, .card-grip, .card-ed, .se-ask, .rw-cheer) { zoom: var(--z, 1); }
   .card-ed-head { display: flex; align-items: center; gap: 8px; } .card-ed-head > :first-child { margin-right: auto; } /* 제목은 왼쪽, 버튼은 모두 오른쪽 */
@@ -738,7 +751,7 @@
   .tool-card .qr-item .x { border: 0; background: none; color: var(--muted); padding: 4px 8px; }
   .card-ed .none { color: var(--muted); font-size: 13px; }
   .se-ask .se-ask-in { display: block; width: 100%; box-sizing: border-box; font: inherit; border: 1.5px solid var(--line, #c3e1e6); border-radius: 8px; padding: 6px 10px; margin: 0 0 12px; }
-  .qr-in { font: 15px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 8px; padding: 6px 10px; background: #fff; color: var(--ink); min-width: 0; }
+  .qr-in { font: 15px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 8px; padding: 6px 10px; background: #fff; color: var(--ink); min-width: 0; }
   .qr-box { flex: 1; min-height: 0; position: relative; display: grid; place-items: center; }
   .qr-cv { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; }
   /* 알림장: 칠판에 분필로 쓴 것처럼 */
@@ -750,8 +763,8 @@
   .card .nt-cal { border: 0; background: none; padding: 4px; color: #fdfdf6; opacity: .35; cursor: pointer; font-size: 18px; line-height: 1; display: grid; place-items: center; } /* 흐릿하게: 필요할 때만 */
   .card .nt-cal:hover { opacity: .9; } .card .nt-cal .ic { margin: 0; }
   .nt-dpick { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
-  .chalk-date { font: 24px/1.3 "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: #ffe8a3; }
-  .card .chalk .note { color: #fdfdf6; font: 34px/1.45 "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; } /* 뒤에 앉은 학생도 보이게 */
+  .chalk-date { font: 24px/1.3 var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: #ffe8a3; }
+  .card .chalk .note { color: #fdfdf6; font: 34px/1.45 var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; } /* 뒤에 앉은 학생도 보이게 */
   .card .chalk .note:focus { background: rgba(255, 255, 255, .06); box-shadow: none; border-radius: 6px; }
   .chalk-list li { border-bottom-color: rgba(255, 255, 255, .22); }
   .chalk-list li::before { display: none; } /* 한 내용을 두 줄로 쓸 수도 있어서 번호는 첫 줄의 '1.'만. 나머지는 직접 씀 */
@@ -761,52 +774,52 @@
   .nt-foot { position: relative; }
   .nt-foot .nt-new { width: 30px; padding: 4px 0; font-size: 16px; line-height: 1; } .nt-empty { margin: 6px 8px; color: var(--muted); }
   .nt-menu { position: absolute; right: 0; width: 240px; max-width: 100%; bottom: calc(100% + 4px); z-index: 5; max-height: 240px; overflow-y: auto; padding: 4px; background: #fff; border: 1.5px solid var(--line); border-radius: 10px;
-             box-shadow: 0 8px 24px rgba(60, 40, 20, .18); font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+             box-shadow: 0 8px 24px rgba(60, 40, 20, .18); font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .nt-row { display: flex; align-items: center; border-radius: 6px; } .nt-row:hover { background: var(--card); }
   .nt-foot .nt-menu button { border: 0; background: none; border-radius: 6px; }
   .nt-foot .nt-menu .pick { flex: 1; text-align: left; padding: 6px 8px; }
   .nt-foot .nt-menu .x { color: var(--muted); padding: 4px 8px; } .nt-foot .nt-menu .x:hover { color: #e2643f; }
-  .nt-foot button, .nt-foot select { font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+  .nt-foot button, .nt-foot select { font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
   .nt-foot button:disabled { opacity: .35; cursor: default; }
   .nt-foot .main { background: var(--accent); border-color: var(--accent); color: #fff; }
   /* 시계 */
   [data-card="clock"] { --accent: #1c7ed6; --card: #e7f5ff; --line: #c5dff5; }
-  .ck-box { flex: 1; min-height: 0; display: grid; place-items: center; text-align: center; font-family: "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+  .ck-box { flex: 1; min-height: 0; display: grid; place-items: center; text-align: center; font-family: var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .ck-digital b { display: block; font-weight: 600; font-size: clamp(28px, min(24cqw, 30cqh), 120px); line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--ink); }
   .ck-digital span, .ck-date { font-size: clamp(13px, 6cqw, 22px); color: var(--muted); }
   .ck-analog { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
   .ck-analog svg { width: min(100%, 56cqh); height: auto; flex: none; }
   .ck-modes { position: absolute; top: 46px; right: 8px; z-index: 2; display: flex; gap: 2px; align-items: center; }
   .tool-card .ck-modes button { font-size: 11px; padding: 2px 7px; border-radius: 6px; line-height: 1.4; } .tool-card .ck-modes .ck-al { margin-left: 4px; }
-  .ck-next { margin: 0; text-align: center; font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ck-next:empty { display: none; }
+  .ck-next { margin: 0; text-align: center; font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ck-next:empty { display: none; }
   /* 알람: 설정 메뉴 + 울릴 때 크게 */
-  .al-menu { inset: auto; margin: 0; width: 330px; max-height: 70vh; overflow-y: auto; padding: 10px; border: 0; border-radius: 14px; background: #fff; color: #333; box-shadow: 0 10px 34px rgba(30, 40, 70, .25); font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+  .al-menu { inset: auto; margin: 0; width: 330px; max-height: 70vh; overflow-y: auto; padding: 10px; border: 0; border-radius: 14px; background: #fff; color: #333; box-shadow: 0 10px 34px rgba(30, 40, 70, .25); font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .al-menu h4 { margin: 0 0 8px; font-weight: normal; font-size: 13px; color: #868e96; }
   .al-row { border: 1.5px solid #e9ecef; border-radius: 10px; padding: 8px; margin-bottom: 6px; } .al-row.off { opacity: .5; }
   .al-row .l1 { display: flex; gap: 6px; align-items: center; }
-  .al-row input[type=time] { font: 18px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid #dee2e6; border-radius: 6px; padding: 1px 4px; }
+  .al-row input[type=time] { font: 18px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid #dee2e6; border-radius: 6px; padding: 1px 4px; }
   .al-row input.lb { flex: 1; min-width: 0; font: inherit; border: 1.5px solid #dee2e6; border-radius: 6px; padding: 3px 6px; }
   .al-row .days { display: flex; gap: 3px; margin-top: 6px; align-items: center; } .al-row .days small { color: #868e96; margin-left: 4px; }
   .al-menu button { font: inherit; border: 1.5px solid #dee2e6; background: #fff; border-radius: 8px; padding: 3px 8px; cursor: pointer; color: inherit; }
   .al-menu .days button { width: 28px; height: 28px; padding: 0; border-radius: 50%; } .al-menu .days button.on { background: #e8590c; border-color: #e8590c; color: #fff; }
   .al-menu .x { border: 0; color: #adb5bd; } .al-menu .add { width: 100%; margin-top: 2px; }
-  .al-pop { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: rgba(20, 24, 40, .45); font-family: "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; animation: rw-in .2s; }
+  .al-pop { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: rgba(20, 24, 40, .45); font-family: var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; animation: rw-in .2s; }
   .al-box { background: #fff; border-radius: 28px; padding: 28px 56px 24px; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .3); max-width: 90vw; }
   .al-box .big { font-size: 80px; line-height: 1.2; animation: al-ring .5s ease-in-out infinite; } @keyframes al-ring { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
   .al-box b { display: block; font-size: 44px; color: #e8590c; } .al-box p { margin: 6px 0 18px; font-size: 40px; color: #222; overflow-wrap: anywhere; }
-  .al-box button { font: 20px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; padding: 8px 34px; border-radius: 7px; border: 0; background: #e8590c; color: #fff; cursor: pointer; }
+  .al-box button { font: 20px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; padding: 8px 34px; border-radius: 7px; border: 0; background: #e8590c; color: #fff; cursor: pointer; }
   /* 체크표: 세로 명단 × 여러 열 */
   [data-card="check"] { --accent: #0ca678; --card: #e6fcf5; --line: #b2f2bb; }
   .ch-top, .ch-foot { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; } .ch-top .sp, .ch-foot .sp { flex: 1; }
   .tool-card .ch-pick { font-size: 18px; padding: 3px 12px; border-radius: 10px; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tool-card .ch-top .ch-new, .tool-card .ch-foot button { font-size: 13px; padding: 4px 10px; border-radius: 8px; } .tool-card .ch-foot .ch-minus { border: 0; background: none; color: #d9480f; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-weight: 600; } /* 박스 없이 아이콘 + 글 */
   .ch-minus svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; } .tool-card .ch-foot .ch-minus:hover { color: #e8590c; background: #fff4e6; }
-  .ch-wrap { flex: 1; min-height: 0; overflow: auto; font-family: "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+  .ch-wrap { flex: 1; min-height: 0; overflow: auto; font-family: var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .ch-empty { margin: 24px 0; text-align: center; color: var(--muted); font-size: 14px; }
   .ch-tb { border-collapse: separate; border-spacing: 0; font-size: 20px; color: var(--ink); user-select: none; }
   .ch-tb th, .ch-tb td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 4px 8px; text-align: center; background: #fff; }
   .ch-tb thead th { position: sticky; top: 0; z-index: 2; background: var(--card); font-size: 13px; font-weight: normal; color: var(--muted); white-space: nowrap; }
-  .ch-tb thead th input { width: 64px; font: 15px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; text-align: center; border: 1.5px solid var(--line); border-radius: 6px; padding: 2px 3px; background: #fff; color: var(--ink); }
+  .ch-tb thead th input { width: 64px; font: 15px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; text-align: center; border: 1.5px solid var(--line); border-radius: 6px; padding: 2px 3px; background: #fff; color: var(--ink); }
   .ch-tb thead th .x { border: 0; background: none; color: #adb5bd; padding: 0 0 0 2px; font-size: 12px; cursor: pointer; }
   .tool-card .ch-tb thead .add button { width: 26px; height: 26px; padding: 0; border-radius: 50%; font-size: 16px; }
   .ch-tb .n { position: sticky; left: 0; z-index: 1; width: 36px; color: var(--muted); font-size: 14px; } .ch-tb .nm { position: sticky; left: 36px; z-index: 1; text-align: left; white-space: nowrap; min-width: 80px; } .ch-tb tbody .nm { font-size: 22px; }
@@ -815,13 +828,13 @@
   .ch-tb tfoot td { position: sticky; bottom: 0; background: #fff8f0; color: #e8590c; font-size: 15px; border-top: 1.5px solid var(--line); } .ch-tb tfoot .nm { font-size: 13px; }
   /* 토너먼트: 라운드마다 한 줄, 이긴 사람을 누르면 다음 라운드로 */
   [data-card="bracket"] { --accent: #f08c00; --card: #fff4e6; --line: #ffd8a8; }
-  .br-view { position: relative; flex: 1; min-height: 0; overflow: auto; display: flex; gap: 40px; justify-content: safe center; padding: 2px 2px 6px; font-family: "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; user-select: none; }
+  .br-view { position: relative; flex: 1; min-height: 0; overflow: auto; display: flex; gap: 40px; justify-content: safe center; padding: 2px 2px 6px; font-family: var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; user-select: none; }
   .br-view:empty::before { content: "'👥 참가자 고르기'에서 학생을 고르면 대진표를 짜 줘요."; margin: auto; color: var(--muted); font-size: 14px; }
   .br-col { flex: none; display: flex; flex-direction: column; min-width: 150px; max-width: 240px; } .br-col h5 { margin: 0 0 6px; text-align: center; font-size: 18px; font-weight: 600; color: var(--accent); }
   .br-final { display: flex; flex-direction: column; gap: 10px; align-items: stretch; } .br-col.mid { min-width: 170px; }
   .br-ms { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 8px; }
   .br-m { position: relative; z-index: 1; background: #fff; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
-  .br-p { display: block; width: 100%; border: 0; background: none; text-align: center; padding: 5px 12px; font: 22px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--ink); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .br-p { display: block; width: 100%; border: 0; background: none; text-align: center; padding: 5px 12px; font: 22px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--ink); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tool-card .br-m .br-p { border: 0; border-radius: 0; margin: 0; background: #fff; font-size: 22px; line-height: 1.3; text-align: center; } .tool-card .br-m .br-p + .br-p { border-top: 1.5px solid var(--line); }
   .tool-card .br-m .br-p:hover:not(:disabled) { background: var(--card); } .tool-card .br-m .br-p.win { background: var(--accent); }
   .br-p.win { background: var(--accent); color: #fff; font-weight: 700; }
@@ -832,7 +845,7 @@
   .br-champ { flex: none; text-align: center; padding: 14px; border-radius: 16px; background: var(--card); border: 2px dashed var(--line); }
   .br-champ .cup { font-size: 46px; line-height: 1.2; } .br-champ b { display: block; font-size: 24px; color: var(--ink); } .br-champ small { color: var(--muted); font-size: 13px; }
   .br-champ.done { border-style: solid; border-color: var(--accent); animation: rw-pop .7s ease-out; } .br-champ.done .cup { animation: al-ring .6s ease-in-out 3; }
-  .br-foot { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; } .br-foot .sp { flex: 1; } .br-info { font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
+  .br-foot { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; } .br-foot .sp { flex: 1; } .br-info { font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
   .tool-card .br-foot button { font-size: 13px; padding: 4px 10px; border-radius: 8px; }
   .br-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 5px; }
   .tool-card .br-pick button { font-size: 16px; padding: 5px 6px; border-radius: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tool-card .br-pick button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -840,7 +853,7 @@
   /* 우리반 점수: 학생 카드(번호·이름·점수·픽셀 아바타), 고르기, 칭찬해요·노력해요 */
   [data-card="reward"] { --accent: #3b82f6; --card: #eef4ff; --line: #cddcfb; }
   [data-card="hw"] { --accent: #0c8599; --card: #e6fcf5; --line: #b2ead9; } .hw-host { flex: 1; min-height: 0; overflow: auto; text-align: left; }
-  .kid-code { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 4px 0 8px; font-size: 14px; } .kid-code b { font: 700 40px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; letter-spacing: .12em; color: var(--accent); }
+  .kid-code { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 4px 0 8px; font-size: 14px; } .kid-code b { font: 700 40px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; letter-spacing: .12em; color: var(--accent); }
   .kid-url { display: flex; gap: 6px; align-items: center; font-size: 14px; margin-bottom: 8px; } .kid-url code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: #fff; border: 1.5px solid var(--line); border-radius: 6px; padding: 4px 8px; }
   .kid-tb { width: 100%; border-collapse: collapse; font-size: 18px; } .kid-tb th { font-size: 13px; font-weight: normal; color: var(--muted); text-align: left; }
   .kid-tb td, .kid-tb th { border-bottom: 1px solid var(--line); padding: 4px 6px; } .kid-tb .none { color: var(--muted); font-size: 14px; } .kid-status { margin: 0 0 8px; } .kid-code button { font-size: 13px; padding: 2px 10px; border-radius: 8px; }
@@ -872,7 +885,7 @@
   .hw-tc .x { position: absolute; top: 4px; right: 4px; border: 0 !important; background: none !important; color: var(--muted); padding: 2px 6px !important; } .hw-tc .x:hover { color: #e03131; }
   .hw-back { margin-bottom: 8px; } .hw-fl { display: inline-block; margin: 4px 0; word-break: break-all; }
   .tpv { position: fixed; inset: env(titlebar-area-height, 0px) 0 0 0; z-index: 9999; background: rgba(30, 20, 10, .45); display: grid; place-items: center; }
-  .tpv-box { background: #fff; width: min(860px, 94vw); height: 88vh; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; font-family: "Pretendard Variable", "Wanted Sans", "Malgun Gothic", sans-serif; }
+  .tpv-box { background: #fff; width: min(860px, 94vw); height: 88vh; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; font-family: var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", sans-serif; }
   .tpv-head { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1.5px solid #f3d6c2; background: #fff5f0; } .tpv-head b { flex: 1; font-size: 18px; color: #e2643f; }
   .tpv-head button, .tpv-in button, .tpv-more { font: inherit; font-size: 14px; border: 1.5px solid #f3d6c2; background: #fff; border-radius: 8px; padding: 4px 12px; cursor: pointer; }
   .tpv-list { flex: 1; overflow: auto; padding: 8px 16px 16px; } .tpv-more { margin: 8px auto 12px; }
@@ -926,15 +939,15 @@
   .tool-card .kid-tb button, .tool-card .kid-acts button, .tool-card .kid-url button { font-size: 13px; padding: 2px 10px; border-radius: 8px; } .kid-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
   .rw-bar, .rw-foot { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; } .rw-bar .sp, .rw-foot .sp { flex: 1; }
   .tool-card .rw-bar button { font-size: 13px; padding: 3px 10px; border-radius: 8px; }
-  .rw-count { font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
+  .rw-count { font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
   .tool-card .rw-foot button { font-size: 14px; padding: 5px 12px; border-radius: 7px; }
   .tool-card .rw-foot .rw-minus { border-color: #ffc078; color: #d9480f; }
   .rw-sel { display: flex; gap: 3px; } .tool-card .rw-foot .rw-sel button { font-size: 13px; padding: 4px 9px; border-radius: 8px; }
-  .rw-log { font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; } .rw-log .day { margin: 10px 0 4px; font-size: 13px; color: var(--muted); }
+  .rw-log { font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; } .rw-log .day { margin: 10px 0 4px; font-size: 13px; color: var(--muted); }
   .rw-log .row { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 8px; align-items: baseline; padding: 5px 4px; border-bottom: 1px solid var(--line); }
   .rw-log .tm { color: var(--muted); font-size: 12px; } .rw-log .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rw-log .why { color: var(--muted); }
   .rw-log b { color: #3b82f6; white-space: nowrap; } .rw-log b.neg { color: #e8590c; }
-  .card-ed-head select { font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 8px; padding: 3px 6px; }
+  .card-ed-head select { font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 8px; padding: 3px 6px; }
   .rw-prices { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 8px; font-size: 15px; }
   .rw-prices label i { flex: none; width: 42px; height: 47px; background: #f8f9fa; border-radius: 6px; overflow: hidden; } .avp { position: relative; height: 100%; aspect-ratio: 378 / 426; margin: 0 auto; } .avp .avb { position: absolute; left: 16.502%; top: 7.833%; width: 66.995%; height: 88.941%; } /* 아바타(258×386)를 98%로: 위 34(키 큰 모자)·아래 14(발밑 여백) */ .avp { isolation: isolate; } .avp img, .avp i { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .avp i { mix-blend-mode: multiply; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; } .avb img { top: auto; height: auto; } .avb i { top: auto; height: 108.81%; -webkit-mask-size: 100% auto; mask-size: 100% auto; -webkit-mask-position: bottom; mask-position: bottom; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; } /* 아바타 칸 그림은 아래끝 맞춤 (키 큰 그림 420/386) */ .avb img.low { bottom: -3.627%; } /* 신발(258×400): 아래 14가 발밑 여백으로 */
   .rw-tabs.sm { margin: 0 0 8px; } .tool-card .rw-tabs.sm button { font-size: 13px; padding: 2px 10px; }
@@ -946,12 +959,12 @@
   .card-ed-list .rw-prices label > span { flex: 1; width: auto; text-align: left; color: var(--ink); } .rw-prices label input[type=number] { flex: none; width: 52px; }
   .rw-prices input[type=checkbox] { flex: none; width: 16px; height: 16px; margin: 0; }
   .rw-prices .g { grid-column: 1 / -1; margin-top: 6px; font-size: 13px; color: var(--muted); }
-  .rw-prices input[type=number], .rw-bulk input { font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 6px; padding: 2px 6px; }
+  .rw-prices input[type=number], .rw-bulk input { font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 6px; padding: 2px 6px; }
   .rw-bulk { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; margin-bottom: 6px; } .rw-bulk input { width: 60px; flex: none; }
   .tool-card .rw-bulk button, .tool-card .rw-add { font-size: 13px; padding: 3px 10px; border-radius: 8px; } .tool-card .rw-add { margin-top: 6px; }
   .rw-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); grid-auto-rows: max-content; gap: 8px; padding: 2px; user-select: none; }
-  .rw-grid:empty::before { content: "설정 → 명단에 학생을 넣으면 학생 카드가 생겨요."; grid-column: 1 / -1; margin: auto; padding: 20px 0; color: var(--muted); font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
-  .rw-tile { position: relative; height: 120px; background: #fff; border-radius: 14px; border: 2px solid transparent; box-shadow: 0 1px 3px rgba(40, 60, 100, .1); padding: 8px 10px; cursor: pointer; font-family: "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; overflow: hidden; }
+  .rw-grid:empty::before { content: "설정 → 명단에 학생을 넣으면 학생 카드가 생겨요."; grid-column: 1 / -1; margin: auto; padding: 20px 0; color: var(--muted); font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+  .rw-tile { position: relative; height: 120px; background: #fff; border-radius: 14px; border: 2px solid transparent; box-shadow: 0 1px 3px rgba(40, 60, 100, .1); padding: 8px 10px; cursor: pointer; font-family: var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; overflow: hidden; }
   .rw-tile.sel { border-color: var(--accent); background: #f3f7ff; }
   .rw-tile.sel::after { content: "✓"; position: absolute; left: 8px; bottom: 8px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; display: grid; place-items: center; }
   .rw-tile .n { font-size: 15px; color: var(--muted); line-height: 1; }
@@ -963,18 +976,18 @@
   .rw-av { cursor: pointer; } .rw-menu h5 { margin: 8px 8px 2px; font-size: 13px; font-weight: 600; color: #3b82f6; } .rw-menu h5.neg { color: #e8590c; }
   .rw-menu .own .m { background: #fff; color: #e8590c; border: 1.5px solid #ffc078; }
   .rw-tile.bump { animation: rw-bump .5s ease-out; } @keyframes rw-bump { 30% { transform: scale(1.06); } }
-  .rw-cheer { position: absolute; inset: 0; z-index: 25; display: grid; place-content: center; gap: 6px; text-align: center; background: rgba(255, 255, 255, .82); border-radius: inherit; font-family: "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; animation: rw-in .25s ease-out; cursor: pointer; }
+  .rw-cheer { position: absolute; inset: 0; z-index: 25; display: grid; place-content: center; gap: 6px; text-align: center; background: rgba(255, 255, 255, .82); border-radius: inherit; font-family: var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; animation: rw-in .25s ease-out; cursor: pointer; }
   .rw-cheer b { font-size: clamp(34px, 9cqw, 64px); color: var(--accent); } .rw-cheer.try b { color: #e8590c; }
   .rw-cheer .big { font-size: clamp(40px, min(12cqw, 16cqh), 84px); line-height: 1.3; padding: 4px 10px; overflow: visible; animation: rw-pop .6s ease-out; } .rw-cheer span { font-size: 20px; color: var(--ink); } .rw-cheer small { font-size: 16px; color: var(--muted); }
   @keyframes rw-in { from { opacity: 0; } } @keyframes rw-pop { 0% { transform: scale(.3) rotate(-20deg); } 60% { transform: scale(1.2) rotate(6deg); } }
-  .rw-menu { inset: auto; margin: 0; width: 260px; max-height: 60vh; overflow-y: auto; padding: 6px; border: 0; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 10px 34px rgba(30, 40, 70, .25); font: 15px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+  .rw-menu { inset: auto; margin: 0; width: 260px; max-height: 60vh; overflow-y: auto; padding: 6px; border: 0; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 10px 34px rgba(30, 40, 70, .25); font: 15px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .rw-menu h4 { margin: 4px 6px 6px; font-weight: normal; font-size: 13px; color: var(--muted); }
   .rw-menu button { display: flex; width: 100%; align-items: center; gap: 8px; border: 0; background: none; padding: 8px; border-radius: 8px; font: inherit; color: inherit; cursor: pointer; text-align: left; }
   .rw-menu button:hover { background: #eef4ff; } .rw-menu button span { flex: 1; } .rw-menu button b { font-weight: 700; color: #3b82f6; } .rw-menu button b.neg { color: #e8590c; }
   .rw-menu .own { display: flex; gap: 6px; padding: 6px 8px; align-items: center; white-space: nowrap; } .rw-menu .own input { width: 52px; font: inherit; border: 1.5px solid #cddcfb; border-radius: 6px; padding: 3px 6px; }
   .rw-menu .own button { width: auto; background: #3b82f6; color: #fff; padding: 4px 12px; }
   .rw-rows { display: grid; grid-template-columns: minmax(0, 1fr) 70px auto; gap: 4px 6px; align-items: center; font-size: 13px; }
-  .rw-rows input, .rw-unit { font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 6px; padding: 3px 6px; min-width: 0; }
+  .rw-rows input, .rw-unit { font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 6px; padding: 3px 6px; min-width: 0; }
   .rw-rows .h { color: var(--muted); } .rw-h { margin: 12px 0 6px; font-size: 13px; color: var(--muted); }
   .rw-cols { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 3px; padding: 4px 0; margin: -4px 0 4px; background: #fff; }
   .tool-card .rw-cols button { font-size: 13px; padding: 2px 1px; margin-right: 9px; border: 0; border-bottom: 2.5px solid transparent; border-radius: 0; background: none; color: var(--muted); } .tool-card .rw-cols button:hover { color: var(--ink); } .tool-card .rw-cols button.on { color: var(--ink); font-weight: 700; border-bottom-color: var(--accent); } /* 묶음: 밑줄 글자 */
@@ -990,7 +1003,7 @@
   .vac-ico { width: 1.25em; height: 1.25em; vertical-align: -.25em; } .vac-acct { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: #fff8e1; font-size: 14px; } .vac-steps { padding-left: 20px; display: grid; gap: 8px; font-size: 14px; } .vac-steps input { width: 100%; margin: 4px 0; padding: 4px 8px; } .hw-big.on { background: #fff4e6 !important; border-color: #ffc078 !important; }
   .kid-top { display: flex; gap: 16px; align-items: flex-start; margin: 4px 0 10px; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; } .kid-top canvas { width: 130px; height: 130px; image-rendering: pixelated; flex: none; }
   .kid-topr { flex: 1; min-width: 0; display: grid; gap: 6px; } .kid-topr .kid-sw { font-size: 17px; font-weight: 700; } .kid-topr .kid-code, .kid-topr .kid-url { margin: 0; }
-  .kid-bigs { display: flex; gap: 6px; margin: 4px 0 8px; } .kid-big { font: 600 14px "Pretendard Variable", "Malgun Gothic", sans-serif; padding: 6px 16px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
+  .kid-bigs { display: flex; gap: 6px; margin: 4px 0 8px; } .kid-big { font: 600 14px var(--uf), "Pretendard Variable", "Malgun Gothic", sans-serif; padding: 6px 16px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
   .kid-tabs { display: flex; gap: 4px; margin: 0 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
   #panel .kid-tabs button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; font-size: 14px; color: var(--muted); cursor: pointer; } #panel .kid-tabs button.on { background: var(--card); color: var(--accent); font-weight: 700; }
   #panel .kid-tog { display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; cursor: pointer; justify-self: start; font-size: 17px; color: var(--muted); }
@@ -1039,7 +1052,7 @@
   .memo-arc:not(:popover-open) { display: none; }
   .memo-arc .ma-keep { display: flex; gap: 6px; }
   .rw-menu.memo-arc .ma-keep button { width: auto; flex: 1; justify-content: center; border: 1.5px solid #e3ddd3; padding: 5px 8px; font-size: 14px; }
-  .memo-arc input[type=search] { font: 14px "Pretendard Variable", "Malgun Gothic", sans-serif; border: 1.5px solid #e3ddd3; border-radius: 7px; padding: 5px 8px; }
+  .memo-arc input[type=search] { font: 14px var(--uf), "Pretendard Variable", "Malgun Gothic", sans-serif; border: 1.5px solid #e3ddd3; border-radius: 7px; padding: 5px 8px; }
   .memo-arc .ma-list { display: flex; flex-direction: column; overflow-y: auto; max-height: 46vh; }
   .memo-arc .ma-item { border-bottom: 1px solid #f1ece4; }
   .rw-menu.memo-arc .ma-head { padding: 6px 4px; justify-content: space-between; }
@@ -1063,16 +1076,16 @@
   .rw-sendpop { width: 300px; padding: 10px; } .rw-sendpop .rw-send { white-space: nowrap; } .rw-sendpop .rw-h { margin: 8px 2px; } .rw-sendpop .rw-err { margin: 6px 2px 0; color: #e8590c; font-size: 14px; } .rw-sendpop .rw-err:empty { display: none; }
   .rw-menu.rw-sendpop button.go { justify-content: center; background: #3b82f6; color: #fff; font-weight: 600; }
   .rw-send { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; font-size: 14px; }
-  .rw-send select, .rw-send input { font: 15px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 8px; padding: 4px 8px; }
+  .rw-send select, .rw-send input { font: 15px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 8px; padding: 4px 8px; }
   /* 1인 1역 */
   [data-card="roles"] { --accent: #2b8a3e; --card: #ebfbee; --line: #c3e6cb; }
   .rl-period { margin: -4px 0 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
   .rl-period:hover { color: var(--accent); }
-  .rl-period input { font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 6px; padding: 1px 4px; }
+  .rl-period input { font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 6px; padding: 1px 4px; }
   .tool-card .rl-period button { font-size: 12px; padding: 1px 8px; }
   .rl-grid { flex: 1; min-height: 96px; overflow-y: auto; user-select: none; display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; gap: 6px; padding: 3px; } /* padding: 이름을 끌어 놓을 때 칸 테두리 빛이 잘리지 않게 */
-  .rl-grid:empty::before { content: "'✎ 역할 목록'에서 역할을 넣어요."; grid-column: 1 / -1; margin: auto; padding: 20px 0; color: var(--muted); font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
-  .rl-tile { position: relative; background: #fff; border-radius: 10px; padding: 6px 10px 8px; border: 1.5px solid var(--line); font: 15px/1.35 "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; min-height: 60px; cursor: pointer; word-break: keep-all; overflow-wrap: anywhere; } /* 줄은 낱말 단위로 (체육/부장 X) */
+  .rl-grid:empty::before { content: "'✎ 역할 목록'에서 역할을 넣어요."; grid-column: 1 / -1; margin: auto; padding: 20px 0; color: var(--muted); font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+  .rl-tile { position: relative; background: #fff; border-radius: 10px; padding: 6px 10px 8px; border: 1.5px solid var(--line); font: 15px/1.35 var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; min-height: 60px; cursor: pointer; word-break: keep-all; overflow-wrap: anywhere; } /* 줄은 낱말 단위로 (체육/부장 X) */
   .rl-tile.drop { border-color: var(--accent); background: var(--card); box-shadow: 0 0 0 2px var(--accent); }
   .rl-tile > b { display: block; font-weight: 600; font-size: 18px; color: var(--accent); }
   .rl-tile:has(.rl-pt) > b { padding-right: 44px; }
@@ -1087,15 +1100,15 @@
   .rl-pool.drop { border-color: var(--accent); background: var(--card); }
   .rl-pool:empty::before { content: "여기로 끌어 놓거나 역할 칸의 이름을 누르면 빠져요"; color: var(--muted); font-size: 13px; padding: 2px 4px; }
   .rl-pool .rl-name { background: #fff; border: 1.5px solid var(--line); font-size: 18px; }
-  .rl-info { inset: auto; margin: 0; max-width: 300px; padding: 12px 14px; border: 0; border-radius: 12px; background: #fff; color: var(--ink); box-shadow: 0 10px 30px rgba(60, 40, 20, .22); font: 16px/1.5 "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+  .rl-info { inset: auto; margin: 0; max-width: 300px; padding: 12px 14px; border: 0; border-radius: 12px; background: #fff; color: var(--ink); box-shadow: 0 10px 30px rgba(60, 40, 20, .22); font: 16px/1.5 var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .rl-info b { display: block; color: #2b8a3e; font-size: 18px; margin-bottom: 4px; } .rl-info p { margin: 0; white-space: pre-line; } .rl-info small { display: block; margin-top: 6px; color: #a6730c; }
   .rl-foot { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; padding-right: 8px; } .rl-foot .sp { flex: 1; }
-  .rl-sum { flex: none; align-self: flex-end; margin: -2px 4px 0; font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
+  .rl-sum { flex: none; align-self: flex-end; margin: -2px 4px 0; font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
   .tool-card .rl-foot button { font-size: 13px; padding: 3px 10px; border-radius: 8px; } .tool-card .rl-foot .main { padding: 3px 12px; }
   .rl-set { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
-  .rl-set input { font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 6px; padding: 3px 6px; }
+  .rl-set input { font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 6px; padding: 3px 6px; }
   .rl-rows { display: grid; grid-template-columns: 26px minmax(0, 1.1fr) 52px 60px minmax(0, 2fr) auto; gap: 4px 6px; align-items: center; font-size: 13px; }
-  .rl-rows input { font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 6px; padding: 3px 6px; min-width: 0; }
+  .rl-rows input { font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 6px; padding: 3px 6px; min-width: 0; }
   .rl-rows input:disabled { opacity: .4; }
   .rl-rows .h { color: var(--muted); }
   .rl-rows .grab { cursor: grab; color: var(--muted); text-align: center; user-select: none; touch-action: none; font-size: 20px; line-height: 1; padding: 4px 0; border-radius: 6px; }
@@ -1106,7 +1119,7 @@
   /* 성적 알리미 */
   [data-card="scores"] { --accent: #5f3dc4; --card: #f1edff; --line: #d6ccf7; }
   .sc-top { display: flex; gap: 6px; align-items: center; }
-  .sc-top select { font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); padding: 3px 6px; min-width: 0; }
+  .sc-top select { font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); padding: 3px 6px; min-width: 0; }
   .sc-top select { flex: 1; }
   .sc-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); align-content: start; gap: 6px; }
   .tool-card .sc-grid button { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border-radius: 10px; background: #fff; font-size: 15px; }
@@ -1116,7 +1129,7 @@
   .tool-card .sc-foot .sc-reset { padding: 2px 8px; font-size: 16px; line-height: 1.2; }
   .tool-card .sc-grid button.none { border-style: dashed; color: var(--muted); }
   .sc-show { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: #fff; border-radius: inherit;
-             font-family: "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; cursor: pointer; container-type: size; }
+             font-family: var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; cursor: pointer; container-type: size; }
   .sc-show .who { font-size: clamp(18px, 8cqw, 40px); color: var(--muted); }
   .sc-show .pts { font-size: clamp(48px, min(30cqw, 40cqh), 180px); line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; animation: sc-in .45s ease-out; }
   .sc-show .pts small { font-size: .3em; color: var(--muted); }
@@ -1155,7 +1168,7 @@
   .sc-file { margin: 0; font-size: 13px; color: var(--muted); } .sc-file b { color: var(--ink); font-weight: 600; }
   .sc-file.ok { color: #2b8a3e; } .sc-file.bad { color: #c92a2a; }
   .sc-fields { display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; align-items: center; font-size: 13px; color: var(--muted); }
-  .sc-fields input { font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 8px; padding: 4px 8px; min-width: 0; }
+  .sc-fields input { font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 8px; padding: 4px 8px; min-width: 0; }
   .sc-chips { display: flex; flex-wrap: wrap; gap: 4px; max-height: 120px; overflow-y: auto; }
   .sc-chips span { display: inline-flex; gap: 4px; align-items: baseline; font-size: 12px; padding: 2px 8px; border-radius: 7px; background: #f4f1ec; }
   .sc-chips small { color: var(--muted); } .sc-chips b { font-weight: 600; }
@@ -1185,11 +1198,11 @@
   /* 즐겨찾기 */
   [data-card="links"] { --accent: #0b7285; --card: #e3f6f8; --line: #b9e3e9; }
   .lk-menu { inset: auto; margin: 0; padding: 8px; border: 0; border-radius: 14px; background: #fff; color: var(--ink); width: 280px; box-sizing: border-box; overflow: visible;
-             box-shadow: 0 10px 34px rgba(60, 40, 20, .22); font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; --accent: #0b7285; --line: #b9e3e9; }
+             box-shadow: 0 10px 34px rgba(60, 40, 20, .22); font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; --accent: #0b7285; --line: #b9e3e9; }
   .lk-menu:has(.se-ask) { min-height: 300px; } /* 주소 넣는 창이 들어갈 만큼 */
   .lk-head { display: flex; align-items: center; gap: 4px; padding: 2px 4px 8px; border-bottom: 1px solid #eee5d8; margin-bottom: 4px; }
   .lk-head b { flex: 1; font-weight: normal; }
-  .lk-menu button { font: 13px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 2px 8px; cursor: pointer; }
+  .lk-menu button { font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 2px 8px; cursor: pointer; }
   .lk-adds { display: flex; align-items: center; background: #e3f6f8; border-radius: 999px; padding: 1px 3px 1px 10px; color: var(--accent); } .lk-adds i { font-style: normal; font-size: 16px; font-weight: 600; margin-right: 2px; }
   .lk-menu .lk-adds button { border: 0; background: none; color: var(--accent); padding: 4px 6px; border-radius: 999px; display: grid; place-items: center; } .lk-menu .lk-adds button:hover { background: #c9edf1; }
   .lk-menu .lk-ctx hr { border: 0; border-top: 1px solid #eee5d8; margin: 4px 2px; }
@@ -1246,14 +1259,14 @@
   .dock #drawer-btn { position: sticky; right: 0; margin-left: 9px; background: #fff; overflow: visible; box-shadow: -12px 0 0 #fff, 12px 0 0 #fff; } /* 바가 넘쳐 밀려도 늘 맨 오른쪽 */
   .dock #drawer-btn::before { content: ""; position: absolute; left: -7px; top: 10px; bottom: 10px; width: 1.5px; background: #e6dccf; } /* 다른 기능: 세로 선으로 구분 */
   .drawer { inset: auto; left: 12px; bottom: 84px; margin: 0; padding: 12px; border: 0; border-radius: 18px; background: #fff; color: var(--ink);
-            width: min(440px, calc(100vw - 24px)); box-sizing: border-box; box-shadow: 0 10px 34px rgba(60, 40, 20, .22); font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+            width: min(440px, calc(100vw - 24px)); box-sizing: border-box; box-shadow: 0 10px 34px rgba(60, 40, 20, .22); font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .drawer-items { display: flex; flex-wrap: wrap; gap: 4px; }
   .drawer-items:empty::before { content: "서랍이 비어 있어요. 오른쪽 ＋로 넣을 버튼을 골라요."; color: var(--muted); font-size: 13px; padding: 4px; }
   .drawer-row { display: flex; align-items: flex-start; gap: 6px; } .drawer-row .drawer-items { flex: 1; min-width: 0; }
   .drawer-plus { flex: none; width: 38px; height: 38px; margin: 4px; border-radius: 50%; border: 1.5px dashed #d6ccbf; background: #fff; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
   .drawer-plus:hover { border-color: var(--accent); color: var(--accent); }
   .drawer-add { inset: auto; margin: 0; padding: 12px; border: 0; border-radius: 14px; background: #fff; color: var(--ink); width: min(420px, calc(100vw - 24px)); box-sizing: border-box;
-                box-shadow: 0 12px 36px rgba(60, 40, 20, .28); font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+                box-shadow: 0 12px 36px rgba(60, 40, 20, .28); font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .drawer-add .drawer-h { margin: 0 0 8px; padding: 0; border: 0; }
   .drawer-done { display: flex; justify-content: flex-end; margin-top: 10px; }
   .drawer-done .main { border: 0; background: var(--accent); color: #fff; border-radius: 7px; padding: 6px 18px; font: inherit; cursor: pointer; }
@@ -1283,10 +1296,10 @@
   .tool-card .dust-foot button:hover, .tool-card .dust-foot button.on { color: var(--accent); border-color: var(--line); }
   .dust-foot .ic { margin: 0; }
   .dust-chips { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; font-size: 13px; margin-bottom: 4px; }
-  .dust-wx { margin: 0; text-align: center; font: 15px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--ink); } .dust-wx:empty { display: none; }
+  .dust-wx { margin: 0; text-align: center; font: 15px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--ink); } .dust-wx:empty { display: none; }
   .dust-wx small { color: var(--muted); font-size: 13px; }
   .dust-chips span { border-radius: 6px; padding: 1px 8px; color: #fff; background: var(--grade); }
-  .dust-set { display: flex; flex-direction: column; gap: 6px; font: 14px "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
+  .dust-set { display: flex; flex-direction: column; gap: 6px; font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .dust-set input { flex: 1; min-width: 0; font: inherit; padding: 3px 8px; border: 1.5px solid var(--line); border-radius: 8px; }
   .dust-set .row { display: flex; gap: 4px; }
   .dust-results { display: flex; flex-direction: column; gap: 3px; max-height: 120px; overflow-y: auto; }
@@ -1327,17 +1340,17 @@
   .cam-view { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 10px; background: #1b1e24; touch-action: none; }
   .cam-view.zoomed { cursor: grab; } .cam-view.zoomed:active { cursor: grabbing; }
   .cam-view video { position: absolute; left: 50%; top: 50%; transform-origin: center; }
-  .cam-msg { position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; padding: 16px; text-align: center; color: #dee2e6; font: 15px/1.6 "Pretendard Variable", "Malgun Gothic", sans-serif; white-space: pre-line; }
+  .cam-msg { position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; padding: 16px; text-align: center; color: #dee2e6; font: 15px/1.6 var(--uf), "Pretendard Variable", "Malgun Gothic", sans-serif; white-space: pre-line; }
   .cam-msg:empty { display: none; }
   .tool-card .cam-msg button { justify-self: center; background: #fff; }
   .cam-bar { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-top: 8px; } .cam-bar .sp { flex: 1; }
   .tool-card .cam-bar button { font-size: 13px; padding: 4px 10px; border-radius: 8px; }
   .tool-card .cam-bar button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .cam-bar select { max-width: 160px; font: 13px "Pretendard Variable", "Malgun Gothic", sans-serif; border: 1.5px solid var(--line); border-radius: 8px; padding: 4px 6px; background: #fff; }
-  .cam-zoom { display: inline-flex; align-items: center; gap: 2px; } .cam-zoom span { min-width: 42px; text-align: center; font: 13px "Pretendard Variable", "Malgun Gothic", sans-serif; color: var(--muted); }
+  .cam-bar select { max-width: 160px; font: 13px var(--uf), "Pretendard Variable", "Malgun Gothic", sans-serif; border: 1.5px solid var(--line); border-radius: 8px; padding: 4px 6px; background: #fff; }
+  .cam-zoom { display: inline-flex; align-items: center; gap: 2px; } .cam-zoom span { min-width: 42px; text-align: center; font: 13px var(--uf), "Pretendard Variable", "Malgun Gothic", sans-serif; color: var(--muted); }
   .tool-card .cam-zoom button { width: 28px; padding: 4px 0; }
   .yt-top { display: flex; gap: 6px; }
-  .yt-top input { flex: 1; min-width: 0; font: 15px "Pretendard Variable", "Malgun Gothic", sans-serif; border: 1.5px solid var(--line); border-radius: 7px; padding: 6px 10px; }
+  .yt-top input { flex: 1; min-width: 0; font: 15px var(--uf), "Pretendard Variable", "Malgun Gothic", sans-serif; border: 1.5px solid var(--line); border-radius: 7px; padding: 6px 10px; }
   .yt-list { flex: 1; min-height: 0; overflow-y: auto; margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); align-content: start; gap: 10px; }
   .tool-card .yt-list button { padding: 0; border: 0; background: none; text-align: left; font-size: 13px; line-height: 1.35; border-radius: 7px; }
   .yt-list img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 7px; display: block; background: #eee; }
@@ -1743,6 +1756,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
   <p class="panel-title">설정</p>
   <nav>
     <button data-tab="feat" onclick="openTab('feat')">기능</button>
+    <button data-tab="look" onclick="openTab('look')">꾸미기</button>
     <button data-tab="time" onclick="openTab('time')">시간표</button>
     <button data-tab="roster" onclick="openTab('roster')">명단</button>
     <button data-tab="kids" onclick="openTab('kids')">학생 페이지</button>
@@ -1778,6 +1792,18 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
     <div class="cls-set feat-row"><label class="cls-on"><input type="checkbox" id="kid-on" onchange="featKids(this.checked)"><b>학생 페이지</b><small>학생이 자기 기기로 들어와 과제를 내고 알림장·점수를 봐요. 끄면 학생이 들어올 수 없고, 과제함·우리반 입장 카드가 서랍으로 들어가요.</small></label></div>
     <div class="cls-set feat-row"><label class="cls-on"><input type="checkbox" id="sfx-on" onchange="featSfx(this.checked)"><b>효과음</b><small>점수 주기·뽑기·칭찬 등의 소리예요. 끄면 조용해져요. (타이머 소리는 타이머 카드에서 따로 정해요)</small></label></div>
     <div class="cls-set" id="cls-set"></div>
+  </section>
+  <section id="tab-look" hidden>
+    <h3>배경</h3>
+    <p class="sum">보드 바탕을 바꿔요. 고른 사진은 이 컴퓨터에만 저장돼요.</p>
+    <div class="lk-bg" id="lk-bg"></div>
+    <h3>글씨체</h3>
+    <p class="sum">글꼴 파일(.ttf · .otf · .woff)을 넣으면 바로 써요. 변환할 필요 없어요. 넣은 글꼴은 이 컴퓨터에만 있고, 교사일지에서도 고를 수 있어요.</p>
+    <div class="lk-font"><b>보드 전체</b><span id="lk-font"></span></div>
+    <h4 class="lk-h">카드마다 따로</h4>
+    <div class="lk-cards" id="lk-cards"></div>
+    <h4 class="lk-h">넣은 글꼴</h4>
+    <div id="lk-fonts"></div>
   </section>
   <section id="tab-roster" hidden>
     <div class="roster-cls" id="roster-cls" hidden></div>
@@ -1846,7 +1872,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
     </div>
   </section>
 </div>
-<script src="qr.js"></script>
+<script src="ufont.js"></script><script src="qr.js"></script>
 <script src="avatar.js?v=126"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script>
 setTimeout(() => document.body.classList.add("ready"), 2000); // 혹시 아래에서 오류가 나도 2초 뒤엔 카드를 보여 줌
@@ -2223,6 +2249,7 @@ function openTab(name) {
   if (name === "kids") kidTab();
   if (name === "roster") { if (rcView) { rcView = null; rosterTable(); } rosterCls(); }
   if (name === "feat") featDraw();
+  if (name === "look") lookDraw();
 
   if (name === "account") fbLoad().catch(() => {}); // 로그인 버튼을 누르기 전에 미리 불러 둠 (누른 뒤 불러오면 팝업이 막힐 수 있음)
 }
@@ -2547,7 +2574,7 @@ function winSetup(w, title) {
   d.title = title + " · 우리반 보드"; d.documentElement.lang = "ko";
   d.body.className = document.body.className + " pop-body";
   const bar = d.createElement("div"); bar.className = "pop-title"; bar.textContent = title; d.body.append(bar); // 설치한 앱에서만 보이는 맨 위 줄 (창 끌기)
-  docEvents.forEach(([t, f, o]) => d.addEventListener(t, f, o));
+  docEvents.forEach(([t, f, o]) => d.addEventListener(t, f, o)); UF.toDoc(d); // 내 글꼴도 새 창에
   new MutationObserver(ms => { for (const m of ms) m.type === "characterData" ? iconize(m.target) : m.addedNodes.forEach(iconize); }) // 뗀 창(설정·카드)에서도 이모지를 보드와 같은 아이콘으로
     .observe(d.body, { childList: true, subtree: true, characterData: true });
   return d;
@@ -4593,6 +4620,41 @@ function featDraw() {
 }
 function featDress(on) { if (on) delete reward.noDress; else reward.noDress = true; rwStore(); rwDraw(); }
 function featSfx(on) { try { on ? localStorage.removeItem("sfx-off") : localStorage.setItem("sfx-off", "1"); } catch (e) {} }
+// 설정 → 꾸미기: 배경(모눈·단색·사진)과 글씨체(보드 전체·카드마다). 이 기기에만 (board-look, 사진·글꼴은 IndexedDB)
+let look = (() => { try { return JSON.parse(localStorage.getItem("board-look")) || {}; } catch (e) { return {}; } })(), lookImg = "";
+const LOOK_SW = ["#f4f0e8", "#fdf3e1", "#eef4fb", "#eaf5ec", "#fbeef2", "#f1edf9", "#2f4a3c", "#2b2d3a"];
+function lookCss() {
+  const cs = [], f = UF.fam(look.font);
+  if (f) cs.push(`:root { --uf: ${f}; }`);
+  for (const [k, n] of Object.entries(look.cards || {})) if (UF.fam(n)) cs.push(`:is([data-card="${k}"], [data-card^="${k}-"], .note-pop[data-for="${k}"]), :is([data-card="${k}"], [data-card^="${k}-"], .note-pop[data-for="${k}"]) * { font-family: ${UF.fam(n)}, "Noto Emoji", sans-serif !important; }`);
+  if (look.bg === "color" && /^#[0-9a-f]{6}$/i.test(look.color || "")) cs.push(`html, body { background: ${look.color} !important; }`, parseInt(look.color.slice(1, 3), 16) + parseInt(look.color.slice(3, 5), 16) + parseInt(look.color.slice(5), 16) < 300 ? "header { color: #e9e4dc; }" : "");
+  if (look.bg === "img" && lookImg) cs.push(`html { background: #444 url("${lookImg}") center / cover no-repeat fixed !important; } body { background: transparent !important; } header { color: #fff; text-shadow: 0 1px 3px #000a; }`);
+  return cs.join("\n");
+}
+function lookApply() {
+  const css = lookCss();
+  [document, ...[panelWin?.w, ...wins, ...Object.values(pops).map(p => p.w)].filter(w => w && !w.closed).map(w => w.document)].forEach(d => {
+    let s = d.getElementById("look-css"); if (!s) { s = d.createElement("style"); s.id = "look-css"; d.head.append(s); } s.textContent = css; });
+}
+const lookSave = () => { try { localStorage.setItem("board-look", JSON.stringify(look)); } catch (e) {} lookApply(); };
+UF.load().then(lookApply); if (look.bg === "img") UF.get("bg").then(b => { if (b) { lookImg = URL.createObjectURL(b); lookApply(); } });
+function lookDraw() {
+  const set = (bg, color) => { look.bg = bg; if (color) look.color = color; lookSave(); lookDraw(); };
+  const img = h("input", { type: "file", accept: "image/*", hidden: "", onchange: async e => { const f = e.target.files[0]; if (!f) return;
+    await UF.set("bg", f); if (lookImg) URL.revokeObjectURL(lookImg); lookImg = URL.createObjectURL(f); set("img"); } });
+  const col = h("input", { type: "color", value: look.color || "#f4f0e8", oninput: e => { look.bg = "color"; look.color = e.target.value; lookSave(); }, onchange: () => lookDraw() });
+  const bg = look.bg || "grid";
+  $s("lk-bg").replaceChildren(h("button", { class: bg === "grid" ? "on" : "", onclick: () => set("grid") }, "기본 모눈"),
+    ...LOOK_SW.map(c => h("button", { class: "sw" + (bg === "color" && look.color === c ? " on" : ""), style: `background:${c}`, title: c, onclick: () => set("color", c) })),
+    h("label", { class: bg === "color" && !LOOK_SW.includes(look.color) ? "on" : "", title: "원하는 색 고르기" }, col, "다른 색"),
+    h("button", { class: bg === "img" ? "on" : "", onclick: () => img.click() }, bg === "img" ? "🖼︎ 사진 바꾸기" : "🖼︎ 사진 고르기"), img,
+    bg === "img" ? h("button", { onclick: () => { UF.set("bg", null); set("grid"); } }, "사진 지우기") : "");
+  const redo = () => { lookSave(); lookDraw(); };
+  $s("lk-font").replaceChildren(UF.picker(look.font, n => { look.font = n; redo(); }));
+  $s("lk-cards").replaceChildren(...CARDS.map(([k, name]) => h("label", {}, h("span", { title: name }, name),
+    UF.picker(look.cards?.[k], n => { look.cards = { ...look.cards, [k]: n }; if (!n) delete look.cards[k]; redo(); }, "보드 전체와 같게"))));
+  $s("lk-fonts").replaceChildren(UF.manage(redo));
+}
 const sfxOff = () => { try { return !!localStorage.getItem("sfx-off"); } catch (e) { return false; } };
 function cardsToDrawer(keys, put) { // 기능을 끄면 그 카드를 내려 서랍으로, 켜면 서랍에서 아래쪽 바로
   for (const k of keys) { if (put && (lay(k).mode === "board" || pops[k])) toggleCard(k); drawer = put ? [...new Set([...drawer, k])] : drawer.filter(x => x !== k); }
@@ -7828,7 +7890,7 @@ const syncBlobs = new Set(), wbUp = new Set(); // 올려야 할 사진·화이�
 Storage.prototype.setItem = function (k, v) { const old = this.getItem(k); SET.call(this, k, v); if (this === localStorage && old !== String(v)) syncMark(k); };
 Storage.prototype.removeItem = function (k) { const had = this.getItem(k) !== null; DEL.call(this, k); if (this === localStorage && had) syncMark(k); };
 // 기기마다 따로 (동기화 안 함): sync-*, 교사 일지의 마지막 탭·창 자리. 예전엔 PC 일지 탭이 휴대폰으로 넘어와 '학생 기록'을 눌러도 '학생 정보'로 바뀜
-const DEV_KEYS = new Set(["journal-tab", "journal-sub", "teacher-win", "subj-fs", "card-z", "jr-zoom"]), devKey = k => k.startsWith("sync-") || DEV_KEYS.has(k);
+const DEV_KEYS = new Set(["journal-tab", "journal-sub", "teacher-win", "subj-fs", "card-z", "jr-zoom", "board-look", "jr-font"]), devKey = k => k.startsWith("sync-") || DEV_KEYS.has(k);
 function syncMark(k) {
   if (devKey(k)) return;
   lsSet("sync-dirty", "1");
