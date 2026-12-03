@@ -5,7 +5,8 @@ const UF = (() => {
   let dbP, cl = null, ready;
   const db = () => dbP ||= new Promise((ok, no) => { const r = indexedDB.open("my-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const req = (mode, fn) => db().then(d => new Promise((ok, no) => { const t = d.transaction("f", mode), r = fn(t.objectStore("f")); t.oncomplete = () => ok(r.result); t.onerror = () => no(t.error); }));
-  const fam = n => n ? `"내글꼴 ${n}"` : "";
+  const BUILT = { "프리텐다드": '"Pretendard Variable"', "IBM Plex Sans KR": '"IBM Plex Sans KR"', "도현": '"Do Hyeon"', "고운돋움": '"Gowun Dodum"' }; // 늘 있는 글꼴 (페이지 head에서 불러 둠)
+  const fam = n => BUILT[n] || (n ? `"내글꼴 ${n}"` : "");
   const put = (doc, n) => { const F = doc.defaultView.FontFace, f = new F(`내글꼴 ${n}`, buf[n]); doc.fonts.add(f); return f.load(); };
   const keep = async (n, data) => { buf[n] = data; await req("readwrite", s => s.put(data, "font:" + n)); await put(document, n).catch(() => {}); };
   const drop = async n => { delete buf[n]; await req("readwrite", s => s.delete("font:" + n)); };
@@ -98,7 +99,7 @@ const UF = (() => {
     // 글꼴 고르기: [기본, 내 글꼴들…, + 글꼴 파일 넣기]. 고르면 onPick(이름 또는 "")
     picker(cur, onPick, base = "기본 글꼴") {
       const d = document, sel = d.createElement("select"), file = Object.assign(d.createElement("input"), { type: "file", accept: ".ttf,.otf,.woff,.woff2", hidden: true });
-      const fill = v => { sel.replaceChildren(new Option(base, ""), ...U.names().map(n => Object.assign(new Option(n, n), { style: `font-family:${fam(n)}` })), new Option("+ 글꼴 파일 넣기…", "+")); sel.value = U.names().includes(v) ? v : ""; sel.dataset.v = sel.value; };
+      const fill = v => { sel.replaceChildren(new Option(base, ""), ...[...Object.keys(BUILT), ...U.names()].map(n => Object.assign(new Option(n, n), { style: `font-family:${fam(n)}` })), new Option("+ 글꼴 파일 넣기…", "+")); sel.value = BUILT[v] || U.names().includes(v) ? v : ""; sel.dataset.v = sel.value; };
       sel.onchange = () => { if (sel.value === "+") { sel.value = sel.dataset.v; file.click(); return; } sel.dataset.v = sel.value; onPick(sel.value); };
       file.onchange = async () => { const f = file.files[0]; file.value = ""; if (!f) return;
         try { const n = await U.add(f); fill(n); onPick(n); } catch (e) { alert("글꼴 파일을 읽지 못했어요. .ttf · .otf · .woff 파일인지 확인해 주세요."); } };
