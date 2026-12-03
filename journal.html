@@ -245,6 +245,31 @@
   .day .mk.bd { color: #e64980; width: 18px; height: 18px; } .bdline { display: flex; align-items: center; gap: 4px; color: #e64980 !important; } .bdline .i { width: 18px; height: 18px; }
   .print-title { display: none; }
   /* 휴대폰: 공문 다듬기만 'PC에서 해 주세요', 나머지는 다 씀. 칸을 위아래로 쌓고 화면이 스크롤 */
+  /* PC 달력·오른쪽 칸 다듬기: 칸은 흰 바탕 + 아주 연한 격자, 일정은 글씨 + 왼쪽 종류 색 네모(체크), 오늘은 날짜 숫자만 동그라미 */
+  @media not ((max-width: 700px) and (pointer: coarse)) {
+    #cal { gap: 0; } #cal .day { border-radius: 0; background: #fff; box-shadow: inset -1px -1px 0 #eee; padding: 5px 6px; }
+    #cal .day[style*="grid-column:1"] { box-shadow: inset 1px -1px 0 #eee, inset -1px 0 0 #eee; } #cal .day[style*="grid-row:2;"] { border-top: 1px solid #eee; }
+    #cal .day:hover { background: #fafaf9; } #cal .day.sel { background: #fff; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); } #cal .day.out { background: #fcfcfb; } #cal .day.out .n { opacity: .45; }
+    #cal .day.drop { background: color-mix(in srgb, var(--accent) 10%, #fff); }
+    #cal .day .ev { position: relative; background: none !important; color: var(--ink) !important; padding: 1px 4px 1px 19px; border-radius: 4px; line-height: 1.45; }
+    #cal .day .ev::before { content: ""; position: absolute; left: 4px; top: 50%; width: 9px; height: 9px; margin-top: -6px; border: 1.5px solid var(--ec, #6f8fb8); border-radius: 3px; background: #fff; }
+    #cal .day .ev:hover { background: #f3f3f1 !important; }
+    #cal .day .ev.done { opacity: 1; color: #9ca3af !important; text-decoration: line-through; text-decoration-thickness: 1px; }
+    #cal .day .ev.done::before { background: var(--ec, #6f8fb8); opacity: .45; }
+    #cal .day .evs { scrollbar-width: thin; scrollbar-color: transparent transparent; } #cal .day:hover .evs { scrollbar-color: #d4d4d0 transparent; } /* 얇게, 마우스를 올릴 때만 */
+    .side { background: #f7f7f5; border-radius: 16px; padding: 10px; grid-template-rows: fit-content(62%) minmax(0, 1fr); gap: 10px; } .side #day-evs { flex: 0 1 auto; min-height: 40px; } .side #day-list { flex: 1 1 0; }
+    .side > .box { background: #fff; border-radius: 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .05); outline: none; }
+    .side .duo .h2b { margin-top: 0; padding-top: 0; border-top: 0; } .side .duo .dayh { border-bottom-color: #eee; }
+    .bar .subtabs.seg { margin-left: auto; } .bar:has(.seg) input[type=search] { width: 120px; } /* 넘쳐서 줄이 바뀌어도 오른쪽 끝 */
+    .subtabs.seg { position: static; order: 99; margin-left: 10px; padding: 3px; gap: 2px; background: #f1f0ed; border-radius: 10px; }
+    .subtabs.seg button { padding: 4px 12px; border-radius: 8px; font-size: 13.5px; color: var(--muted); } .subtabs.seg button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+  }
+  .catdd { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e6e4df; background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12.5px; color: var(--ink); white-space: nowrap; flex: none; }
+  .catdd i, .catpop i { width: 9px; height: 9px; border-radius: 50%; flex: none; } .catdd .car { color: var(--muted); font-size: 10px; }
+  .catpop { flex-direction: column; align-items: stretch; gap: 2px; padding: 6px; } .catpop button { display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 6px 10px; border-radius: 7px; font-size: 13.5px; text-align: left; } .catpop button:hover, .catpop button.on { background: var(--soft); }
+  .evquick .modes .catdd + .mode { margin-left: auto; }
+  .evquick .mode, .evquick .bell { border: 0 !important; background: none !important; color: #b5b3ae !important; border-radius: 8px; } .evquick :is(.mode, .bell) .i { stroke-width: 1.5; }
+  .evquick .mode.on, .evquick .bell.on { color: var(--accent) !important; } .evquick :is(.mode, .bell):hover { background: #f3f3f1 !important; }
   @media (max-width: 700px) and (pointer: coarse) {
     html, body { height: auto; min-height: 100%; } body { display: block; }
     header { flex-wrap: wrap; gap: 2px; padding: 8px 10px 0; padding-right: 10px; min-height: 0; app-region: none; -webkit-app-region: none; }
@@ -357,8 +382,8 @@
     </div>
     <div class="side">
       <div class="box duo"><h2 id="day-title" class="dayh"></h2><h2 data-i="cal">일정</h2><div class="scroll" id="day-evs"></div>
-        <form class="evquick pop-in" id="ev-quick"></form>
-        <h2 data-i="pen" class="h2b">학생 기록 · 상담 · 일지</h2><div class="scroll" id="day-list"></div>
+        <form class="evquick pop-in" id="ev-quick"></form></div>
+      <div class="box duo"><h2 data-i="pen" class="h2b">학생 기록 · 상담 · 일지</h2><div class="scroll" id="day-list"></div>
         <div class="addseg"><button data-add="rec" data-i="plus">학생 기록</button><button data-add="cs" data-i="plus">상담</button><button data-add="note" data-i="plus">일지</button></div></div>
     </div>
   </section>
@@ -457,7 +482,7 @@ const kindColor = k => (kinds().find(x => x[0] === k) || [, "#868e96"])[1];
 const evBase = () => J.evBase || ["기본", "#4a7fb5"];
 const evOrder = () => { const c = evCats().map(x => x[0]).filter(k => k !== evBase()[0]), i = Math.min(J.evBaseAt || 0, c.length); return [...c.slice(0, i), evBase()[0], ...c.slice(i)]; }; // 일정 종류 순서 (기본 자리 J.evBaseAt 포함)
 const evColor = e => e.cat ? (evCats().find(x => x[0] === e.cat) || [])[1] : J.evBase?.[1];
-const evStyle = e => { const c = evColor(e); return c ? `background:color-mix(in srgb, ${c} 20%, #fff);color:color-mix(in srgb, ${c} 75%, #000)` : ""; };
+const evStyle = e => { const c = evColor(e); return c ? `--ec:${c};background:color-mix(in srgb, ${c} 20%, #fff);color:color-mix(in srgb, ${c} 75%, #000)` : ""; };
 const TARGETS = ["학생", "학부모", "학생·학부모", "기타"], WAYS = ["대면", "전화", "문자", "온라인"];
 const targets = () => J.targets?.length ? J.targets : TARGETS, ways = () => J.ways?.length ? J.ways : WAYS, jset = () => J.set ||= {};
 const schoolYear = d => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 3 ? y : y - 1; }; // 학년도는 3월 시작 (2027-02는 2026학년도)
@@ -515,7 +540,7 @@ const GROUPS = { cal: [["cal", "달력"], ["note", "일지"]], stu: [["rec", "�
 const groupOf = t => Object.keys(GROUPS).find(g => GROUPS[g].some(([k]) => k === t));
 let subLast = {}; try { subLast = JSON.parse(localStorage.getItem("journal-sub")) || {}; } catch (e) {}
 function subCenter() { // 작은 탭 줄의 가운데 = 고른 위 탭의 가운데 (화면 밖으로는 안 나가게)
-  const n = $("subnav"), b = document.querySelector(".tab.on"); if (!b) return;
+  const n = $("subnav"), b = document.querySelector(".tab.on"); if (!b) return; if (n.classList.contains("seg")) { n.style.left = ""; return; }
   n.style.left = "0px"; const nr = n.getBoundingClientRect(), br = b.getBoundingClientRect(), w = [...n.children].reduce((x, c) => x + c.offsetWidth + 2, 0);
   n.style.left = Math.max(0, Math.min(nr.width - w, br.left + br.width / 2 - nr.left - w / 2)) + "px";
 }
@@ -530,7 +555,10 @@ function showTab(t) {
   const g = groupOf(t); subLast[g] = t; try { localStorage.setItem("journal-sub", JSON.stringify(subLast)); } catch (e) {}
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === g));
   $("subnav").replaceChildren(...GROUPS[g].map(([k, n]) => el("button", { type: "button", class: k === t ? "on" : "", onclick: () => showTab(k) }, n)));
-  $("subnav").classList.remove("open"); subCenter();
+  $("subnav").classList.remove("open");
+  const hd = !PHONE.matches && $("p-" + t).querySelector(".cal-head, .notehead, .bar"); // PC: 작은 탭은 그 화면 맨 윗줄 오른쪽에 (따로 줄을 안 씀)
+  if (hd) { hd.append($("subnav")); $("subnav").classList.add("seg"); } else if ($("subnav").classList.contains("seg")) { $("subnav").classList.remove("seg"); document.querySelector("main").prepend($("subnav")); }
+  subCenter();
   TABS.forEach(k => $("p-" + k).hidden = k !== t);
   draw();
 }
@@ -572,6 +600,19 @@ function kidPick(sel) { // 학생 여러 명 고르기
   return { box, get: () => people().filter(p => set.has(p)) };
 }
 function chips(list, cur, color) { let v = cur; const box = el("div", { class: "chips" }); const draw = () => box.replaceChildren(...list.map(k => el("button", { type: "button", class: v === k ? "on" : "", style: v === k && color ? `background:${color(k)};border-color:${color(k)}` : "", onclick: () => { v = k; draw(); } }, k))); draw(); return { box, get: () => v }; }
+// 일정 종류: 버튼 하나 [● 기본 ▾], 누르면 바로 아래에 종류 고르기 (chips와 같은 { box, get })
+function catPick(list, cur, color) {
+  let v = cur; const b = el("button", { type: "button", class: "catdd", title: "일정 종류" });
+  const draw = () => b.replaceChildren(el("i", { style: `background:${color(v)}` }), v, el("span", { class: "car" }, "▾"));
+  b.onclick = ev => {
+    ev.stopPropagation(); document.querySelector(".minpop")?.remove(); const r = b.getBoundingClientRect();
+    const m = el("div", { class: "minpop catpop", style: `left:${Math.max(8, Math.min(r.left, innerWidth - 180))}px;top:${r.bottom + 4}px` },
+      ...list.map(k => el("button", { type: "button", class: k === v ? "on" : "", onclick: () => { v = k; m.remove(); draw(); } }, el("i", { style: `background:${color(k)}` }), k)));
+    document.body.append(m); if (m.getBoundingClientRect().bottom > innerHeight - 4) m.style.top = Math.max(8, r.top - m.offsetHeight - 4) + "px";
+    setTimeout(() => addEventListener("pointerdown", function off(e) { if (!m.contains(e.target)) { removeEventListener("pointerdown", off, true); m.remove(); } }, true));
+  };
+  draw(); return { box: b, get: () => v };
+}
 const sel = (list, cur) => { const x = el("select", {}, ...list.map(v => el("option", { value: v }, v))); x.value = cur; return x; };
 const dateIn = v => el("input", { type: "date", value: v, title: "날짜" });
 // 글에서 시간 알아내기: "오후 2시 회의", "2시 반 회의", "14:00 회의", "02:00 회의" → 14:00 · 회의 (오전·오후 없이 1~6시는 오후로)
@@ -650,7 +691,7 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
   const repSub = () => { wdBox.hidden = repSel.value !== "week"; mbySel.hidden = repSel.value !== "month"; };
   repSel.onchange = repSub; repSub();
   const base = evBase()[0];
-  const catC = chips(evOrder(), e?.cat && evCats().some(x => x[0] === e.cat) ? e.cat : base, k => (evCats().find(x => x[0] === k) || [, evBase()[1]])[1]);
+  const catC = catPick(evOrder(), e?.cat && evCats().some(x => x[0] === e.cat) ? e.cat : base, k => (evCats().find(x => x[0] === k) || [, evBase()[1]])[1]);
   const spanB = el("button", { type: "button", class: "mode", title: "여러 날 이어지는 일정", onclick: () => setMode(mode === "span" ? "" : "span") }, ico("span"), "연속");
   const repB = el("button", { type: "button", class: "mode", title: "되풀이되는 일정", onclick: () => setMode(mode === "rep" ? "" : "rep") }, ico("rep"), "반복");
   const spanRow = el("div", { class: "row moderow" }, el("span", {}, "끝나는 날"), endF), repRow = el("div", { class: "moderow col" }, el("div", { class: "row" }, repSel, mbySel, wdBox), el("div", { class: "row" }, el("span", {}, "끝나는 날(없으면 계속)"), untilF));
@@ -1243,6 +1284,7 @@ function sideDraw() {
 let dragAt = 0; const dragJust = () => Date.now() - dragAt < 400; // 학생 기록 줄을 끌던 중이면 클릭으로 안 봄
 function sideFit() { // 일정·학생 기록 칸: 기본 반반, 한쪽이 적으면 그만큼만 주고 나머지를 다른 쪽에
   const a = $("day-evs"), b = $("day-list"); if (!a.isConnected || !a.offsetParent) return;
+  if (!PHONE.matches) { a.style.flex = b.style.flex = ""; return; } // PC: 카드 두 개로 나눔 (일정 카드는 내용만큼, 넘치면 그 안에서 스크롤)
   a.style.flex = b.style.flex = "1 1 0"; const H = a.clientHeight + b.clientHeight;
   a.style.flex = b.style.flex = "0 0 auto"; const na = a.scrollHeight, nb = b.scrollHeight;
   let ha = H / 2;
