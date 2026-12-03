@@ -89,7 +89,7 @@
   .cal { user-select: none; -webkit-user-select: none; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto repeat(6, minmax(0, 1fr)); gap: 4px; }
   .cal .dw { text-align: center; font-size: 13px; color: var(--muted); } .cal .dw.sun { color: #e03131; } .cal .dw.sat { color: #1c7ed6; }
   .day { position: relative; border-radius: 10px; background: #faf8f5; padding: 4px 6px; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; gap: 2px; min-height: 0; }
-  .day:hover { background: #f3efe9; } .cal { position: relative; } .mline { position: absolute; inset: 0; pointer-events: none; overflow: visible; } /* 달이 바뀌는 곳: 칸 사이에 계단 모양 선 */ .day.sel { background: var(--soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .day:hover { background: #f3efe9; } .cal { position: relative; } .day.sel { background: var(--soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
   .day .top { display: flex; align-items: center; gap: 4px; } .day .n { font-size: 14px; }
   .day.sun .n { color: #e03131; } .day.off .holi { color: #e8590c; background: #fff4e6; border-radius: 4px; padding: 0 4px; } .day .holi { font-size: 11px; color: #e03131; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .day.sat .n { color: #1c7ed6; }
   .day.today .n { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; }
@@ -302,7 +302,7 @@
     .att { width: max-content !important; table-layout: auto !important; } .att th, .att td { min-width: 34px; } .att .nm { min-width: 64px; } .att td.nm { font-size: 1.15em; }
     #att-wrap { overflow-x: auto !important; }
     /* 주 단위 달력 (휴대폰): 두 줄 카드 */
-    #p-cal > .box:first-child:has(.cal.wk) { height: auto; background: none; padding: 0; } .cal.wk { display: grid !important; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 6px; flex: none; } /* 네 줄 다 같은 높이 (작은 달력도 칸 높이에 맞춰 줄어듦) */ .cal.wk .mline { display: none; }
+    #p-cal > .box:first-child:has(.cal.wk) { height: auto; background: none; padding: 0; } .cal.wk { display: grid !important; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 6px; flex: none; } /* 네 줄 다 같은 높이 (작은 달력도 칸 높이에 맞춰 줄어듦) */
     #p-cal:has(.cal.wk) .side { display: none; } #p-cal:has(.cal.wk) .cal-head { margin-bottom: 4px; } /* 그날 목록은 카드를 눌러서 (한 화면에 다 들어오게) */
     .wkc.drop { outline: 2px dashed var(--accent); } .wev.moving { opacity: .4; } .wev { touch-action: pan-y; -webkit-touch-callout: none; user-select: none; } .wkc:not(.wkmini) { overflow-y: auto; overscroll-behavior: contain; } .wkc .wpad { flex: none; min-height: 24px; } .wkc .wmore { margin: 0 auto 0 6px; font-size: 11px; color: var(--accent); font-weight: 600; }
     .wkc { background: var(--wbg, #fff); border-radius: 12px; padding: 6px 8px 8px; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 3px; cursor: pointer; border: 2px solid transparent; }
@@ -312,7 +312,7 @@
     .wev { display: flex; align-items: center; gap: 5px; font-size: 12.5px; line-height: 1.35; padding: 1px 0; cursor: default; } .wev input { margin: 0; width: 14px; height: 14px; flex: none; accent-color: var(--ec, var(--accent)); }
     .wev span { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; border-radius: 4px; background: color-mix(in srgb, var(--ec) 24%, transparent); cursor: pointer; } /* 일정 종류 색: 글씨만큼만 배경 블록 */ .wev span b { color: var(--accent); font-weight: 600; } .wev span small { color: var(--muted); }
     .wev.done span { text-decoration: line-through; color: var(--muted); }
-    .wkc .wholi { font-size: 11.5px; color: #e8590c; } .wkc .wholi.bd { color: #c2255c; } .wkc .wmk { margin-top: auto; font-size: 11px; color: var(--muted); }
+    .wkc .wholi { font-size: 11.5px; color: #e8590c; } .wkc .wholi.bd { color: #c2255c; } .wkc .wmk { margin-top: auto; font-size: 11px; color: var(--muted); position: sticky; bottom: 0; background: #fff; padding: 2px 0; } /* 일정이 많아 넘쳐도 기록·일지 표시는 늘 보임 */
     .wkmini { background: #fff; cursor: default; } .wkmini .mh { display: flex; align-items: center; justify-content: space-between; } .wkmini .mh b { font-size: 13px; } .wkmini .mh button { padding: 0 8px; font-size: 16px; }
     .wkmini .mg { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: minmax(0, 1fr); flex: 1; min-height: 0; text-align: center; row-gap: 1px; } .wkmini .mg i { line-height: 1; align-self: center; } .wkmini .mg i { font-style: normal; font-size: 10px; color: var(--muted); }
     .wkmini .mg button { padding: 0; font-size: 10.5px; height: 100%; max-height: 20px; min-height: 0; line-height: 1; justify-content: center; border-radius: 50%; position: relative; } .wkmini .mg button.in { background: #eef3f9; border-radius: 4px; }
@@ -323,13 +323,12 @@
     .itable th:first-child, .itable td:first-child { left: 0; box-sizing: border-box; min-width: 40px; max-width: 40px; }
     .itable th:nth-child(2), .itable td:nth-child(2) { left: 40px; box-shadow: 4px 0 6px -4px rgba(0, 0, 0, .18); } .pop { left: 8px !important; right: 8px !important; width: auto !important; max-width: none; }
     /* 휴대폰 주간: 흰 카드 + 얇은 선, 오늘만 포인트 테두리·배지, 일정은 글씨만(종류는 체크 색), 카드는 내용만큼 늘어남, 빈 주말은 한 줄 */
-    .cal.wk { grid-template-rows: none !important; grid-auto-rows: auto; align-items: start; height: auto !important; gap: 8px; }
-    .wkc { background: #fff !important; border: 1px solid #eaeaea; border-radius: 14px; box-shadow: 0 1px 2px rgba(0, 0, 0, .03), 0 4px 12px rgba(0, 0, 0, .04); min-height: 118px; overflow: visible !important; padding: 8px 10px 10px; }
+    .wkc { background: #fff !important; border: 1px solid #eaeaea; border-radius: 14px; box-shadow: 0 1px 2px rgba(0, 0, 0, .03), 0 4px 12px rgba(0, 0, 0, .04); padding: 8px 10px 10px; }
     .wkc.wkmini { align-self: stretch; } .wkc.today { border: 1.5px solid var(--accent); } .wkc.sel:not(.today) { border-color: #d6d6d6; }
     .wkc .wh .tdb { font-size: 10.5px; font-weight: 600; color: #fff; background: var(--accent); border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: 1px; }
     .wev span { background: none !important; padding: 0 !important; } .wev.done span { color: #9ca3af !important; text-decoration: line-through; text-decoration-thickness: 1px; } .wev input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; margin: 0; border: 1.5px solid var(--ec, #8fa3bf); border-radius: 4px; background: #fff; display: grid; place-content: center; }
     .wev input[type=checkbox]:checked { background: var(--ec, #8fa3bf); opacity: .5; } .wev input[type=checkbox]:checked::after { content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); } /* 체크 칸 테두리 = 일정 종류 색 */
-    .wkc.wkempty { min-height: 0; padding: 9px 12px; } .wkc.wkempty .wh { margin: 0; } .wkc.wkempty .wpad { display: none; } .wkc .wh .wnone { font-size: 11.5px; color: #b5b5b5 !important; font-weight: normal; margin-left: 6px; }
+    .wkc.wkempty .wpad { display: none; } .wkc .wh .wnone { font-size: 11.5px; color: #b5b5b5 !important; font-weight: normal; margin-left: 6px; }
     header { gap: 6px; padding-left: 12px; padding-right: 12px; } .cal-head #dday { margin-left: auto; flex: none; border: 0; background: var(--soft); border-radius: 999px; padding: 3px 10px; font-size: 12px; }
     .cal-head #dday .dd { padding: 0; background: none; }
   }
@@ -1105,17 +1104,6 @@ const dayCs = (d, a) => dayList(a, `${dayName(d)} 상담`, "chat", csOf(d).map(c
   el("div", { class: "ihead" }, el("span", { class: "k", style: "background:#7048e8" }, c.way), names(c.ps) || c.target, c.time ? el("small", { class: "meta" }, c.time) : null),
   el("div", { class: "ibody" }, [c.topic, c.text, c.next ? "→ " + c.next : ""].filter(Boolean).join("\n")))));
 const dayBd = (d, list, a) => dayList(a, `${dayName(d)} 생일`, "cake", list.map(n => el("div", { class: "item bdline" }, ico("cake"), `${n} 생일이에요`)));
-function monthLine() { // 달력 칸 사이, 달이 바뀌는 곳을 따라 연한 계단 선 (교정 부호처럼)
-  const cal = $("cal"), days = [...cal.querySelectorAll(".day[data-d]")]; cal.querySelector(".mline")?.remove();
-  const N = jset().noWe ? 5 : 7; if (days.length < N + 1) return;
-  const R = cal.getBoundingClientRect(), g = 2, mon = el => el.dataset.d.slice(0, 7), segs = [];
-  days.forEach((d, i) => { const r = d.getBoundingClientRect(), x0 = r.left - R.left - g, x1 = r.right - R.left + g, y0 = r.top - R.top - g, y1 = r.bottom - R.top + g;
-    if (i >= N && mon(days[i - N]) !== mon(d)) segs.push(`M${x0} ${y0}H${x1}`); // 위 칸과 달이 다르면 위쪽 선
-    if (i % N && mon(days[i - 1]) !== mon(d)) segs.push(`M${x0} ${y0}V${y1}`); }); // 왼쪽 칸과 다르면 왼쪽 선
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "mline");
-  svg.innerHTML = `<path d="${segs.join("")}" fill="none" stroke="#c9b8a3" stroke-width="2" stroke-linecap="round" opacity=".8"/>`; cal.append(svg);
-}
-new ResizeObserver(() => monthLine()).observe($("cal"));
 // 휴대폰: 한 주를 두 줄 카드로 (왼쪽 위는 작은 달력). 일정은 체크(완료), 시간은 앞에. 카드의 빈 곳을 누르면 그날 상세 창(일정 보기·추가)
 const WK_BG = ["#fbe9e9", "#fdeee0", "#eef6e8", "#e8f1fb", "#f4eee4", "#e9eef6", "#f3e8f5"]; // 일~토 카드 색 (옅게)
 function calWeek() {
@@ -1178,7 +1166,7 @@ function jFontSet(n, quiet) { // quiet: true = 보여 주기만, "remote" = 서�
 function jZoomSet(v) { try { localStorage.setItem("jr-zoom", v); } catch (e) {} document.documentElement.style.setProperty("--jz", v); draw(); }
 function wkFit() { // 한 화면에 다 들어오게: 달력 칸 높이 = 화면 남은 높이 (일정이 많으면 카드 안에서 스크롤)
   const c = $("cal"); if (!c.classList.contains("wk")) return;
-  c.style.height = ""; // 카드는 내용만큼 늘어남 (화면 높이에 맞춰 자르지 않음)
+  c.style.height = Math.max(420, innerHeight - c.getBoundingClientRect().top - 10) + "px"; c.style.gridTemplateRows = `repeat(${Math.ceil(c.children.length / 2)}, minmax(0, 1fr))`; // 주말 빼기면 3줄
 }
 // 일정 글씨 한 번 누르기 = 완료(줄 긋기), 같은 줄 빈 곳 = 그날 상세 창, 두 번 = 그 일정 고치기
 let wkHit = false;
@@ -1252,7 +1240,6 @@ function calDraw() {
       el("div", { class: "evs", style: lanes[Math.floor(i / 7)] ? `padding-top:${lanes[Math.floor(i / 7)] * 19}px` : "" }, ...evs.map(e => { const c = el("span", { class: "ev" + (isDone(e, s) ? " done" : ""), "data-id": e.id, oncontextmenu: ev => evCtx(ev, e, s), style: evStyle(e), title: `${e.time ? e.time + " " : ""}${e.text}${e.rep ? " (반복)" : ""} (누르면 줄 긋기 · 더블클릭으로 수정 · 끌면 다른 날로)`, onclick: tap(() => toggle(e, s), a => evForm(s, e, a)) }, ...(e.time ? [el("span", { class: "et" }, e.time + " ")] : []), e.text); chipDrag(c, e); return c; })), plus));
   }
   $("cal").replaceChildren(...cells, ...bars);
-  requestAnimationFrame(monthLine);
   sideDraw();
 }
 function recSortable(box) { // 오른쪽 목록의 학생 기록: 위아래로 끌면 순서, 달력 날짜에 놓으면 그날로
