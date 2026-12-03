@@ -322,6 +322,16 @@
     .itable th:nth-child(-n+2), .itable td:nth-child(-n+2) { position: sticky; z-index: 1; background: #fff; }
     .itable th:first-child, .itable td:first-child { left: 0; box-sizing: border-box; min-width: 40px; max-width: 40px; }
     .itable th:nth-child(2), .itable td:nth-child(2) { left: 40px; box-shadow: 4px 0 6px -4px rgba(0, 0, 0, .18); } .pop { left: 8px !important; right: 8px !important; width: auto !important; max-width: none; }
+    /* 휴대폰 주간: 흰 카드 + 얇은 선, 오늘만 포인트 테두리·배지, 일정은 글씨만(종류는 체크 색), 카드는 내용만큼 늘어남, 빈 주말은 한 줄 */
+    .cal.wk { grid-template-rows: none !important; grid-auto-rows: auto; align-items: start; height: auto !important; gap: 8px; }
+    .wkc { background: #fff !important; border: 1px solid #eaeaea; border-radius: 14px; box-shadow: 0 1px 2px rgba(0, 0, 0, .03), 0 4px 12px rgba(0, 0, 0, .04); min-height: 118px; overflow: visible !important; padding: 8px 10px 10px; }
+    .wkc.wkmini { align-self: stretch; } .wkc.today { border: 1.5px solid var(--accent); } .wkc.sel:not(.today) { border-color: #d6d6d6; }
+    .wkc .wh .tdb { font-size: 10.5px; font-weight: 600; color: #fff; background: var(--accent); border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: 1px; }
+    .wev span { background: none !important; padding: 0 !important; } .wev.done span { color: #9ca3af !important; text-decoration: line-through; text-decoration-thickness: 1px; } .wev input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; margin: 0; border: 1.5px solid var(--ec, #8fa3bf); border-radius: 4px; background: #fff; display: grid; place-content: center; }
+    .wev input[type=checkbox]:checked { background: var(--ec, #8fa3bf); opacity: .5; } .wev input[type=checkbox]:checked::after { content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); } /* 체크 칸 테두리 = 일정 종류 색 */
+    .wkc.wkempty { min-height: 0; padding: 9px 12px; } .wkc.wkempty .wh { margin: 0; } .wkc.wkempty .wpad { display: none; } .wkc .wh .wnone { font-size: 11.5px; color: #b5b5b5 !important; font-weight: normal; margin-left: 6px; }
+    header { gap: 6px; padding-left: 12px; padding-right: 12px; } .cal-head #dday { margin-left: auto; flex: none; border: 0; background: var(--soft); border-radius: 999px; padding: 3px 10px; font-size: 12px; }
+    .cal-head #dday .dd { padding: 0; background: none; }
   }
   .gate { position: fixed; inset: 0; z-index: 10000; background: var(--bg, #f6f1ea); display: grid; place-items: center; padding: 20px; } /* 로그인 전에는 일지를 가림 */
   .gate .gbox { max-width: 360px; width: 100%; display: grid; gap: 12px; text-align: center; } .gate .gbox b { font-size: 22px; } .gate .gbox p { margin: 0; white-space: pre-line; line-height: 1.6; color: var(--muted); }
@@ -1123,9 +1133,10 @@ function calWeek() {
   const keep = Object.fromEntries([...$("cal").querySelectorAll(".wkc[data-d]")].map(c => [c.dataset.d, c.scrollTop])); // 다시 그려도 카드 스크롤 자리 그대로
   $("cal").replaceChildren(mini, ...days.map(d => {
     const s = iso(d), wd = d.getDay(), evs = evOf(s), ho = holiName(s), nr = recOf(s).length, nc = csOf(s).length, nt = !!J.notes[s]?.trim();
-    const card = el("div", { "data-d": s, class: `wkc${s === t ? " today" : ""}${s === pick ? " sel" : ""}${wd === 0 || (ho && !offOf(s)) ? " sun" : wd === 6 ? " sat" : ""}`, style: `--wbg:${WK_BG[wd]}`,
+    const empty = (wd === 0 || wd === 6) && !evs.length && !ho && !bd[s.slice(5)] && !nr && !nc && !nt; // 빈 주말: 한 줄로
+    const card = el("div", { "data-d": s, class: `wkc${empty ? " wkempty" : ""}${s === t ? " today" : ""}${s === pick ? " sel" : ""}${wd === 0 || (ho && !offOf(s)) ? " sun" : wd === 6 ? " sat" : ""}`, style: `--wbg:${WK_BG[wd]}`,
       onclick: e => { if (e.target.closest(".wev, input")) return; pick = s; evForm(s, null, card); } }, // 빈 곳: 그날 상세 창
-      el("div", { class: "wh" }, el("b", {}, "일월화수목금토"[wd]), el("span", {}, `${d.getMonth() + 1}/${d.getDate()}`)),
+      el("div", { class: "wh" }, el("b", {}, "일월화수목금토"[wd], s === t ? el("span", { class: "tdb" }, "오늘") : null, empty ? el("span", { class: "wnone" }, "일정 없음") : null), el("span", {}, `${d.getMonth() + 1}/${d.getDate()}`)),
       ho ? el("div", { class: "wholi" }, ho) : null, bd[s.slice(5)] ? el("div", { class: "wholi bd" }, "🎂 " + bd[s.slice(5)].join(", ")) : null,
       ...evs.map(e => wkDrag(el("div", { class: "wev" + (isDone(e, s) ? " done" : ""), style: evStyle(e) ? `--ec:${evColor(e)}` : "",
         onclick: ev => { if (ev.target.tagName !== "INPUT") { wkHit = !!ev.target.closest("span"); wkTap(ev); } }, "data-s": s, "data-id": e.id },
@@ -1167,12 +1178,13 @@ function jFontSet(n, quiet) { // quiet: true = 보여 주기만, "remote" = 서�
 function jZoomSet(v) { try { localStorage.setItem("jr-zoom", v); } catch (e) {} document.documentElement.style.setProperty("--jz", v); draw(); }
 function wkFit() { // 한 화면에 다 들어오게: 달력 칸 높이 = 화면 남은 높이 (일정이 많으면 카드 안에서 스크롤)
   const c = $("cal"); if (!c.classList.contains("wk")) return;
-  c.style.height = Math.max(420, innerHeight - c.getBoundingClientRect().top - 10) + "px";
+  c.style.height = ""; // 카드는 내용만큼 늘어남 (화면 높이에 맞춰 자르지 않음)
 }
 // 일정 글씨 한 번 누르기 = 완료(줄 긋기), 같은 줄 빈 곳 = 그날 상세 창, 두 번 = 그 일정 고치기
 let wkHit = false;
 const wkTap = tap(a => { const s = a.dataset.s, e = J.events.find(x => x.id === a.dataset.id); if (wkHit && e) { setDone(e, s); calDraw(); } else { pick = s; evForm(s, null, a.closest(".wkc")); } }, a => { const e = J.events.find(x => x.id === a.dataset.id); if (e) evForm(a.dataset.s, e, a); });
 addEventListener("resize", () => PHONE.matches && tab === "cal" && wkFit());
+if (PHONE.matches) document.querySelector(".cal-head .sp").after($("dday")); // 휴대폰: 맨 윗줄은 탭·새로고침·설정만, 디데이는 날짜 줄 오른쪽
 $("cal-info").onclick = e => { // 휴대폰: 쓰는 법 (다른 데를 누르거나 i를 다시 누르면 닫힘)
   const old = document.querySelector(".ptip"); if (old) return old.remove(); const r = e.currentTarget.getBoundingClientRect();
   const t = el("div", { class: "ptip", style: `top:${r.bottom + 6}px; right:${innerWidth - r.right}px` }, "좌우로 밀기: 주 넘기기\n일정 누르기: 완료\n빈칸 누르기: 상세 창\n두 번 누르기: 수정\n꾹 눌러 끌기: 다른 날로 옮기기");
