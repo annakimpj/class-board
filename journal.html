@@ -262,6 +262,7 @@
     .side .duo .h2b { margin-top: 0; padding-top: 0; border-top: 0; } .side .duo .dayh { border-bottom-color: #eee; }
     .bar .subtabs.seg { margin-left: auto; } .bar:has(.seg) input[type=search] { width: 120px; } /* 넘쳐서 줄이 바뀌어도 오른쪽 끝 */
     .subtabs.seg { position: static; order: 99; margin-left: 10px; padding: 3px; gap: 2px; background: #f1f0ed; border-radius: 10px; }
+    .subtabs.seg.top { order: 0; margin: 0 0 12px; align-self: flex-start; width: max-content; }
     .subtabs.seg button { padding: 4px 12px; border-radius: 8px; font-size: 13.5px; color: var(--muted); } .subtabs.seg button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
   }
   .catdd { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e6e4df; background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12.5px; color: var(--ink); white-space: nowrap; flex: none; }
@@ -278,7 +279,7 @@
     header { flex-wrap: wrap; gap: 2px; padding: 8px 10px 0; padding-right: 10px; min-height: 0; app-region: none; -webkit-app-region: none; }
     header h1 { display: none; } header .hright { margin-left: auto; align-self: center; } header .tab { padding: 5px 12px 6px; font-size: 14px; margin-bottom: 0; } header .tab.on { padding: 7px 14px 7px; }
     .pinfo { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1px solid var(--muted); color: var(--muted); font: italic 700 11px Georgia, serif; background: none; opacity: .45; }
-    header .today, #jinst, .cal-head .hint, #rec-print, #cs-print, #att-copy, #att-print, #info-xl, #info-up { display: none !important; }
+    header .today, #jinst, .cal-head .hint, #rec-print, #cs-print, #att-print, #info-xl, #info-up { display: none !important; }
     .jreload { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); flex: none; } .jreload .i { width: 19px; height: 19px; } .cal-head > .pinfo { display: none !important; } /* 쓰는 법은 설정 맨 위로 */ /* 휴대폰: 홈 화면 앱은 당겨서 새로고침이 안 돼서 */
     header .jinst { width: 26px; height: 26px; padding: 0; font-size: 17px; line-height: 1; display: grid; place-items: center; flex: none; animation: none; } header .dday { white-space: nowrap; }
     main { overflow: visible; padding: 8px; position: relative; } .subtabs { overflow-x: auto; }
@@ -455,7 +456,7 @@
       <table class="att-key" id="att-key"></table>
       <div class="bar"><button id="att-prev" aria-label="지난달">◀</button><b id="att-title"></b><button id="att-next" aria-label="다음 달">▶</button><button id="att-now">이번 달</button><span class="sp"></span>
         <span class="att-legend"><i>결</i>결석 <i>지</i>지각 <i>조</i>조퇴 <i>과</i>결과 · <i style="color:#1c7ed6">질병</i><i style="color:#e03131">미인정</i><i style="color:#868e96">기타</i><i style="color:#2f9e44">출석인정</i> · <i class="doc"></i>서류 아직 <i class="doc ok"></i>다 냄</span>
-        <button id="att-copy" title="이달 출결을 엑셀에 붙여 넣을 수 있게 복사">복사</button><button id="att-print">출력</button></div>
+        <button id="att-print">출력</button></div>
       <div class="scroll" id="att-wrap"><table class="att" id="att"></table></div>
     </div>
   </section>
@@ -585,7 +586,7 @@ function showTab(t) {
   $("subnav").replaceChildren(...GROUPS[g].map(([k, n]) => el("button", { type: "button", class: k === t ? "on" : "", onclick: () => showTab(k) }, n)));
   $("subnav").classList.remove("open");
   const hd = !PHONE.matches && $("p-" + t).querySelector(".cal-head, .notehead, .bar"); // PC: 작은 탭은 그 화면 맨 윗줄 오른쪽에 (따로 줄을 안 씀)
-  if (hd) { hd.append($("subnav")); $("subnav").classList.add("seg"); } else if ($("subnav").classList.contains("seg")) { $("subnav").classList.remove("seg"); document.querySelector("main").prepend($("subnav")); }
+  if (hd) { const n = $("subnav"), top = hd.classList.contains("bar"); top ? hd.before(n) : hd.append(n); n.classList.add("seg"); n.classList.toggle("top", top); } // 기록 쓰는 줄(.bar)이 있는 화면은 작은 탭을 그 위 한 줄에 else if ($("subnav").classList.contains("seg")) { $("subnav").classList.remove("seg"); document.querySelector("main").prepend($("subnav")); }
   subCenter();
   TABS.forEach(k => $("p-" + k).hidden = k !== t);
   draw();
@@ -1388,7 +1389,6 @@ function kidList(box, cur, count, set) {
     ...people().map(p => el("button", { class: "kid" + (cur === p ? " on" : ""), onclick: () => set(p) }, el("i", {}, numOf(p)), el("span", {}, nameOf(p)), el("small", {}, count(p) ? String(count(p)) : ""))),
     ...(people().length ? [] : [el("p", { class: "empty" }, "보드 ⚙ 설정 → 명단에 학생을 넣어 주세요.")]));
 }
-async function copyRows(btn, lines) { try { await navigator.clipboard.writeText(lines.join("\n")); btn.textContent = "복사했어요"; setTimeout(() => btn.textContent = "복사", 1500); } catch (e) { ask("복사하지 못했어요.", "확인", null); } }
 
 // ── 📝 학생 기록
 let who = "", kindFilter = "";
@@ -1617,7 +1617,6 @@ function attForm(s, p, anchor) { // 하루 또는 여러 날 (~까지)
 $("att-prev").onclick = () => { attMonth.setMonth(attMonth.getMonth() - 1); attDraw(); };
 $("att-next").onclick = () => { attMonth.setMonth(attMonth.getMonth() + 1); attDraw(); };
 $("att-now").onclick = () => { attMonth = new Date(); attMonth.setDate(1); attDraw(); };
-$("att-copy").onclick = () => copyRows($("att-copy"), [tsv([["번호", "이름", ...ATT_T, "자세히"], ...attRows().map(([p, cnt, det]) => [numOf(p), nameOf(p), ...ATT_T.map(k => cnt[k] || ""), det.join(", ")])])]);
 $("att-print").onclick = () => print();
 // 앱으로 설치: 브라우저가 '설치할 수 있어요'를 알려 주면 위에 버튼 (보드를 설치하면 이 탭이 #install로 열림)
 let jInst = null;
