@@ -623,13 +623,13 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
   const treset = el("button", { type: "button", class: "treset", title: "시간 지우기", "aria-label": "시간 지우기", onclick: () => { hh.value = mm.value = ""; const p = parseTime(x.value); if (p.time) x.value = p.text; tbox.hidden = true; upd(); x.focus(); } }, ico("reset"));
   const tbox = el("div", { class: "row tbox", hidden: "" }, ampm, hh, el("b", {}, ":"), mm, treset);
   [hh, mm].forEach(i => i.onkeydown = ev => { if (ev.key === "Escape") { ev.stopPropagation(); tbox.hidden = true; x.focus(); } }); // Enter는 그대로 추가
-  hh.oninput = () => { hh.value = hh.value.replace(/\D/g, ""); if (hh.value.length === 2 || +hh.value > 2) mm.focus(); }; mm.oninput = () => { mm.value = mm.value.replace(/\D/g, ""); };
+  hh.oninput = () => { hh.value = hh.value.replace(/\D/g, ""); bell.show?.(); if (hh.value.length === 2 || +hh.value > 2) mm.focus(); }; mm.oninput = () => { mm.value = mm.value.replace(/\D/g, ""); };
   const clock = el("button", { type: "button", class: "clock", title: "시간 넣기", "aria-label": "시간 넣기", onclick: () => {
     if (!tbox.hidden) { tbox.hidden = true; return; }
     const t = parseTime(x.value).time; if (t) { const [H, M] = t.split(":").map(Number); setPm(H >= 12); hh.value = String(H % 12 || 12); mm.value = String(M).padStart(2, "0"); } else { hh.value = mm.value = ""; setPm(new Date().getHours() >= 12); }
     tbox.hidden = false; hh.focus(); hh.select(); } }, ico("clock"));
   let alarm = e?.alarm || "";
-  const bell = bellBtn(() => alarm, v => alarm = v, () => !parseTime(x.value).time);
+  const bell = bellBtn(() => alarm, v => alarm = v, () => !parseTime(x.value).time && (tbox.hidden || !hh.value)); // 🕒로 고른 시간도 시간 있는 일정으로
   const upd = () => bell.show(); // 시간을 쓰거나 지우면 종 모양(정시·분 전 / 종일)이 바뀜
   x.oninput = upd; upd();
   const d = e ? dateIn(e.date) : null, list = el("div", { class: "plist" });
