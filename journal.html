@@ -703,7 +703,7 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
   const repSub = () => { wdBox.hidden = repSel.value !== "week"; mbySel.hidden = repSel.value !== "month"; };
   repSel.onchange = repSub; repSub();
   const base = evBase()[0];
-  const catC = catPick(evOrder(), e?.cat && evCats().some(x => x[0] === e.cat) ? e.cat : base, k => (evCats().find(x => x[0] === k) || [, evBase()[1]])[1]);
+  const catC = (PHONE.matches ? catPick : chips)(evOrder(), e?.cat && evCats().some(x => x[0] === e.cat) ? e.cat : base, k => (evCats().find(x => x[0] === k) || [, evBase()[1]])[1]);
   const spanB = el("button", { type: "button", class: "mode", title: "여러 날 이어지는 일정", onclick: () => setMode(mode === "span" ? "" : "span") }, ico("span"), "연속");
   const repB = el("button", { type: "button", class: "mode", title: "되풀이되는 일정", onclick: () => setMode(mode === "rep" ? "" : "rep") }, ico("rep"), "반복");
   const spanRow = el("div", { class: "row moderow" }, el("span", {}, "끝나는 날"), endF), repRow = el("div", { class: "moderow col" }, el("div", { class: "row" }, repSel, mbySel, wdBox), el("div", { class: "row" }, el("span", {}, "끝나는 날(없으면 계속)"), untilF));
