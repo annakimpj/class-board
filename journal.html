@@ -1184,7 +1184,7 @@ function jZoomSet(v) { try { localStorage.setItem("jr-zoom", v); } catch (e) {} 
 function wkFit() { // 한 화면에 다 들어오게: 달력 칸 높이 = 화면 남은 높이 (일정이 많으면 카드 안에서 스크롤)
   const c = $("cal"); if (!c.classList.contains("wk")) return;
   const vh = Math.min(innerHeight, document.documentElement.clientHeight, visualViewport?.height || innerHeight); // 안드로이드: 실제로 보이는 높이 (아래 메뉴 바 빼고)
-  c.style.height = `calc(${Math.max(420, vh - c.getBoundingClientRect().top - (/Android/.test(navigator.userAgent) ? 48 : 24))}px - env(safe-area-inset-bottom, 0px))`; // 안드로이드는 아래 메뉴 바가 화면을 가리기도 해서 더 비움
+  c.style.height = `calc(${Math.max(420, vh - c.getBoundingClientRect().top - (/Android/.test(navigator.userAgent) ? 48 : navigator.standalone ? 40 : 24))}px - env(safe-area-inset-bottom, 0px))`; // 안드로이드는 아래 메뉴 바가 가리고, 아이폰 홈 화면 앱은 둥근 화면 모서리·홈 바까지 내려가서 더 비움
   c.style.gridTemplateRows = `repeat(${Math.ceil(c.children.length / 2)}, minmax(0, 1fr))`; // 주말 빼기면 3줄
 }
 // 일정 글씨 한 번 누르기 = 완료(줄 긋기), 같은 줄 빈 곳 = 그날 상세 창, 두 번 = 그 일정 고치기
