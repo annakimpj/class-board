@@ -178,16 +178,13 @@
   .rec.score .txt { color: var(--muted); } .rec.score .k { background: #adb5bd; }
   .rec .meta { font-size: 12.5px; color: var(--muted); display: block; } .rec .next { display: block; margin-top: 4px; color: #6741c4; font-size: 14px; }
   /* 일지 */
-  #p-note { grid-template-columns: 220px minmax(0, 1fr); }
+  #p-note { grid-template-columns: minmax(0, 1fr); }
   #p-gm { grid-template-columns: minmax(0, 1fr); } #p-gm textarea { flex: 1; min-height: 0; resize: none; font: 15px/1.75 "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; white-space: pre; overflow: auto; tab-size: 4; }
   #p-gm .gm-wrap { position: relative; flex: 1; min-height: 0; display: flex; } #p-gm .gm-wrap textarea { position: relative; background: transparent; z-index: 1; }
   #p-gm .gm-ghost { position: absolute; inset: 0; border: 1.5px solid transparent; padding: 10px 12px; font: 15px/1.75 "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; white-space: pre; overflow: hidden; color: transparent; pointer-events: none; tab-size: 4; } #p-gm .gm-ghost i { font-style: normal; color: #b9aea2; } /* 다음 번호를 흐리게 */
   #p-gm textarea:focus { outline: none; border-color: var(--accent); } #p-gm .tip { font-size: 12.5px; color: var(--muted); } #p-gm .gm-rules { margin: 8px 0 0; line-height: 1.6; } #p-gm label.tip { display: inline-flex; align-items: center; gap: 4px; }
   .notehead { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; } .notehead b { font-size: 18px; flex: 1; }
   #note { flex: 1; min-height: 0; resize: none; font-size: 17px; line-height: 1.7; padding: 12px 14px; }
-  .dates button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 6px 8px; border-radius: 8px; }
-  .dates button:hover { background: #f6f3ee; } .dates button.on { background: var(--soft); color: var(--accent); font-weight: 600; }
-  .dates small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: normal; }
   .ring { position: fixed; inset: 0; background: rgba(30, 30, 40, .4); display: grid; place-items: center; z-index: 30; }
   .ring > div { background: #fff; border-radius: 20px; padding: 24px 36px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); }
   .ring.near { background: none; display: block; } .ring.near > div { position: fixed; max-width: 300px; padding: 12px 16px; border-radius: 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, .22); }
@@ -260,6 +257,7 @@
     .side { background: #f7f7f5; border-radius: 16px; padding: 10px; grid-template-rows: fit-content(62%) minmax(0, 1fr); gap: 10px; } .side #day-evs { flex: 0 1 auto; min-height: 40px; } .side #day-list { flex: 1 1 0; }
     .side > .box { background: #fff; border-radius: 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .05); outline: none; }
     .side .duo .h2b { margin-top: 0; padding-top: 0; border-top: 0; } .side .duo .dayh { border-bottom-color: #eee; }
+    #p-att .subtabs.seg.top { margin-left: 232px; } /* 출결: 학생 목록 칸이 없어도 다른 학생 화면과 같은 자리 */ .cal-head .subtabs.seg, .notehead .subtabs.seg { position: absolute !important; left: 0; top: 50%; transform: translateY(-50%); margin: 0 !important; } .notehead .saved { position: absolute; right: 0; } .notehead { position: relative; justify-content: center; } .notehead b { flex: none !important; } /* 달력·일지: 작은 탭은 왼쪽, 날짜 넘기기는 가운데 */
     .subtabs.seg { position: static; padding: 3px; gap: 2px; background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 10px; width: max-content; flex: none; } .subtabs.seg.top { margin: 0 0 12px; align-self: flex-start; } .bar .subtabs.seg.lead { margin: 0; } /* PC: 작은 탭은 늘 위 탭 바로 밑 같은 자리 */
     .cal-head { position: relative; justify-content: center; } .cal-head .sp { display: none; } .cal-head .hint { position: absolute; right: 0; } /* 달 넘기기는 가운데 */
     .subtabs.seg button { padding: 4px 12px; border-radius: 8px; font-size: 13.5px; color: var(--muted); } .subtabs.seg button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
@@ -297,7 +295,7 @@
     .infogrp .f input, .infogrp .f textarea, .infogrp .f select { display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; font-size: 16px; } /* 화면 밖으로 안 나가게, 16px: 눌렀을 때 저절로 확대 안 되게 */
     @supports (-webkit-touch-callout: none) { .infogrp .f input[type=date] { -webkit-appearance: none; appearance: none; min-height: 2.4em; text-align: left; } } /* 아이폰: 날짜 칸이 제 너비를 고집해서 넘침 */
     html { touch-action: manipulation; } input, textarea, select { font-size: 16px !important; } /* 16px보다 작으면 아이폰이 누를 때 화면을 확대함 */ /* 두 번 눌러 확대 막기 (두 손가락 확대는 됨) */ /* 학생 정보: 칸 너비 맞춤 (관계·이름만 나란히) */
-    .dates { max-height: 130px; overflow-y: auto !important; } #note { min-height: 55vh; }
+    #note { min-height: 55vh; }
     .rec { grid-template-columns: minmax(0, 1fr) !important; gap: 2px !important; } .bar input[type=search] { width: 120px; }
     .duo .scroll, .duo #day-evs, .duo #day-list { flex: none !important; max-height: none; } /* 일정 칸 높이를 정하던 것(PC용)을 풀어서 입력칸과 안 겹치게 */
     .day .ev { font-size: 9.5px !important; line-height: 1.3; padding: 0 2px !important; margin: 0 1px !important; border-radius: 3px; letter-spacing: -.03em; } .day .ev .i, .day .ev .et { display: none; } .day .ev { white-space: normal; overflow-wrap: anywhere; word-break: break-all; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } /* 휴대폰: 시간은 빼고 두 줄까지 */
@@ -434,7 +432,6 @@
     </div>
   </section>
   <section class="pane" id="p-note" hidden>
-    <div class="box"><h2>쓴 날</h2><div class="scroll dates" id="dates"></div></div>
     <div class="box">
       <div class="notehead"><button id="note-prev" aria-label="전날">◀</button><b id="note-title"></b><button id="note-next" aria-label="다음 날">▶</button><button id="note-today">오늘</button><span class="saved" id="note-saved"></span></div>
       <textarea id="note" placeholder="오늘 수업, 생활지도, 전달할 것… 쓰는 대로 저장돼요."></textarea>
@@ -585,7 +582,7 @@ function showTab(t) {
   $("subnav").replaceChildren(...GROUPS[g].map(([k, n]) => el("button", { type: "button", class: k === t ? "on" : "", onclick: () => showTab(k) }, n)));
   $("subnav").classList.remove("open");
   { const hd = !PHONE.matches && $("p-" + t).querySelector(".cal-head, .notehead, .bar"), n = $("subnav"); // PC: 작은 탭은 흰 본문 맨 위 한 줄 (제목 없는 줄이면 그 줄 맨 앞)
-    if (hd) { const lead = hd.classList.contains("bar") && !hd.querySelector(":scope > b"); lead ? hd.prepend(n) : hd.before(n); n.classList.add("seg"); n.classList.toggle("top", !lead); n.classList.toggle("lead", lead); }
+    if (hd) { const lead = !hd.classList.contains("bar") || !hd.querySelector(":scope > b"); lead ? hd.prepend(n) : hd.before(n); n.classList.add("seg"); n.classList.toggle("top", !lead); n.classList.toggle("lead", lead); }
     else if (n.classList.contains("seg")) { n.classList.remove("seg", "top", "lead"); document.querySelector("main").prepend(n); } }
   subCenter();
   TABS.forEach(k => $("p-" + k).hidden = k !== t);
@@ -1446,8 +1443,6 @@ let nday = today(), saveT = 0;
 function noteDraw() {
   $("note-title").textContent = dayName(nday) + (nday === today() ? " · 오늘" : "");
   if (document.activeElement !== $("note") || $("note").dataset.day !== nday) { $("note").value = J.notes[nday] || ""; $("note").dataset.day = nday; }
-  const days = Object.keys(J.notes).filter(d => J.notes[d].trim()).sort().reverse();
-  $("dates").replaceChildren(...(days.length ? days.map(d => el("button", { class: d === nday ? "on" : "", onclick: () => { nday = d; noteDraw(); } }, dayName(d), el("small", {}, J.notes[d].split("\n")[0]))) : [el("p", { class: "empty" }, "아직 쓴 날이 없어요.")]));
 }
 const shift = n => { const d = new Date(nday + "T12:00"); d.setDate(d.getDate() + n); nday = iso(d); noteDraw(); };
 $("note-prev").onclick = () => shift(-1); $("note-next").onclick = () => shift(1); $("note-today").onclick = () => { nday = today(); noteDraw(); };
