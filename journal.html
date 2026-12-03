@@ -312,7 +312,7 @@
     .wev { display: flex; align-items: center; gap: 5px; font-size: 12.5px; line-height: 1.35; padding: 1px 0; cursor: default; } .wev input { margin: 0; width: 14px; height: 14px; flex: none; accent-color: var(--ec, var(--accent)); }
     .wev span { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; border-radius: 4px; background: color-mix(in srgb, var(--ec) 24%, transparent); cursor: pointer; } /* 일정 종류 색: 글씨만큼만 배경 블록 */ .wev span b { color: var(--accent); font-weight: 600; } .wev span small { color: var(--muted); }
     .wev.done span { text-decoration: line-through; color: var(--muted); }
-    .wkc .wholi { font-size: 11.5px; color: #e8590c; } .wkc .wholi.bd { color: #c2255c; } .wkc .wmk { margin-top: auto; display: flex; flex-wrap: wrap; gap: 4px; position: sticky; bottom: 0; background: #fff; padding-top: 4px; } .wchip { display: inline-flex; align-items: center; gap: 3px; min-height: 28px; padding: 0 9px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font: inherit; font-size: 12px; } .wchip .i { width: 14px; height: 14px; color: var(--accent); } .wchip:active { filter: brightness(.95); } /* 일정이 많아 넘쳐도 기록·일지 표시는 늘 보임 */
+    .wkc .wholi { font-size: 11.5px; color: #e8590c; } .wkc .wholi.bd { color: #c2255c; } .wkc .wmk { margin-top: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; position: sticky; bottom: 0; background: #fff; padding-top: 4px; } .wchip { display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-height: 30px; min-width: 30px; padding: 0 7px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font: inherit; font-size: 12px; } .wchip .i { width: 16px; height: 16px; color: var(--accent); } .wchip:active { filter: brightness(.95); } /* 일정이 많아 넘쳐도 기록·일지 표시는 늘 보임 */
     .wkmini { background: #fff; cursor: default; } .wkmini .mh { display: flex; align-items: center; justify-content: space-between; } .wkmini .mh b { font-size: 13px; } .wkmini .mh button { padding: 0 8px; font-size: 16px; }
     .wkmini .mg { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: minmax(0, 1fr); flex: 1; min-height: 0; text-align: center; row-gap: 1px; } .wkmini .mg i { line-height: 1; align-self: center; } .wkmini .mg i { font-style: normal; font-size: 10px; color: var(--muted); }
     .wkmini .mg button { padding: 0; font-size: 10.5px; height: 100%; max-height: 20px; min-height: 0; line-height: 1; justify-content: center; border-radius: 50%; position: relative; } .wkmini .mg button.in { background: #eef3f9; border-radius: 4px; }
@@ -1103,6 +1103,7 @@ const dayRecs = (d, a) => dayList(a, `${dayName(d)} 학생 기록`, "pen", recOf
 const dayCs = (d, a) => dayList(a, `${dayName(d)} 상담`, "chat", csOf(d).map(c => el("div", { class: "item stack", title: "누르면 고치기", onclick: ev => csForm(c.date, c, ev.currentTarget) },
   el("div", { class: "ihead" }, el("span", { class: "k", style: "background:#7048e8" }, c.way), names(c.ps) || c.target, c.time ? el("small", { class: "meta" }, c.time) : null),
   el("div", { class: "ibody" }, [c.topic, c.text, c.next ? "→ " + c.next : ""].filter(Boolean).join("\n")))));
+const dayNote = (d, a) => dayList(a, `${dayName(d)} 일지`, "note", [el("div", { class: "item stack", title: "누르면 고치기", onclick: ev => noteForm(d, ev.currentTarget) }, el("div", { class: "ibody" }, J.notes[d] || ""))]); // 보기 → 누르면 고치기·지우기
 const dayBd = (d, list, a) => dayList(a, `${dayName(d)} 생일`, "cake", list.map(n => el("div", { class: "item bdline" }, ico("cake"), `${n} 생일이에요`)));
 function monthLine() { // 달력 칸 사이, 달이 바뀌는 곳을 따라 연한 계단 선 (교정 부호처럼)
   const cal = $("cal"), days = [...cal.querySelectorAll(".day[data-d]")]; cal.querySelector(".mline")?.remove();
@@ -1142,8 +1143,8 @@ function calWeek() {
         el("input", { type: "checkbox", ...(isDone(e, s) ? { checked: "" } : {}), onchange: () => { setDone(e, s); calDraw(); } }),
         el("span", {}, e.time ? el("b", {}, e.time + " ") : null, e.text, e.end ? el("small", {}, ` ~${+e.end.slice(5, 7)}/${+e.end.slice(8)}`) : null)), e, s)),
       el("div", { class: "wpad" }), // 맨 아래 빈 줄: 일정이 많아도 빈 곳을 누르기 쉽게
-      nr || nc || nt ? el("div", { class: "wmk" }, ...[nr && ["pen", `기록 ${nr}`, a => dayRecs(s, a)], nc && ["chat", `상담 ${nc}`, a => dayCs(s, a)], nt && ["note", "일지", a => noteForm(s, a)]].filter(Boolean) // 누르면 그날 기록·상담·일지 (손가락 크기 칩)
-        .map(([ic, t, fn]) => el("button", { type: "button", class: "wchip", onclick: ev => { ev.stopPropagation(); pick = s; fn(ev.currentTarget); } }, ico(ic), t))) : null);
+      nr || nc || nt ? el("div", { class: "wmk" }, ...[nr && ["pen", "학생 기록", nr, a => dayRecs(s, a)], nc && ["chat", "상담", nc, a => dayCs(s, a)], nt && ["note", "일지", "", a => dayNote(s, a)]].filter(Boolean) // 누르면 그날 기록·상담·일지 (손가락 크기 칩)
+        .map(([ic, t, n, fn]) => el("button", { type: "button", class: "wchip", title: t, "aria-label": n ? `${t} ${n}개` : t, onclick: ev => { ev.stopPropagation(); pick = s; fn(ev.currentTarget); } }, ico(ic), n > 1 ? String(n) : ""))) : null);
     return card;
   }));
   sideDraw(); wkFit(); $("cal").querySelectorAll(".wkc[data-d]").forEach(c => { if (keep[c.dataset.d]) c.scrollTop = keep[c.dataset.d]; });
