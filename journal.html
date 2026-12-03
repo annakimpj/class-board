@@ -976,11 +976,11 @@ function jrSettings(anchor) {
       grp("일정 종류 (달력 색)", cats),
       grp("디데이", chk("noToday", "출근일에서 오늘은 빼고 세기"), el("button", { type: "button", onclick: () => ddayForm(anchor) }, "디데이 · 재량휴업일 정하기"))],
     rec: [grp("학생 기록 종류", kds)],
-    view: [grp("글씨 크기", el("p", { class: "tip" }, "일지 화면 글씨를 키우거나 줄여요. 이 기기에만 적용돼요."),
+    view: [grp("글씨 크기", el("p", { class: "tip" }, "일지 화면 글씨를 키우거나 줄여요. 로그인한 휴대폰·PC 교사일지가 같이 바뀌어요."),
       el("div", { class: "chips zchips" }, ...JZ.map(([v, t]) => el("button", { type: "button", class: jZoom() === v ? "on" : "", onclick: ev => { jZoomSet(v); ev.currentTarget.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === ev.currentTarget)); } }, t)))),
       grp("글씨체", el("p", { class: "tip" }, "글꼴 파일(.ttf · .otf · .woff)을 넣으면 바로 써요. 고른 글씨체와 넣은 글꼴은 휴대폰·PC·보드에 자동으로 맞춰져요."),
         UF.picker(jFont(), jFontSet), UF.manage(() => jFontSet(UF.has(jFont()) ? jFont() : ""))),
-      grp("색 테마", el("p", { class: "tip" }, "일지 화면 색과 상자 모양을 바꿔요."),
+      grp("색 테마", el("p", { class: "tip" }, "일지 화면 색과 상자 모양을 바꿔요. 로그인한 휴대폰·PC 교사일지가 같이 바뀌어요."),
         el("div", { class: "chips" }, ...Object.entries(JTH).map(([k, t]) => el("button", { type: "button", class: jTheme() === k ? "on" : "", onclick: ev => { jThemeSet(k); ev.currentTarget.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === ev.currentTarget)); } },
           el("i", { class: "thdot", style: `background:${t.dot}` }), t.name))))],
     cs: [grp("상담 대상", words(targets, L => J.targets = L, "학생, 학부모, 기타"), el("p", { class: "tip" }, "쉼표(,)로 나눠 써요.")),
@@ -1086,12 +1086,13 @@ const JTH = {
   square: { name: "차분한 남색", dot: "#e9ecf2", css: ":root { --bg: #e9ecf2; --ink: #1d2433; --muted: #737c8c; --line: #d6dbe4; --accent: #2f4a7a; --soft: #e6ebf4; } header { background: #d9dfe9; } .box { border-radius: 3px; box-shadow: 0 2px 0 rgba(20, 30, 50, .12); } .day { border-radius: 2px; background: #f5f6f9; }" },
 };
 const jTheme = () => { try { const v = localStorage.getItem("jr-theme"); return JTH[v] ? v : "base"; } catch (e) { return "base"; } };
-function jThemeSet(k) {
+function jThemeSet(k, quiet) { // quiet: 처음 열 때·서버에서 받은 것 (다시 안 올림)
+  if (!quiet) UF.pref("jtheme", k); // 휴대폰·PC 교사일지가 같은 테마
   try { k === "base" ? localStorage.removeItem("jr-theme") : localStorage.setItem("jr-theme", k); } catch (e) {}
   let s = document.getElementById("jr-theme-css"); if (!s) { s = document.createElement("style"); s.id = "jr-theme-css"; document.head.append(s); }
   s.textContent = JTH[k]?.css || "";
 }
-jThemeSet(jTheme());
+jThemeSet(jTheme(), true);
 // 글씨체: 넣은 글꼴(ufont.js)을 일지 전체에. 이 기기에만 (jr-font)
 const jFont = () => { try { return localStorage.getItem("jr-font") || ""; } catch (e) { return ""; } };
 function jFontSet(n, quiet) { // quiet: true = 보여 주기만, "remote" = 서버에서 받은 것 (저장만, 다시 안 올림)
@@ -1100,7 +1101,7 @@ function jFontSet(n, quiet) { // quiet: true = 보여 주기만, "remote" = 서�
   let s = document.getElementById("jr-font-css"); if (!s) { s = document.createElement("style"); s.id = "jr-font-css"; document.head.append(s); }
   s.textContent = UF.fam(n) ? `html, body { font-family: ${UF.fam(n)}, "Pretendard Variable", "Malgun Gothic", sans-serif; }` : "";
 }
-function jZoomSet(v) { try { localStorage.setItem("jr-zoom", v); } catch (e) {} document.documentElement.style.setProperty("--jz", v); draw(); }
+function jZoomSet(v, quiet) { if (!quiet) UF.pref("jzoom", v); try { localStorage.setItem("jr-zoom", v); } catch (e) {} document.documentElement.style.setProperty("--jz", v); draw(); }
 function wkFit() { // 한 화면에 다 들어오게: 달력 칸 높이 = 화면 남은 높이 (일정이 많으면 카드 안에서 스크롤)
   const c = $("cal"); if (!c.classList.contains("wk")) return;
   c.style.height = Math.max(420, innerHeight - c.getBoundingClientRect().top - 10) + "px";
@@ -1922,7 +1923,11 @@ async function jStart() {
     if (!u) return gate("login");
     navigator.storage?.persist?.().catch(() => {}); // 휴대폰이 저장 공간을 비울 때 로그인 정보까지 지우지 않게
     UF.onchange = () => jFontSet(jFont(), true);
-    UF.cloud(jfb, u.uid).then(s => { if ("journal" in s && s.journal !== jFont()) jFontSet(s.journal, "remote"); }).catch(() => {}); // 내 글꼴·고른 글씨체를 PC와 맞춤
+    UF.cloud(jfb, u.uid).then(s => { // 내 글꼴·고른 글씨체·글씨 크기·색 테마를 휴대폰·PC가 같게
+      if ("journal" in s && s.journal !== jFont()) jFontSet(s.journal, "remote");
+      if (s.jtheme && s.jtheme !== jTheme()) jThemeSet(s.jtheme, true);
+      if (s.jzoom && +s.jzoom !== jZoom()) jZoomSet(+s.jzoom, true);
+    }).catch(() => {});
     gate(); setTimeout(jAddOnce, 1500); pushSoon(); pushRefresh(); if (!jBoard) jSyncStart().catch(() => jSay("⚠︎ 서버에 연결하지 못했어요. 인터넷이 되면 다시 해요.", true));
   });
 }
