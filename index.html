@@ -1440,7 +1440,7 @@
   .dock #drawer-btn i { background: #eeece8 !important; color: #8a8378; }
   .dock-add { top: -4px; right: -4px; }
   #dock-tip { background: rgba(40, 40, 40, .9); color: #fff; font-size: 12.5px; padding: 4px 10px; border-radius: 7px; box-shadow: none; }
-  #dust-grade { word-break: keep-all; } #dust-face:empty { display: none; } /* 지역 정하기 전: 그림 없이 글자만, 단어 중간에서 안 끊기게 */
+  #dust-grade { word-break: keep-all; } #dust-grade:not([style*="--grade"]) { font-size: clamp(14px, min(5.5cqw, 9cqh), 19px); font-weight: 400; color: var(--muted); } /* 지역 정하기 전·못 불러옴: 시간표 빈 칸 안내처럼 작고 옅게 */ #dust-face:empty { display: none; } /* 지역 정하기 전: 그림 없이 글자만, 단어 중간에서 안 끊기게 */
   .inst button { background: rgba(127, 127, 127, .16); color: var(--muted); } .inst button:hover { background: rgba(127, 127, 127, .28); } /* 앱 설치: 튀지 않게 */
   .card > .label { font-size: 16px; font-weight: 500; } /* 카드 제목: 가볍게 */
   #hint { display: none; } /* (더블클릭해서 수정) 안내 */
@@ -2707,6 +2707,7 @@ function placeCards() {
   // 저장은 보드에 대한 비율, 그릴 때는 네 변을 배경 점 칸(18px, 화면 가운데 기준)에 맞춤 → 창 크기가 달라도 카드 가장자리가 서로 줄 맞게
   const B = board.getBoundingClientRect(), G = 18, gx = innerWidth / 2 + 9, gy = innerHeight / 2 + 9;
   const snx = v => Math.round((B.left + v - gx) / G) * G + gx - B.left, sny = v => Math.round((B.top + v - gy) / G) * G + gy - B.top;
+  const put = [];
   for (const [k] of CARDS) {
     const c = card(k), l = lay(k);
     if (l.mode !== "board" || pops[k]) continue;
@@ -2715,6 +2716,15 @@ function placeCards() {
     if (L < 0) L += G; if (T < 0) T += G; // 보드 밖으로 나가지 않게 한 칸 안으로
     while (R - L < mw) R += G; while (Bo - T < mh) Bo += G; // 최소 크기도 칸 단위로 늘림
     while (R > B.width + .5 && L - G >= 0) { L -= G; R -= G; } while (Bo > B.height + .5 && T - G >= 0) { T -= G; Bo -= G; }
+    put.push({ c, L, T, R, Bo, mw, mh });
+  }
+  // 맞닿은 카드는 한 칸(18px) 띄움: 카드 사이 여백이 늘 같게
+  const over = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0) > 1;
+  for (const a of put) for (const b of put) if (a !== b) {
+    if (Math.abs(a.R - b.L) < 1 && over(a.T, a.Bo, b.T, b.Bo) && a.R - G - a.L >= a.mw) a.R -= G;
+    if (Math.abs(a.Bo - b.T) < 1 && over(a.L, a.R, b.L, b.R) && a.Bo - G - a.T >= a.mh) a.Bo -= G;
+  }
+  for (const { c, L, T, R, Bo, mw, mh } of put) {
     Object.assign(c.style, { left: L + "px", top: T + "px", width: R - L + "px", height: Bo - T + "px" });
     c.style.minWidth = mw + "px"; c.style.minHeight = mh + "px"; // 예전에 더 작게 줄여 둔 카드도 최소 크기는 지킴
   }
@@ -2740,7 +2750,8 @@ board.addEventListener("pointerdown", e => {
   // 맞춤선: 다른 카드·보드의 가장자리·가운데에 6px 안으로 가까워지면 거기에 붙이고 얇은 선을 보여 줌
   const others = [{ x: 0, y: 0, w: 1, h: 1 }, ...[...board.children].filter(x => x !== c && x.classList.contains("card") && !x.hidden).map(x => { const q = x.getBoundingClientRect(); return { x: (q.left - B.left) / B.width, y: (q.top - B.top) / B.height, w: q.width / B.width, h: q.height / B.height }; })];
   const gV = h("i", { class: "align-g v", hidden: "" }), gH = h("i", { class: "align-g h", hidden: "" }); board.append(gV, gH);
-  const near = (mine, ax, px) => { let best = 6 / px, hit = null; for (const o of others) for (const v of ax(o)) mine.forEach(([m, i]) => { const d = v - m; if (Math.abs(d) < best) { best = Math.abs(d); hit = [d, v, i]; } }); return hit; };
+  // 맞대는 쪽은 18px(격자 한 칸) 띄워서 붙임: 카드 사이 여백이 늘 같게. [값, 붙을 수 있는 내 가장자리(0 앞·1 가운데·2 끝)]
+  const near = (mine, ax, px) => { let best = 6 / px, hit = null; for (const o of others) for (const [v, ok] of ax(o, 18 / px)) mine.forEach(([m, i]) => { if (ok && !ok.includes(i)) return; const d = v - m; if (Math.abs(d) < best) { best = Math.abs(d); hit = [d, v, i]; } }); return hit; };
   if (!grip) c.classList.add("lifting");
   const move = ev => {
     const dx = (ev.clientX - sx) / B.width, dy = (ev.clientY - sy) / B.height;
@@ -2751,7 +2762,7 @@ board.addEventListener("pointerdown", e => {
     if (grip) { r.w = Math.min(1 - r.x, Math.max(mw / B.width, snapX(r.x + r0.w + dx) - r.x)); r.h = Math.min(1 - r.y, Math.max(mh / B.height, snapY(r.y + r0.h + dy) - r.y)); }
     else { r.x = Math.min(Math.max(0, snapX(r0.x + dx)), 1 - r.w); r.y = Math.min(Math.max(0, snapY(r0.y + dy)), 1 - r.h); } // 화면 밖으로 못 나감
     const ex = !grip ? [[r.x, 0], [r.x + r.w / 2, 1], [r.x + r.w, 2]] : [[r.x + r.w, 2]], ey = !grip ? [[r.y, 0], [r.y + r.h / 2, 1], [r.y + r.h, 2]] : [[r.y + r.h, 2]];
-    const hx = near(ex, o => [o.x, o.x + o.w / 2, o.x + o.w], B.width), hy = near(ey, o => [o.y, o.y + o.h / 2, o.y + o.h], B.height);
+    const hx = near(ex, (o, g) => [[o.x], [o.x + o.w / 2], [o.x + o.w], [o.x + o.w + g, [0]], [o.x - g, [2]]], B.width), hy = near(ey, (o, g) => [[o.y], [o.y + o.h / 2], [o.y + o.h], [o.y + o.h + g, [0]], [o.y - g, [2]]], B.height);
     if (hx) { if (grip) r.w = Math.max(mw / B.width, r.w + hx[0]); else r.x = Math.min(Math.max(0, r.x + hx[0]), 1 - r.w); gV.style.left = hx[1] * 100 + "%"; }
     if (hy) { if (grip) r.h = Math.max(mh / B.height, r.h + hy[0]); else r.y = Math.min(Math.max(0, r.y + hy[0]), 1 - r.h); gH.style.top = hy[1] * 100 + "%"; }
     gV.hidden = !hx; gH.hidden = !hy;
@@ -4733,19 +4744,44 @@ const THEMES = {
   white: { pv: { c: "background:#fff;border-radius:2px;outline:1px solid #e2ddd5;outline-offset:-1px", h: "#fff", d: "background:#fff;border-radius:3px;outline:1px solid #e2ddd5" }, name: "연필 선 노트", card: ".card { border-radius: 8px; box-shadow: none; outline: 1.5px solid #e2ddd5; outline-offset: -1.5px; } .dock { background: #fff; border-radius: 8px; box-shadow: none; outline: 1.5px solid #e2ddd5; outline-offset: -1.5px; backdrop-filter: none; } .dock button i { border-radius: 8px; background: none !important; box-shadow: inset 0 0 0 1.5px var(--line) !important; } .dock button.shown i { background: var(--card) !important; } /* 아래 바: 선만 */ .motto-frame { padding: 6px; border-radius: 2px; background: #fff; box-shadow: inset 0 0 0 1.5px #cfc8bd; } .motto { background: #fff; box-shadow: inset 0 0 0 1px #e2ddd5; } /* 급훈: 연필로 그린 두 줄 테두리 */", bg: "#f4f2ee", ink: "#26221d", muted: "#8a837a", accent: "#1f8a65", line: "#e6e1d9" },
 };
 const lookTheme = () => THEMES[look.theme] || THEMES.gray;
+// 모든 테마 공통 완성도 기준: 둥근 모서리(14px 이상), 카드 버튼은 평소 옅게, 멀리서 보는 본문은 크게, 아래 바는 둥근 알약 + 유리. 테마의 질감·색·제목 글꼴은 그대로
+const LOOK_R = { beige: "14px 14px 24px 14px" }, LOOK_DOCK = { chalk: ["#1c2c25", "#b9c9c1"] };
+function lookBase(t) {
+  const k = Object.keys(THEMES).find(x => THEMES[x] === t), [dk, ic] = LOOK_DOCK[k] || ["#ffffff", "#7d838c"];
+  return `.card { border-radius: ${LOOK_R[k] || "16px"}; } .card > .label { border-top-left-radius: inherit; border-top-right-radius: inherit; }
+.card > .card-down { opacity: .3; transition: opacity .15s; } .card:hover > .card-down, .card:focus-within > .card-down { opacity: .8; } .card > .card-down:hover { opacity: 1; }
+.card :is(.tools, .ck-modes, .tm-tabs) { opacity: .3; transition: opacity .15s; } .card:hover :is(.tools, .ck-modes, .tm-tabs), .card :is(.tools, .ck-modes, .tm-tabs):focus-within { opacity: 1; }
+@media (hover: none) { .card > .card-down, .card :is(.tools, .ck-modes, .tm-tabs) { opacity: .8; } }
+.card > .label { font-size: 15px; }
+#topic { font-size: clamp(29px, 6.5cqw, 53px); line-height: 1.34; font-weight: 600; }
+[data-card^="memo"] .note, [data-card="rules"] .note { font-size: calc(var(--subj-fs, 26px) * 1.2); line-height: 1.5; font-weight: 500; }
+.card .chalk .note { font-size: 41px; line-height: 1.5; font-weight: 500; }
+#timer-time { font-size: clamp(22px, min(26cqw, 26cqh), 86px); font-weight: 700; }
+.tt-now .tt-big { font-size: clamp(22px, min(8.4cqw, 17cqh), 50px); line-height: 1.25; }
+.dock { --dk: ${dk}; border-radius: 999px; padding: 8px 16px; gap: 4px; background: color-mix(in srgb, var(--dk) 72%, transparent); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 10px 30px rgba(0, 0, 0, .16); outline: none; }
+.dock button { --accent: ${t.accent}; min-width: 0; padding: 2px 2px 9px; border-radius: 14px; background: none; }
+.dock button:hover { background: none; transform: translateY(-2px); }
+.dock button i, .dock button.shown i, .dock #drawer-btn i { width: 44px; height: 44px; border-radius: 14px; background: none !important; box-shadow: none !important; color: ${ic} !important; transition: color .15s, background .15s; }
+.dock button:hover i, .dock button.shown i { color: var(--accent) !important; } .dock button:hover i { background: color-mix(in srgb, var(--accent) 13%, transparent) !important; }
+.dock button.shown::after { display: block; background: var(--accent); } .dock button.shown { background: none; } .dock button.shown .dk-t { color: var(--accent); }
+.dock .dk-t { color: ${ic}; } .dock #drawer-btn { background: none; box-shadow: none; } .dock #drawer-btn::before { background: color-mix(in srgb, ${ic} 35%, transparent); }`;
+}
 const LOOK_SW = ["#f4f0e8", "#fdf3e1", "#eef4fb", "#eaf5ec", "#fbeef2", "#f1edf9", "#2f4a3c", "#2b2d3a"];
 function lookCss() {
   const cs = [], f = UF.fam(look.font), t = lookTheme();
   cs.push(`:root { --bg: ${t.bg}; --ink: ${t.ink}; --muted: ${t.muted}; --accent: ${t.accent}; --line: ${t.line}; }`,
-    t.grid ? "" : "html, body { background: var(--bg); }", t.card || ""); // 테마마다 카드 모양도 (네모·포스트잇·선)
+    t.grid ? "" : "html, body { background: var(--bg); }", t.card || "", lookBase(t)); // 테마마다 카드 모양도 (네모·포스트잇·선) + 공통 기준
   if (t.head && look.bg !== "color" && look.bg !== "img") cs.push(`header, .inst button { color: ${t.head}; } header b { color: ${t.headB}; }`);
   if (look.dockName === "always") cs.push(".dock .dk-t { display: block !important; max-width: 4.8em; font-size: 11.5px; line-height: 1.15; text-align: center; word-break: keep-all; } #dock-tip { display: none !important; }"); // 아래 바 이름: 늘 보이게
-  if (look.dockName === "hover") cs.push(".dock .dk-t { display: none !important; } #dock-tip { display: block !important; }"); // 마우스를 올릴 때만
+  if (look.dockName !== "always") cs.push(".dock .dk-t { display: none !important; } #dock-tip { display: block !important; }"); // 마우스를 올릴 때만
   if (f) cs.push(`:root { --uf: ${f}; }`);
   for (const [k, n] of Object.entries(look.cards || {})) if (UF.fam(n)) { const sel = `.card:is([data-card="${k}"], [data-card^="${k}-"])`; // Tt로 칸마다 고른 글씨체가 이것보다 먼저
     cs.push(`${sel} { --uf: ${UF.fam(n)}; } ${sel} :is(.note, .motto, #topic) { font-family: ${UF.fam(n)}, "Noto Emoji", sans-serif; }`); }
   if (look.bg === "color" && /^#[0-9a-f]{6}$/i.test(look.color || "")) cs.push(`html, body { background: ${look.color} !important; }`, parseInt(look.color.slice(1, 3), 16) + parseInt(look.color.slice(3, 5), 16) + parseInt(look.color.slice(5), 16) < 300 ? "header { color: #e9e4dc; }" : "");
-  if (look.bg === "img" && lookImg) cs.push(`html { background: #444 url("${lookImg}") center / cover no-repeat fixed !important; } body { background: transparent !important; } header { color: #fff; text-shadow: 0 1px 3px #000a; }`);
+  if (look.bg === "img" && lookImg) cs.push(`html { background: #444 url("${lookImg}") center / cover no-repeat fixed !important; } body { background: transparent !important; } header { color: #fff; text-shadow: 0 1px 3px #000a; }`,
+    look.solid ? ".board > .card { box-shadow: 0 2px 4px rgba(0, 0, 0, .12), 0 12px 32px rgba(0, 0, 0, .22); }" // 사진 위 카드: 불투명 + 또렷한 그림자, 또는 은은한 유리
+      : ".board > .card { background: color-mix(in srgb, var(--card, #fff) 80%, transparent) !important; backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 0 0 1px rgba(255, 255, 255, .35), 0 10px 30px rgba(0, 0, 0, .18); } .board > .card > .label { background: transparent !important; }");
   return cs.join("\n");
 }
 function lookApply() {
@@ -4771,12 +4807,14 @@ function lookDraw() {
   $s("lk-theme").replaceChildren(...Object.entries(THEMES).map(([k, t]) => h("button", { class: "thp" + (lookTheme() === t ? " on" : ""), title: t.name, "aria-label": t.name, onclick: () => { look.theme = k; lookSave(); lookDraw(); } },
     h("div", { class: "thp-b", style: `background:${pvBg(t)};aspect-ratio:${innerWidth} / ${innerHeight}` }, ...cs.map(c => h("div", { class: "thp-c", style: `left:${c.x * 100}%;top:${c.y * 100}%;width:${c.w * 100}%;height:${c.hh * 100}%;--c:${c.c};--a:${c.a};${t.pv.c}` },
       h("i", { style: `background:${t.pv.h === "mix" ? `color-mix(in srgb, ${c.c} 60%, #fff)` : t.pv.h}` }, h("b"), h("u")))), dq.width ? h("div", { class: "thp-d", style: `left:${dq.left / innerWidth * 100}%;width:${dq.width / innerWidth * 100}%;top:${dq.top / innerHeight * 100}%;height:${dq.height / innerHeight * 100}%;${t.pv.d}` }) : ""), h("span", {}, t.name))));
-  $s("lk-dock").replaceChildren(...[["", "테마대로"], ["hover", "마우스를 올리면"], ["always", "항상"]].map(([v, n]) => h("button", { class: (look.dockName || "") === v ? "on" : "", onclick: () => { if (v) look.dockName = v; else delete look.dockName; lookSave(); lookDraw(); } }, n)));
+  $s("lk-dock").replaceChildren(...[["", "마우스를 올리면"], ["always", "항상"]].map(([v, n]) => h("button", { class: (look.dockName === "always" ? "always" : "") === v ? "on" : "", onclick: () => { if (v) look.dockName = v; else delete look.dockName; lookSave(); lookDraw(); } }, n)));
   $s("lk-bg").replaceChildren(h("button", { class: bg === "grid" ? "on" : "", onclick: () => set("grid") }, "테마 바탕"),
     ...LOOK_SW.map(c => h("button", { class: "sw" + (bg === "color" && look.color === c ? " on" : ""), style: `background:${c}`, title: c, onclick: () => set("color", c) })),
     h("label", { class: bg === "color" && !LOOK_SW.includes(look.color) ? "on" : "", title: "원하는 색 고르기" }, col, "다른 색"),
     h("button", { class: bg === "img" ? "on" : "", onclick: () => img.click() }, bg === "img" ? "🖼︎ 사진 바꾸기" : "🖼︎ 사진 고르기"), img,
-    bg === "img" ? h("button", { onclick: () => { UF.set("bg", null); set("grid"); } }, "사진 지우기") : "");
+    bg === "img" ? h("button", { onclick: () => { UF.set("bg", null); set("grid"); } }, "사진 지우기") : "",
+    bg === "img" ? h("button", { class: look.solid ? "" : "on", title: "사진이 살짝 비치는 반투명 카드", onclick: () => { delete look.solid; lookSave(); lookDraw(); } }, "카드: 유리") : "",
+    bg === "img" ? h("button", { class: look.solid ? "on" : "", title: "사진이 안 비치는 카드", onclick: () => { look.solid = true; lookSave(); lookDraw(); } }, "카드: 불투명") : "");
   const redo = () => { lookSave(); lookDraw(); };
   $s("lk-font").replaceChildren(UF.picker(look.font, n => { look.font = n; redo(); }));
   // 카드마다 따로: 따로 정한 카드만 한 줄씩, 아래 '카드 고르기'로 더함 (카드 전부를 늘어놓으면 어지러워서)
@@ -7895,15 +7933,15 @@ function tourRun(k) {
   const T = TOURS[k];
   if (!T || tourNow) return;
   tourCardEl = null; // 이번 안내에 쓸 카드를 지금(안내 화면을 덮기 전) 다시 고름
-  const steps = T.steps.filter(st => !st.at || tourEls(k, st.at).length);
+  const one = k === "install" && !tourSt.seen.board; // 처음: 설치 안내 + 보드 안내를 한 흐름으로 (건너뛰기 한 번이면 다 닫힘)
+  const steps = (one ? [...T.steps, ...TOURS.board.steps] : T.steps).filter(st => !st.at || tourEls(k, st.at).length);
   if (!steps.length) return;
   const D = tourRoot(k)?.ownerDocument || document, Wn = D.defaultView; // 선생님 모드처럼 다른 창에 있으면 그 창에 띄움
   let i = 0;
   const hole = h("div", { class: "tour-hole" }), tip = h("div", { class: "tour-tip", role: "dialog" }), ov = h("div", { class: "tour" }, hole, tip);
   const end = how => {
     ov.remove(); Wn.removeEventListener("resize", place); D.removeEventListener("keydown", key, true); tourNow = null;
-    tourSt.seen[k] = 1; if (how === "off") tourSt.off = true; tourSave();
-    if (k === "install") setTimeout(() => tourAuto("board"), 300); // 설치 안내 다음은 보드 안내
+    tourSt.seen[k] = 1; if (one) tourSt.seen.board = 1; if (how === "off") tourSt.off = true; tourSave();
   };
   const place = () => {
     const st = steps[i], els = tourEls(k, st.at), root = tourRoot(k), inCard = root && root !== document && !st.at;
@@ -7916,7 +7954,7 @@ function tourRun(k) {
     }
     hole.hidden = !r; ov.classList.toggle("dim", !r);
     const last = i === steps.length - 1, hint = h("small", { class: "tour-any" }, "아무 데나 눌러도 넘어가요"), extra = st.btn && installEvt ? h("button", { class: "go", onclick: st.btn[1] }, st.btn[0]) : null;
-    tip.replaceChildren(h("small", {}, `${T.name} · ${i + 1} / ${steps.length}`), h("p", {}, st.text), ...(extra ? [extra] : []),
+    tip.replaceChildren(h("small", {}, `${one ? "처음 시작" : T.name} · ${i + 1} / ${steps.length}`), h("p", {}, st.text), ...(extra ? [extra] : []),
       h("div", { class: "row" }, h("button", { class: "lite", title: "이 안내를 닫아요", onclick: () => end("skip") }, "건너뛰기"),
         h("button", { class: "lite", title: "앞으로 처음 안내를 띄우지 않아요 (설정 → 사용 방법에서 다시 볼 수 있어요)", onclick: () => end("off") }, "다시 보지 않기"), h("span", { class: "sp" }),
         i ? h("button", { onclick: () => { i--; place(); } }, "이전") : null,
