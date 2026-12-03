@@ -959,7 +959,7 @@ function jrSettings(anchor) {
           row("종일 일정", el("input", { type: "time", value: ADAY(), onchange: ev => { jset().aday = ev.target.value || "08:00"; store(); } }), el("small", {}, "시간 없는 일정은 이 시각에")),
           row("소리", el("label", { class: "chk" }, mute, "끄기"), el("small", {}, "모든 알림이 소리 없이"))];
         if (!PHONE.matches && window.Notification) {
-          const st2 = el("b", { class: "nst" }), b = el("button", { type: "button" }, "허용하기"), help = el("ol", { class: "nhelp", hidden: "" }, ...["윈도우 오른쪽 아래 시계 옆 🔔 → '방해 금지' 끄기", "윈도우 설정 → 시스템 → 알림 → 알림 켜기", "같은 화면 앱 목록에서 'Google Chrome' 켜기", "'디스플레이 복제할 때 방해 금지' 끄기 (교실 TV)", "주소창 왼쪽 아이콘 → 사이트 설정 → 알림 '허용'"].map(t => el("li", {}, t)));
+          const st2 = el("b", { class: "nst" }), b = el("button", { type: "button" }, "허용하기"), help = el("ol", { class: "nhelp", hidden: "" }, ...["윈도우 오른쪽 아래 시계 옆 🔔 → '방해 금지' 끄기", "윈도우 설정 → 시스템 → 알림 → 알림 켜기", "같은 화면 앱 목록에서 'Google Chrome' 켜기", "같은 화면 '자동으로 방해 금지 켜기'에서 '전체 화면'·'디스플레이 복제' 끄기 (보드를 TV에 띄우면 저절로 켜짐)", "주소창 왼쪽 아이콘 → 사이트 설정 → 알림 '허용'"].map(t => el("li", {}, t)));
           const draw = () => { const p = Notification.permission; st2.textContent = p === "granted" ? "켜짐" : p === "denied" ? "막힘" : "꺼짐"; st2.className = "nst " + p; b.hidden = p !== "default"; };
           b.onclick = () => Notification.requestPermission().then(draw); draw();
           const tb = el("button", { type: "button", onclick: async () => { // 시험: 5초 뒤 띄움 (그사이 다른 창을 눌러 두면 다른 창 위로 뜨는지 볼 수 있음)
