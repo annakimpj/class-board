@@ -321,6 +321,7 @@
   .tt-now .tt-big { flex: 0 1 auto; font-weight: 700; color: var(--ink); } .tt-now .tt-big small { font-weight: 400; } .tt-now .sub { margin: 0; text-align: center; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
   #timer-time, #sw-time, #pick-name, .dust-main { background: var(--card); border-radius: 12px; } /* 중요한 곳만 옅은 카드 색 칸 */
   .dust-main { flex: 1 0 auto; padding: 10px 14px; } /* 칸이 글씨보다 작아지지 않게 */
+  #timer-time, #sw-time { min-height: 1.3em; flex-shrink: 0; } /* 카드가 낮아도 숫자 칸은 남게 (다른 줄이 먼저 줄어듦) */
   .tt-today { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; }
   .tt-today span { display: inline-flex; align-items: center; justify-content: center; line-height: 1.4; font-size: 13px; min-width: 26px; text-align: center; padding: 1px 6px; border-radius: 6px; background: #fff; border: 1.5px solid var(--line); }
   .tt-today span.past { color: #cdbba6; }
