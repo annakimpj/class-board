@@ -1405,6 +1405,8 @@
   #dust-grade { word-break: keep-all; } #dust-face:empty { display: none; } /* 지역 정하기 전: 그림 없이 글자만, 단어 중간에서 안 끊기게 */
   .inst button { background: rgba(127, 127, 127, .16); color: var(--muted); } .inst button:hover { background: rgba(127, 127, 127, .28); } /* 앱 설치: 튀지 않게 */
   .card > .label { font-size: 16px; font-weight: 500; } /* 카드 제목: 가볍게 */
+  .dk-tip { position: fixed; z-index: 2147483000; transform: translate(-50%, -100%); margin-top: -8px; padding: 4px 10px; border-radius: 8px; background: #1f2630; color: #fff; font-size: 14px; white-space: nowrap; pointer-events: none; }
+  .dk-tip small { opacity: .7; margin-left: 6px; font-size: 12px; } /* 아래쪽 바 이름 말풍선 */
   #hint { display: none; } /* (더블클릭해서 수정) 안내 */
 </style>
 <script>
@@ -1712,7 +1714,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
     </div>
   </section>
 </div>
-<nav class="dock" aria-label="필요할 때 띄우는 도구"><span id="launch" style="display:contents"></span><button id="drawer-btn" popovertarget="drawer" title="서랍 (자주 안 쓰는 버튼을 넣어 두는 곳)"><i>🗄︎</i>서랍</button></nav>
+<nav class="dock" aria-label="필요할 때 띄우는 도구"><span id="launch" style="display:contents"></span><button id="drawer-btn" popovertarget="drawer" aria-label="서랍 (자주 안 쓰는 버튼을 넣어 두는 곳)"><i>🗄︎</i><span class="dk-t">서랍</span></button></nav><div class="dk-tip" id="dk-tip" hidden></div>
 <div id="lk-menu" class="lk-menu" popover><div class="lk-head"><b>🌐 즐겨찾기</b><span class="lk-adds"><i>+</i><button onclick="lkAddLink()" title="링크 넣기" aria-label="링크 넣기"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button><button onclick="lkAddFolder()" title="폴더 만들기" aria-label="폴더 만들기"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.5.7l1.3 1.6a2 2 0 0 0 1.5.7H19a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button></span></div>
   <div class="lk-list" id="lk-list"></div><div class="lk-sub" id="lk-sub" hidden></div></div>
 <div id="drawer" class="drawer" popover><div class="drawer-row"><div class="drawer-items" id="drawer-items"></div><button class="drawer-plus" popovertarget="drawer-add" title="서랍에 넣을 버튼 고르기" aria-label="서랍에 넣을 버튼 고르기">＋</button></div>
@@ -2728,7 +2730,7 @@ function applyLayout() {
       const b = document.createElement("button"), [icon, ...label] = name.split(" "), ic = document.createElement("i");
       ic.textContent = icon; b.append(ic, Object.assign(document.createElement("span"), { className: "dk-t", textContent: label.join(" ") })); b.dataset.card = k;
       b.classList.toggle("shown", l.mode === "board" || !!pops[k]);
-      b.title = label.join(" ") + (l.mode === "board" ? " · 누르면 보드에서 내려요" : " · 누르면 보드에 띄워요"); b.setAttribute("aria-label", label.join(" "));
+      b.dataset.tip = l.mode === "board" ? "누르면 보드에서 내려요" : "누르면 보드에 띄워요"; b.setAttribute("aria-label", label.join(" "));
       b.onclick = () => { if (dockDragged) return; toggleCard(k); document.getElementById("drawer").hidePopover(); };
       if (MULTI[k] && CARDS.some(([q]) => (q === k || q.startsWith(k + "-")) && (lay(q).mode === "board" || pops[q]))) { // 하나라도 떠 있을 때만 +
         const add = document.createElement("span");
@@ -2741,7 +2743,7 @@ function applyLayout() {
   });
   { // 즐겨찾기: 보드 카드가 아니라 누르면 메뉴가 뜨는 버튼
     const [k, name] = LINKS, b = document.createElement("button"), [icon, ...label] = name.split(" "), ic = document.createElement("i");
-    ic.textContent = icon; b.append(ic, Object.assign(document.createElement("span"), { className: "dk-t", textContent: label.join(" ") })); b.dataset.card = k; b.title = "즐겨찾기 · 자주 가는 주소";
+    ic.textContent = icon; b.append(ic, Object.assign(document.createElement("span"), { className: "dk-t", textContent: label.join(" ") })); b.dataset.card = k; b.dataset.tip = "자주 가는 주소"; b.setAttribute("aria-label", "즐겨찾기");
     b.onclick = () => { if (dockDragged) return; const inDrawer = !!b.closest("#drawer"); document.getElementById("drawer").hidePopover(); lkToggle(inDrawer ? document.getElementById("drawer-btn") : b); };
     (drawer.includes(k) ? dIn : launch).append(b);
   }
@@ -4647,9 +4649,9 @@ let look = (() => { try { return JSON.parse(localStorage.getItem("board-look")) 
 // 색 테마: 바탕·글씨·포인트 색. 안 골랐으면 깨끗한 회색
 const THEMES = {
   gray: { name: "깨끗한 회색", bg: "#eef1f5", ink: "#1b2430", muted: "#7b8794", accent: "#3563e9", line: "#dde3ea" },
-  chalk: { name: "초록 칠판 · 네모 카드", card: ".card { border-radius: 3px; box-shadow: 0 3px 0 rgba(0, 0, 0, .28); }", bg: "#2e4a40", ink: "#1d2a25", muted: "#7d8c86", accent: "#f0a92e", line: "#e3e8e5", head: "#b9c9c1", headB: "#e8efe9" },
-  beige: { name: "베이지 · 포스트잇", card: ".card, .card > .label { background: var(--card); } .card { border-radius: 2px 2px 14px 2px; box-shadow: 0 1px 1px rgba(0, 0, 0, .06), 3px 6px 14px rgba(60, 40, 20, .16); }", bg: "#f4f0e8", ink: "#2b1d14", muted: "#a8927c", accent: "#e2643f", line: "#ead8bf", grid: "#ebe5da" },
-  white: { name: "따뜻한 흰색 · 선 카드", card: ".card { border-radius: 8px; box-shadow: none; outline: 1.5px solid #e2ddd5; outline-offset: -1.5px; }", bg: "#f4f2ee", ink: "#26221d", muted: "#8a837a", accent: "#1f8a65", line: "#e6e1d9" },
+  chalk: { name: "초록 칠판", card: ".card { border-radius: 3px; box-shadow: 0 3px 0 rgba(0, 0, 0, .28); }", bg: "#2e4a40", ink: "#1d2a25", muted: "#7d8c86", accent: "#f0a92e", line: "#e3e8e5", head: "#b9c9c1", headB: "#e8efe9" },
+  beige: { name: "베이지", card: ".card, .card > .label { background: var(--card); } .card { border-radius: 2px 2px 14px 2px; box-shadow: 0 1px 1px rgba(0, 0, 0, .06), 3px 6px 14px rgba(60, 40, 20, .16); }", bg: "#f4f0e8", ink: "#2b1d14", muted: "#a8927c", accent: "#e2643f", line: "#ead8bf", grid: "#ebe5da" },
+  white: { name: "따뜻한 흰색", card: ".card { border-radius: 8px; box-shadow: none; outline: 1.5px solid #e2ddd5; outline-offset: -1.5px; }", bg: "#f4f2ee", ink: "#26221d", muted: "#8a837a", accent: "#1f8a65", line: "#e6e1d9" },
 };
 const lookTheme = () => THEMES[look.theme] || THEMES.gray;
 const LOOK_SW = ["#f4f0e8", "#fdf3e1", "#eef4fb", "#eaf5ec", "#fbeef2", "#f1edf9", "#2f4a3c", "#2b2d3a"];
@@ -6214,6 +6216,13 @@ function wbEditText(o) {
 }
 // 화이트보드를 누르면 다른 카드(메모 등)의 글 쓰는 칸에서 나옴: 아래 pointerdown이 기본 동작을 막아 커서가 그대로 남아서 Ctrl+V가 메모로 가던 것
 wb.addEventListener("pointerdown", () => { const a = wb.ownerDocument.activeElement; if (a && !wb.contains(a) && a.matches("input, textarea, [contenteditable='true']")) a.blur(); }, true);
+// 아래쪽 바: 마우스를 올리면 이름 말풍선 (바가 옆으로 넘겨지는 상자라 버튼 안에 띄우면 잘려서 body에 따로)
+{ const tip = document.getElementById("dk-tip"), dock = document.querySelector(".dock");
+  dock.addEventListener("pointerover", e => { const b = e.target.closest("button"), t = b?.querySelector(".dk-t"); if (!t || e.pointerType === "touch") return;
+    const r = b.getBoundingClientRect(); tip.replaceChildren(t.textContent, ...(b.dataset.tip ? [h("small", {}, b.dataset.tip)] : []));
+    Object.assign(tip.style, { left: r.left + r.width / 2 + "px", top: r.top + "px" }); tip.hidden = false; });
+  dock.addEventListener("pointerout", e => { if (!e.relatedTarget?.closest?.(".dock button") || e.relatedTarget.closest("button") !== e.target.closest("button")) tip.hidden = true; });
+  dock.addEventListener("pointerdown", () => tip.hidden = true); }
 // 옮기기·크기 조절·글상자 만들기
 wb.addEventListener("pointerdown", e => { // 판 밖 빈 곳(흰 칸)을 눌러도 똑같이
   if (e.button === 2 || e.target === wbCv && wbTool === "pen" || e.target.closest("#wb-selbox")) return; // 오른쪽 클릭: 사진 메뉴, 펜은 캔버스가, 고른 것 단추는 따로

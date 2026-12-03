@@ -1082,8 +1082,8 @@ const jZoom = () => { try { return +localStorage.getItem("jr-zoom") || 1; } catc
 const JTH = {
   base: { name: "기본 베이지", dot: "#f6f3ee", css: "" },
   gray: { name: "깨끗한 회색", dot: "#eef1f5", css: ":root { --bg: #eef1f5; --ink: #1b2430; --muted: #7b8794; --line: #dde3ea; --accent: #3563e9; --soft: #eaf0fd; } header { background: #e1e6ee; } .day { background: #f6f8fb; } .box { box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 6px 18px rgba(20, 30, 50, .06); }" },
-  white: { name: "따뜻한 흰색 · 선", dot: "#f4f2ee", css: ":root { --bg: #f4f2ee; --ink: #26221d; --muted: #8a837a; --line: #e6e1d9; --accent: #1f8a65; --soft: #e8f4ee; } header { background: #e8e3db; } .box { border-radius: 8px; outline: 1.5px solid #e2ddd5; outline-offset: -1.5px; } .day { border-radius: 4px; background: #faf9f6; }" },
-  square: { name: "차분한 남색 · 네모", dot: "#e9ecf2", css: ":root { --bg: #e9ecf2; --ink: #1d2433; --muted: #737c8c; --line: #d6dbe4; --accent: #2f4a7a; --soft: #e6ebf4; } header { background: #d9dfe9; } .box { border-radius: 3px; box-shadow: 0 2px 0 rgba(20, 30, 50, .12); } .day { border-radius: 2px; background: #f5f6f9; }" },
+  white: { name: "따뜻한 흰색", dot: "#f4f2ee", css: ":root { --bg: #f4f2ee; --ink: #26221d; --muted: #8a837a; --line: #e6e1d9; --accent: #1f8a65; --soft: #e8f4ee; } header { background: #e8e3db; } .box { border-radius: 8px; outline: 1.5px solid #e2ddd5; outline-offset: -1.5px; } .day { border-radius: 4px; background: #faf9f6; }" },
+  square: { name: "차분한 남색", dot: "#e9ecf2", css: ":root { --bg: #e9ecf2; --ink: #1d2433; --muted: #737c8c; --line: #d6dbe4; --accent: #2f4a7a; --soft: #e6ebf4; } header { background: #d9dfe9; } .box { border-radius: 3px; box-shadow: 0 2px 0 rgba(20, 30, 50, .12); } .day { border-radius: 2px; background: #f5f6f9; }" },
 };
 const jTheme = () => { try { const v = localStorage.getItem("jr-theme"); return JTH[v] ? v : "base"; } catch (e) { return "base"; } };
 function jThemeSet(k) {
