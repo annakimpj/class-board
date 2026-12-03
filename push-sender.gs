@@ -1,4 +1,5 @@
 // 교사일지 휴대폰 알림 보내기 (Google Apps Script) — 개발자 계정에서 한 번만 설정하면 모든 선생님 휴대폰에 알림이 감
+// ※ Firebase Cloud Functions(functions/ 폴더)로 옮겼으면 이 스크립트의 트리거는 지워요 (둘 다 돌면 알림이 두 번 감)
 // 1분마다: Firestore push/{선생님} 중 알람 시각(due)이 된 것을 찾아 Firebase 메시징(FCM)으로 그 선생님 휴대폰들에 보내고, 보낸 알람은 지움
 // 설정 (처음 한 번):
 //  1) script.new 에 이 파일 전체를 붙여 넣고 저장
@@ -24,25 +25,25 @@ const val_ = v => !v ? null : "nullValue" in v ? null : "integerValue" in v ? +v
   : "arrayValue" in v ? (v.arrayValue.values || []).map(val_) : "mapValue" in v ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, val_(x)])) : null;
 const enc_ = x => x === null || x === undefined ? { nullValue: null } : typeof x === "number" ? (Number.isInteger(x) ? { integerValue: String(x) } : { doubleValue: x }) : typeof x === "string" ? { stringValue: x }
   : Array.isArray(x) ? { arrayValue: { values: x.map(enc_) } } : { mapValue: { fields: Object.fromEntries(Object.entries(x).map(([k, y]) => [k, enc_(y)])) } };
-function send_(tok, to, a) { // 한 휴대폰에 보내기. 없어진 주소면 false
-  const r = UrlFetchApp.fetch(`https://fcm.googleapis.com/v1/projects/${PROJECT}/messages:send`, { method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { Authorization: "Bearer " + tok },
-    payload: JSON.stringify({ message: { token: to, data: { title: a.title || "교사일지", body: a.body || "", tag: a.tag || "", silent: a.silent || "", url: "journal.html" }, webpush: { headers: { Urgency: "high", TTL: "900" } } } }) });
-  return !(r.getResponseCode() === 404 || /UNREGISTERED|INVALID_ARGUMENT/.test(r.getContentText()));
+function msg_(tok, to, a) { // 한 휴대폰에 보낼 요청 (fetchAll로 한꺼번에 보냄)
+  return { url: `https://fcm.googleapis.com/v1/projects/${PROJECT}/messages:send`, method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { Authorization: "Bearer " + tok },
+    payload: JSON.stringify({ message: { token: to, data: { title: a.title || "교사일지", body: a.body || "", tag: a.tag || "", silent: a.silent || "", url: "journal.html" }, webpush: { headers: { Urgency: "high", TTL: "900" } } } }) };
 }
-function tick() {
+const goneRes_ = r => r.getResponseCode() === 404 || /UNREGISTERED/.test(r.getContentText()); // 없어진 휴대폰 주소
+function send_(tok, to, a) { return !goneRes_(UrlFetchApp.fetch(msg_(tok, to, a).url, msg_(tok, to, a))); }
+function tick() { // 1분마다. 같은 분에 알림이 몰려도(아침 8시 등) 한꺼번에 동시에 보냄
   const tok = auth_(), now = Date.now(), H = { Authorization: "Bearer " + tok };
-  const q = { structuredQuery: { from: [{ collectionId: "push" }], where: { fieldFilter: { field: { fieldPath: "due" }, op: "LESS_THAN_OR_EQUAL", value: { integerValue: String(now) } } }, limit: 100 } };
-  const rows = JSON.parse(UrlFetchApp.fetch(FS + ":runQuery", { method: "post", contentType: "application/json", headers: H, payload: JSON.stringify(q) }).getContentText());
-  for (const row of rows) {
-    const doc = row.document; if (!doc) continue;
-    const f = Object.fromEntries(Object.entries(doc.fields || {}).map(([k, v]) => [k, val_(v)])), alarms = f.alarms || [], tokens = f.tokens || {};
-    const due = alarms.filter(a => a.at <= now), left = alarms.filter(a => a.at > now), gone = [];
-    for (const a of due) if (now - a.at < 10 * 60000) for (const [h, x] of Object.entries(tokens)) if (!gone.includes(h) && !send_(tok, x.t, a)) gone.push(h); // 10분 넘게 늦은 알람은 버림
-    gone.forEach(h => delete tokens[h]);
-    const body = { fields: { alarms: enc_(left), due: enc_(left[0] ? left[0].at : null), tokens: enc_(tokens) } };
-    UrlFetchApp.fetch(`https://firestore.googleapis.com/v1/${doc.name}?updateMask.fieldPaths=alarms&updateMask.fieldPaths=due&updateMask.fieldPaths=tokens&currentDocument.updateTime=${encodeURIComponent(doc.updateTime)}`,
-      { method: "patch", contentType: "application/json", headers: H, payload: JSON.stringify(body), muteHttpExceptions: true }); // 그사이 선생님이 일정을 고쳤으면(시각이 바뀜) 안 덮음
-  }
+  const q = { structuredQuery: { from: [{ collectionId: "push" }], where: { fieldFilter: { field: { fieldPath: "due" }, op: "LESS_THAN_OR_EQUAL", value: { integerValue: String(now) } } }, limit: 300 } };
+  const rows = JSON.parse(UrlFetchApp.fetch(FS + ":runQuery", { method: "post", contentType: "application/json", headers: H, payload: JSON.stringify(q) }).getContentText()).filter(r => r.document);
+  const docs = rows.map(r => { const f = val_({ mapValue: { fields: r.document.fields || {} } }); return { doc: r.document, alarms: f.alarms || [], tokens: f.tokens || {}, gone: new Set() }; });
+  const sends = []; // [문서, 토큰 해시, 요청]
+  for (const d of docs) for (const a of d.alarms) if (a.at <= now && now - a.at < 10 * 60000) for (const [h, x] of Object.entries(d.tokens)) sends.push([d, h, msg_(tok, x.t, a)]); // 10분 넘게 늦은 알람은 버림
+  for (let i = 0; i < sends.length; i += 100) { const part = sends.slice(i, i + 100); UrlFetchApp.fetchAll(part.map(s => s[2])).forEach((r, j) => { if (goneRes_(r)) part[j][0].gone.add(part[j][1]); }); }
+  UrlFetchApp.fetchAll(docs.map(d => { // 보낸 알람 지우기. 그사이 선생님이 일정을 고쳤으면(시각이 바뀜) 안 덮음
+    const left = d.alarms.filter(a => a.at > now); d.gone.forEach(h => delete d.tokens[h]);
+    return { url: `https://firestore.googleapis.com/v1/${d.doc.name}?updateMask.fieldPaths=alarms&updateMask.fieldPaths=due&updateMask.fieldPaths=tokens&currentDocument.updateTime=${encodeURIComponent(d.doc.updateTime)}`,
+      method: "patch", contentType: "application/json", headers: H, muteHttpExceptions: true, payload: JSON.stringify({ fields: { alarms: enc_(left), due: enc_(left[0] ? left[0].at : null), tokens: enc_(d.tokens) } }) };
+  }));
 }
 function test() { // 등록된 모든 휴대폰에 시험 알림
   const tok = auth_(), rows = JSON.parse(UrlFetchApp.fetch(FS + "/push?pageSize=300", { headers: { Authorization: "Bearer " + tok } }).getContentText()).documents || [];
