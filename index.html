@@ -71,7 +71,8 @@
   .card .card-pop { right: 60px; }
   .card .card-pin { right: 86px; }
   .card.pinned > .card-pin { opacity: 1; background: var(--card); color: var(--accent); } .card.pinned > .card-pin svg { fill: currentColor; }
-  .card.pinned > .card-grip { display: none; } .board.free > .card.pinned .label { cursor: default; }
+  .card.pinned > .card-grip { display: none; }
+  .board.free.dragging::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(58, 154, 126, .16) 1px, transparent 1px), linear-gradient(rgba(58, 154, 126, .16) 1px, transparent 1px); background-size: 18px 18px; background-position: calc(50% + 9px) calc(50% + 9px); background-attachment: fixed; } /* 끄는 동안: 카드가 맞춰지는 격자선 */ .board.free > .card.pinned .label { cursor: default; }
   /* 다른 창으로 뗀 카드: 창을 꽉 채움 */
   .pop-body { display: block !important; }
   .pop-board { position: fixed !important; inset: env(titlebar-area-height, 0px) 0 0 0; margin: 0 !important; }
@@ -2711,7 +2712,7 @@ board.addEventListener("pointerdown", e => {
   }
   c.style.zIndex = zUp(c);
   const B = board.getBoundingClientRect(), r = l.rect, r0 = { ...r }, sx = e.clientX, sy = e.clientY, t = e.target;
-  t.setPointerCapture(e.pointerId); e.preventDefault();
+  t.setPointerCapture(e.pointerId); e.preventDefault(); board.classList.add("dragging");
   const move = ev => {
     const dx = (ev.clientX - sx) / B.width, dy = (ev.clientY - sy) / B.height;
     const [mw, mh] = minOf(k); // 이보다 작게는 못 줄임
@@ -2722,7 +2723,7 @@ board.addEventListener("pointerdown", e => {
     else { r.x = Math.min(Math.max(0, snapX(r0.x + dx)), 1 - r.w); r.y = Math.min(Math.max(0, snapY(r0.y + dy)), 1 - r.h); } // 화면 밖으로 못 나감
     [r.x, r.y, r.w, r.h].forEach((v, i) => c.style[POS[i]] = v * 100 + "%");
   };
-  const up = () => { t.removeEventListener("pointermove", move); t.removeEventListener("pointerup", up); layout[k] = l; saveLayout(); placeCards(); };
+  const up = () => { t.removeEventListener("pointermove", move); t.removeEventListener("pointerup", up); board.classList.remove("dragging"); layout[k] = l; saveLayout(); placeCards(); };
   t.addEventListener("pointermove", move); t.addEventListener("pointerup", up);
 });
 const LINKS = ["links", "🌐 즐겨찾기"]; // 아래쪽 바 버튼만 있는 메뉴
@@ -4663,6 +4664,7 @@ function featSfx(on) { try { on ? localStorage.removeItem("sfx-off") : localStor
 let look = (() => { try { return JSON.parse(localStorage.getItem("board-look")) || {}; } catch (e) { return {}; } })(), lookImg = "";
 // 색 테마: 바탕·글씨·포인트 색. 안 골랐으면 깨끗한 회색
 const THEMES = {
+  fresh: { name: "산뜻한 민트", card: ":root { --uf: \"Pretendard Variable\"; }\nhtml, body { background: radial-gradient(520px 380px at 0 100%, #ddf1ea, transparent 70%), radial-gradient(460px 340px at 100% 0, #e9e5fa, transparent 70%), radial-gradient(380px 300px at 100% 100%, #fce8d5, transparent 70%), #f7f7f1 fixed; }\n.card { background: #fff; border: 1px solid #e6e9e3; border-radius: 12px; box-shadow: 0 1px 2px rgba(53, 76, 70, .04), 0 4px 14px rgba(53, 76, 70, .06); }\n.card > .label { min-height: 42px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 44px 0 16px; margin-bottom: 10px; background: color-mix(in srgb, var(--card) 60%, #fff); font-size: 15px; font-weight: 600; letter-spacing: -.01em; }\n.card .card-down { top: 9px; }\n.card.pinned > .card-pin { background: none; }\nheader b { font-weight: 600; } #today { box-shadow: none; border: 1px solid #e6e9e3; }\n.dock { background: #fff; border-radius: 16px; gap: 2px; padding: 6px 8px; box-shadow: 0 0 0 1px #e6e9e3, 0 8px 24px rgba(53, 76, 70, .1); backdrop-filter: none; }\n.dock button { padding: 4px 4px 3px; gap: 3px; border-radius: 12px; min-width: 54px; }\n.dock button:hover { transform: none; background: #f3f5f1; }\n.dock button i { width: 36px; height: 36px; border-radius: 11px; }\n.dock button i .ic { width: 22px; height: 22px; }\n.dock .dk-t { display: block !important; font-size: 11.5px; color: var(--muted); white-space: nowrap; }\n.dock button.shown { background: color-mix(in srgb, var(--card) 70%, #fff); }\n.dock button.shown .dk-t { color: var(--accent); font-weight: 600; }\n.dock button.shown::after { display: none; }\n#dock-tip { display: none !important; }\n.dock #drawer-btn::before { top: 10px; bottom: 10px; }\n@media (max-width: 1100px) { .dock .dk-t { display: none !important; } .dock button { min-width: 0; } #dock-tip { display: block !important; } }", bg: "#f7f7f1", ink: "#354c46", muted: "#89958f", accent: "#3a9a7e", line: "#e6e9e3" }, // 밝고 산뜻하게: 흰 카드 + 옅은 색 제목줄, 이름이 보이는 아래 바
   gray: { name: "깨끗한 회색", bg: "#eef1f5", ink: "#1b2430", muted: "#7b8794", accent: "#3563e9", line: "#dde3ea" },
   chalk: { name: "초록 칠판", card: ".card { border-radius: 3px; box-shadow: 0 3px 0 rgba(0, 0, 0, .28); }", bg: "#2e4a40", ink: "#1d2a25", muted: "#7d8c86", accent: "#f0a92e", line: "#e3e8e5", head: "#b9c9c1", headB: "#e8efe9" },
   beige: { name: "베이지", card: ".card, .card > .label { background: var(--card); } .card { border-radius: 2px 2px 14px 2px; box-shadow: 0 1px 1px rgba(0, 0, 0, .06), 3px 6px 14px rgba(60, 40, 20, .16); }", bg: "#f4f0e8", ink: "#2b1d14", muted: "#a8927c", accent: "#e2643f", line: "#ead8bf", grid: "#ebe5da" },
