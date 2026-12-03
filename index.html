@@ -1402,9 +1402,11 @@
   .dock button i, .drawer-items button i { box-shadow: none !important; background: none; }
   .dock button i, .drawer-items button i { color: var(--accent); } /* 아이콘은 카드 색 (차분한 색) */
   .dock button:hover { background: #0000000a; } .dock button:hover i { color: var(--accent); }
-  .dock button { min-width: 0; padding: 4px 6px 18px; position: relative; } /* 아래쪽 바: 아이콘만. 마우스를 올리면 아이콘 아래에 이름 (아래 18px은 그 자리) */
-  .dock .dk-t { position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; color: var(--ink); visibility: hidden; pointer-events: none; }
-  .dock button:hover .dk-t { visibility: visible; } .dock button:hover::after { display: none; } /* 띄운 표시 점 자리에 이름 */
+  .dock { padding-top: 8px; padding-bottom: 8px; }
+  .dock button { min-width: 0; padding: 6px 6px 10px; position: relative; } /* 아래쪽 바: 아이콘만. 아래 10px은 띄운 표시 점 자리 */
+  .dock button.shown::after, .drawer-items button.shown::after { bottom: 3px; } /* 점: 아이콘과 바 끝 사이 가운데 */
+  .dock .dk-t { display: none; } /* 이름은 #dock-tip 하나로 (바 밖, 아이콘 위에) */
+  #dock-tip { position: fixed; z-index: 5; transform: translate(-50%, -100%); white-space: nowrap; font-size: 13px; color: var(--ink); background: #fff; padding: 3px 9px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); pointer-events: none; }
   #dust-grade { word-break: keep-all; } #dust-face:empty { display: none; } /* 지역 정하기 전: 그림 없이 글자만, 단어 중간에서 안 끊기게 */
   .inst button { background: rgba(127, 127, 127, .16); color: var(--muted); } .inst button:hover { background: rgba(127, 127, 127, .28); } /* 앱 설치: 튀지 않게 */
   .card > .label { font-size: 16px; font-weight: 500; } /* 카드 제목: 가볍게 */
@@ -1715,7 +1717,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
     </div>
   </section>
 </div>
-<nav class="dock" aria-label="필요할 때 띄우는 도구"><span id="launch" style="display:contents"></span><button id="drawer-btn" popovertarget="drawer" aria-label="서랍 (자주 안 쓰는 버튼을 넣어 두는 곳)"><i>🗄︎</i><span class="dk-t">서랍</span></button></nav>
+<div id="dock-tip" hidden></div><nav class="dock" aria-label="필요할 때 띄우는 도구"><span id="launch" style="display:contents"></span><button id="drawer-btn" popovertarget="drawer" aria-label="서랍 (자주 안 쓰는 버튼을 넣어 두는 곳)"><i>🗄︎</i><span class="dk-t">서랍</span></button></nav>
 <div id="lk-menu" class="lk-menu" popover><div class="lk-head"><b>🌐 즐겨찾기</b><span class="lk-adds"><i>+</i><button onclick="lkAddLink()" title="링크 넣기" aria-label="링크 넣기"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button><button onclick="lkAddFolder()" title="폴더 만들기" aria-label="폴더 만들기"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.5.7l1.3 1.6a2 2 0 0 0 1.5.7H19a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button></span></div>
   <div class="lk-list" id="lk-list"></div><div class="lk-sub" id="lk-sub" hidden></div></div>
 <div id="drawer" class="drawer" popover><div class="drawer-row"><div class="drawer-items" id="drawer-items"></div><button class="drawer-plus" popovertarget="drawer-add" title="서랍에 넣을 버튼 고르기" aria-label="서랍에 넣을 버튼 고르기">＋</button></div>
@@ -9103,6 +9105,14 @@ function clsSettings() { // 설정 → 기능: 전담 모드 켜기, 반 이름 
     ...(classes.on ? [h("p", { class: "sum" }, `명단은 ⚙ 설정 → 명단에서 지금 반(${clsCur()?.name})의 것을 고쳐요.`)] : [])); // replaceChildren에 null을 넣으면 'null' 글자가 떠서
 }
 clsDraw();
+</script>
+<script>
+{ // 아래 바: 마우스를 올리면 아이콘 위에 이름 (커서에 안 가려지게, 바 밖에 띄워서 안 잘림)
+  const tip = document.getElementById("dock-tip"), dock = document.querySelector(".dock");
+  dock.addEventListener("pointerover", e => { const b = e.target.closest("button"), t = b?.querySelector(".dk-t")?.textContent; if (!t || e.pointerType === "touch") return tip.hidden = true;
+    const r = b.getBoundingClientRect(), d = dock.getBoundingClientRect(); tip.textContent = t; tip.style.left = r.left + r.width / 2 + "px"; tip.style.top = d.top - 6 + "px"; tip.hidden = false; });
+  dock.addEventListener("pointerleave", () => tip.hidden = true); dock.addEventListener("pointerdown", () => tip.hidden = true);
+}
 </script>
 </body>
 </html>
