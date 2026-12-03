@@ -84,6 +84,7 @@
   .hav { flex: none; align-self: flex-start; } .hav .avp { width: 210px; border-radius: 16px; background: var(--card); overflow: hidden; box-shadow: 0 2px 10px rgba(60, 40, 20, .06); } /* 홈: 내 아바타 (저장한 모습, 그림 크기 그대로) */
   .duo { display: flex; gap: 14px; margin-bottom: 16px; align-items: stretch; } .duo > * { margin: 0 !important; min-width: 0; } .duo > .nb, .duo > .tp { flex: 1; } .duo:not(:has(> :not([hidden]))) { display: none; } /* 윗줄: 아바타 + 알림장 + 오늘의 주제 */
   .duo > .nb:not([hidden]) { contain: size; display: flex; flex-direction: column; } .duo > .nb #nb-l { flex: 1; min-height: 0; overflow-y: auto; } /* 알림장 높이는 옆 아바타에 맞추고 넘치는 글은 안에서 스크롤 */
+  .noav .duo > .nb:not([hidden]), .duo:has(> .hav[hidden]) > .nb:not([hidden]) { min-height: 300px; } /* 아바타가 없으면 높이를 정해 줄 게 없으니 알림장 기본 높이 */
   @media (max-width: 600px) { .duo > .nb:not([hidden]) { contain: none; max-height: 260px; } .duo { flex-wrap: wrap; justify-content: center; } .duo > .nb, .duo > .tp { flex-basis: 100%; } .hav .avp { width: 170px; } }
   .tp { background: #fff5f0; border: 3px solid #f3d6c2; border-radius: 16px; padding: 14px 18px 16px; display: grid; gap: 8px; align-content: start; }
   .tp > b { font-size: 17px; color: #e2643f; } .tp .r { background: #fff; border-radius: 12px; padding: 8px 12px; font-size: 16px; text-align: left; border: 1.5px solid #f3d6c2; display: grid; gap: 2px; }
@@ -97,6 +98,17 @@
   .nb { background: #2f4a3a; color: #f8f9f0; border: 6px solid #8a6a4a; border-radius: 16px; padding: 14px 20px 16px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(60, 40, 20, .1); }
   .nb b { display: block; font-size: 17px; color: #ffe066; } .nb-h { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
   .nb-h button { background: none; border: 0; color: #ffe066; font-size: 14px; padding: 2px 6px; cursor: pointer; } .nb-h button:disabled { opacity: .25; cursor: default; } .nb-h #nb-next { margin-right: auto; } .nb a { color: #a5d8ff; } .nb #nb-l p { margin: 2px 0; font-size: 21px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+  /* 보드와 같은 따뜻한 톤: 둥근 카드(20px), 아바타는 흰 상자 대신 파스텔 바탕 위에 서 있는 작은 프로필 카드 */
+  .hav { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 16px 14px; border-radius: 20px; background: radial-gradient(60% 14% at 50% 78%, rgba(120, 90, 60, .13), transparent 70%), linear-gradient(170deg, #fdf0e3, #f1ecfb 60%, #e9f5ef); box-shadow: 0 2px 10px rgba(60, 40, 20, .06); }
+  .hav .avp { width: 190px; background: none; box-shadow: none; border-radius: 0; }
+  .hav-dress { border: 0; border-radius: 999px; background: #fff; color: #7048e8; font: inherit; font-size: 15px; font-weight: 700; padding: 7px 16px; box-shadow: 0 2px 8px rgba(112, 72, 232, .18); cursor: pointer; }
+  .nb { border-radius: 20px; } .nb #nb-l p { font-size: 24px !important; line-height: 1.55; } .tp { border-radius: 20px; } .tp .q { font-size: 24px; }
+  .hw-cards { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .hw-card { border-radius: 20px; padding: 18px 20px; gap: 6px; } .hw-card b { font-size: 23px; line-height: 1.3; } .hw-card span { font-size: 17px; color: #6b5d52; line-height: 1.45; }
+  .hw-card.todo { border: 2px solid #ffd2b8; box-shadow: 0 4px 16px rgba(226, 100, 63, .1); } .hw-card.todo em { color: #e8590c; font-size: 15px; }
+  .hw-card .go { align-self: stretch; margin-top: 6px; font-style: normal; text-align: center; font-size: 18px; font-weight: 700; color: #fff; background: #f76707; border-radius: 14px; padding: 10px 12px; }
+  .hw-card.todo:hover .go { background: #e8590c; }
+  .hw-card.done { background: #faf7f3; box-shadow: none; border: 2px solid transparent; } .hw-card.done b { color: #8b7e73; font-size: 20px; } .hw-card.done span { color: #a59a90; font-size: 15px; } .hw-card.done em { font-size: 15px; }
   .nopts #me-pt, .noav #hav, .noav #dress-btn { display: none !important; } /* 선생님이 개별 보상(점수)을 끄면 점수·아바타 없음 */
   .files { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; } .files img { max-width: min(100%, 360px); max-height: 260px; border-radius: 10px; cursor: zoom-in; } .files img.big { max-width: 100%; max-height: none; cursor: zoom-out; }
   .files .fl, .th span { font-size: 16px; } .atts { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -112,7 +124,7 @@
   @media (max-width: 600px) { /* 휴대폰: 여백·글씨를 줄이고 한 줄씩 */
     .app { padding: 10px 10px 30px; } .top { gap: 6px; margin-bottom: 10px; } .top h1 { font-size: 20px; } .pt { font-size: 18px; padding: 3px 12px; } .pt small { font-size: 12px; }
     .hw-btn, .top .out { font-size: 14px; padding: 5px 10px; } .duo { gap: 10px; } .nb, .tp { padding: 10px 14px 12px; } .nb #nb-l p { font-size: 18px; } .tp > button.main { font-size: 17px; }
-    .hw-cards { grid-template-columns: 1fr 1fr; gap: 8px; } .hw-card { min-height: 104px; padding: 12px; } .hw-card b { font-size: 17px; } .hw-card span { font-size: 13px; }
+    .hw-cards { grid-template-columns: 1fr 1fr; gap: 8px; } .hw-card { min-height: 104px; padding: 12px; } .hw-card b { font-size: 19px; } .hw-card span { font-size: 14.5px; } .hw-card .go { font-size: 16px; padding: 8px; } .hav .avp { width: 150px; }
     .hw-it { padding: 14px; border-radius: 16px; } .hw-it h2 { font-size: 21px; } .hw-it > p { font-size: 18px; } .th, .atts .add { width: 84px; height: 84px; } .hw-me textarea, .talk p { font-size: 16px; }
     .stage .me .avp { width: min(200px, 52vw); } .shop { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; } .it { padding: 6px; } .it .avp { height: 96px; } .sw button { width: 28px; height: 28px; } .tabs button { font-size: 15px; padding: 5px 10px 4px; }
   }
@@ -374,7 +386,7 @@ const readSet = () => { try { return new Set(JSON.parse(localStorage.getItem(`hw
 const markRead = id => { const S = readSet(); if (S.has(id)) return; S.add(id); try { localStorage.setItem(`hw-read-${hwL.code}-${hwL.key}`, JSON.stringify([...S])); } catch (e) {} };
 function hwDraw() {
   const todo = hws.filter(x => x.kind !== "topic" && !x.noSub && !sent(mine[x.id])).length; // 제출 없는 과제는 안 셈
-  $("hw-btn").replaceChildren("🏠 홈", ...(todo ? [el("b", {}, String(todo))] : [])); $("hw-btn").hidden = hwOpen; $("dress-btn").hidden = !hwOpen || !dressOk(); // 꾸미기는 선생님이 허용했을 때만 // 홈(과제)은 왼쪽, 꾸미기는 오른쪽 위
+  $("hw-btn").replaceChildren("🏠 홈", ...(todo ? [el("b", {}, String(todo))] : [])); $("hw-btn").hidden = hwOpen; $("dress-btn").hidden = true; // 꾸미기는 선생님이 허용했을 때만 // 홈(과제)은 왼쪽, 꾸미기는 오른쪽 위
   $("hw").hidden = !hwOpen; $("dress").hidden = hwOpen; havDraw(); nbDraw(); tpDraw();
   if (!hwOpen) return;
   if (!hwSel && cls.hw === false) return $("hw").replaceChildren(); // 선생님이 과제함을 끄면 안 보임
@@ -383,9 +395,11 @@ function hwDraw() {
   const name = x => x.title || (x.t || "").split("\n")[0].slice(0, 40) || "과제";
   const sel = hws.find(x => x.id === hwSel);
   const rd = readSet();
-  if (!sel) return $("hw").replaceChildren(el("div", { class: "hw-cards" }, ...hw.map(x => el("button", { class: "hw-card" + ((x.noSub ? rd.has(x.id) : sent(mine[x.id])) ? " done" : "") + (x.kind === "topic" ? " topic" : ""), onclick: () => hwOpenOne(x.id) },
+  const isDone = x => x.noSub ? rd.has(x.id) : sent(mine[x.id]); // 할 것(안 낸·안 읽은 것)을 앞에, 끝낸 건 뒤에 차분하게
+  if (!sel) return $("hw").replaceChildren(el("div", { class: "hw-cards" }, ...[...hw.filter(x => !isDone(x)), ...hw.filter(isDone)].map(x => el("button", { class: "hw-card" + (isDone(x) ? " done" : " todo") + (x.kind === "topic" ? " topic" : ""), onclick: () => hwOpenOne(x.id) },
     el("b", {}, name(x)), x.t ? el("span", {}, x.t.slice(0, 60)) : null, el("small", {}, new Date(x.at).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })),
-    el("em", {}, x.noSub ? (rd.has(x.id) ? "✅ 읽었어요" : "아직 안 읽었어요") : sent(mine[x.id]) ? "✅ 냈어요" : "아직 안 냈어요", reps[x.id]?.msgs?.length ? el("i", { class: "rp" }, "💬 선생님의 한마디") : null)))));
+    el("em", {}, x.noSub ? (rd.has(x.id) ? "✅ 읽었어요" : "아직 안 읽었어요") : sent(mine[x.id]) ? "✅ 냈어요" : "아직 안 냈어요", reps[x.id]?.msgs?.length ? el("i", { class: "rp" }, "💬 선생님의 한마디") : null),
+    isDone(x) ? null : el("i", { class: "go" }, x.noSub ? "확인하기 ›" : "제출하기 ›")))));
   const x = sel, s = mine[x.id], dr = hwDraft[x.id] ||= { text: s?.text || "", files: [...filesOf(s)], edit: !sent(s) };
   let me;
   if (x.noSub) markRead(x.id);
@@ -492,6 +506,7 @@ function dzBtn(go, kinds) { const b = el("button", { class: "dz", onclick: go },
 function havDraw() { // 홈에 내 아바타 (꾸미기가 꺼져 있어도 보임)
   const h = $("hav"); h.hidden = !hwOpen || !!hwSel || !me; if (h.hidden) return;
   h.innerHTML = avPic(me.av || {}, { hair: me.hair0, ...me.wear }); // 머리를 안 정했으면 선생님 보드의 기본 머리(남·여)로
+  if (cls && dressOk()) h.append(el("button", { class: "hav-dress", onclick: () => $("dress-btn").click() }, "✨ 아바타 꾸미기")); // 선생님이 허용했을 때만
 }
 function nbDraw() { // 오늘 알림장 (없으면 가장 최근 것). ◀ ▶로 지난 알림장
   const td = new Date().toLocaleDateString("sv-SE"), L = { ...nbLog, ...(nbV?.day === td && nbV.lines?.length ? { [td]: nbV.lines } : {}) };
