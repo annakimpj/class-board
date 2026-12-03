@@ -6203,6 +6203,8 @@ function wbEditText(o) {
     wbRender(); wbSave();
   }, { once: true });
 }
+// 화이트보드를 누르면 다른 카드(메모 등)의 글 쓰는 칸에서 나옴: 아래 pointerdown이 기본 동작을 막아 커서가 그대로 남아서 Ctrl+V가 메모로 가던 것
+wb.addEventListener("pointerdown", () => { const a = wb.ownerDocument.activeElement; if (a && !wb.contains(a) && a.matches("input, textarea, [contenteditable='true']")) a.blur(); }, true);
 // 옮기기·크기 조절·글상자 만들기
 wb.addEventListener("pointerdown", e => { // 판 밖 빈 곳(흰 칸)을 눌러도 똑같이
   if (e.button === 2 || e.target === wbCv && wbTool === "pen" || e.target.closest("#wb-selbox")) return; // 오른쪽 클릭: 사진 메뉴, 펜은 캔버스가, 고른 것 단추는 따로
