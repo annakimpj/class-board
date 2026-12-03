@@ -138,7 +138,7 @@
   .item { display: flex; align-items: flex-start; gap: 6px; padding: 5px 2px; border-bottom: 1px solid #f1ece5; font-size: 14px; }
   .item .t { font-variant-numeric: tabular-nums; color: var(--accent); font-size: 12.5px; padding-top: 1px; flex: none; }
   .item .cdot { flex: none; width: 7px; height: 7px; border-radius: 50%; margin-top: 7px; }
-  .item .x2 { flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: pointer; } .item.done .x2 { text-decoration: line-through; color: var(--muted); }
+  .item .x2 { flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: pointer; } .item.done .x2 { text-decoration: line-through; color: var(--muted); } .item.done .x2 .t { color: inherit; padding: 0; } .item.done .cdot { opacity: .4; }
   .item .d { font-size: 12px; color: var(--muted); min-width: 52px; padding-top: 1px; }
   .item.stack, .item[data-id], .rec { user-select: none; } /* 더블클릭할 때 글자가 파랗게 골라지지 않게 */
   .item.stack { display: block; cursor: pointer; } .item.stack:hover { background: var(--soft); border-radius: 6px; }
@@ -795,8 +795,8 @@ async function evDel(e, day, btn) { // 반복 일정은 이 일정만 / 앞으�
 function itemEv(e, refresh = calDraw, day = e.date, icon = false) {
   const bell = bellBtn(() => e.alarm || "", v => { e.alarm = v; store(); }, () => !e.time); // 종은 그 자리에서 바뀜. 종일 일정은 정한 시각(설정)에
   return el("div", { class: "item" + (isDone(e, day) ? " done" : ""), "data-id": e.id, "data-day": day, title: "누르면 줄 긋기 · 더블클릭으로 수정 · 끌면 옮기기 · 오른쪽 버튼: 메뉴", oncontextmenu: ev => evCtx(ev, e, day, refresh),
-    onclick: tap(() => { setDone(e, day); refresh(); }, a => evForm(day, e, a)) }, el("i", { class: "cdot", style: `background:${evColor(e) || evBase()[1]}` }), e.time ? el("span", { class: "t" }, e.time) : null,
-    el("span", { class: "x2" }, icon ? evIcon(e) : null, e.text), bell,
+    onclick: tap(() => { setDone(e, day); refresh(); }, a => evForm(day, e, a)) }, el("i", { class: "cdot", style: `background:${evColor(e) || evBase()[1]}` }), e.time && !isDone(e, day) ? el("span", { class: "t" }, e.time) : null,
+    el("span", { class: "x2" }, e.time && isDone(e, day) ? el("span", { class: "t" }, e.time + " ") : null, icon ? evIcon(e) : null, e.text), bell, // 완료: 시간도 글과 한 줄로 넣어 취소선이 이어지게
     PHONE.matches ? el("button", { type: "button", class: "x ed", title: "고치기", "aria-label": "고치기", onclick: ev => evForm(day, e, ev.currentTarget) }, "✎") : null,
     el("button", { type: "button", class: "x", title: "지우기", onclick: async ev => { if (await evDel(e, day, ev.currentTarget)) refresh(); } }, "✕"));
 }
