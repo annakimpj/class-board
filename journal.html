@@ -349,15 +349,15 @@
     .att-key { display: table !important; } .att th, .att td { min-width: 0; height: 18px; font-size: 8pt; } .att th small { font-size: 6pt; } .itable { font-size: 9pt; } .itable td { white-space: normal; }
   }
   @media (max-width: 700px) and (pointer: coarse) { /* 휴대폰 다듬기: 작은 원 체크, 회색 완료, 세그먼트 탭, 부드러운 오늘, 이어진 이번 주 */
-    .wev { gap: 7px; } .wev input[type=checkbox] { width: 14px !important; height: 14px !important; min-width: 14px; max-width: 14px; padding: 0 !important; flex: none !important; box-sizing: border-box; border-radius: 4px !important; border: 1.5px solid var(--ec, #8fa3bf) !important; opacity: 1 !important; }
+    .wev { gap: 7px; line-height: 1.25; padding: 1.5px 0 !important; } .wkc:not(.wkmini) { gap: 0 !important; } .wkc .wh { margin-bottom: 3px !important; } /* 일정이 많아도 더 들어가게 촘촘히 */ .wev input[type=checkbox] { width: 14px !important; height: 14px !important; min-width: 14px; max-width: 14px; padding: 0 !important; flex: none !important; box-sizing: border-box; border-radius: 4px !important; border: 1.5px solid var(--ec, #8fa3bf) !important; opacity: 1 !important; }
     .wev input[type=checkbox]:checked { background: color-mix(in srgb, var(--ec, #8fa3bf) 28%, #fff) !important; border-color: transparent !important; } .wev input[type=checkbox]:checked::after { width: 3px; height: 6px; margin-top: -1px; border-color: #fff; border-width: 0 1.5px 1.5px 0; } /* 완료: 종류 색을 아주 연하게 */
     .wev.done span, .wev.done span b { color: #b0b8c1 !important; text-decoration-color: #b0b8c1; }
     header { align-items: center !important; padding-bottom: 8px !important; border-bottom: 0 !important; gap: 0 !important; } header .hright { margin-left: auto; gap: 6px !important; } header .tab { --tc: transparent; margin: 0 !important; padding: 6px 11px !important; background: var(--tabbar) !important; border-radius: 0 !important; box-shadow: none !important; color: var(--muted) !important; font-size: 13.5px !important; font-weight: 500 !important; align-self: center !important; }
     header .tab:first-of-type { border-radius: 999px 0 0 999px !important; padding-left: 13px !important; } header .tab:nth-of-type(3) { border-radius: 0 999px 999px 0 !important; padding-right: 13px !important; }
     header { --tabbar: color-mix(in srgb, var(--ink) 7%, transparent); } header .tab.on { background: var(--bg) !important; color: var(--accent) !important; font-weight: 700 !important; border-radius: 999px !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 7%, var(--bg)), 0 1px 3px rgba(0, 0, 0, .1) !important; position: relative; z-index: 1; } header .tab .i { width: 15px; height: 15px; }
-    .wkc.today { border: 1.5px solid color-mix(in srgb, var(--accent) 45%, #fff) !important; background: color-mix(in srgb, var(--accent) 4%, #fff) !important; } .wkc.today .wmk { background: none; }
+    .wkc.today { --wkbg: color-mix(in srgb, var(--accent) 4%, #fff); border: 1.5px solid color-mix(in srgb, var(--accent) 45%, #fff) !important; background: var(--wkbg) !important; } .wkc.today .wmk { background: none; }
     .wkmini .mg button.in { background: #eef1f5; border-radius: 0; } .wkmini .mg button.in.wk0 { border-radius: 999px 0 0 999px; } .wkmini .mg button.in.wk6 { border-radius: 0 999px 999px 0; } .wkmini .mg button.in.td { border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 #eef1f5; }
-    .wkc .wpad { min-height: 14px; } .wkc.wkmini { min-height: 158px; } #p-cal { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+    .wkc .wpad { min-height: 10px; } .wkc { --wkbg: #fff; } .wkc.ovf::after { content: ""; position: sticky; bottom: -10px; flex: none; height: 26px; margin: -26px -10px -10px; background: linear-gradient(color-mix(in srgb, var(--wkbg) 0%, transparent), var(--wkbg) 85%); pointer-events: none; } .wkc.ovf .wmk { z-index: 1; } #p-cal { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
   }
 </style>
 <script>
@@ -1196,7 +1196,8 @@ function wkFit() { // 한 화면에 다 들어오게: 달력 칸 높이 = 화면
   const c = $("cal"); if (!c.classList.contains("wk")) return;
   const vh = Math.min(innerHeight, document.documentElement.clientHeight, visualViewport?.height || innerHeight); // 안드로이드: 실제로 보이는 높이 (아래 메뉴 바 빼고)
   c.style.height = `calc(${Math.max(420, vh - c.getBoundingClientRect().top - (/Android/.test(navigator.userAgent) ? 48 : navigator.standalone ? 40 : 24))}px - env(safe-area-inset-bottom, 0px))`; // 안드로이드는 아래 메뉴 바가 가리고, 아이폰 홈 화면 앱은 둥근 화면 모서리·홈 바까지 내려가서 더 비움
-  c.style.minHeight = c.style.height; c.style.height = ""; c.style.gridTemplateRows = `repeat(${Math.ceil(c.children.length / 2)}, auto)`; // 화면을 채우되, 일정이 많은 줄은 내용만큼 늘어남 (안 잘리게). 주말 빼기면 3줄
+  c.style.gridTemplateRows = `repeat(${Math.ceil(c.children.length / 2)}, minmax(0, 1fr))`; // 칸 높이는 모두 같게 (넘치면 카드 안에서 스크롤). 주말 빼기면 3줄
+  c.querySelectorAll(".wkc[data-d]").forEach(k => k.classList.toggle("ovf", k.scrollHeight > k.clientHeight + 2)); // 넘치는 카드: 아래를 흐리게 (더 있다는 표시)
 }
 // 일정 글씨 한 번 누르기 = 완료(줄 긋기), 같은 줄 빈 곳 = 그날 상세 창, 두 번 = 그 일정 고치기
 let wkHit = false;
