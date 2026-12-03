@@ -1004,7 +1004,7 @@ function jrSettings(anchor) {
   const body = el("div", { class: "spane" }), tabs = el("div", { class: "stabs" });
   let close = () => {}; // 백업 불러오기가 닫을 때 씀
   if (!panes[setTab]) setTab = "gen"; // 예전 '종류 · 색' 칸을 마지막에 봤으면
-  const TABS_S = [["view", "글씨"], ["gen", "달력"], ["rec", "학생 기록"], ["cs", "상담"], ["doc", "출결 서류"], ["acct", "로그인"], ["mob", "모바일 웹"], ["bak", "백업"]];
+  const TABS_S = [["view", "꾸미기"], ["gen", "달력"], ["rec", "학생 기록"], ["cs", "상담"], ["doc", "출결 서류"], ["acct", "로그인"], ["mob", "모바일 웹"], ["bak", "백업"]];
   { // 세로 목록에서 › 를 누르면 그 칸으로, 왼쪽 위 ‹ 로 목록에 돌아옴 (PC·휴대폰 같게)
     const list = () => { tabs.className = "slist"; tabs.replaceChildren(...TABS_S.map(([k, t]) => el("button", { type: "button", onclick: () => open(k, t) }, el("span", {}, t), el("b", {}, "›")))); body.replaceChildren(); };
     const open = (k, t) => { setTab = k; tabs.className = "sback"; tabs.replaceChildren(el("button", { type: "button", onclick: list, "aria-label": "뒤로" }, "‹"), el("b", {}, t)); body.replaceChildren(...panes[k]); };
