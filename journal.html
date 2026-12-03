@@ -264,7 +264,7 @@
     .infogrp .f.s, .infogrp .f.s + .f { grid-column: auto; } .infogrp .f input { box-sizing: border-box; }
     .infogrp .f input, .infogrp .f textarea, .infogrp .f select { display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; font-size: 16px; } /* 화면 밖으로 안 나가게, 16px: 눌렀을 때 저절로 확대 안 되게 */
     @supports (-webkit-touch-callout: none) { .infogrp .f input[type=date] { -webkit-appearance: none; appearance: none; min-height: 2.4em; text-align: left; } } /* 아이폰: 날짜 칸이 제 너비를 고집해서 넘침 */
-    html { touch-action: manipulation; } input, textarea, select { font-size: 16px; } /* 두 번 눌러 확대 막기 (두 손가락 확대는 됨) */ /* 학생 정보: 칸 너비 맞춤 (관계·이름만 나란히) */
+    html { touch-action: manipulation; } input, textarea, select { font-size: 16px !important; } /* 16px보다 작으면 아이폰이 누를 때 화면을 확대함 */ /* 두 번 눌러 확대 막기 (두 손가락 확대는 됨) */ /* 학생 정보: 칸 너비 맞춤 (관계·이름만 나란히) */
     .dates { max-height: 130px; overflow-y: auto !important; } #note { min-height: 55vh; }
     .rec { grid-template-columns: minmax(0, 1fr) !important; gap: 2px !important; } .bar input[type=search] { width: 120px; }
     .duo .scroll, .duo #day-evs, .duo #day-list { flex: none !important; max-height: none; } /* 일정 칸 높이를 정하던 것(PC용)을 풀어서 입력칸과 안 겹치게 */
