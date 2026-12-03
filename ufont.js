@@ -3,6 +3,7 @@
 const UF = (() => {
   const buf = {}; // 이름 → 글꼴 데이터 (새 창에도 넣으려고 들고 있음)
   let dbP, cl = null, ready;
+  const live = new Set(), refill = () => live.forEach(r => { const s = r.deref(); s ? s._fill(s.dataset.v) : live.delete(r); }); // 글꼴을 넣거나 지우면 열려 있는 고르기 칸마다 목록을 새로
   const db = () => dbP ||= new Promise((ok, no) => { const r = indexedDB.open("my-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const req = (mode, fn) => db().then(d => new Promise((ok, no) => { const t = d.transaction("f", mode), r = fn(t.objectStore("f")); t.oncomplete = () => ok(r.result); t.onerror = () => no(t.error); }));
   const BUILT = { "프리텐다드": '"Pretendard Variable"', "IBM Plex Sans KR": '"IBM Plex Sans KR"', "도현": '"Do Hyeon"', "고운돋움": '"Gowun Dodum"' }; // 늘 있는 글꼴 (페이지 head에서 불러 둠)
@@ -73,7 +74,7 @@ const UF = (() => {
       for (const n of Object.keys(m)) if (!seen.has(n)) { delete m[n]; if (buf[n]) { await drop(n); changed = true; } }
       metaSet(m);
       for (const n of Object.keys(buf)) if (!seen.has(n)) up(n).catch(() => {});
-      if (changed) U.onchange?.();
+      if (changed) { refill(); U.onchange?.(); }
       return set;
     },
     pref: (k, v) => cl && cl.f.setDoc(cl.f.doc(col(), "_set"), { [k]: v }, { merge: true }).catch(() => {}),
@@ -81,11 +82,11 @@ const UF = (() => {
       const n = file.name.replace(/\.[^.]+$/, "").replace(/["\\]/g, "").trim().slice(0, 40) || "글꼴";
       const raw = await file.arrayBuffer(), ok = async d => { await new FontFace("__test", d).load(); return d; };
       const data = await ok(await toWoff(raw)).catch(() => ok(raw)); // 바꾼 게 안 읽히면 원래 파일로 (원래도 안 되면 글꼴이 아님 → 오류)
-      await keep(n, data);
+      await keep(n, data); refill();
       if (cl) up(n).catch(() => {}); // 휴대폰·다른 PC로
       return n;
     },
-    async del(n) { await drop(n); if (cl) await cloudDel(n).catch(() => {}); },
+    async del(n) { await drop(n); refill(); if (cl) await cloudDel(n).catch(() => {}); },
     get: k => req("readonly", s => s.get(k)).catch(() => null),
     set: (k, v) => req("readwrite", s => v == null ? s.delete(k) : s.put(v, k)),
     // 넣은 글꼴 목록 (✕로 지우기)
@@ -104,6 +105,7 @@ const UF = (() => {
       sel.onchange = () => { if (sel.value === "+") { sel.value = sel.dataset.v; file.click(); return; } sel.dataset.v = sel.value; onPick(sel.value); };
       file.onchange = async () => { const f = file.files[0]; file.value = ""; if (!f) return;
         try { const n = await U.add(f); fill(n); onPick(n); } catch (e) { alert("글꼴 파일을 읽지 못했어요. .ttf · .otf · .woff 파일인지 확인해 주세요."); } };
+      sel._fill = fill; live.add(new WeakRef(sel));
       fill(cur); U.load().then(() => fill(sel.dataset.v || cur));
       const wrap = d.createElement("span"); wrap.className = "uf-pick"; wrap.append(sel, file); wrap.refill = () => fill(sel.dataset.v); return wrap;
     },
