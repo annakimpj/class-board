@@ -57,6 +57,7 @@
   .spane { display: grid; gap: 10px; min-height: 160px; align-content: start; }
   .uf-pick select { width: 100%; height: 34px; } .uf-list { display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 13px; }
   .uf-list > span { display: inline-flex; align-items: center; gap: 2px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 2px 2px 2px 10px; font-size: 15px; } .uf-list button { border: 0; background: none; padding: 0 6px; color: var(--muted); }
+  .thdot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: -2px; box-shadow: inset 0 0 0 1px #0003; }
   .sgroup { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; } .sgroup h4 { margin: 0; font-size: 13px; color: var(--ink); }
   .sgroup .tip { margin: 0; }
   .ctx { position: fixed; z-index: 60; display: grid; min-width: 150px; padding: 4px; background: #fff; border-radius: 10px; box-shadow: 0 8px 26px rgba(40, 30, 20, .22); }
@@ -978,7 +979,10 @@ function jrSettings(anchor) {
     view: [grp("글씨 크기", el("p", { class: "tip" }, "일지 화면 글씨를 키우거나 줄여요. 이 기기에만 적용돼요."),
       el("div", { class: "chips zchips" }, ...JZ.map(([v, t]) => el("button", { type: "button", class: jZoom() === v ? "on" : "", onclick: ev => { jZoomSet(v); ev.currentTarget.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === ev.currentTarget)); } }, t)))),
       grp("글씨체", el("p", { class: "tip" }, "글꼴 파일(.ttf · .otf · .woff)을 넣으면 바로 써요. 고른 글씨체와 넣은 글꼴은 휴대폰·PC·보드에 자동으로 맞춰져요."),
-        UF.picker(jFont(), jFontSet), UF.manage(() => jFontSet(UF.names().includes(jFont()) ? jFont() : "")))],
+        UF.picker(jFont(), jFontSet), UF.manage(() => jFontSet(UF.has(jFont()) ? jFont() : ""))),
+      grp("색 테마", el("p", { class: "tip" }, "일지 화면 색과 상자 모양을 바꿔요."),
+        el("div", { class: "chips" }, ...Object.entries(JTH).map(([k, t]) => el("button", { type: "button", class: jTheme() === k ? "on" : "", onclick: ev => { jThemeSet(k); ev.currentTarget.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === ev.currentTarget)); } },
+          el("i", { class: "thdot", style: `background:${t.dot}` }), t.name))))],
     cs: [grp("상담 대상", words(targets, L => J.targets = L, "학생, 학부모, 기타"), el("p", { class: "tip" }, "쉼표(,)로 나눠 써요.")),
       grp("상담 방법", words(ways, L => J.ways = L, "대면, 전화, 문자"))],
     doc: [grp("출결 필요 서류", el("p", { class: "tip" }, "출결을 적을 때 종류 + 분류에 맞는 서류가 '필요'로 채워져요. 서류는 쉼표(,)로 나눠요. 비워 두면 필요 서류 없음."), docRules)],
@@ -1074,6 +1078,20 @@ function calWeek() {
 // 글씨 크기: 일정 글씨·목록·학생/상담/일지 칸을 확대·축소 (달력 틀·머리줄은 그대로라 휴대폰에서도 안 겹침). 이 기기에만: jr-zoom은 서버에 안 올라감
 const JZ = [[0.9, "작게"], [1, "보통"], [1.15, "크게"], [1.3, "아주 크게"]];
 const jZoom = () => { try { return +localStorage.getItem("jr-zoom") || 1; } catch (e) { return 1; } };
+// 색 테마: 바탕·포인트 색과 상자 모양 (jr-theme)
+const JTH = {
+  base: { name: "기본 베이지", dot: "#f6f3ee", css: "" },
+  gray: { name: "깨끗한 회색", dot: "#eef1f5", css: ":root { --bg: #eef1f5; --ink: #1b2430; --muted: #7b8794; --line: #dde3ea; --accent: #3563e9; --soft: #eaf0fd; } header { background: #e1e6ee; } .day { background: #f6f8fb; } .box { box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 6px 18px rgba(20, 30, 50, .06); }" },
+  white: { name: "따뜻한 흰색 · 선", dot: "#f4f2ee", css: ":root { --bg: #f4f2ee; --ink: #26221d; --muted: #8a837a; --line: #e6e1d9; --accent: #1f8a65; --soft: #e8f4ee; } header { background: #e8e3db; } .box { border-radius: 8px; outline: 1.5px solid #e2ddd5; outline-offset: -1.5px; } .day { border-radius: 4px; background: #faf9f6; }" },
+  square: { name: "차분한 남색 · 네모", dot: "#e9ecf2", css: ":root { --bg: #e9ecf2; --ink: #1d2433; --muted: #737c8c; --line: #d6dbe4; --accent: #2f4a7a; --soft: #e6ebf4; } header { background: #d9dfe9; } .box { border-radius: 3px; box-shadow: 0 2px 0 rgba(20, 30, 50, .12); } .day { border-radius: 2px; background: #f5f6f9; }" },
+};
+const jTheme = () => { try { const v = localStorage.getItem("jr-theme"); return JTH[v] ? v : "base"; } catch (e) { return "base"; } };
+function jThemeSet(k) {
+  try { k === "base" ? localStorage.removeItem("jr-theme") : localStorage.setItem("jr-theme", k); } catch (e) {}
+  let s = document.getElementById("jr-theme-css"); if (!s) { s = document.createElement("style"); s.id = "jr-theme-css"; document.head.append(s); }
+  s.textContent = JTH[k]?.css || "";
+}
+jThemeSet(jTheme());
 // 글씨체: 넣은 글꼴(ufont.js)을 일지 전체에. 이 기기에만 (jr-font)
 const jFont = () => { try { return localStorage.getItem("jr-font") || ""; } catch (e) { return ""; } };
 function jFontSet(n, quiet) { // quiet: true = 보여 주기만, "remote" = 서버에서 받은 것 (저장만, 다시 안 올림)

@@ -50,6 +50,7 @@ const UF = (() => {
   const U = {
     fam,
     names: () => Object.keys(buf).sort(),
+    has: n => !!BUILT[n] || n in buf, // 고를 수 있는 글꼴인지 (기본 글꼴 포함)
     onchange: null, // 서버에서 글꼴을 받거나 지웠을 때 (화면 다시 그리기)
     // 저장된 글꼴을 모두 이 문서에 등록
     load: () => ready ||= req("readonly", s => s.getAllKeys()).then(ks => Promise.all(ks.filter(k => k.startsWith("font:")).map(async k => {

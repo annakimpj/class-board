@@ -4647,16 +4647,16 @@ let look = (() => { try { return JSON.parse(localStorage.getItem("board-look")) 
 // 색 테마: 바탕·글씨·포인트 색. 안 골랐으면 깨끗한 회색
 const THEMES = {
   gray: { name: "깨끗한 회색", bg: "#eef1f5", ink: "#1b2430", muted: "#7b8794", accent: "#3563e9", line: "#dde3ea" },
-  chalk: { name: "초록 칠판", bg: "#2e4a40", ink: "#1d2a25", muted: "#7d8c86", accent: "#f0a92e", line: "#e3e8e5", head: "#b9c9c1", headB: "#e8efe9" },
-  beige: { name: "베이지", bg: "#f4f0e8", ink: "#2b1d14", muted: "#a8927c", accent: "#e2643f", line: "#ead8bf", grid: "#ebe5da" },
-  white: { name: "따뜻한 흰색", bg: "#f4f2ee", ink: "#26221d", muted: "#8a837a", accent: "#1f8a65", line: "#e6e1d9" },
+  chalk: { name: "초록 칠판 · 네모 카드", card: ".card { border-radius: 3px; box-shadow: 0 3px 0 rgba(0, 0, 0, .28); }", bg: "#2e4a40", ink: "#1d2a25", muted: "#7d8c86", accent: "#f0a92e", line: "#e3e8e5", head: "#b9c9c1", headB: "#e8efe9" },
+  beige: { name: "베이지 · 포스트잇", card: ".card, .card > .label { background: var(--card); } .card { border-radius: 2px 2px 14px 2px; box-shadow: 0 1px 1px rgba(0, 0, 0, .06), 3px 6px 14px rgba(60, 40, 20, .16); }", bg: "#f4f0e8", ink: "#2b1d14", muted: "#a8927c", accent: "#e2643f", line: "#ead8bf", grid: "#ebe5da" },
+  white: { name: "따뜻한 흰색 · 선 카드", card: ".card { border-radius: 8px; box-shadow: none; outline: 1.5px solid #e2ddd5; outline-offset: -1.5px; }", bg: "#f4f2ee", ink: "#26221d", muted: "#8a837a", accent: "#1f8a65", line: "#e6e1d9" },
 };
 const lookTheme = () => THEMES[look.theme] || THEMES.gray;
 const LOOK_SW = ["#f4f0e8", "#fdf3e1", "#eef4fb", "#eaf5ec", "#fbeef2", "#f1edf9", "#2f4a3c", "#2b2d3a"];
 function lookCss() {
   const cs = [], f = UF.fam(look.font), t = lookTheme();
   cs.push(`:root { --bg: ${t.bg}; --ink: ${t.ink}; --muted: ${t.muted}; --accent: ${t.accent}; --line: ${t.line}; }`,
-    t.grid ? "" : "html, body { background: var(--bg); }");
+    t.grid ? "" : "html, body { background: var(--bg); }", t.card || ""); // 테마마다 카드 모양도 (네모·포스트잇·선)
   if (t.head && look.bg !== "color" && look.bg !== "img") cs.push(`header, .inst button { color: ${t.head}; } header b { color: ${t.headB}; }`);
   if (f) cs.push(`:root { --uf: ${f}; }`);
   for (const [k, n] of Object.entries(look.cards || {})) if (UF.fam(n)) cs.push(`:is([data-card="${k}"], [data-card^="${k}-"], .note-pop[data-for="${k}"]), :is([data-card="${k}"], [data-card^="${k}-"], .note-pop[data-for="${k}"]) * { font-family: ${UF.fam(n)}, "Noto Emoji", sans-serif !important; }`);
