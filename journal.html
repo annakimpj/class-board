@@ -352,9 +352,11 @@
     .wev { gap: 7px; line-height: 1.25; padding: 1.5px 0 !important; } .wkc:not(.wkmini) { gap: 0 !important; } .wkc .wh { margin-bottom: 3px !important; } /* 일정이 많아도 더 들어가게 촘촘히 */ .wev input[type=checkbox] { width: 14px !important; height: 14px !important; min-width: 14px; max-width: 14px; padding: 0 !important; flex: none !important; box-sizing: border-box; border-radius: 4px !important; border: 1.5px solid var(--ec, #8fa3bf) !important; opacity: 1 !important; }
     .wev input[type=checkbox]:checked { background: color-mix(in srgb, var(--ec, #8fa3bf) 28%, #fff) !important; border-color: transparent !important; } .wev input[type=checkbox]:checked::after { width: 3px; height: 6px; margin-top: -1px; border-color: #fff; border-width: 0 1.5px 1.5px 0; } /* 완료: 종류 색을 아주 연하게 */
     .wev.done span, .wev.done span b { color: #b0b8c1 !important; text-decoration-color: #b0b8c1; }
-    header { align-items: center !important; padding-bottom: 8px !important; border-bottom: 0 !important; gap: 0 !important; } header .hright { margin-left: auto; gap: 6px !important; } header .tab { --tc: transparent; margin: 0 !important; padding: 6px 11px !important; background: var(--tabbar) !important; border-radius: 0 !important; box-shadow: none !important; color: var(--muted) !important; font-size: 13.5px !important; font-weight: 500 !important; align-self: center !important; }
-    header .tab:first-of-type { border-radius: 999px 0 0 999px !important; padding-left: 13px !important; } header .tab:nth-of-type(3) { border-radius: 0 999px 999px 0 !important; padding-right: 13px !important; }
-    header { --tabbar: color-mix(in srgb, var(--ink) 7%, transparent); } header .tab.on { background: var(--bg) !important; color: var(--accent) !important; font-weight: 700 !important; border-radius: 999px !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 7%, var(--bg)), 0 1px 3px rgba(0, 0, 0, .1) !important; position: relative; z-index: 1; } header .tab .i { width: 15px; height: 15px; }
+    header { align-items: center !important; padding-bottom: 8px !important; border-bottom: 0 !important; gap: 0 !important; } header .hright { margin-left: auto; gap: 6px !important; }
+    .tabseg { position: relative; display: flex; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 7%, transparent); flex: none; } /* 한 덩어리 바 + 미끄러지는 알약 */
+    .tabpill { position: absolute; top: 3px; bottom: 3px; left: 0; border-radius: 999px; background: var(--bg); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); transition: transform .28s cubic-bezier(.3, .7, .2, 1), width .28s cubic-bezier(.3, .7, .2, 1); } .tabseg.noanim .tabpill { transition: none; }
+    header .tab { --tc: transparent; position: relative; z-index: 1; margin: 0 !important; padding: 5px 11px !important; background: none !important; border-radius: 999px !important; box-shadow: none !important; color: var(--muted) !important; font-size: 13.5px !important; font-weight: 500 !important; align-self: center !important; transition: color .2s; }
+    header .tab.on { color: var(--ink) !important; font-weight: 600 !important; } header .tab .i { width: 15px; height: 15px; }
     .wkc.today { --wkbg: color-mix(in srgb, var(--accent) 4%, #fff); border: 1.5px solid color-mix(in srgb, var(--accent) 45%, #fff) !important; background: var(--wkbg) !important; } .wkc.today .wmk { background: none; }
     .wkmini .mg button.in { background: #eef1f5; border-radius: 0; } .wkmini .mg button.in.wk0 { border-radius: 999px 0 0 999px; } .wkmini .mg button.in.wk6 { border-radius: 0 999px 999px 0; } .wkmini .mg button.in.td { border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 #eef1f5; }
     .wkc .wpad { min-height: 10px; } .wkc { --wkbg: #fff; } .wkc.ovf::after { content: ""; position: sticky; bottom: -10px; flex: none; height: 26px; margin: -26px -10px -10px; background: linear-gradient(color-mix(in srgb, var(--wkbg) 0%, transparent), var(--wkbg) 85%); pointer-events: none; } .wkc.ovf .wmk { z-index: 1; } #p-cal { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
@@ -568,7 +570,10 @@ function subCenter() { // 작은 탭 줄의 가운데 = 고른 위 탭의 가운
   n.style.left = Math.max(0, Math.min(nr.width - w, br.left + br.width / 2 - nr.left - w / 2)) + "px";
 }
 addEventListener("resize", subCenter);
+function tabPill() { const p = document.querySelector(".tabpill"), b = document.querySelector(".tab.on"); if (!p || !b) return; p.style.width = b.offsetWidth + "px"; p.style.transform = `translateX(${b.offsetLeft - 3}px)`; } // 휴대폰: 고른 탭 밑으로 알약이 미끄러짐
 const PHONE = matchMedia("(max-width: 700px) and (pointer: coarse)"), PC_ONLY = new Set(["gm"]); // 휴대폰에서는 안 쓰는 칸 (공문 다듬기)
+if (PHONE.matches) { const ts = [...document.querySelectorAll("header .tab")], seg = el("div", { class: "tabseg noanim" }, el("i", { class: "tabpill" })); ts[0].before(seg); seg.append(...ts); // 탭 셋을 한 바로 묶음
+  const fit = () => { seg.classList.add("noanim"); tabPill(); requestAnimationFrame(() => requestAnimationFrame(() => seg.classList.remove("noanim"))); }; requestAnimationFrame(fit); document.fonts?.ready.then(fit); addEventListener("resize", fit); }
 const pcOnly = () => ask("이 기능은 PC에서 해 주세요.\n휴대폰에서는 일정·디데이·일지·학생 기록·상담 일지·출결·학생 정보·보관함을 쓸 수 있어요.", "확인", null);
 function showTab(t) {
   if (GROUPS[t] && !TABS.includes(t)) t = lastSub(t); // '학생'처럼 묶음을 누름
@@ -576,7 +581,7 @@ function showTab(t) {
   if (!TABS.includes(t)) t = "cal";
   tab = t; try { localStorage.setItem("journal-tab", t); } catch (e) {}
   const g = groupOf(t); subLast[g] = t; try { localStorage.setItem("journal-sub", JSON.stringify(subLast)); } catch (e) {}
-  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === g));
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === g)); tabPill();
   $("subnav").replaceChildren(...GROUPS[g].map(([k, n]) => el("button", { type: "button", class: k === t ? "on" : "", onclick: () => showTab(k) }, n)));
   $("subnav").classList.remove("open");
   const hd = !PHONE.matches && $("p-" + t).querySelector(".cal-head, .notehead, .bar"); // PC: 작은 탭은 그 화면 맨 윗줄 오른쪽에 (따로 줄을 안 씀)
