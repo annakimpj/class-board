@@ -1407,6 +1407,18 @@
   .dock button.shown::after, .drawer-items button.shown::after { bottom: 3px; } /* 점: 아이콘과 바 끝 사이 가운데 */
   .dock .dk-t { display: none; } /* 이름은 #dock-tip 하나로 (바 밖, 아이콘 위에) */
   #dock-tip { position: fixed; z-index: 5; transform: translate(-50%, -100%); white-space: nowrap; font-size: 13px; color: var(--ink); background: #fff; padding: 3px 9px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); pointer-events: none; }
+  /* 아래쪽 바: 앱 아이콘처럼 (카드 색 옅은 네모 + 큰 아이콘), 바는 반투명 */
+  .dock { gap: 6px; padding: 8px 10px; border-radius: 20px; background: rgba(255, 255, 255, .72); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 0 0 1px rgba(0, 0, 0, .05), 0 12px 32px rgba(0, 0, 0, .14); }
+  .dock button { padding: 2px 2px 9px; border-radius: 14px; transition: transform .15s; }
+  .dock button:hover { background: none; transform: translateY(-3px); }
+  .dock button i { width: 44px; height: 44px; border-radius: 13px; background: var(--card, #f1efec) !important; transition: box-shadow .15s; }
+  .dock button:hover i { box-shadow: 0 4px 12px rgba(0, 0, 0, .12) !important; }
+  .dock button i .ic { width: 25px; height: 25px; }
+  .dock button.shown::after { bottom: 2px; width: 5px; height: 5px; margin-left: -2.5px; }
+  .dock #drawer-btn { background: none; box-shadow: none; margin-left: 11px; } .dock #drawer-btn::before { left: -9px; top: 8px; bottom: 15px; background: rgba(0, 0, 0, .1); }
+  .dock #drawer-btn i { background: #eeece8 !important; color: #8a8378; }
+  .dock-add { top: -4px; right: -4px; }
+  #dock-tip { background: rgba(40, 40, 40, .9); color: #fff; font-size: 12.5px; padding: 4px 10px; border-radius: 7px; box-shadow: none; }
   #dust-grade { word-break: keep-all; } #dust-face:empty { display: none; } /* 지역 정하기 전: 그림 없이 글자만, 단어 중간에서 안 끊기게 */
   .inst button { background: rgba(127, 127, 127, .16); color: var(--muted); } .inst button:hover { background: rgba(127, 127, 127, .28); } /* 앱 설치: 튀지 않게 */
   .card > .label { font-size: 16px; font-weight: 500; } /* 카드 제목: 가볍게 */
