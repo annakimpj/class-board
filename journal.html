@@ -278,7 +278,7 @@
     header { flex-wrap: wrap; gap: 2px; padding: 8px 10px 0; padding-right: 10px; min-height: 0; app-region: none; -webkit-app-region: none; }
     header h1 { display: none; } header .hright { margin-left: auto; align-self: center; } header .tab { padding: 5px 12px 6px; font-size: 14px; margin-bottom: 0; } header .tab.on { padding: 7px 14px 7px; }
     .pinfo { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1px solid var(--muted); color: var(--muted); font: italic 700 11px Georgia, serif; background: none; opacity: .45; }
-    header .today, #jinst, .cal-head .hint, #rec-print, #cs-copy, #cs-print, #att-copy, #att-print, #info-xl, #info-up { display: none !important; }
+    header .today, #jinst, .cal-head .hint, #rec-print, #cs-print, #att-copy, #att-print, #info-xl, #info-up { display: none !important; }
     .jreload { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); flex: none; } .jreload .i { width: 19px; height: 19px; } .cal-head > .pinfo { display: none !important; } /* 쓰는 법은 설정 맨 위로 */ /* 휴대폰: 홈 화면 앱은 당겨서 새로고침이 안 돼서 */
     header .jinst { width: 26px; height: 26px; padding: 0; font-size: 17px; line-height: 1; display: grid; place-items: center; flex: none; animation: none; } header .dday { white-space: nowrap; }
     main { overflow: visible; padding: 8px; position: relative; } .subtabs { overflow-x: auto; }
@@ -429,7 +429,7 @@
       <p class="print-title" id="cs-ptitle"></p>
       <div class="bar"><b id="cs-title"></b><span class="sp"></span>
         <select id="cs-year" aria-label="학년도"></select><select id="cs-filter" aria-label="상담 대상으로 보기"></select><input type="search" id="cs-q" placeholder="찾기">
-        <button id="cs-copy">복사</button><button id="cs-print">출력</button><button class="main" id="cs-add" data-i="plus">상담 기록</button></div>
+        <button id="cs-print">출력</button><button class="main" id="cs-add" data-i="plus">상담 기록</button></div>
       <div class="scroll" id="cs-list"></div>
     </div>
   </section>
@@ -445,7 +445,7 @@
     <div class="box">
       <p class="print-title" id="info-ptitle"></p>
       <div class="bar"><b id="info-title"></b><span class="sp"></span><span class="saved" id="info-saved"></span>
-        <button id="info-xl" title="지금 명단과 적어 둔 정보가 들어간 엑셀 양식">엑셀 양식 받기</button><button id="info-up" title="엑셀 양식에 채워서 한꺼번에 올리기">엑셀로 올리기</button><input type="file" id="info-file" accept=".xlsx,.xls,.csv" hidden><button id="info-copy" title="전체 표를 엑셀에 붙여 넣을 수 있게 복사">복사</button><button id="info-print">출력</button></div>
+        <button id="info-xl" title="지금 명단과 적어 둔 정보가 들어간 엑셀 양식">엑셀 양식 받기</button><button id="info-up" title="엑셀 양식에 채워서 한꺼번에 올리기">엑셀로 올리기</button><input type="file" id="info-file" accept=".xlsx,.xls,.csv" hidden><button id="info-print">출력</button></div>
       <div class="scroll" id="info-form"></div>
     </div>
   </section>
@@ -1439,7 +1439,6 @@ function csDraw() {
 $("cs-add").onclick = e => csForm(today(), null, e.currentTarget);
 $("cs-filter").onchange = () => { csFilter = $("cs-filter").value; csDraw(); };
 $("cs-q").oninput = csDraw;
-$("cs-copy").onclick = () => copyRows($("cs-copy"), csRows().map(c => `${c.date}${c.time ? " " + c.time : ""} ${names(c.ps) || "-"} (${c.target}·${c.way}) ${c.topic ? "[" + c.topic + "] " : ""}${c.text}${c.next ? " → " + c.next : ""}`));
 $("cs-print").onclick = () => print();
 
 // ── 🗒 일지 (날짜마다)
@@ -1492,7 +1491,6 @@ function infoDraw() {
     el("p", { class: "tip" }, "🔒 로그인하면 다른 일지처럼 선생님의 동기화 비밀번호로 잠가서 서버에 올라가요. 학생 화면·학생 페이지에는 나오지 않아요. 생일은 달력에 고깔모자로 보여요 (⚙ 설정에서 끌 수 있어요)."));
 }
 const tsv = rows => rows.map(r => r.map(c => String(c ?? "").replace(/[\t\n]/g, " ")).join("\t")).join("\n"); // 엑셀에 붙여 넣기
-$("info-copy").onclick = () => copyRows($("info-copy"), [tsv([INFO_COLS.map(c => c[0]), ...people().map(p => INFO_COLS.map(c => c[1](p)))])]);
 // 엑셀: 필요할 때만 SheetJS를 불러옴 (파일은 이 컴퓨터 안에서만 읽고 만듦)
 const INFO_XL = [["번호"], ["이름"], ["생년월일", "birth"], ["학생 연락처", "phone"], ["주소", "addr"], ["보호자1 관계", "g1rel"], ["보호자1 이름", "g1name"], ["보호자1 연락처", "g1phone"],
   ["보호자2 관계", "g2rel"], ["보호자2 이름", "g2name"], ["보호자2 연락처", "g2phone"], ["주 보호자 (1 또는 2)", "main"], ["특이사항", "memo"]];
