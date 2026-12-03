@@ -260,8 +260,7 @@
     .side { background: #f7f7f5; border-radius: 16px; padding: 10px; grid-template-rows: fit-content(62%) minmax(0, 1fr); gap: 10px; } .side #day-evs { flex: 0 1 auto; min-height: 40px; } .side #day-list { flex: 1 1 0; }
     .side > .box { background: #fff; border-radius: 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .05); outline: none; }
     .side .duo .h2b { margin-top: 0; padding-top: 0; border-top: 0; } .side .duo .dayh { border-bottom-color: #eee; }
-    .subtabs.seg { padding: 3px; gap: 2px; background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 10px; width: max-content; } /* PC: 작은 탭은 늘 위 탭 바로 밑 같은 자리 */
-    #p-box > .box { position: relative; } #p-box .bar { position: absolute; top: 12px; right: 16px; z-index: 2; } #p-box #box-tags { padding-right: 190px; min-height: 36px; } /* 보관함: 찾기는 종류 줄 오른쪽 끝 */
+    .subtabs.seg { position: static; padding: 3px; gap: 2px; background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 10px; width: max-content; flex: none; } .subtabs.seg.top { margin: 0 0 12px; align-self: flex-start; } .bar .subtabs.seg.lead { margin: 0; } /* PC: 작은 탭은 늘 위 탭 바로 밑 같은 자리 */
     .cal-head { position: relative; justify-content: center; } .cal-head .sp { display: none; } .cal-head .hint { position: absolute; right: 0; } /* 달 넘기기는 가운데 */
     .subtabs.seg button { padding: 4px 12px; border-radius: 8px; font-size: 13.5px; color: var(--muted); } .subtabs.seg button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
   }
@@ -566,7 +565,7 @@ const GROUPS = { cal: [["cal", "달력"], ["note", "일지"]], stu: [["rec", "�
 const groupOf = t => Object.keys(GROUPS).find(g => GROUPS[g].some(([k]) => k === t));
 let subLast = {}; try { subLast = JSON.parse(localStorage.getItem("journal-sub")) || {}; } catch (e) {}
 function subCenter() { // 작은 탭 줄의 가운데 = 고른 위 탭의 가운데 (화면 밖으로는 안 나가게)
-  const n = $("subnav"), b = document.querySelector(".tab.on"); if (!b) return;
+  const n = $("subnav"), b = document.querySelector(".tab.on"); if (!b) return; if (n.classList.contains("seg")) { n.style.left = ""; return; }
   n.style.left = "0px"; const nr = n.getBoundingClientRect(), br = b.getBoundingClientRect(), w = n.classList.contains("seg") ? n.offsetWidth : [...n.children].reduce((x, c) => x + c.offsetWidth + 2, 0), max = n.parentNode.clientWidth - 28;
   n.style.left = Math.max(0, Math.min(max - w, br.left + br.width / 2 - nr.left - w / 2)) + "px";
 }
@@ -585,7 +584,9 @@ function showTab(t) {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === g)); tabPill();
   $("subnav").replaceChildren(...GROUPS[g].map(([k, n]) => el("button", { type: "button", class: k === t ? "on" : "", onclick: () => showTab(k) }, n)));
   $("subnav").classList.remove("open");
-  $("subnav").classList.toggle("seg", !PHONE.matches); // PC: 작은 탭은 화면이 바뀌어도 늘 위 탭 바로 밑 (위치가 안 바뀌게)
+  { const hd = !PHONE.matches && $("p-" + t).querySelector(".cal-head, .notehead, .bar"), n = $("subnav"); // PC: 작은 탭은 흰 본문 맨 위 한 줄 (제목 없는 줄이면 그 줄 맨 앞)
+    if (hd) { const lead = hd.classList.contains("bar") && !hd.querySelector(":scope > b"); lead ? hd.prepend(n) : hd.before(n); n.classList.add("seg"); n.classList.toggle("top", !lead); n.classList.toggle("lead", lead); }
+    else if (n.classList.contains("seg")) { n.classList.remove("seg", "top", "lead"); document.querySelector("main").prepend(n); } }
   subCenter();
   TABS.forEach(k => $("p-" + k).hidden = k !== t);
   draw();
