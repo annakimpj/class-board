@@ -1179,12 +1179,14 @@ function jFontSet(n, quiet) { // quiet: true = 보여 주기만, "remote" = 서�
 function jZoomSet(v) { try { localStorage.setItem("jr-zoom", v); } catch (e) {} document.documentElement.style.setProperty("--jz", v); draw(); }
 function wkFit() { // 한 화면에 다 들어오게: 달력 칸 높이 = 화면 남은 높이 (일정이 많으면 카드 안에서 스크롤)
   const c = $("cal"); if (!c.classList.contains("wk")) return;
-  c.style.height = Math.max(420, innerHeight - c.getBoundingClientRect().top - 10) + "px"; c.style.gridTemplateRows = `repeat(${Math.ceil(c.children.length / 2)}, minmax(0, 1fr))`; // 주말 빼기면 3줄
+  const vh = Math.min(innerHeight, document.documentElement.clientHeight, visualViewport?.height || innerHeight); // 안드로이드: 실제로 보이는 높이 (아래 메뉴 바 빼고)
+  c.style.height = `calc(${Math.max(420, vh - c.getBoundingClientRect().top - (/Android/.test(navigator.userAgent) ? 48 : 24))}px - env(safe-area-inset-bottom, 0px))`; // 안드로이드는 아래 메뉴 바가 화면을 가리기도 해서 더 비움 c.style.gridTemplateRows = `repeat(${Math.ceil(c.children.length / 2)}, minmax(0, 1fr))`; // 주말 빼기면 3줄
 }
 // 일정 글씨 한 번 누르기 = 완료(줄 긋기), 같은 줄 빈 곳 = 그날 상세 창, 두 번 = 그 일정 고치기
 let wkHit = false;
 const wkTap = tap(a => { const s = a.dataset.s, e = J.events.find(x => x.id === a.dataset.id); if (wkHit && e) { setDone(e, s); calDraw(); } else { pick = s; evForm(s, null, a.closest(".wkc")); } }, a => { const e = J.events.find(x => x.id === a.dataset.id); if (e) evForm(a.dataset.s, e, a); });
 addEventListener("resize", () => PHONE.matches && tab === "cal" && wkFit());
+visualViewport?.addEventListener("resize", () => PHONE.matches && tab === "cal" && wkFit());
 if (PHONE.matches) document.querySelector(".cal-head .sp").after($("jreload")); // 휴대폰: 새로고침은 날짜 줄 오른쪽 (윗줄은 탭·디데이·설정)
 $("cal-info").onclick = e => { // 휴대폰: 쓰는 법 (다른 데를 누르거나 i를 다시 누르면 닫힘)
   const old = document.querySelector(".ptip"); if (old) return old.remove(); const r = e.currentTarget.getBoundingClientRect();
