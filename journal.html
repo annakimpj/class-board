@@ -1204,6 +1204,9 @@ $("cal-prev").onclick = () => { if (PHONE.matches) { pick = addDays(pick, -7); r
 $("cal-next").onclick = () => { if (PHONE.matches) { pick = addDays(pick, 7); return calDraw(); } calBase(); month.setMonth(month.getMonth() + 1); calDraw(); };
 $("cal-today").onclick = () => { month = new Date(); month.setDate(1); calWk = 0; pick = today(); calDraw(); };
 document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => add(b.dataset.add, pick, b));
+// 다른 창을 보고 있을 때: 작업 표시줄의 일지 창 이름이 '⏰ …'로 깜빡임 (일지 창을 다시 보면 멈춤)
+function titleBlink(t) { const t0 = document.title; let n = 0; clearInterval(titleBlink.t); if (document.hasFocus()) return;
+  titleBlink.t = setInterval(() => { if (document.hasFocus() || n++ > 600) { clearInterval(titleBlink.t); document.title = t0; return; } document.title = n % 2 ? t : t0; }, 1000); }
 // 알람: 알람을 켠 일정만 (정시 / 10분 전). 이 창에서만 울림 (학생 화면에는 안 나옴)
 const rung = new Set();
 setInterval(() => {
@@ -1213,7 +1216,7 @@ setInterval(() => {
     const [h, mi] = (e.time || ADAY()).split(":").map(Number), at = h * 60 + mi - (e.time ? +e.alarm || 0 : 0), key = e.id + t + "@" + at; // 종일 일정: 설정의 시각에
     if (now !== at || rung.has(key)) continue;
     const head = e.time ? `⏰ ${+e.alarm ? `${e.alarm}분 뒤` : "지금"} ${e.time}` : "⏰ 오늘 일정";
-    rung.add(key); ask(`${head}\n${e.text}`, "확인", null);
+    rung.add(key); ask(`${head}\n${e.text}`, "확인", null); titleBlink(`${head} ${e.text}`);
     try { if (window.Notification?.permission === "granted") new Notification(head, { body: e.text, requireInteraction: true, tag: key, silent: !!jset().mute }); } catch (er) {} // 컴퓨터 알림: 다른 창을 보고 있어도 화면 구석에 뜸
     if (!jset().mute) try { const a = new AudioContext(); [880, 1175, 880, 1175].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(), s0 = a.currentTime + i * .18; o.frequency.value = f; o.type = "triangle"; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.18, s0); g.gain.exponentialRampToValueAtTime(.001, s0 + .16); o.start(s0); o.stop(s0 + .16); }); } catch (er) {}
     window.focus();
