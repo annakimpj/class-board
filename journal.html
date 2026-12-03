@@ -262,7 +262,7 @@
     .side .duo .h2b { margin-top: 0; padding-top: 0; border-top: 0; } .side .duo .dayh { border-bottom-color: #eee; }
     .bar .subtabs.seg { margin-left: auto; } .bar:has(.seg) input[type=search] { width: 120px; } /* 넘쳐서 줄이 바뀌어도 오른쪽 끝 */
     .subtabs.seg { position: static; order: 99; margin-left: 10px; padding: 3px; gap: 2px; background: #f1f0ed; border-radius: 10px; }
-    .subtabs.seg.top { order: 0; margin: 0 0 12px; align-self: flex-start; width: max-content; }
+    .subtabs.seg.top { order: 0; margin: 0 0 12px; align-self: flex-start; width: max-content; } .bar .subtabs.seg.lead { order: 0; margin: 0; }
     .subtabs.seg button { padding: 4px 12px; border-radius: 8px; font-size: 13.5px; color: var(--muted); } .subtabs.seg button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
   }
   .catdd { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e6e4df; background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12.5px; color: var(--ink); white-space: nowrap; flex: none; }
@@ -468,7 +468,7 @@
   </section>
   <section class="pane" id="p-box" hidden>
     <div class="box">
-      <div class="bar"><b>보관함</b><span class="sp"></span><input type="search" id="box-q" placeholder="찾기"></div>
+      <div class="bar"><span class="sp"></span><input type="search" id="box-q" placeholder="찾기"></div>
       <div id="box-tags"></div>
       <div class="crumbs" id="box-path"></div>
       <div class="scroll" id="box-list"></div>
@@ -586,7 +586,7 @@ function showTab(t) {
   $("subnav").replaceChildren(...GROUPS[g].map(([k, n]) => el("button", { type: "button", class: k === t ? "on" : "", onclick: () => showTab(k) }, n)));
   $("subnav").classList.remove("open");
   const hd = !PHONE.matches && $("p-" + t).querySelector(".cal-head, .notehead, .bar"); // PC: 작은 탭은 그 화면 맨 윗줄 오른쪽에 (따로 줄을 안 씀)
-  if (hd) { const n = $("subnav"), top = hd.classList.contains("bar"); top ? hd.before(n) : hd.append(n); n.classList.add("seg"); n.classList.toggle("top", top); } // 기록 쓰는 줄(.bar)이 있는 화면은 작은 탭을 그 위 한 줄에 else if ($("subnav").classList.contains("seg")) { $("subnav").classList.remove("seg"); document.querySelector("main").prepend($("subnav")); }
+  if (hd) { const n = $("subnav"), bar = hd.classList.contains("bar"), top = bar && !!hd.querySelector(":scope > b"); top ? hd.before(n) : bar ? hd.prepend(n) : hd.append(n); n.classList.add("seg"); n.classList.toggle("top", top); n.classList.toggle("lead", bar && !top); } // 제목 없는 줄(보관함)은 탭을 그 줄 맨 앞에 // 기록 쓰는 줄(.bar)이 있는 화면은 작은 탭을 그 위 한 줄에 else if ($("subnav").classList.contains("seg")) { $("subnav").classList.remove("seg"); document.querySelector("main").prepend($("subnav")); }
   subCenter();
   TABS.forEach(k => $("p-" + k).hidden = k !== t);
   draw();
