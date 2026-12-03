@@ -35,7 +35,7 @@
   header .tab.on { background: var(--bg); color: var(--ink); font-weight: 700; padding: 10px 20px 10px; box-shadow: inset 0 4px 0 var(--tc); position: relative; z-index: 1; }
   header .dday { border: 0; background: none; padding: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
   header .dday .dd { display: inline-flex; align-items: center; gap: 6px; background: var(--soft); border-radius: 8px; padding: 4px 10px; color: var(--ink); }
-  header .dday .dd b { font-weight: 600; } header .dday .dn { font-weight: 800; color: var(--accent); }
+  header .dday .dd b { font-weight: 600; } .dwn { display: none; } header .dday .dn { font-weight: 800; color: var(--accent); }
   header .dday .dw { color: var(--muted); border-left: 1px solid var(--line); padding-left: 6px; }
   header .dday .dd-note { font-size: 11px; color: #b5aaa0; }
   header .dday:hover .dd { box-shadow: inset 0 0 0 1.5px var(--accent); } header .dday:empty::after, header .dday .dd-empty { padding: 4px 10px; }
@@ -356,6 +356,7 @@
     .tabseg { position: relative; display: flex; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 7%, transparent); flex: none; } /* 한 덩어리 바 + 미끄러지는 알약 */
     .tabpill { position: absolute; top: 3px; bottom: 3px; left: 0; border-radius: 999px; background: var(--bg); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); transition: transform .28s cubic-bezier(.3, .7, .2, 1), width .28s cubic-bezier(.3, .7, .2, 1); } .tabseg.noanim .tabpill { transition: none; }
     header .tab { --tc: transparent; position: relative; z-index: 1; display: inline-flex !important; align-items: center; justify-content: center; gap: 4px; line-height: 1; margin: 0 !important; padding: 7px 12px !important; background: none !important; border-radius: 999px !important; box-shadow: none !important; color: var(--muted) !important; font-size: 13.5px !important; font-weight: 500 !important; align-self: center !important; transition: color .2s; }
+    header .dday .dd b { display: none; } header .dday .dwn { display: inline !important; font-weight: 600; color: var(--muted); margin-left: -3px; } .ddinfo .item { display: block; } .ddi-h { display: flex; justify-content: space-between; align-items: baseline; } .ddi-n { font-weight: 800; color: var(--accent); } .ddi-m { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
     header .tab.on { color: var(--ink) !important; font-weight: 600 !important; } header .tab .i { width: 15px; height: 15px; }
     .wkc.today { --wkbg: color-mix(in srgb, var(--accent) 4%, #fff); border: 1.5px solid color-mix(in srgb, var(--accent) 45%, #fff) !important; background: var(--wkbg) !important; } .wkc.today .wmk { background: none; }
     .wkmini .mg button.in { background: #eef1f5; border-radius: 0; } .wkmini .mg button.in.wk0 { border-radius: 999px 0 0 999px; } .wkmini .mg button.in.wk6 { border-radius: 0 999px 999px 0; } .wkmini .mg button.in.td { border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 #eef1f5; }
@@ -598,7 +599,14 @@ document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
   if (PHONE.matches) { n.classList.toggle("open", same ? !n.classList.contains("open") : GROUPS[g].filter(([k]) => !PC_ONLY.has(k)).length > 1); subCenter(); } // 보관함처럼 휴대폰에서 쓸 칸이 하나뿐이면 안 띄움
 });
 addEventListener("pointerdown", e => { if (!e.target.closest("#subnav, .tab")) $("subnav").classList.remove("open"); });
-$("dday").onclick = e => ddayForm(e.currentTarget);
+$("dday").onclick = e => PHONE.matches && (J.dday || []).some(x => x.d && x.d >= today()) ? ddayInfo(e.currentTarget) : ddayForm(e.currentTarget);
+function ddayInfo(anchor) { // 휴대폰: 디데이 자세히 (고치기는 설정에서)
+  const t = today(), from = jset().noToday ? addDays(t, 1) : t, left = d => Math.round((new Date(d + "T00:00") - new Date(t + "T00:00")) / 864e5);
+  const ups = (J.dday || []).filter(x => x.d && x.d >= t).sort((a, b) => a.d.localeCompare(b.d));
+  pop(anchor, "디데이", "cal", [el("div", { class: "plist ddinfo" }, ...ups.map(x => el("div", { class: "item" }, el("div", { class: "ddi-h" }, el("b", {}, x.t || "디데이"), el("span", { class: "ddi-n" }, left(x.d) ? "D-" + left(x.d) : "D-day")),
+    el("div", { class: "ddi-m" }, `${dayName(x.d)} · 출근 ${workDays(from, x.d)}일 (${jset().noToday ? "오늘 빼고" : "오늘 포함"})`)))),
+    el("p", { class: "tip" }, "출근일은 주말·공휴일·재량휴업일을 뺀 날이에요. 고치기: 설정 → 달력 → 디데이")], () => {}, { noSave: true });
+}
 $("jset").onclick = e => jrSettings(e.currentTarget);
 function draw() { ddayDraw(); $("today").textContent = (d => `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}(${"일월화수목금토"[d.getDay()]})`)(new Date()); ({ cal: calDraw, rec: recDraw, cs: csDraw, note: noteDraw, info: infoDraw, att: attDraw, gm: gmDraw, box: boxDraw })[tab](); }
 
@@ -968,7 +976,7 @@ function workDays(from, to) {
 function ddayDraw() {
   const t = today(), ups = (J.dday || []).filter(x => x.d && x.d >= t).sort((a, b) => a.d.localeCompare(b.d)).slice(0, 2);
   const left = d => Math.round((new Date(d + "T00:00") - new Date(t + "T00:00")) / 864e5);
-  $("dday").replaceChildren(...(ups.length ? ups.map(x => el("span", { class: "dd" }, el("b", {}, x.t || "디데이"), el("span", { class: "dn" }, left(x.d) ? "D-" + left(x.d) : "D-day"), el("span", { class: "dw" }, `출근 ${workDays(jset().noToday ? addDays(t, 1) : t, x.d)}일`))).concat(el("small", { class: "dd-note" }, jset().noToday ? "오늘 빼고" : "오늘 포함")) : [el("span", { class: "dd-empty" }, "디데이 정하기")]));
+  $("dday").replaceChildren(...(ups.length ? ups.map(x => el("span", { class: "dd" }, el("b", {}, x.t || "디데이"), el("span", { class: "dn" }, left(x.d) ? "D-" + left(x.d) : "D-day"), el("span", { class: "dw" }, `출근 ${workDays(jset().noToday ? addDays(t, 1) : t, x.d)}일`), el("span", { class: "dwn" }, `(${workDays(jset().noToday ? addDays(t, 1) : t, x.d)})`))).concat(el("small", { class: "dd-note" }, jset().noToday ? "오늘 빼고" : "오늘 포함")) : [el("span", { class: "dd-empty" }, "디데이 정하기")]));
 }
 // 날짜 칸: 20270104 · 2027.1.4 · 2027-01-04 · 1/4(올해)처럼 써도 되고, 📅로 골라도 됨
 function parseDate(v) {
