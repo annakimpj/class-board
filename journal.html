@@ -111,7 +111,7 @@
   .ghost { position: fixed; z-index: 50; pointer-events: none; background: var(--accent); color: #fff; font-size: 13px; padding: 3px 10px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, .2); max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .day.drop { background: #dbe7f5; } .ev.moving { opacity: .4; } .day .ev { cursor: grab; touch-action: none; }
   .minpop { position: fixed; z-index: 40; display: flex; align-items: center; gap: 6px; background: #fff; border-radius: 10px; padding: 6px 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); font-size: 14px; }
-  .minpop input { width: 64px; } .bellpop { flex-direction: column; align-items: stretch; gap: 2px; min-width: 150px; padding: 6px; z-index: 100; } .bellpop button { border: 0; background: none; text-align: left; padding: 8px 12px; border-radius: 8px; font: inherit; cursor: pointer; } .bellpop button:hover { background: var(--soft); } .bellpop button.on { background: var(--soft); color: var(--accent); font-weight: 700; } /* 종 고르기 */
+  .minpop input { width: 64px; } .nhelp { margin: 6px 0 0; padding-left: 22px; font-size: 13px; line-height: 1.8; } .bellpop { flex-direction: column; align-items: stretch; gap: 2px; min-width: 150px; padding: 6px; z-index: 100; } .bellpop button { border: 0; background: none; text-align: left; padding: 8px 12px; border-radius: 8px; font: inherit; cursor: pointer; } .bellpop button:hover { background: var(--soft); } .bellpop button.on { background: var(--soft); color: var(--accent); font-weight: 700; } /* 종 고르기 */
   .grab { cursor: grab; color: #c9beb3; user-select: none; touch-action: none; padding: 0 2px; } .item[data-id] { cursor: grab; user-select: none; } .item.moving { background: var(--soft); border-radius: 6px; }
   .bell { display: inline-flex; align-items: center; gap: 1px; font-size: 11px; } .bell .i { width: 15px; height: 15px; } .bell.on { color: var(--warn); }
   :is(.pop, .pop-in) .addrow { margin-top: 2px; padding-top: 8px; border-top: 1px solid #f1ece5; }
@@ -957,8 +957,8 @@ function jrSettings(anchor) {
           const tb = el("button", { type: "button", onclick: async () => { // 시험: 5초 뒤 띄움 (그사이 다른 창을 눌러 두면 다른 창 위로 뜨는지 볼 수 있음)
             if (Notification.permission !== "granted") { await Notification.requestPermission(); draw(); if (Notification.permission !== "granted") return; }
             tb.textContent = "5초 뒤에 떠요… 다른 창을 눌러 두세요"; setTimeout(() => { tb.textContent = "시험 알림"; try { const n = new Notification("⏰ 시험 알림", { body: "교사일지 컴퓨터 알림이 잘 떠요!", requireInteraction: true, silent: !!jset().mute }); n.onerror = () => tb.textContent = "알림을 띄우지 못했어요"; } catch (e) { tb.textContent = "알림을 띄우지 못했어요 (" + e.message + ")"; } }, 5000); } }, "시험 알림");
-          return el("div", {}, el("div", { class: "row wrap" }, st, b, tb),
-            el("p", { class: "tip" }, "시험 알림이 화면 오른쪽 아래에 안 뜨면 윈도우 쪽이에요: 윈도우 설정 → 시스템 → 알림에서 ① 알림 켬 ② 'Google Chrome' 켬 ③ '방해 금지' 끔 ④ '디스플레이를 복제할 때 방해 금지'(교실 TV에 화면을 같이 띄울 때 저절로 켜짐)를 끔.")); })()),
+          const help = el("ol", { class: "nhelp", hidden: "" }, ...["윈도우 오른쪽 아래 시계 옆 🔔 → '방해 금지' 끄기", "윈도우 설정 → 시스템 → 알림 → 알림 켜기", "같은 화면 앱 목록에서 'Google Chrome' 켜기", "'디스플레이 복제할 때 방해 금지' 끄기 (교실 TV)", "주소창 왼쪽 아이콘 → 사이트 설정 → 알림 '허용'"].map(t => el("li", {}, t)));
+          return el("div", {}, el("div", { class: "row wrap" }, st, b, tb, el("button", { type: "button", onclick: () => help.hidden = !help.hidden }, "시험 알림이 안 떠요")), help); })()),
       grp("일정 종류 (달력 색)", cats),
       grp("디데이", chk("noToday", "출근일에서 오늘은 빼고 세기"), el("button", { type: "button", onclick: () => ddayForm(anchor) }, "디데이 · 재량휴업일 정하기"))],
     rec: [grp("학생 기록 종류", kds)],
