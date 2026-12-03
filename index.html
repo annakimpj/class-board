@@ -320,8 +320,7 @@
   .tt-big small { display: block; font-size: .5em; color: var(--muted); }
   .tt-now { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--card); } /* 지금 상태: 따로 칸으로 강조 */
   .tt-now .tt-big { flex: 0 1 auto; font-weight: 700; color: var(--ink); } .tt-now .tt-big small { font-weight: 400; } .tt-now .sub { margin: 0; text-align: center; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .tt-state { float: right; margin-left: auto; font-size: 12.5px; font-weight: 500; padding: 2px 9px; border-radius: 99px; background: var(--card); color: var(--accent); }
-  .tt-state.off { color: var(--muted); } .card:is(:hover, :focus-within) .tt-state { visibility: hidden; } /* 마우스를 올리면 카드 버튼 자리 */
+  #timer-time, #sw-time, #pick-name, .dust-main { background: var(--card); border-radius: 12px; } /* 중요한 곳만 옅은 카드 색 칸 */
   .tt-today { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; }
   .tt-today span { display: inline-flex; align-items: center; justify-content: center; line-height: 1.4; font-size: 13px; min-width: 26px; text-align: center; padding: 1px 6px; border-radius: 6px; background: #fff; border: 1.5px solid var(--line); }
   .tt-today span.past { color: #cdbba6; }
@@ -641,8 +640,8 @@
   .lk-bg .th i { display: inline-block; width: 16px; height: 16px; border-radius: 50%; margin-right: 6px; vertical-align: -3px; box-shadow: inset 0 0 0 1px #0002; }
   .lk-bg input[type=color] { width: 28px; height: 26px; padding: 0; border: 0; background: none; cursor: pointer; }
   .lk-font, .lk-cards label { display: flex; align-items: center; gap: 10px; } .lk-font b { font-weight: normal; width: 8em; }
-  .lk-cards { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; } .lk-cards .x { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 2px 6px; } .lk-cards .uf-pick select { min-width: 11em; } /* '보드 전체와 같게'가 잘리지 않게 */
-  .lk-cards label > span { width: 8em; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lk-cards { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; } .lk-cards .x { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 2px 6px; } .lk-cards .uf-pick { flex: none; } .lk-cards .uf-pick { flex: none; } /* '보드 전체와 같게'가 잘리지 않게 */
+  .lk-cards label > span:not(.uf-pick) { width: 8em; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .uf-pick select { min-width: 0; max-width: 100%; } .uf-pick { flex: 1; min-width: 0; display: flex; } .uf-pick select { flex: 1; }
   #panel h4.lk-h { font-weight: normal; font-size: 15px; color: var(--muted); margin: 16px 0 6px; }
   .uf-list { display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 14px; }
@@ -1713,7 +1712,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
     <div class="wb-pop" id="wb-pop" popover><div class="wb-sizes"></div><div class="wb-colors"></div><div class="wb-widths"></div></div>
   </section>
   <section class="card tool-card" data-card="timetable">
-    <p class="label">🕘 시간표<span class="tt-state" id="tt-state" hidden></span></p>
+    <p class="label">🕘 시간표</p>
     <div class="tt-split">
       <div class="tt-left">
         <button class="tt-edit" onclick="ttCardEdit()" title="시간표 고치기" aria-label="시간표 고치기">✎</button>
@@ -2525,6 +2524,8 @@ function noteFit(k) {
   // 고정 안 한 카드: 크기는 그대로, 넘치면 카드 안에서 스크롤
 }
 const board = document.querySelector(".board");
+// 카드 밖 빈 바탕을 누르면: 브라우저가 가까운 카드 글 칸(규칙·메모)에 커서를 넣지 않게 막고, 쓰던 칸은 끝냄
+document.addEventListener("mousedown", e => { if (e.button === 0 && [board, document.body, document.documentElement].includes(e.target)) { e.preventDefault(); document.activeElement?.blur?.(); getSelection().removeAllRanges(); } });
 let layout = {}, zTop = 1;
 // 카드 앞뒤 순서(맨 앞에 온 카드)를 이 컴퓨터에 기억 → 새로고침해도 그대로 (서버에는 안 올림: 누를 때마다 다른 컴퓨터가 새로고침되지 않게)
 let cardZ = {}; try { cardZ = JSON.parse(localStorage.getItem("card-z")) || {}; } catch (e) {}
@@ -4323,8 +4324,7 @@ function ttRender() {
   const time = document.getElementById("tt-time"), today = document.getElementById("tt-today"), pen = document.querySelector('[data-card="timetable"] .tt-edit');
   const has = tt.weeks.length || tt.base.some(d => d.some(Boolean));
   today.replaceChildren(pen); // ✎는 과목 줄 맨 오른쪽 (과목은 그 앞에 넣음)
-  const st = document.getElementById("tt-state"), state = (t, off) => { st.hidden = !t; st.textContent = t || ""; st.classList.toggle("off", !!off); };
-  if (!has) { main.innerHTML = "<small>✎ 시간표를 넣어 주세요</small>"; time.textContent = ""; state(""); return; }
+  if (!has) { main.innerHTML = "<small>✎ 시간표를 넣어 주세요</small>"; time.textContent = ""; return; }
   const plan = dayPlan(now) || [];
   const slots = tt.bells.slice(0, NP).map((b, i) => ({ i, subj: plan[i] || "", s: toMin(b.s), e: toMin(b.e), b })).filter(x => x.subj && !x.b.off);
   const cur = slots.find(x => x.s <= mins && mins < x.e);
@@ -4337,11 +4337,11 @@ function ttRender() {
   }
   const big = (label, x) => { main.textContent = ""; const sm = document.createElement("small"); sm.textContent = label; main.append(sm, fullName(x.subj)); };
   if (cur) {
-    big(`지금은 ${cur.i + 1}교시`, cur); state("진행 중");
+    big(`지금은 ${cur.i + 1}교시`, cur);
     time.textContent = `${cur.b.s} ~ ${cur.b.e} · ${cur.e - mins}분 남음`;
   } else if (next) {
-    big(`${slots[0] === next ? "첫 시간" : "다음 시간"} · ${next.i + 1}교시`, next); state(slots[0] === next ? "수업 전" : "쉬는 시간", true); time.textContent = `${next.b.s} 시작 · ${next.s - mins}분 뒤`;
-  } else { main.innerHTML = `<small>${plan.length ? "오늘 수업 끝" : "오늘은 수업이 없어요"}</small>`; time.textContent = ""; state(plan.length ? "수업 끝" : "", true); }
+    big(`${slots[0] === next ? "첫 시간" : "다음 시간"} · ${next.i + 1}교시`, next); time.textContent = `${next.b.s} 시작 · ${next.s - mins}분 뒤`;
+  } else { main.innerHTML = `<small>${plan.length ? "오늘 수업 끝" : "오늘은 수업이 없어요"}</small>`; time.textContent = ""; }
 }
 setInterval(ttRender, 20000);
 ttRender();
