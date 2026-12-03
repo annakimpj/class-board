@@ -1161,11 +1161,11 @@ function calWeek() {
   const keep = Object.fromEntries([...$("cal").querySelectorAll(".wkc[data-d]")].map(c => [c.dataset.d, c.scrollTop])); // 다시 그려도 카드 스크롤 자리 그대로
   $("cal").replaceChildren(mini, ...days.filter(d => !jset().noWe || d.getDay() % 6).map(d => {
     const s = iso(d), wd = d.getDay(), evs = evOf(s), ho = holiName(s), nr = recOf(s).length, nc = csOf(s).length, nt = !!J.notes[s]?.trim();
-    const empty = (wd === 0 || wd === 6) && !evs.length && !ho && !bd[s.slice(5)] && !nr && !nc && !nt; // 빈 주말: 한 줄로
+    const empty = (wd === 0 || wd === 6) && !evs.length && !ho && !bdOf(bd, s) && !nr && !nc && !nt; // 빈 주말: 한 줄로
     const card = el("div", { "data-d": s, class: `wkc${empty ? " wkempty" : ""}${s === t ? " today" : ""}${s === pick ? " sel" : ""}${wd === 0 || (ho && !offOf(s)) ? " sun" : wd === 6 ? " sat" : ""}`, style: `--wbg:${WK_BG[wd]}`,
       onclick: e => { if (e.target.closest(".wev, input")) return; pick = s; evForm(s, null, card); } }, // 빈 곳: 그날 상세 창
       el("div", { class: "wh" }, el("b", {}, "일월화수목금토"[wd], s === t ? el("span", { class: "tdb" }, "오늘") : null, empty ? el("span", { class: "wnone" }, "일정 없음") : null), el("span", {}, `${d.getMonth() + 1}/${d.getDate()}`)),
-      ho ? el("div", { class: "wholi" }, ho) : null, bd[s.slice(5)] ? el("div", { class: "wholi bd" }, "🎂 " + bd[s.slice(5)].join(", ")) : null,
+      ho ? el("div", { class: "wholi" }, ho) : null, bdOf(bd, s) ? el("div", { class: "wholi bd" }, "🎂 " + bdOf(bd, s).join(", ")) : null,
       ...evs.map(e => wkDrag(el("div", { class: "wev" + (isDone(e, s) ? " done" : ""), style: evStyle(e) ? `--ec:${evColor(e)}` : "",
         onclick: ev => { if (ev.target.tagName !== "INPUT") { wkHit = !!ev.target.closest("span"); wkTap(ev); } }, "data-s": s, "data-id": e.id },
         el("input", { type: "checkbox", ...(isDone(e, s) ? { checked: "" } : {}), onchange: () => { setDone(e, s); calDraw(); } }),
@@ -1279,7 +1279,7 @@ function calDraw() {
     const on = (x, fn) => { if (x) x.onclick = ev => { ev.stopPropagation(); choose(s); fn(ev.currentTarget); }; return x; }; // 표시를 누르면 그날 내용 팝업
     const marks = el("span", { class: "marks" }, ...recs.slice(0, 8).map(r => on(el("i", { class: "dot", style: `background:${kindColor(r.kind)}`, title: `${r.kind} · ${names(r.ps)} (누르면 자세히)` }), a => dayRecs(s, a))),
       recs.length > 8 ? on(el("small", {}, "+"), a => dayRecs(s, a)) : null, on(nc ? mk("chat", "cs", `상담 ${nc}`) : null, a => dayCs(s, a)),
-      on(wrote ? mk("note", "nt on", "일지 씀") : null, a => noteForm(s, a)), on(bd[s.slice(5)] ? mk("cake", "bd", "생일: " + bd[s.slice(5)].join(", ")) : null, a => dayBd(s, bd[s.slice(5)], a)));
+      on(wrote ? mk("note", "nt on", "일지 씀") : null, a => noteForm(s, a)), on(bdOf(bd, s) ? mk("cake", "bd", "생일: " + bdOf(bd, s).join(", ")) : null, a => dayBd(s, bdOf(bd, s), a)));
     cells.push(el("div", { class: `day${d.getMonth() !== m ? " out" : ""}${s === t ? " today" : ""}${s === pick ? " sel" : ""}${wd === 0 || (holiName(s) && !offOf(s)) ? " sun" : wd === 6 ? " sat" : ""}${offOf(s) ? " off" : ""}`, "data-d": s, style: `grid-row:${Math.floor(i / 7) + 2};grid-column:${col(i % 7)}`, ondblclick: ev => { if (!ev.target.closest(".ev, .spbar, .plus, .marks, button")) evForm(s, null, ev.currentTarget); }, onclick: () => choose(s) }, // 자리를 정해 둬야 연속 일정 막대와 겹쳐 놓을 수 있음
       el("div", { class: "top" }, el("span", { class: "n", title: holiName(s) }, String(d.getDate())), holiName(s) ? el("small", { class: "holi" }, holiName(s)) : null, marks),
       el("div", { class: "evs", style: lanes[Math.floor(i / 7)] ? `padding-top:${lanes[Math.floor(i / 7)] * 19}px` : "" }, ...evs.map(e => { const c = el("span", { class: "ev" + (isDone(e, s) ? " done" : ""), "data-id": e.id, oncontextmenu: ev => evCtx(ev, e, s), style: evStyle(e), title: `${e.time ? e.time + " " : ""}${e.text}${e.rep ? " (반복)" : ""} (누르면 줄 긋기 · 더블클릭으로 수정 · 끌면 다른 날로)`, onclick: tap(() => toggle(e, s), a => evForm(s, e, a)) }, ...(e.time ? [el("span", { class: "et" }, e.time + " ")] : []), e.text); chipDrag(c, e); return c; })), plus));
@@ -1322,7 +1322,7 @@ function sideDraw() {
   $("day-evs").replaceChildren(...(evs.length ? evs.map(e => itemEv(e, calDraw, pick)) : [el("p", { class: "empty" }, "일정이 없어요.")]));
   sortable($("day-evs"), calDraw);
   if ($("ev-quick").dataset.date !== pick) evForm(pick, null, null, $("ev-quick")); // 고른 날이 바뀌면 오른쪽 입력 칸을 그날 것으로 (같은 날이면 쓰던 글 그대로)
-  const bdn = jset().hideBd ? null : bdays()[pick.slice(5)];
+  const bdn = jset().hideBd ? null : bdOf(bdays(), pick);
   $("day-list").replaceChildren(...[bdn ? el("p", { class: "sub bdline" }, ico("cake"), `생일: ${bdn.join(", ")}`) : null, ...(recs.length || cs.length || nt ? [] : [el("p", { class: "empty" }, "기록이 없어요.")]),
     recs.length ? el("p", { class: "sub" }, "학생 기록") : null, ...recs.map(r => el("div", { "data-rid": r.id, class: "item stack", title: "누르면 수정 · 끌어서 다른 날로", onclick: ev => { if (!dragJust()) recForm(r.date, r, ev.currentTarget); }, oncontextmenu: ev => recCtx(ev, r) }, el("div", { class: "ihead" }, el("span", { class: "k", style: `background:${kindColor(r.kind)}` }, r.kind), names(r.ps)), el("div", { class: "ibody" }, r.text))),
     cs.length ? el("p", { class: "sub" }, "상담") : null, ...cs.map(c => el("div", { class: "item stack", title: "누르면 수정", onclick: ev => csForm(c.date, c, ev.currentTarget), oncontextmenu: ev => csCtx(ev, c) }, el("div", { class: "ihead" }, el("span", { class: "k", style: "background:#7048e8" }, c.way), names(c.ps) || c.target), el("div", { class: "ibody" }, [c.topic, c.text].filter(Boolean).join("\n")))),
@@ -1473,6 +1473,7 @@ const INFO = [["학생", [["birth", "생년월일", "date"], ["phone", "학생 �
   ["특이사항", [["memo", "알레르기·건강·주의할 점", "area"]]]];
 let infoWho = "", infoAll = false, infoT = 0;
 const iv = p => J.info?.[p] || {}, filled = p => Object.values(iv(p)).some(Boolean);
+function bdOf(m, s) { const t = today(), y = +t.slice(0, 4) - (+t.slice(5, 7) < 3 ? 1 : 0); return s >= `${y}-03-01` && s < `${y + 1}-03-01` ? m[s.slice(5)] : undefined; } // 생일은 올해 학년도(3월 1일~2월 말)만
 function bdays() { const m = {}; people().forEach(p => { const b = iv(p).birth; if (b) (m[b.slice(5)] ||= []).push(nameOf(p)); }); return m; } // "MM-DD": [이름]
 const ageOf = b => { const t = today(); let a = +t.slice(0, 4) - +b.slice(0, 4); if (t.slice(5) < b.slice(5)) a--; return a; };
 const INFO_COLS = [["번호", numOf], ["이름", nameOf], ["생년월일", p => iv(p).birth || ""], ["학생 연락처", p => iv(p).phone || ""],
