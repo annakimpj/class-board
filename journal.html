@@ -976,7 +976,7 @@ function jrSettings(anchor) {
       grp("일정 종류 (달력 색)", cats),
       grp("디데이", chk("noToday", "출근일에서 오늘은 빼고 세기"), el("button", { type: "button", onclick: () => ddayForm(anchor) }, "디데이 · 재량휴업일 정하기"))],
     rec: [grp("학생 기록 종류", kds)],
-    view: [grp("글씨 크기", el("p", { class: "tip" }, "일지 화면 글씨를 키우거나 줄여요. 로그인한 휴대폰·PC 교사일지가 같이 바뀌어요."),
+    view: [grp("글씨 크기", el("p", { class: "tip" }, "일지 화면 글씨를 키우거나 줄여요. 이 기기에만 적용돼요."),
       el("div", { class: "chips zchips" }, ...JZ.map(([v, t]) => el("button", { type: "button", class: jZoom() === v ? "on" : "", onclick: ev => { jZoomSet(v); ev.currentTarget.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === ev.currentTarget)); } }, t)))),
       grp("글씨체", el("p", { class: "tip" }, "글꼴 파일(.ttf · .otf · .woff)을 넣으면 바로 써요. 고른 글씨체와 넣은 글꼴은 휴대폰·PC·보드에 자동으로 맞춰져요."),
         UF.picker(jFont(), jFontSet), UF.manage(() => jFontSet(UF.has(jFont()) ? jFont() : ""))),
@@ -1101,7 +1101,7 @@ function jFontSet(n, quiet) { // quiet: true = 보여 주기만, "remote" = 서�
   let s = document.getElementById("jr-font-css"); if (!s) { s = document.createElement("style"); s.id = "jr-font-css"; document.head.append(s); }
   s.textContent = UF.fam(n) ? `html, body { font-family: ${UF.fam(n)}, "Pretendard Variable", "Malgun Gothic", sans-serif; }` : "";
 }
-function jZoomSet(v, quiet) { if (!quiet) UF.pref("jzoom", v); try { localStorage.setItem("jr-zoom", v); } catch (e) {} document.documentElement.style.setProperty("--jz", v); draw(); }
+function jZoomSet(v) { try { localStorage.setItem("jr-zoom", v); } catch (e) {} document.documentElement.style.setProperty("--jz", v); draw(); }
 function wkFit() { // 한 화면에 다 들어오게: 달력 칸 높이 = 화면 남은 높이 (일정이 많으면 카드 안에서 스크롤)
   const c = $("cal"); if (!c.classList.contains("wk")) return;
   c.style.height = Math.max(420, innerHeight - c.getBoundingClientRect().top - 10) + "px";
@@ -1923,10 +1923,10 @@ async function jStart() {
     if (!u) return gate("login");
     navigator.storage?.persist?.().catch(() => {}); // 휴대폰이 저장 공간을 비울 때 로그인 정보까지 지우지 않게
     UF.onchange = () => jFontSet(jFont(), true);
-    UF.cloud(jfb, u.uid).then(s => { // 내 글꼴·고른 글씨체·글씨 크기·색 테마를 휴대폰·PC가 같게
-      if ("journal" in s && s.journal !== jFont()) jFontSet(s.journal, "remote");
-      if (s.jtheme && s.jtheme !== jTheme()) jThemeSet(s.jtheme, true);
-      if (s.jzoom && +s.jzoom !== jZoom()) jZoomSet(+s.jzoom, true);
+    UF.cloud(jfb, u.uid).then(s => { // 내 글꼴·고른 글씨체·색 테마를 휴대폰·PC가 같게 (글씨 크기는 기기마다)
+      if (!s.jtheme && jTheme() !== "base") UF.pref("jtheme", jTheme()); // 서버에 아직 없으면 이 기기 것을 올림 (예전에 고른 테마)
+      const on = x => { if ("journal" in x && x.journal !== jFont()) jFontSet(x.journal, "remote"); if (x.jtheme && x.jtheme !== jTheme()) jThemeSet(x.jtheme, true); };
+      on(s); jfb.onSnapshot(jfb.doc(jfb.db, "boards", u.uid, "fonts", "_set"), d => d.exists() && on(d.data()), () => {}); // 열려 있는 동안 다른 기기에서 바꿔도 바로
     }).catch(() => {});
     gate(); setTimeout(jAddOnce, 1500); pushSoon(); pushRefresh(); if (!jBoard) jSyncStart().catch(() => jSay("⚠︎ 서버에 연결하지 못했어요. 인터넷이 되면 다시 해요.", true));
   });
