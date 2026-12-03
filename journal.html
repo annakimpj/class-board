@@ -355,7 +355,7 @@
     header { align-items: center !important; padding-bottom: 8px !important; border-bottom: 0 !important; gap: 0 !important; } header .hright { margin-left: auto; gap: 6px !important; }
     .tabseg { position: relative; display: flex; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 7%, transparent); flex: none; } /* 한 덩어리 바 + 미끄러지는 알약 */
     .tabpill { position: absolute; top: 3px; bottom: 3px; left: 0; border-radius: 999px; background: var(--bg); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); transition: transform .28s cubic-bezier(.3, .7, .2, 1), width .28s cubic-bezier(.3, .7, .2, 1); } .tabseg.noanim .tabpill { transition: none; }
-    header .tab { --tc: transparent; position: relative; z-index: 1; margin: 0 !important; padding: 5px 11px !important; background: none !important; border-radius: 999px !important; box-shadow: none !important; color: var(--muted) !important; font-size: 13.5px !important; font-weight: 500 !important; align-self: center !important; transition: color .2s; }
+    header .tab { --tc: transparent; position: relative; z-index: 1; display: inline-flex !important; align-items: center; justify-content: center; gap: 4px; line-height: 1; margin: 0 !important; padding: 7px 12px !important; background: none !important; border-radius: 999px !important; box-shadow: none !important; color: var(--muted) !important; font-size: 13.5px !important; font-weight: 500 !important; align-self: center !important; transition: color .2s; }
     header .tab.on { color: var(--ink) !important; font-weight: 600 !important; } header .tab .i { width: 15px; height: 15px; }
     .wkc.today { --wkbg: color-mix(in srgb, var(--accent) 4%, #fff); border: 1.5px solid color-mix(in srgb, var(--accent) 45%, #fff) !important; background: var(--wkbg) !important; } .wkc.today .wmk { background: none; }
     .wkmini .mg button.in { background: #eef1f5; border-radius: 0; } .wkmini .mg button.in.wk0 { border-radius: 999px 0 0 999px; } .wkmini .mg button.in.wk6 { border-radius: 0 999px 999px 0; } .wkmini .mg button.in.td { border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 #eef1f5; }
@@ -570,7 +570,7 @@ function subCenter() { // 작은 탭 줄의 가운데 = 고른 위 탭의 가운
   n.style.left = Math.max(0, Math.min(nr.width - w, br.left + br.width / 2 - nr.left - w / 2)) + "px";
 }
 addEventListener("resize", subCenter);
-function tabPill() { const p = document.querySelector(".tabpill"), b = document.querySelector(".tab.on"); if (!p || !b) return; p.style.width = b.offsetWidth + "px"; p.style.transform = `translateX(${b.offsetLeft - 3}px)`; } // 휴대폰: 고른 탭 밑으로 알약이 미끄러짐
+function tabPill() { const p = document.querySelector(".tabpill"), b = document.querySelector(".tab.on"); if (!p || !b) return; p.style.width = b.offsetWidth + "px"; p.style.transform = `translateX(${b.offsetLeft}px)`; } // 휴대폰: 고른 탭 밑으로 알약이 미끄러짐
 const PHONE = matchMedia("(max-width: 700px) and (pointer: coarse)"), PC_ONLY = new Set(["gm"]); // 휴대폰에서는 안 쓰는 칸 (공문 다듬기)
 if (PHONE.matches) { const ts = [...document.querySelectorAll("header .tab")], seg = el("div", { class: "tabseg noanim" }, el("i", { class: "tabpill" })); ts[0].before(seg); seg.append(...ts); // 탭 셋을 한 바로 묶음
   const fit = () => { seg.classList.add("noanim"); tabPill(); requestAnimationFrame(() => requestAnimationFrame(() => seg.classList.remove("noanim"))); }; requestAnimationFrame(fit); document.fonts?.ready.then(fit); addEventListener("resize", fit); }
