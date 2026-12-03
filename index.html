@@ -636,7 +636,7 @@
   .lk-bg .th i { display: inline-block; width: 16px; height: 16px; border-radius: 50%; margin-right: 6px; vertical-align: -3px; box-shadow: inset 0 0 0 1px #0002; }
   .lk-bg input[type=color] { width: 28px; height: 26px; padding: 0; border: 0; background: none; cursor: pointer; }
   .lk-font, .lk-cards label { display: flex; align-items: center; gap: 10px; } .lk-font b { font-weight: normal; width: 8em; }
-  .lk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 16px; }
+  .lk-cards { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; } .lk-cards .x { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 2px 6px; } .lk-cards .uf-pick select { min-width: 11em; } /* '보드 전체와 같게'가 잘리지 않게 */
   .lk-cards label > span { width: 8em; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .uf-pick select { min-width: 0; max-width: 100%; } .uf-pick { flex: 1; min-width: 0; display: flex; } .uf-pick select { flex: 1; }
   #panel h4.lk-h { font-weight: normal; font-size: 15px; color: var(--muted); margin: 16px 0 6px; }
@@ -4673,6 +4673,7 @@ function lookApply() {
 UF.onchange = () => { lookApply(); if (!$s("tab-look").hidden) lookDraw(); }; // 다른 기기에서 넣은·지운 글꼴을 받았을 때
 const lookSave = () => { try { localStorage.setItem("board-look", JSON.stringify(look)); } catch (e) {} lookApply(); };
 UF.load().then(lookApply); if (look.bg === "img") UF.get("bg").then(b => { if (b) { lookImg = URL.createObjectURL(b); lookApply(); } });
+let lookPend = ""; // 글씨체를 고르려고 막 고른 카드 (아직 글꼴은 안 정함)
 function lookDraw() {
   const set = (bg, color) => { look.bg = bg; if (color) look.color = color; lookSave(); lookDraw(); };
   const img = h("input", { type: "file", accept: "image/*", hidden: "", onchange: async e => { const f = e.target.files[0]; if (!f) return;
@@ -4687,8 +4688,14 @@ function lookDraw() {
     bg === "img" ? h("button", { onclick: () => { UF.set("bg", null); set("grid"); } }, "사진 지우기") : "");
   const redo = () => { lookSave(); lookDraw(); };
   $s("lk-font").replaceChildren(UF.picker(look.font, n => { look.font = n; redo(); }));
-  $s("lk-cards").replaceChildren(...CARDS.map(([k, name]) => h("label", {}, h("span", { title: name }, name),
-    UF.picker(look.cards?.[k], n => { look.cards = { ...look.cards, [k]: n }; if (!n) delete look.cards[k]; redo(); }, "보드 전체와 같게"))));
+  // 카드마다 따로: 따로 정한 카드만 한 줄씩, 아래 '카드 고르기'로 더함 (카드 전부를 늘어놓으면 어지러워서)
+  const ks = Object.keys(look.cards || {}); if (lookPend && !ks.includes(lookPend)) ks.push(lookPend);
+  const nm = k => (CARDS.find(c => c[0] === k)?.[1] || k).replace(/^\S+ /, ""); // 앞 아이콘 글자는 빼고 이름만
+  const add = h("select", { "aria-label": "글씨체를 따로 정할 카드", onchange: e => { lookPend = e.target.value; lookDraw(); } },
+    h("option", { value: "" }, "+ 카드 고르기…"), ...CARDS.filter(([k]) => !ks.includes(k)).map(([k]) => h("option", { value: k }, nm(k))));
+  $s("lk-cards").replaceChildren(...ks.map(k => h("label", {}, h("span", { title: nm(k) }, nm(k)),
+    UF.picker(look.cards?.[k], n => { look.cards = { ...look.cards, [k]: n }; if (!n) delete look.cards[k]; lookPend = ""; redo(); }, "보드 전체와 같게"),
+    h("button", { class: "x", title: "보드 전체와 같게", "aria-label": nm(k) + " 따로 정한 글씨체 빼기", onclick: e => { e.preventDefault(); delete look.cards?.[k]; if (lookPend === k) lookPend = ""; redo(); } }, "✕"))), add);
   $s("lk-fonts").replaceChildren(UF.manage(redo));
 }
 const sfxOff = () => { try { return !!localStorage.getItem("sfx-off"); } catch (e) { return false; } };
