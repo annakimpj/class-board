@@ -1857,8 +1857,8 @@ function boxRow(x) {
   const copy = el("button", { class: "x", title: x.type === "link" ? "주소 복사" : "메모 복사", onclick: async () => { try { await navigator.clipboard.writeText(x.type === "link" ? x.url : x.text); copy.textContent = "✓"; setTimeout(() => copy.textContent = "⧉", 1200); } catch (e) {} } }, "⧉");
   const title = x.type === "link" ? el("a", { href: x.url, target: "_blank", rel: "noopener", class: "btitle", draggable: "false", title: "새 창으로 열기", onclick: e => { if (boxDragged) e.preventDefault(); } }, x.title || x.url) : el("b", { class: "btitle" }, x.title || (x.text || "").split("\n")[0]);
   const memo = x.type !== "link";
-  return el("div", { class: "brow" + (memo ? " memo" : ""), "data-id": x.id, title: memo ? "누르면 보기 (보기 창에서 더블클릭: 고치기) · 끌어서 순서 바꾸기 · 오른쪽 버튼: 메뉴" : "끌어서 순서 바꾸기 · 폴더나 위의 분류에 놓으면 옮겨져요 · 더블클릭: 고치기 · 오른쪽 버튼: 메뉴", oncontextmenu: ev => boxCtx(ev, x),
-    onclick: ev => { if (memo && !boxDragged && !ev.target.closest("button")) boxView(x, ev.currentTarget); } }, ico(memo ? "memo" : "link"), el("div", { class: "bmain", ondblclick: ev => { if (!memo && !ev.target.closest("a")) boxForm(x.type, x, ev.currentTarget); } }, title, x.type === "link" ? el("small", {}, x.url) : x.text && x.title ? el("div", { class: "btext", style: x.fs ? `font-size:${x.fs}px` : "" }, x.text) : null),
+  return el("div", { class: "brow" + (memo ? " memo" : ""), "data-id": x.id, title: memo ? "누르면 보기 · 더블클릭: 고치기·지우기 · 끌어서 순서 바꾸기 · 오른쪽 버튼: 메뉴" : "끌어서 순서 바꾸기 · 폴더나 위의 분류에 놓으면 옮겨져요 · 더블클릭: 고치기 · 오른쪽 버튼: 메뉴", oncontextmenu: ev => boxCtx(ev, x),
+    onclick: memo ? (h => ev => { if (!boxDragged) h(ev); })(tap(a => boxView(x, a), a => boxForm("memo", x, a))) : null }, ico(memo ? "memo" : "link"), el("div", { class: "bmain", ondblclick: ev => { if (!memo && !ev.target.closest("a")) boxForm(x.type, x, ev.currentTarget); } }, title, x.type === "link" ? el("small", {}, x.url) : x.text && x.title ? el("div", { class: "btext", style: x.fs ? `font-size:${x.fs}px` : "" }, x.text) : null),
     !boxTag && x.tag ? el("span", { class: "btag" }, x.tag) : null, copy, del);
 }
 function boxView(x, anchor) { // 메모 보기 창: 내용을 더블클릭하면 고치기
