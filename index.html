@@ -721,7 +721,7 @@
   .dock { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 4;
           padding: 6px 8px; gap: 4px; background: #fff; border-radius: 12px; width: max-content; max-width: calc(100% - 24px);
           box-shadow: 0 1px 2px rgba(60, 40, 20, .06), 0 10px 28px rgba(60, 40, 20, .12); }
-  .dock button { border: 0; background: none; color: var(--ink); min-width: 70px; padding: 4px 8px; border-radius: 14px; font-size: 14px; }
+  .dock button { border: 0; background: none; color: var(--ink); min-width: 70px; padding: 4px 8px; border-radius: 14px; font-size: 14px; white-space: nowrap; } /* 이름이 두 줄로 꺾이면 그 버튼만 아이콘이 위로 뜸 */
   .dock button i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px #e3ddd3; color: var(--ink); font-size: 20px; }
   .dock button i .ic, .drawer-items button i .ic { margin: 0; width: 22px; height: 22px; }
   .dock button:hover { transform: none; background: var(--card); }
@@ -4576,13 +4576,26 @@ function ntPublish() {
     if (j !== ntPubLast) fb.setDoc(fb.doc(fb.db, "classes", reward.cls.code, "notice", "board"), { ...v, at: Date.now() }).then(() => ntPubLast = j, () => {});
   }, 1500);
 }
-ntEl.addEventListener("input", () => { ntPublish(); clearTimeout(ntAutoT); ntAutoT = setTimeout(ntAuto, 800); });
+ntEl.addEventListener("input", () => { ntKeep(); ntPublish(); clearTimeout(ntAutoT); ntAutoT = setTimeout(ntAuto, 800); });
 // 저장을 안 눌러도 칠판 글을 그 날짜로 저장 (비우면 그날 것을 지움). 학생 화면 '지난 알림장'(notice/log)도 같이
 let ntAutoT = 0, ntLogLast = "";
-function ntAuto() {
-  clearTimeout(ntAutoT);
+function ntAuto() { clearTimeout(ntAutoT); ntAutoT = 0; ntKeep(); ntLogPublish(); }
+function ntKeep() { // 쓰는 즉시 그 날짜로 저장 + 칠판 글이 어느 날 것인지 (notice-on)
   if (ntLines([...ntEl.querySelectorAll("li")]).length) ntHist[ntDay] = ntEl.innerHTML; else delete ntHist[ntDay];
-  jset("notice-hist", ntHist); ntLogPublish();
+  jset("notice-hist", ntHist); try { localStorage.setItem("notice-on", ntDay); } catch (e) {}
+}
+// 날짜가 바뀌면(다시 열었을 때·켜 둔 채 자정이 지났을 때) 칠판도 그날 알림장으로: 저장된 게 있으면 그것, 없으면 빈 칠판
+let ntSeen = "";
+function ntRoll() {
+  const td0 = iso(new Date()); if (ntSeen === td0) return; ntSeen = td0; // 처음 열 때와 날짜가 바뀐 때만 (지난 날을 일부러 열어 둔 건 그대로)
+  const td = td0, nd = localStorage.getItem("notice-day"), want = nd && nd > td ? nd : td; // 미리 쓴 앞날 것만 그대로, 지난 날을 보던 건 오늘로
+  if (nd && nd <= td) localStorage.removeItem("notice-day");
+  let on = localStorage.getItem("notice-on");
+  if (!on) on = Object.keys(ntHist).find(d => ntHist[d] === ntEl.innerHTML) || want; // 예전 기록: 글이 같은 날짜로 짐작
+  if (on === want && ntDay === want) return;
+  if (ntAutoT) ntAuto();
+  ntDay = want; if (on !== want) { ntEl.innerHTML = ntHist[want] || ""; ntEl.dispatchEvent(new Event("input")); }
+  ntDraw();
 }
 function ntLogPublish() { // 오늘까지 최근 30일 것만, 줄 글로
   if (!kidOn()) return;
@@ -4667,7 +4680,7 @@ document.getElementById("nt-dpick").onchange = async e => { // ($s는 아래에�
   ntDraw();
 };
 try { ntHist = JSON.parse(localStorage.getItem("notice-hist")) || {}; } catch (e) {}
-setTimeout(ntDraw); // h는 아래에서 만들어짐
+setTimeout(() => { ntRoll(); ntDraw(); setInterval(ntRoll, 60000); }); // h는 아래에서 만들어짐
 
 // ───── 시계: 디지털(오전·오후 시:분, 날짜) · 아날로그(시침·분침). 고른 모양은 clock-mode에 저장
 let ckMode = "digital";
