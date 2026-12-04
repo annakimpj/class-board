@@ -985,16 +985,16 @@
   .rw-prices input[type=number], .rw-bulk input { font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; border: 1.5px solid var(--line); border-radius: 6px; padding: 2px 6px; }
   .rw-bulk { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; margin-bottom: 6px; } .rw-bulk input { width: 60px; flex: none; }
   .tool-card .rw-bulk button, .tool-card .rw-add { font-size: 13px; padding: 3px 10px; border-radius: 8px; } .tool-card .rw-add { margin-top: 6px; }
-  .rw-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); grid-auto-rows: max-content; gap: 8px; padding: 2px; user-select: none; }
+  .rw-grid { --k: 1; flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); grid-auto-rows: max-content; gap: 8px; align-content: start; padding: 2px; user-select: none; }
   .rw-grid:empty::before { content: "설정 → 명단에 학생을 넣으면 학생 카드가 생겨요."; grid-column: 1 / -1; margin: auto; padding: 20px 0; color: var(--muted); font: 14px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
-  .rw-tile { position: relative; height: 120px; background: #fff; border-radius: 14px; border: 2px solid transparent; box-shadow: 0 1px 3px rgba(40, 60, 100, .1); padding: 8px 10px; cursor: pointer; font-family: var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; overflow: hidden; }
+  .rw-tile { position: relative; box-sizing: border-box; height: var(--th, calc(140px * var(--k))); background: #fff; border-radius: 14px; border: 2px solid transparent; box-shadow: 0 1px 3px rgba(40, 60, 100, .1); padding: calc(8px * var(--k)) calc(10px * var(--k)); cursor: pointer; font-family: var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; overflow: hidden; }
   .rw-tile.sel { border-color: var(--accent); background: #f3f7ff; }
   .rw-tile.sel::after { content: "✓"; position: absolute; left: 8px; bottom: 8px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; display: grid; place-items: center; }
-  .rw-tile .n { font-size: 15px; color: var(--muted); line-height: 1; }
-  .rw-tile .nm { display: block; font-size: 22px; line-height: 1.2; color: var(--ink); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62%; }
-  .rw-pt { position: absolute; left: 8px; bottom: 34px; display: flex; align-items: center; gap: 3px; padding: 1px 9px 1px 6px; border-radius: 7px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 700; }
-  .rw-tile.sel .rw-pt { bottom: 34px; }
-  .rw-av { position: absolute; right: 6px; bottom: 5px; width: 64px; height: 72px; border-radius: 8px; overflow: hidden; }
+  .rw-tile .n { font-size: calc(15px * var(--k)); color: var(--muted); line-height: 1; }
+  .rw-tile .nm { display: block; font-size: calc(22px * var(--k)); line-height: 1.2; color: var(--ink); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62%; }
+  .rw-pt { position: absolute; left: calc(8px * var(--k)); bottom: calc(34px * var(--k)); display: flex; align-items: center; gap: 3px; padding: 1px 9px 1px 6px; border-radius: 7px; background: var(--accent); color: #fff; font-size: calc(16px * var(--k)); font-weight: 700; }
+  
+  .rw-av { position: absolute; right: calc(6px * var(--k)); bottom: calc(5px * var(--k)); width: calc(64px * var(--k)); height: calc(72px * var(--k)); border-radius: 8px; overflow: hidden; }
   .rw-av:hover { transform: scale(1.06); }
   .rw-av { cursor: pointer; } .rw-menu h5 { margin: 8px 8px 2px; font-size: 13px; font-weight: 600; color: #3b82f6; } .rw-menu h5.neg { color: #e8590c; }
   .rw-menu .own .m { background: #fff; color: #e8590c; border: 1.5px solid #ffc078; }
@@ -4857,8 +4857,19 @@ function rwDraw() {
     t.onclick = () => { rwPick.has(p) ? rwPick.delete(p) : rwPick.add(p); t.classList.toggle("sel", rwPick.has(p)); rwCount(); };
     return t;
   }));
-  rwCount();
+  rwCount(); rwFit();
 }
+// 모든 학생이 스크롤 없이 한 화면에: 칸 수를 바꿔 가며 카드가 가장 크게 되는 배치를 고름 (기본 128×140을 --k배)
+function rwFit() {
+  const g = $s("rw-grid"), n = g.children.length, W = g.clientWidth - 4, H = g.clientHeight - 4, gap = 8;
+  if (!n || W <= 0 || H <= 0) return;
+  let best = { k: 0, c: 1, h: 140 };
+  for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = (W - gap * (c - 1)) / c, h = (H - gap * (r - 1)) / r, k = Math.min(w / 128, h / 140, 1.6); if (k > best.k) best = { k, c, h }; }
+  const k = Math.max(best.k, .45); // 너무 작아지면 글씨가 안 보이니 이 아래로는 스크롤
+  g.style.setProperty("--k", k.toFixed(3)); g.style.gridTemplateColumns = `repeat(${best.c}, minmax(0, 1fr))`;
+  g.style.setProperty("--th", Math.floor(Math.max(140 * k, Math.min(best.h, 140 * k * 1.3))) + "px"); // 남는 높이는 칸을 조금 늘려 채움
+}
+new ResizeObserver(() => rwFit()).observe(document.getElementById("rw-grid"));
 const rwCount = () => $s("rw-count").textContent = rwPick.size ? `${rwPick.size}명 골랐어요` : "";
 function rwSel(how) {
   const ppl = people();
