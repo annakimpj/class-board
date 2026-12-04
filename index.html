@@ -3033,10 +3033,14 @@ function initNoteTools(ta) {
   const btn = (txt, title, fn) => { // 누를 때 고른 글자가 풀리지 않게 mousedown 막음
     const b = document.createElement("button"); b.textContent = txt; b.title = title; b.onclick = fn; b.onmousedown = e => e.preventDefault(); return b;
   };
+  let keep = null; // Tt를 열 때 골라 둔 글자: 색 피커를 끌거나 누르면 고른 표시가 카드 밖으로 풀려서, 그때 다시 골라 줌
+  const picked = s => !s.isCollapsed && ta.contains(s.anchorNode) && ta.contains(s.focusNode);
   const color = (c, end) => {
-    const s = getSelection();
-    if (!s.isCollapsed && ta.contains(s.anchorNode) && ta.contains(s.focusNode)) {
-      document.execCommand("foreColor", false, c); // input 이벤트로 저장됨
+    const d = ta.ownerDocument, s = d.getSelection();
+    if (!picked(s) && keep) { ta.focus({ preventScroll: true }); s.removeAllRanges(); s.addRange(keep); }
+    if (picked(s)) {
+      d.execCommand("foreColor", false, c); // input 이벤트로 저장됨
+      keep = s.rangeCount ? s.getRangeAt(0).cloneRange() : null; // 칠하면 글자가 새 칸으로 감싸져서 다시 기억
       if (end) s.collapseToEnd(); // 다 고르면 고른 표시(흰 글씨)를 풀어서 바뀐 색이 바로 보이게 (휠을 돌리는 동안은 그대로)
     } else { // 아무 글자도 안 골랐으면 전체: 일부 글자에 따로 칠한 색도 지우고 같은 색으로
       let ch = false; ta.querySelectorAll("font[color], [style*='color']").forEach(e => { if (e.hasAttribute("color")) { e.removeAttribute("color"); ch = true; } if (e.style.color) { e.style.removeProperty("color"); if (!e.getAttribute("style")) e.removeAttribute("style"); ch = true; } });
@@ -3062,13 +3066,14 @@ function initNoteTools(ta) {
   open.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h11M8.5 5v14M13 11h8M17 11v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   open.popoverTargetElement = pop;
   pop.addEventListener("beforetoggle", e => { // 버튼 바로 아래, 화면 밖으로 안 나가게
-    if (e.newState !== "open") return;
+    if (e.newState !== "open") { keep = null; return; }
+    const sl = ta.ownerDocument.getSelection(); keep = picked(sl) ? sl.getRangeAt(0).cloneRange() : null;
     const r = open.getBoundingClientRect();
     pop.style.top = r.bottom + 4 + "px"; pop.style.left = Math.max(8, Math.min(r.right - 200, open.ownerDocument.defaultView.innerWidth - 220)) + "px";
   });
   pop.addEventListener("toggle", e => { // 아래에 자리가 없으면 버튼 위로
     if (e.newState === "open" && pop.getBoundingClientRect().bottom > open.ownerDocument.defaultView.innerHeight - 4) pop.style.top = Math.max(8, open.getBoundingClientRect().top - pop.offsetHeight - 4) + "px";
-    if (e.newState === "closed") { const sl = getSelection(); if (!sl.isCollapsed && ta.contains(sl.anchorNode)) sl.collapseToEnd(); } // 닫으면 고른 표시를 풀어 바뀐 색이 보이게
+    if (e.newState === "closed") { keep = null; const sl = ta.ownerDocument.getSelection(); if (!sl.isCollapsed && ta.contains(sl.anchorNode)) sl.collapseToEnd(); } // 닫으면 고른 표시를 풀어 바뀐 색이 보이게
   });
   pop.dataset.for = ta.dataset.key; // 카드를 없앨 때 같이 치우려고
   open.addEventListener("pointerdown", () => { const d = open.ownerDocument; (d.fullscreenElement || d.body).append(pop); }); // 전체 화면이면 그 카드 안에 띄워야 보임. 다른 창으로 뗀 카드면 그 창에
