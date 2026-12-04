@@ -3317,17 +3317,37 @@ try { tmTab(localStorage.getItem("timer-tab") || "timer"); } catch (e) {}
 function timerReset() { timerStop(); tTotal = tLeft = 0; timerCard.classList.remove("done"); timerDraw(); } // 00:00으로. + 버튼으로 다시 맞춤
 // 효과음: 파일 없이 브라우저에서 바로 만든 소리
 let toneTimer = false; // 타이머 소리는 '효과음 끄기'와 상관없이 (타이머 카드의 소리 단추가 따로 있음)
-// 종소리 '댕': 배음이 딱 맞지 않는 사인파 여러 개를 길게 줄어들게 (금속 종 느낌)
-const bell = (f = 784, at = 0, k = 1) => [[1, .55, 1.6], [2.01, .28, 1.1], [2.76, .22, .8], [4.07, .12, .5], [5.4, .08, .35]].forEach(([m, v, d]) => tone(f * m, at, d * k, "sine", v));
-function thud() { // 북 "둥": 낮은 소리가 아래로 떨어지며 짧게 (째깍·종소리와 다른 결)
-  if (MJ || (!toneTimer && sfxOff())) return;
+let rvb; // 잔향: 교실 안에서 소리가 퍼지는 느낌 (잡음을 점점 줄어들게 만든 울림)
+function room() {
+  if (rvb) return rvb;
+  const n = actx.sampleRate * 2.4 | 0, buf = actx.createBuffer(2, n, actx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; }
+  rvb = actx.createConvolver(); rvb.buffer = buf; const g = actx.createGain(); g.gain.value = .8; rvb.connect(g); g.connect(actx.destination); return rvb;
+}
+// 소리 하나: 바로 나가는 소리 + 잔향으로 보내는 양(wet). 시작을 살짝 부드럽게(atk) 해서 '땐' 하고 찌르지 않게
+function voice(t0, f, f2, dur, type, vol, wet, atk = .004, det = 0) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur * .6); o.detune.value = det;
+  o.connect(g); g.connect(actx.destination);
+  if (wet) { const w = actx.createGain(); w.gain.value = wet; g.connect(w); w.connect(room()); }
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + atk); g.gain.exponentialRampToValueAtTime(.001, t0 + dur);
+  o.start(t0); o.stop(t0 + dur + .05);
+}
+const sndOk = () => { if (MJ || (!toneTimer && sfxOff())) return false; actx = actx || new AudioContext(); actx.resume(); return true; };
+// 종소리 '댕': 배음이 딱 맞지 않는 사인파들을 살짝 어긋난 둘씩 겹쳐(웅~ 떨림) 길게, 잔향을 넉넉히
+function bell(f = 784, at = 0, k = 1) {
   try {
-    actx = actx || new AudioContext(); actx.resume();
-    const t0 = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
-    o.type = "triangle"; o.frequency.setValueAtTime(240, t0); o.frequency.exponentialRampToValueAtTime(70, t0 + .3); // 삼각파: 작은 스피커에서도 들리게 o.connect(g); g.connect(actx.destination);
-    g.gain.setValueAtTime(1, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + .45); o.start(t0); o.stop(t0 + .45);
+    if (!sndOk()) return; const t0 = actx.currentTime + at;
+    [[.5, .14, 2.8], [1, .42, 2.4], [2, .17, 1.6], [2.76, .1, 1.1], [4.07, .04, .6]].forEach(([m, v, d]) => [-4, 4].forEach(det => voice(t0, f * m, 0, d * k, "sine", v / 2, .55, .008, det)));
   } catch (e) {}
-  tone(2200, 0, .02, "square", .15); // 북채가 닿는 "탁"
+}
+function thud() { // 북 "둥": 묵직하게 떨어지는 소리 두 겹 + 북채 "탁". 종소리보다 크게 (마지막 3초)
+  try {
+    if (!sndOk()) return; const t0 = actx.currentTime;
+    voice(t0, 260, 75, .55, "triangle", .8, .3, .003);
+    voice(t0, 140, 60, .4, "square", .3, .2, .003); // 작은 스피커에서도 들리는 배음
+    voice(t0, 1800, 600, .05, "square", .18, 0, .001);
+  } catch (e) {}
 }
 function tone(freq, at, dur, type = "sine", vol = .25) {
   if (MJ || (!toneTimer && sfxOff())) return; // 휴대폰 교사 일지: 뒤의 보드 소리(타이머·칭찬 등)는 안 냄
