@@ -309,6 +309,7 @@
   .note-tools .tt { width: 28px; height: 24px; padding: 0; display: grid; place-items: center; }
   .note-tools .tt svg { width: 18px; height: 18px; }
   /* 글씨 크기·색 팝업: 버튼 하나를 누르면 그 아래에 뜸 */
+  ::highlight(tt-pick) { background-color: rgba(90, 140, 255, .22); } /* Tt를 연 동안 고른 글자: 바탕만 연하게, 글씨 색은 그대로 보이게 */
   .note-pop { inset: auto; margin: 0; padding: 8px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
               box-shadow: 0 8px 24px rgba(60, 40, 20, .18); }
   .note-pop:popover-open { display: grid; grid-template-columns: repeat(5, auto); gap: 6px; align-items: center; }
@@ -3035,13 +3036,15 @@ function initNoteTools(ta) {
   };
   let keep = null; // Tt를 열 때 골라 둔 글자: 색 피커를 끌거나 누르면 고른 표시가 카드 밖으로 풀려서, 그때 다시 골라 줌
   const picked = s => !s.isCollapsed && ta.contains(s.anchorNode) && ta.contains(s.focusNode);
-  const color = (c, end) => {
-    const d = ta.ownerDocument, s = d.getSelection();
-    if (!picked(s) && keep) { ta.focus({ preventScroll: true }); s.removeAllRanges(); s.addRange(keep); }
+  // 고른 표시를 진짜 선택(흰 글씨) 대신 연한 바탕(::highlight)으로: 색을 바꾸는 동안 바뀐 글씨 색이 그대로 보이게
+  const hl = () => { try { const w = ta.ownerDocument.defaultView; if (keep) w.CSS.highlights.set("tt-pick", new w.Highlight(keep)); else w.CSS.highlights.delete("tt-pick"); } catch (e) {} };
+  const unpick = s => { keep = s.rangeCount ? s.getRangeAt(0).cloneRange() : null; s.removeAllRanges(); hl(); };
+  const grab = () => { const s = ta.ownerDocument.getSelection(); if (!picked(s) && keep) { ta.focus({ preventScroll: true }); s.removeAllRanges(); s.addRange(keep); } return s; };
+  const color = c => {
+    const d = ta.ownerDocument, s = grab();
     if (picked(s)) {
       d.execCommand("foreColor", false, c); // input 이벤트로 저장됨
-      keep = s.rangeCount ? s.getRangeAt(0).cloneRange() : null; // 칠하면 글자가 새 칸으로 감싸져서 다시 기억
-      if (end) s.collapseToEnd(); // 다 고르면 고른 표시(흰 글씨)를 풀어서 바뀐 색이 바로 보이게 (휠을 돌리는 동안은 그대로)
+      unpick(s); // 칠하면 글자가 새 칸으로 감싸져서 다시 기억
     } else { // 아무 글자도 안 골랐으면 전체: 일부 글자에 따로 칠한 색도 지우고 같은 색으로
       let ch = false; ta.querySelectorAll("font[color], [style*='color']").forEach(e => { if (e.hasAttribute("color")) { e.removeAttribute("color"); ch = true; } if (e.style.color) { e.style.removeProperty("color"); if (!e.getAttribute("style")) e.removeAttribute("style"); ch = true; } });
       if (ch) ta.dispatchEvent(new Event("input", { bubbles: true })); // 저장
@@ -3050,8 +3053,8 @@ function initNoteTools(ta) {
   };
   const size = d => { st.fs = Math.max(14, Math.min(96, (st.fs || parseFloat(getComputedStyle(ta).fontSize)) + d)); apply(); };
   const bold = () => { // 글자를 골라 두면 그 글자만, 아니면 글 전체를 굵게
-    const s = getSelection();
-    if (!s.isCollapsed && ta.contains(s.anchorNode) && ta.contains(s.focusNode)) { document.execCommand("bold"); s.collapseToEnd(); }
+    const s = grab();
+    if (picked(s)) { ta.ownerDocument.execCommand("bold"); if (keep) unpick(s); else s.collapseToEnd(); }
     else { st.bold = !st.bold; apply(); }
   };
   const bar = document.createElement("div"), pop = document.createElement("div"), sizes = document.createElement("div"), tip = document.createElement("small");
@@ -3066,8 +3069,8 @@ function initNoteTools(ta) {
   open.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h11M8.5 5v14M13 11h8M17 11v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   open.popoverTargetElement = pop;
   pop.addEventListener("beforetoggle", e => { // 버튼 바로 아래, 화면 밖으로 안 나가게
-    if (e.newState !== "open") { keep = null; return; }
-    const sl = ta.ownerDocument.getSelection(); keep = picked(sl) ? sl.getRangeAt(0).cloneRange() : null;
+    if (e.newState !== "open") { keep = null; hl(); return; }
+    const sl = ta.ownerDocument.getSelection(); keep = null; if (picked(sl)) unpick(sl);
     const r = open.getBoundingClientRect();
     pop.style.top = r.bottom + 4 + "px"; pop.style.left = Math.max(8, Math.min(r.right - 200, open.ownerDocument.defaultView.innerWidth - 220)) + "px";
   });

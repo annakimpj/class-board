@@ -53,12 +53,12 @@ window.CP = (() => {
     grid.append(...GRID.map(c => { const b = mk("button"); b.type = "button"; b.style.background = c; b.dataset.c = c; b.title = c; b.onmousedown = keep;
       b.onclick = () => { [H, S, V] = toHsv(c); show(); done(c); }; return b; }));
     const at = e => { const r = ring.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
-      H = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360; S = Math.min(1, Math.hypot(dx, dy) / (r.width / 2)); if (V < .35) V = 1; go(); }; // 어두운 색에서 휠을 누르면 밝게 (어둡게는 아래 밝기 막대로)
+      H = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360; S = Math.min(1, Math.hypot(dx, dy) / (r.width / 2)); go(); }; // 밝기는 그대로 (밝기 막대로만 바꿈)
     ring.onmousedown = keep;
     ring.onpointerdown = e => { ring.setPointerCapture(e.pointerId); at(e); ring.onpointermove = at; };
     ring.onpointerup = () => { ring.onpointermove = null; end(); };
     light.oninput = () => { V = light.value / 100; go(); }; light.onchange = end;
-    rH.oninput = () => { H = +rH.value; if (!S) S = 1; if (V < .35) V = 1; go(); }; rS.oninput = () => { S = rS.value / 100; go(); }; rV.oninput = () => { V = rV.value / 100; go(); };
+    rH.oninput = () => { H = +rH.value; if (!S) S = 1; go(); }; rS.oninput = () => { S = rS.value / 100; go(); }; rV.oninput = () => { V = rV.value / 100; go(); };
     for (const r of [rH, rS, rV]) r.onchange = end;
     const P = { grid: ["격자", grid], spec: ["스펙트럼", spec], sl: ["슬라이드", sl] };
     const tab = k => { pane = P[k] ? k : "grid"; try { localStorage.setItem("color-tab", pane); } catch (e) {} for (const [q, [, el]] of Object.entries(P)) el.hidden = q !== pane; tabs.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === pane)); };
