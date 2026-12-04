@@ -808,7 +808,8 @@
   [data-card="clock"] { --accent: #417db2; --card: #e2eaef; --line: #bed0dd; }
   .ck-box { flex: 1; min-height: 0; display: grid; place-items: center; text-align: center; font-family: var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .ck-digital b { display: block; font-weight: 600; font-size: clamp(28px, min(24cqw, 30cqh), 120px); line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--ink); }
-  .ck-digital span, .ck-date { font-size: clamp(13px, 6cqw, 22px); color: var(--muted); }
+  .ck-digital span { font-size: clamp(13px, 6cqw, 22px); color: var(--muted); }
+  .ck-digital .ck-day, .ck-date { display: block; font-size: clamp(15px, min(9cqw, 10cqh), 44px); font-weight: 600; color: var(--ink); line-height: 1.25; margin-top: .15em; } /* 요일·날짜: 멀리서도 보이게 (⚙에서 끄기) */
   .ck-analog { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
   .ck-analog svg { width: min(100%, 56cqh); height: auto; flex: none; }
   .ck-modes { position: absolute; top: 46px; right: 8px; z-index: 2; display: flex; gap: 2px; align-items: center; }
@@ -1545,7 +1546,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
     <p class="label">🕰︎ 시계</p>
     <div class="ck-box" id="ck-box"></div>
     <p class="ck-next" id="ck-next"></p>
-    <div class="ck-modes modes"><button data-ck="digital">디지털</button><button data-ck="analog">아날로그</button><button class="ck-al" onclick="alEdit(this)" title="정한 시간에 소리와 함께 알려요">⏰ 알람</button></div>
+    <div class="ck-modes modes"><button data-ck="digital">디지털</button><button data-ck="analog">아날로그</button><button class="ck-al" onclick="alEdit(this)" title="정한 시간에 소리와 함께 알려요">⏰ 알람</button><button class="ck-opt" data-ic="settings" onclick="ckOpt(this)" title="시계 설정" aria-label="시계 설정"></button></div>
   </section>
   <section class="card tool-card" data-card="picker">
     <p class="label">🎲 뽑기</p>
@@ -4683,21 +4684,28 @@ try { ntHist = JSON.parse(localStorage.getItem("notice-hist")) || {}; } catch (e
 setTimeout(() => { ntRoll(); ntDraw(); setInterval(ntRoll, 60000); }); // h는 아래에서 만들어짐
 
 // ───── 시계: 디지털(오전·오후 시:분, 날짜) · 아날로그(시침·분침). 고른 모양은 clock-mode에 저장
-let ckMode = "digital";
-try { ckMode = localStorage.getItem("clock-mode") || "digital"; } catch (e) {}
+let ckMode = "digital", ckDate = true;
+try { ckMode = localStorage.getItem("clock-mode") || "digital"; ckDate = localStorage.getItem("clock-date") !== "0"; } catch (e) {}
+function ckOpt(btn) { // ⚙: 요일·날짜 보이기 켜고 끄기
+  const d = btn.ownerDocument, W = d.defaultView; d.querySelector(".ck-menu")?.remove();
+  const cb = h("input", { type: "checkbox", ...(ckDate ? { checked: "" } : {}), onchange: () => { ckDate = cb.checked; try { localStorage.setItem("clock-date", ckDate ? "1" : "0"); } catch (e) {} ckDraw(); } });
+  const m = h("div", { class: "rw-menu ck-menu", popover: "auto" }, h("h4", {}, "시계 설정"), h("label", { class: "own" }, cb, "요일 · 날짜 보이기"));
+  d.body.append(m); m.addEventListener("toggle", e => { if (e.newState === "closed") m.remove(); }); m.showPopover();
+  const r = btn.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, W.innerWidth - m.offsetWidth - 8)) + "px"; m.style.top = Math.min(r.bottom + 6, W.innerHeight - m.offsetHeight - 8) + "px";
+}
 function ckDraw() {
   const box = document.getElementById("ck-box"), now = new Date(), H = now.getHours(), M = now.getMinutes(), S = now.getSeconds();
   if (box.closest(".card").hidden) return; // 안 보이면 안 그림
   const date = now.toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" });
   if (ckMode === "digital") {
-    box.innerHTML = `<div class="ck-digital"><span>${H < 12 ? "오전" : "오후"}</span><b>${H % 12 || 12}:${String(M).padStart(2, "0")}</b><span>${date}</span></div>`;
+    box.innerHTML = `<div class="ck-digital"><span>${H < 12 ? "오전" : "오후"}</span><b>${H % 12 || 12}:${String(M).padStart(2, "0")}</b>${ckDate ? `<span class="ck-day">${date}</span>` : ""}</div>`;
   } else {
     const hand = (deg, len, w, col) => `<line x1="50" y1="50" x2="${50 + len * Math.sin(deg * Math.PI / 180)}" y2="${50 - len * Math.cos(deg * Math.PI / 180)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
     let face = "";
     for (let i = 0; i < 60; i++) { const a = i * 6 * Math.PI / 180, r1 = i % 5 ? 43 : 40; face += `<line x1="${50 + r1 * Math.sin(a)}" y1="${50 - r1 * Math.cos(a)}" x2="${50 + 46 * Math.sin(a)}" y2="${50 - 46 * Math.cos(a)}" stroke="${i % 5 ? "#c5ccd6" : "#495057"}" stroke-width="${i % 5 ? .6 : 1.4}"/>`; }
     for (let n = 1; n <= 12; n++) { const a = n * 30 * Math.PI / 180; face += `<text x="${50 + 33 * Math.sin(a)}" y="${50 - 33 * Math.cos(a) + 3.2}" text-anchor="middle" font-size="9" fill="#343a40">${n}</text>`; }
     box.innerHTML = `<div class="ck-analog"><svg viewBox="0 0 100 100" aria-label="${H % 12 || 12}시 ${M}분"><circle cx="50" cy="50" r="48" fill="#fff" stroke="var(--accent)" stroke-width="2"/>${face}`
-      + hand((H % 12) * 30 + M / 2, 22, 3.2, "#343a40") + hand(M * 6 + S / 10, 32, 2.2, "#343a40") + `<circle cx="50" cy="50" r="2.2" fill="#343a40"/></svg><span class="ck-date">${date}</span></div>`;
+      + hand((H % 12) * 30 + M / 2, 22, 3.2, "#343a40") + hand(M * 6 + S / 10, 32, 2.2, "#343a40") + `<circle cx="50" cy="50" r="2.2" fill="#343a40"/></svg>${ckDate ? `<span class="ck-date">${date}</span>` : ""}</div>`;
   }
   document.querySelectorAll("#ck-card [data-ck]").forEach(b => b.classList.toggle("on", b.dataset.ck === ckMode));
 }
@@ -7119,7 +7127,7 @@ function seFlip(e) { e?.stopPropagation(); seat.flip = !seat.flip; seatStore(); 
 function seMsg(text, warn) { const m = $s(stOpen() ? "st-msg" : "seat-msg"); if (m) { m.textContent = text; m.classList.toggle("warn", !!warn); } }
 
 // 단순한 선 아이콘 (24칸, 선 굵기 같음)
-const ICON = {
+const ICON = { settings: ICON_SVG.settings, // 톱니
   print: '<path d="M6 9V3h12v6M6 18H4V10h16v8h-2M6 14h12v7H6z"/>', save: '<path d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7"/>',
   set: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
   star: '<path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6L12 16.2l-5.4 3.1 1.3-6-4.6-4.1 6.1-.6z"/>',
