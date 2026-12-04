@@ -338,7 +338,7 @@
     .cal-head #dday .dd { padding: 0; background: none; }
   }
   .gate { position: fixed; inset: 0; z-index: 10000; background: var(--bg, #f6f1ea); display: grid; place-items: center; padding: 20px; } /* 로그인 전에는 일지를 가림 */
-  .gate .gbox { max-width: 360px; width: 100%; display: grid; gap: 12px; text-align: center; } .gate .gbox b { font-size: 22px; } .gate .gbox p { margin: 0; white-space: pre-line; line-height: 1.6; color: var(--muted); }
+  .gate .gbox { max-width: 360px; width: 100%; display: grid; gap: 12px; text-align: center; } .gate .gbox b { font-size: 22px; } .gate .gbox p.rcode { font: 600 20px/1.4 ui-monospace, monospace; letter-spacing: .04em; color: var(--ink, #333); user-select: all; } .gate .gbox p { margin: 0; white-space: pre-line; line-height: 1.6; color: var(--muted); }
   .gate input { font-size: 16px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; } .shico svg { width: 1.2em; height: 1.2em; vertical-align: -.2em; color: #3b82f6; } .gate .ghint { font-size: 14px; color: var(--accent) !important; } .gate button { justify-content: center; font: inherit; font-size: 16px; padding: 10px; text-align: center; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; }
   .gate button.main { background: #2f6fb0; border-color: #2f6fb0; color: #fff; font-weight: 700; } .gate .gm { font-size: 13px; color: #c92a2a !important; min-height: 1em; }
   .jsync { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 9000; background: rgba(40, 32, 24, .85); color: #fff; font-size: 13px; padding: 6px 14px; border-radius: 999px; pointer-events: none; } .jsync.bad { background: #c92a2a; }
@@ -1954,7 +1954,11 @@ function gate(kind, msg) { // 로그인 / 동기화 비밀번호 / 안내 화면
         const at = Date.now(); jMine = at;
         await jfb.setDoc(jRef(), { lock: jLock, box: await jSeal(JSON.stringify({ ls, photos: [] })), updatedAt: at, jonly: true }); // jonly: 보드가 처음 로그인하면 묻지 않고 받음
         localStorage.setItem("sync-key", jb64(await crypto.subtle.exportKey("raw", jKey))); localStorage.removeItem("sync-jdirty");
-        await ask("🔑 복구 키예요. 동기화 비밀번호를 잊었을 때 이 키로 새 비밀번호를 정해요.\n복사하거나 적어서 안전한 곳에 보관해 주세요. 다시 보여 줄 수 없어요.\n\n" + rc, "보관했어요", null);
+        await new Promise(ok => { // 복구 키: 이 덮개 안에 보여 줌 (팝업은 덮개 뒤에 가려짐)
+          const cp = el("button", { type: "button", onclick: () => navigator.clipboard.writeText(rc).then(() => cp.textContent = "복사했어요").catch(() => {}) }, "복사");
+          g.replaceChildren(el("div", { class: "gbox" }, el("b", {}, "🔑 복구 키"), el("p", {}, "동기화 비밀번호를 잊었을 때 이 키로 새 비밀번호를 정해요.\n복사하거나 적어서 안전한 곳에 보관해 주세요. 다시 보여 줄 수 없어요."),
+            el("p", { class: "rcode" }, rc), cp, el("button", { type: "button", class: "main", onclick: ok }, "보관했어요")));
+        });
         gate(); jSyncStart(); setTimeout(jAddOnce, 800);
         if (!people().length) setTimeout(() => ask("⚙ 설정 → 명단에서 우리 반 학생을 넣어 주세요.", "확인", null), 900);
       } catch (e) { jKey = null; jLock = null; m.textContent = "만들지 못했어요. 인터넷 연결을 확인해 주세요."; }
