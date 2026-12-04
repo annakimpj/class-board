@@ -635,7 +635,7 @@ function pop(anchor, title, icon, body, onSave, o = {}) {
 function kidPick(sel) { // 학생 여러 명 고르기
   const set = new Set(sel);
   const box = el("div", { class: "kidpick" }, ...people().map(p => { const b = el("button", { type: "button", class: set.has(p) ? "on" : "", onclick: () => { set.has(p) ? set.delete(p) : set.add(p); b.classList.toggle("on", set.has(p)); } }, el("i", {}, numOf(p)), " " + nameOf(p)); return b; }));
-  if (!box.children.length) box.append(el("p", { class: "empty" }, "보드 ⚙ 설정 → 명단에 학생을 넣어 주세요."));
+  if (!box.children.length) box.append(el("p", { class: "empty" }, "⚙ 설정 → 명단에 학생을 넣어 주세요."));
   return { box, get: () => people().filter(p => set.has(p)) };
 }
 function chips(list, cur, color) { let v = cur; const box = el("div", { class: "chips" }); const draw = () => box.replaceChildren(...list.map(k => el("button", { type: "button", class: v === k ? "on" : "", style: v === k && color ? `background:${color(k)};border-color:${color(k)}` : "", onclick: () => { v = k; draw(); } }, k))); draw(); return { box, get: () => v }; }
@@ -1089,6 +1089,8 @@ function jrSettings(anchor) {
       grp("상담 방법", words(ways, L => J.ways = L, "대면, 전화, 문자"))],
     doc: [grp("출결 필요 서류", el("p", { class: "tip" }, "출결을 적을 때 종류 + 분류에 맞는 서류가 '필요'로 채워져요. 서류는 쉼표(,)로 나눠요. 비워 두면 필요 서류 없음."), docRules)],
     acct: [acctPane()],
+    ros: [grp("우리 반 명단", el("p", { class: "tip" }, "한 줄에 한 명씩 써요. 예) 1 김하늘 · 번호만 쓰면 번호로 나와요. 쓰는 대로 저장되고, 보드 명단과 같아요."),
+      el("textarea", { class: "ros-in", rows: "12", placeholder: "1 김하늘\n2 이바다\n3 박구름", oninput: e => { try { localStorage.setItem("roster", e.target.value); localStorage.setItem("sync-dirty", "1"); localStorage.setItem("sync-jdirty", "1"); localStorage.setItem("sync-jroster", "1"); syncKey("roster"); jSoon(); } catch (x) {} } }, localStorage.getItem("roster") || ""))],
     mob: [grp("알림", (() => { const msg = el("p", { class: "tip" }), b = el("button", { type: "button", class: "main" }), draw = () => b.textContent = pushOn() ? "이 휴대폰 알림 끄기" : "🔔 이 휴대폰에서 알림 받기";
         b.onclick = async () => { await pushSet(!pushOn(), t => msg.textContent = t); draw(); }; draw();
         return el("div", {}, PHONE.matches ? el("div", { class: "row" }, b) : null, msg,
@@ -1106,7 +1108,7 @@ function jrSettings(anchor) {
   const body = el("div", { class: "spane" }), tabs = el("div", { class: "stabs" });
   let close = () => {}; // 백업 불러오기가 닫을 때 씀
   if (!panes[setTab]) setTab = "gen"; // 예전 '종류 · 색' 칸을 마지막에 봤으면
-  const TABS_S = [["view", "꾸미기"], ["gen", "달력"], ["rec", "학생 기록"], ["cs", "상담"], ["doc", "출결 서류"], ["acct", "로그인"], ["mob", "모바일 웹"], ["bak", "백업"]];
+  const TABS_S = [["view", "꾸미기"], ["ros", "명단"], ["gen", "달력"], ["rec", "학생 기록"], ["cs", "상담"], ["doc", "출결 서류"], ["acct", "로그인"], ["mob", "모바일 웹"], ["bak", "백업"]];
   { // 세로 목록에서 › 를 누르면 그 칸으로, 왼쪽 위 ‹ 로 목록에 돌아옴 (PC·휴대폰 같게)
     const list = () => { tabs.className = "slist"; tabs.replaceChildren(...TABS_S.map(([k, t]) => el("button", { type: "button", onclick: () => open(k, t) }, el("span", {}, t), el("b", {}, "›")))); body.replaceChildren(); };
     const open = (k, t) => { setTab = k; tabs.className = "sback"; tabs.replaceChildren(el("button", { type: "button", onclick: list, "aria-label": "뒤로" }, "‹"), el("b", {}, t)); body.replaceChildren(...panes[k]); };
@@ -1392,7 +1394,7 @@ function kidList(box, cur, count, set) {
   }
   box.replaceChildren(el("button", { class: "kid all" + (!cur ? " on" : ""), onclick: () => set("") }, el("span", {}, "전체"), el("small", {}, String(count(""))) ),
     ...people().map(p => el("button", { class: "kid" + (cur === p ? " on" : ""), onclick: () => set(p) }, el("i", {}, numOf(p)), el("span", {}, nameOf(p)), el("small", {}, count(p) ? String(count(p)) : ""))),
-    ...(people().length ? [] : [el("p", { class: "empty" }, "보드 ⚙ 설정 → 명단에 학생을 넣어 주세요.")]));
+    ...(people().length ? [] : [el("p", { class: "empty" }, "⚙ 설정 → 명단에 학생을 넣어 주세요.")]));
 }
 
 // ── 📝 학생 기록
@@ -1479,7 +1481,7 @@ function infoDraw() {
   kidList($("info-kids"), infoAll ? "" : infoWho, p => p ? (filled(p) ? "✓" : "") : ppl.filter(filled).length, p => { infoAll = !p; if (p) infoWho = p; infoDraw(); });
   $("info-title").textContent = infoAll ? "전체 학생 정보" : infoWho ? `${numOf(infoWho)}번 ${nameOf(infoWho)}` : "학생 정보";
   $("info-ptitle").textContent = `학생 정보 (${new Date().toLocaleDateString("ko-KR")})`;
-  if (!ppl.length) return $("info-form").replaceChildren(el("p", { class: "empty" }, "보드 ⚙ 설정 → 명단에 학생을 넣어 주세요."));
+  if (!ppl.length) return $("info-form").replaceChildren(el("p", { class: "empty" }, "⚙ 설정 → 명단에 학생을 넣어 주세요."));
   if (infoAll) return $("info-form").replaceChildren(el("table", { class: "itable" }, el("tr", {}, ...INFO_COLS.map(c => el("th", {}, c[0]))),
     ...ppl.map(p => el("tr", { title: "누르면 이 학생 정보 고치기", onclick: () => { infoAll = false; infoWho = p; infoDraw(); } }, ...INFO_COLS.map(c => el("td", {}, c[1](p)))))));
   const v = (J.info ||= {})[infoWho] ||= {};
@@ -1565,7 +1567,7 @@ function attDraw() {
   $("att-ptitle").textContent = $("att-title").textContent;
   $("att-key").replaceChildren(...ATT_T.map(t => el("tr", {}, el("th", {}, t), ...ATT_R.map(([r, c]) => el("td", {}, r, " ", el("b", { style: `color:${c}` }, ATT_SYM[t]))))),
     el("tr", {}, el("td", { colspan: ATT_R.length + 1, class: "kd" }, el("i", { class: "doc" }), " 서류 아직 · ", el("i", { class: "doc ok" }), " 서류 다 냄")));
-  if (!people().length) return $("att").replaceChildren(el("tr", {}, el("td", { class: "empty" }, "보드 ⚙ 설정 → 명단에 학생을 넣어 주세요.")));
+  if (!people().length) return $("att").replaceChildren(el("tr", {}, el("td", { class: "empty" }, "⚙ 설정 → 명단에 학생을 넣어 주세요.")));
   const cols = el("colgroup", {}, el("col", { class: "n" }), el("col", { class: "nm" }), ...days.map(() => el("col")), ...ATT_T.map(() => el("col", { class: "sum" })));
   const head = el("tr", {}, el("th", { class: "n" }, "번호"), el("th", { class: "nm" }, "이름"),
     ...days.map(s => el("th", { class: (s === t ? "today" : "") + (wk1(s) ? " wk1" : "") }, String(+s.slice(8)), el("small", {}, "일월화수목금토"[new Date(s + "T12:00").getDay()]))), ...ATT_T.map(k => el("th", { class: "sum" }, k)));
@@ -1939,6 +1941,28 @@ function gate(kind, msg) { // 로그인 / 동기화 비밀번호 / 안내 화면
     i.onkeydown = e => { if (e.key === "Enter") go(); };
     g.replaceChildren(el("div", { class: "gbox" }, el("b", {}, "동기화 비밀번호"), el("p", {}, "보드에서 정한 동기화 비밀번호를 넣어 주세요. 이 기기에서 한 번만 넣으면 돼요."), jLock?.hint ? el("p", { class: "ghint" }, "💡 힌트: " + jLock.hint) : el("p", { class: "ghint" }, "힌트는 PC 보드 ⚙ 설정 → 로그인 → '비밀번호 힌트'에서 정할 수 있어요."), i, el("button", { type: "button", class: "main", onclick: go }, "열기"), m));
     setTimeout(() => i.focus(), 50);
+  } else if (kind === "new") { // 보드 lockReady와 같은 꼴 { v, pw, r, check, hint } → 나중에 보드를 써도 같은 비밀번호로 열림
+    const a = el("input", { type: "password", placeholder: "동기화 비밀번호", autocomplete: "new-password" }), b = el("input", { type: "password", placeholder: "한 번 더", autocomplete: "new-password" }), hi = el("input", { type: "text", placeholder: "비밀번호 힌트 (안 써도 돼요)" });
+    const go = async () => {
+      if (a.value.length < 4) return m.textContent = "4자 이상으로 정해 주세요."; if (a.value !== b.value) return m.textContent = "두 비밀번호가 달라요.";
+      m.textContent = "만드는 중…";
+      try {
+        jKey = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+        const rc = jRcMake(); jLock = { v: 1, pw: await jWrap(a.value), r: await jWrap(rc.replace(/-/g, "").match(/.{4}/g).join("-")), check: await jSeal("class-board") };
+        if (hi.value.trim()) jLock.hint = hi.value.trim();
+        const ls = {}; for (const k of ["journal", "roster", "gender", "reward"]) { const v = localStorage.getItem(k); if (v !== null) ls[k] = v; }
+        const at = Date.now(); jMine = at;
+        await jfb.setDoc(jRef(), { lock: jLock, box: await jSeal(JSON.stringify({ ls, photos: [] })), updatedAt: at, jonly: true }); // jonly: 보드가 처음 로그인하면 묻지 않고 받음
+        localStorage.setItem("sync-key", jb64(await crypto.subtle.exportKey("raw", jKey))); localStorage.removeItem("sync-jdirty");
+        await ask("🔑 복구 키예요. 동기화 비밀번호를 잊었을 때 이 키로 새 비밀번호를 정해요.\n복사하거나 적어서 안전한 곳에 보관해 주세요. 다시 보여 줄 수 없어요.\n\n" + rc, "보관했어요", null);
+        gate(); jSyncStart(); setTimeout(jAddOnce, 800);
+        if (!people().length) setTimeout(() => ask("⚙ 설정 → 명단에서 우리 반 학생을 넣어 주세요.", "확인", null), 900);
+      } catch (e) { jKey = null; jLock = null; m.textContent = "만들지 못했어요. 인터넷 연결을 확인해 주세요."; }
+    };
+    b.onkeydown = e => { if (e.key === "Enter") go(); };
+    g.replaceChildren(el("div", { class: "gbox" }, el("b", {}, "동기화 비밀번호 정하기"), el("p", {}, "일지를 잠가서 서버에 저장해요. 휴대폰·다른 컴퓨터에서 처음 열 때 한 번 넣어요.\n(구글 비밀번호와 다르게 정하는 게 좋아요)"),
+      a, b, hi, el("button", { type: "button", class: "main", onclick: go }, "시작하기"), m));
+    setTimeout(() => a.focus(), 50);
   } else g.replaceChildren(el("div", { class: "gbox" }, el("b", {}, "교사 일지"), el("p", {}, msg), el("button", { type: "button", onclick: () => location.reload() }, "다시 해 보기")));
 }
 async function jLogin() {
@@ -2051,7 +2075,7 @@ async function jStart() {
 async function jSyncStart() {
   if (jOn) return;
   const snap = await jfb.getDoc(jRef()), d = snap.exists() ? snap.data() : null;
-  if (!d?.lock || !d.box) return gate("msg", "아직 서버 보드가 없어요. PC 보드의 ⚙ 설정 → 로그인에서 먼저 로그인해 동기화를 시작해 주세요.");
+  if (!d?.lock) return gate("new"); // 보드 없이 일지만 쓰는 선생님: 여기서 비밀번호를 정하고 시작
   jLock = d.lock;
   try { const r = localStorage.getItem("sync-key"); jKey = r ? await crypto.subtle.importKey("raw", junb64(r), { name: "AES-GCM" }, true, ["encrypt", "decrypt"]) : null; if (jKey) await jUnseal(jLock.check); } catch (e) { jKey = null; }
   if (!jKey) return gate("pw");
@@ -2076,16 +2100,17 @@ async function jPush() {
   if (jBusy) { jAgain = true; return; }
   jBusy = true;
   try {
-    if (await jBoardHere()) { localStorage.removeItem("sync-jdirty"); return; } // 보드가 켜져 있으면 보드가 올림 (storage 이벤트 · sync-dirty)
+    if (await jBoardHere()) { localStorage.removeItem("sync-jdirty"); localStorage.removeItem("sync-jroster"); return; } // 보드가 켜져 있으면 보드가 올림 (storage 이벤트 · sync-dirty)
     jSay("저장하는 중…");
     const s = await jfb.getDoc(jRef()), d = s.exists() ? s.data() : null;
-    if (!d?.box) throw new Error("nobox"); // 서버 보드가 없으면 일지만 올려서 덮지 않음
-    const box = JSON.parse(await jUnseal(d.box));
-    const mine = localStorage.getItem("journal");
+    if (!d?.lock) throw new Error("nolock");
+    const box = d.box ? JSON.parse(await jUnseal(d.box)) : { ls: {}, photos: [] };
+    const mine = localStorage.getItem("journal"), ros = localStorage.getItem("sync-jroster") && localStorage.getItem("roster");
     if (mine) box.ls.journal = mine;
+    if (ros !== null && ros !== false) box.ls.roster = ros; // 일지 설정에서 고친 명단
     const at = Date.now(); jMine = at;
-    await jfb.setDoc(jRef(), { lock: d.lock || jLock, box: await jSeal(JSON.stringify(box)), updatedAt: at });
-    if (localStorage.getItem("journal") === mine) localStorage.removeItem("sync-jdirty"); // 올리는 사이 또 썼으면 다시
+    await jfb.setDoc(jRef(), { lock: d.lock || jLock, box: await jSeal(JSON.stringify(box)), updatedAt: at, ...(d.jonly ? { jonly: true } : {}) });
+    if (localStorage.getItem("journal") === mine && (!ros || localStorage.getItem("roster") === ros)) { localStorage.removeItem("sync-jdirty"); localStorage.removeItem("sync-jroster"); } // 올리는 사이 또 썼으면 다시
     jSay("");
   } catch (e) { jSay("⚠︎ 서버에 저장하지 못했어요. 이 기기에는 있고, 인터넷이 되면 다시 올려요.", true); }
   finally { jBusy = false; if (jAgain || localStorage.getItem("sync-jdirty") && !$("jsync").classList.contains("bad")) { jAgain = false; jSoon(); } }
