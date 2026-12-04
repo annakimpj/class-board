@@ -72,7 +72,6 @@
   .card .card-pin { right: 86px; }
   .card.pinned > .card-pin { opacity: 1; background: var(--card); color: var(--accent); } .card.pinned > .card-pin svg { fill: currentColor; }
   .card.pinned > .card-grip { display: none; }
-  .align-g { position: absolute; z-index: 2147483000; pointer-events: none; background: color-mix(in srgb, var(--accent) 70%, transparent); } .align-g.v { top: 0; bottom: 0; width: 1px; } .align-g.h { left: 0; right: 0; height: 1px; } /* 맞춤선 */
   .card.lifting { box-shadow: 0 2px 4px rgba(0, 0, 0, .06), 0 16px 36px rgba(0, 0, 0, .16) !important; } /* 끄는 동안 살짝 떠 있게 */
   /* 다른 창으로 뗀 카드: 창을 꽉 채움 */
   .pop-body { display: block !important; }
@@ -2747,9 +2746,8 @@ board.addEventListener("pointerdown", e => {
   c.style.zIndex = zUp(c);
   const B = board.getBoundingClientRect(), r = l.rect, r0 = { ...r }, sx = e.clientX, sy = e.clientY, t = e.target;
   t.setPointerCapture(e.pointerId); e.preventDefault();
-  // 맞춤선: 다른 카드·보드의 가장자리·가운데에 6px 안으로 가까워지면 거기에 붙이고 얇은 선을 보여 줌
+  // 다른 카드·보드의 가장자리·가운데에 6px 안으로 가까워지면 거기에 붙임 (선은 안 그림)
   const others = [{ x: 0, y: 0, w: 1, h: 1 }, ...[...board.children].filter(x => x !== c && x.classList.contains("card") && !x.hidden).map(x => { const q = x.getBoundingClientRect(); return { x: (q.left - B.left) / B.width, y: (q.top - B.top) / B.height, w: q.width / B.width, h: q.height / B.height }; })];
-  const gV = h("i", { class: "align-g v", hidden: "" }), gH = h("i", { class: "align-g h", hidden: "" }); board.append(gV, gH);
   // 맞대는 쪽은 18px(격자 한 칸) 띄워서 붙임: 카드 사이 여백이 늘 같게. [값, 붙을 수 있는 내 가장자리(0 앞·1 가운데·2 끝)]
   const near = (mine, ax, px) => { let best = 6 / px, hit = null; for (const o of others) for (const [v, ok] of ax(o, 18 / px)) mine.forEach(([m, i]) => { if (ok && !ok.includes(i)) return; const d = v - m; if (Math.abs(d) < best) { best = Math.abs(d); hit = [d, v, i]; } }); return hit; };
   if (!grip) c.classList.add("lifting");
@@ -2763,12 +2761,11 @@ board.addEventListener("pointerdown", e => {
     else { r.x = Math.min(Math.max(0, snapX(r0.x + dx)), 1 - r.w); r.y = Math.min(Math.max(0, snapY(r0.y + dy)), 1 - r.h); } // 화면 밖으로 못 나감
     const ex = !grip ? [[r.x, 0], [r.x + r.w / 2, 1], [r.x + r.w, 2]] : [[r.x + r.w, 2]], ey = !grip ? [[r.y, 0], [r.y + r.h / 2, 1], [r.y + r.h, 2]] : [[r.y + r.h, 2]];
     const hx = near(ex, (o, g) => [[o.x], [o.x + o.w / 2], [o.x + o.w], [o.x + o.w + g, [0]], [o.x - g, [2]]], B.width), hy = near(ey, (o, g) => [[o.y], [o.y + o.h / 2], [o.y + o.h], [o.y + o.h + g, [0]], [o.y - g, [2]]], B.height);
-    if (hx) { if (grip) r.w = Math.max(mw / B.width, r.w + hx[0]); else r.x = Math.min(Math.max(0, r.x + hx[0]), 1 - r.w); gV.style.left = hx[1] * 100 + "%"; }
-    if (hy) { if (grip) r.h = Math.max(mh / B.height, r.h + hy[0]); else r.y = Math.min(Math.max(0, r.y + hy[0]), 1 - r.h); gH.style.top = hy[1] * 100 + "%"; }
-    gV.hidden = !hx; gH.hidden = !hy;
+    if (hx) { if (grip) r.w = Math.max(mw / B.width, r.w + hx[0]); else r.x = Math.min(Math.max(0, r.x + hx[0]), 1 - r.w); }
+    if (hy) { if (grip) r.h = Math.max(mh / B.height, r.h + hy[0]); else r.y = Math.min(Math.max(0, r.y + hy[0]), 1 - r.h); }
     [r.x, r.y, r.w, r.h].forEach((v, i) => c.style[POS[i]] = v * 100 + "%");
   };
-  const up = () => { t.removeEventListener("pointermove", move); t.removeEventListener("pointerup", up); gV.remove(); gH.remove(); c.classList.remove("lifting"); layout[k] = l; saveLayout(); placeCards(); };
+  const up = () => { t.removeEventListener("pointermove", move); t.removeEventListener("pointerup", up); c.classList.remove("lifting"); layout[k] = l; saveLayout(); placeCards(); };
   t.addEventListener("pointermove", move); t.addEventListener("pointerup", up);
 });
 const LINKS = ["links", "🌐 즐겨찾기"]; // 아래쪽 바 버튼만 있는 메뉴
