@@ -71,6 +71,7 @@
   :is(.pop, .pop-in) .moderow.col { display: grid; gap: 6px; } :is(.pop, .pop-in) .modes .chips { flex: 1; min-width: 0; flex-wrap: wrap; } /* 종류는 왼쪽, 연속·반복은 오른쪽 */
   header .sp { flex: 1; } header .hright { margin-left: auto; display: flex; align-items: center; gap: 4px; } header .today { color: var(--muted); font-size: 14px; white-space: nowrap; margin: 0 4px 0 8px; }
   main { min-height: 0; overflow: hidden; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; } main > .pane { flex: 1; height: auto; }
+  .chk:has(input:disabled) { opacity: .4; cursor: default; } /* 주말 빼기면 한 주 시작(일/월)은 상관없어서 흐리게 */
   .subtabs { display: flex; gap: 2px; flex: none; position: relative; } /* 고른 위 탭의 가운데에 맞춤 (subCenter) */ .subtabs button { border: 0; background: none; padding: 4px 12px; border-radius: 8px; font-size: 14px; color: var(--muted); } .subtabs button + button { position: relative; } .subtabs button.on { background: #fff; color: var(--accent); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.06); } .subtabs button:not(.on):hover { background: rgba(255,255,255,.6); } /* 위 탭 안의 작은 탭 */
   .pane { height: 100%; display: grid; gap: 12px; min-height: 0; }
   .box { background: var(--card); border-radius: 14px; padding: 14px 16px; min-height: 0; display: flex; flex-direction: column; }
@@ -297,6 +298,7 @@
     html { touch-action: manipulation; } input, textarea, select { font-size: 16px !important; } /* 16px보다 작으면 아이폰이 누를 때 화면을 확대함 */ /* 두 번 눌러 확대 막기 (두 손가락 확대는 됨) */ /* 학생 정보: 칸 너비 맞춤 (관계·이름만 나란히) */
     #note { min-height: 55vh; }
     .rec { grid-template-columns: minmax(0, 1fr) auto !important; grid-template-areas: "d acts" "who who" "txt txt"; gap: 2px 8px !important; } .bar input[type=search] { width: 120px; }
+    .pane:not(#p-cal) { zoom: var(--jzp, 1); }
     .rec .d { grid-area: d; align-self: center; } .rec .d .meta { display: inline; margin-left: 6px; } .rec .who { grid-area: who; } .rec .txt { grid-area: txt; } .rec .acts { grid-area: acts; flex-direction: row !important; align-self: center; gap: 4px !important; } .rec .acts .cp { opacity: .7; } .rec > .who:empty { display: none; } /* 지우기·복사는 날짜 줄 오른쪽 (누르는 화면이라 복사도 늘 보임) */
     :is(#p-rec, #p-cs) .bar { flex-wrap: wrap; row-gap: 8px; } :is(#p-rec, #p-cs) .bar .sp { display: none; } #rec-title, #cs-title { flex: 1 1 auto; } #rec-add, #cs-add { order: 1; margin-left: auto; } :is(#p-rec, #p-cs) .bar::after { content: ""; order: 2; flex-basis: 100%; } #rec-year, #rec-filter, #rec-q, #cs-year, #cs-filter, #cs-q { order: 3; flex: 0 1 auto; min-width: 0; width: auto; } #rec-q, #cs-q { flex: 1 1 60px; } /* 1줄: 제목 + 기록, 2줄: 학년도·종류·찾기 */
     .duo .scroll, .duo #day-evs, .duo #day-list { flex: none !important; max-height: none; } /* 일정 칸 높이를 정하던 것(PC용)을 풀어서 입력칸과 안 겹치게 */
@@ -1047,7 +1049,7 @@ function jrSettings(anchor) {
       el("div", { class: "row" }, el("button", { type: "button", onclick: () => { J.attDoc = { ...ATT_DOC0 }; store(); drawDocs(); } }, "처음대로"))); };
   drawDocs();
   const panes = {
-    gen: [...(PHONE.matches ? [grp("휴대폰에서 쓰는 법", el("p", { class: "tip", style: "white-space:pre-line" }, "좌우로 밀기: 주 넘기기\n일정 누르기: 완료\n빈칸 누르기: 상세 창\n두 번 누르기: 수정\n꾹 눌러 끌기: 다른 날로 옮기기\n카드 아래 기록·상담·일지: 누르면 그날 내용"))] : []), grp("달력", el("div", { class: "row" }, el("span", {}, "한 주 시작"), ...[[false, "일요일"], [true, "월요일"]].map(([v, t]) => el("label", { class: "chk" }, el("input", { type: "radio", name: "wkst", ...(!!st.mon === v ? { checked: "" } : {}), onchange: () => { st.mon = v; store(); draw(); } }), t))), el("label", { class: "chk" }, el("input", { type: "checkbox", ...(st.hideBd ? {} : { checked: "" }), onchange: ev => { st.hideBd = !ev.target.checked; store(); draw(); } }), "학생 생일 보기 (학생 정보의 생년월일)"), el("label", { class: "chk" }, el("input", { type: "checkbox", ...(st.noWe ? { checked: "" } : {}), onchange: ev => { st.noWe = ev.target.checked; store(); draw(); } }), "주말 빼기 (토·일 칸을 안 보여요)")),
+    gen: [...(PHONE.matches ? [grp("휴대폰에서 쓰는 법", el("p", { class: "tip", style: "white-space:pre-line" }, "좌우로 밀기: 주 넘기기\n일정 누르기: 완료\n빈칸 누르기: 상세 창\n두 번 누르기: 수정\n꾹 눌러 끌기: 다른 날로 옮기기\n카드 아래 기록·상담·일지: 누르면 그날 내용"))] : []), grp("달력", el("div", { class: "row" }, el("span", {}, "한 주 시작"), ...[[false, "일요일"], [true, "월요일"]].map(([v, t]) => el("label", { class: "chk" }, el("input", { type: "radio", name: "wkst", ...(!!st.mon === v ? { checked: "" } : {}), ...(st.noWe ? { disabled: "" } : {}), onchange: () => { st.mon = v; store(); draw(); } }), t))), el("label", { class: "chk" }, el("input", { type: "checkbox", ...(st.hideBd ? {} : { checked: "" }), onchange: ev => { st.hideBd = !ev.target.checked; store(); draw(); } }), "학생 생일 보기 (학생 정보의 생년월일)"), el("label", { class: "chk" }, el("input", { type: "checkbox", ...(st.noWe ? { checked: "" } : {}), onchange: ev => { st.noWe = ev.target.checked; document.querySelectorAll("input[name=wkst]").forEach(r => r.disabled = st.noWe); store(); draw(); } }), "주말 빼기 (토·일 칸을 안 보여요)")),
       grp("알람", (() => { // 한 줄에 이름 · 정하는 칸 (설명은 작게)
         const row = (name, ...kids) => el("div", { class: "arow" }, el("span", { class: "al" }, name), el("div", { class: "ar" }, ...kids));
         const mute = el("input", { type: "checkbox", ...(st.mute ? { checked: "" } : {}), onchange: ev => { st.mute = ev.target.checked; store(); } });
@@ -1205,7 +1207,9 @@ function jFontSet(n, quiet) { // quiet: true = 보여 주기만, "remote" = 서�
   let s = document.getElementById("jr-font-css"); if (!s) { s = document.createElement("style"); s.id = "jr-font-css"; document.head.append(s); }
   s.textContent = UF.fam(n) ? `html, body { font-family: ${UF.fam(n)}, "Pretendard Variable", "Malgun Gothic", sans-serif; }` : "";
 }
-function jZoomSet(v) { try { localStorage.setItem("jr-zoom", v); } catch (e) {} document.documentElement.style.setProperty("--jz", v); draw(); }
+function jZoomSet(v) { try { localStorage.setItem("jr-zoom", v); } catch (e) {} jZoomApply(v); draw(); }
+// 휴대폰: 학생·보관함 칸 글씨(15px)는 달력 일정(12.5px)보다 커서, 키울 때는 달력 일정 글씨와 같은 크기가 되게 덜 키움 (기본보다 작게는 안 함: 입력칸 16px 유지)
+function jZoomApply(v) { const r = document.documentElement.style; r.setProperty("--jz", v); r.setProperty("--jzp", PHONE.matches ? Math.max(1, v * 12.5 / 15) : v); }
 function wkFit() { // 한 화면에 다 들어오게: 달력 칸 높이 = 화면 남은 높이 (일정이 많으면 카드 안에서 스크롤)
   const c = $("cal"); if (!c.classList.contains("wk")) return;
   const vh = Math.min(innerHeight, document.documentElement.clientHeight, visualViewport?.height || innerHeight); // 안드로이드: 실제로 보이는 높이 (아래 메뉴 바 빼고)
@@ -2089,7 +2093,7 @@ async function jPush() {
 addEventListener("online", jSoon); addEventListener("pagehide", jPush);
 document.addEventListener("visibilitychange", () => document.hidden ? jPush() : jSoon());
 jStart();
-document.documentElement.style.setProperty("--jz", jZoom()); UF.load().then(() => jFontSet(jFont(), true));
+jZoomApply(jZoom()); UF.load().then(() => jFontSet(jFont(), true));
 load(); showTab(tab);
 { let day = today(); const newDay = () => { if (day !== today() && tab === "cal" && !document.querySelector(".pop-wrap, .addmenu")) { if (pick === day) pick = today(); day = today(); calDraw(); } }; // 어제 고른 날(외곽선)도 오늘로
   setInterval(newDay, 60000); document.addEventListener("visibilitychange", () => !document.hidden && newDay()); } // 휴대폰 앱을 아침에 다시 열 때 바로 // 날이 바뀌면 오늘 표시 (그 밖에는 다시 그리지 않음: 휴대폰에서 카드를 스크롤하는 중에 끊기지 않게)
