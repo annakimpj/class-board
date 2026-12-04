@@ -2069,8 +2069,17 @@ async function jStart() {
       const on = x => { if ("journal" in x && x.journal !== jFont()) jFontSet(x.journal, "remote"); if (x.jtheme && x.jtheme !== jTheme()) jThemeSet(x.jtheme, true); };
       on(s); jfb.onSnapshot(jfb.doc(jfb.db, "boards", u.uid, "fonts", "_set"), d => d.exists() && on(d.data()), () => {}); // 열려 있는 동안 다른 기기에서 바꿔도 바로
     }).catch(() => {});
-    gate(); setTimeout(jAddOnce, 1500); pushSoon(); pushRefresh(); if (!jBoard) jSyncStart().catch(() => jSay("⚠︎ 서버에 연결하지 못했어요. 인터넷이 되면 다시 해요.", true));
+    gate(); setTimeout(jAddOnce, 1500); pushSoon(); pushRefresh(); if (!jBoard) jSwitch(u).then(jSyncStart).catch(() => jSay("⚠︎ 서버에 연결하지 못했어요. 인터넷이 되면 다시 해요.", true));
   });
+}
+async function jSwitch(u) { // 이 기기에서 다른 계정으로 로그인: 남아 있는 일지는 앞 계정 것 → 새 계정에 섞지 않게 물어봄
+  const prev = localStorage.getItem("jr-uid") || localStorage.getItem("sync-uid"); localStorage.setItem("jr-uid", u.uid);
+  if (!prev || prev === u.uid) return;
+  jKey = null; jLock = null; localStorage.removeItem("sync-key"); localStorage.removeItem("sync-jdirty"); localStorage.removeItem("sync-jroster"); // 앞 계정 열쇠로 새 계정을 열지 않게
+  const has = (J.events.length || J.recs.length || J.counsels.length || people().length);
+  if (!has || !await ask("다른 계정으로 로그인했어요.\n이 기기에 남아 있는 일지·명단은 앞 계정 것이에요.\n\n· 비우고 시작: 이 기기에서 지우고 이 계정 것을 받아요 (앞 계정 서버에는 그대로 있어요)\n· 그대로 쓰기: 이 기기 일지를 이 계정에서도 써요", "비우고 시작", "그대로 쓰기")) return;
+  for (const k of ["journal", "roster", "gender", "reward"]) localStorage.removeItem(k);
+  load(); draw();
 }
 async function jSyncStart() {
   if (jOn) return;

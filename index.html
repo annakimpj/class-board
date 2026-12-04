@@ -8260,7 +8260,10 @@ async function syncStart(first) {
   if (lockFresh || !d0 || (!d0.box && !d0.ls)) { lockFresh = false; return syncPush(true); }
   const d = d0, dirty = lsGet("sync-dirty");
   if (String(d.updatedAt) === lsGet("sync-at")) return !d.box ? syncPush(true) : dirty ? syncPush(false) : syncShow(); // 예전(잠그지 않은) 서버 자료는 잠가서 다시 올림
-  if (d.jonly) return syncPull(d); // 교사일지만 쓰던 계정: 빈 보드로 덮지 않게 서버(일지·명단)를 받고, 이 컴퓨터에서 바꾼 칸만 얹음
+  if (d.jonly) { // 교사일지만 쓰던 계정: 일지·명단만 받아 오고, 이 컴퓨터 보드는 지우지 않고 같이 올림
+    const { ls } = JSON.parse(await unseal(d.box)); for (const k of ["journal", "roster", "gender", "reward"]) if (k in ls) lsSet(k, ls[k]);
+    await syncPush(true); return location.reload();
+  }
   if (first && dirty) { // 처음 로그인: 고르게 함. 취소하면 이번엔 그대로 두고 다음에 다시 물어봄
     const how = await seChoose(document.body, "서버에 저장된 보드와 이 컴퓨터의 보드가 달라요. 어느 쪽으로 맞출까요?\n\n· 서버 보드로 바꾸기: 이 컴퓨터 내용은 지워져요\n· 이 컴퓨터 보드 올리기: 서버 내용이 바뀌어요", [["이 컴퓨터 보드 올리기", "push"], ["서버 보드로 바꾸기", "pull"]]);
     if (how === "push") return syncPush(true);
