@@ -3054,7 +3054,7 @@ function initNoteTools(ta) {
   bar.className = "note-tools"; pop.className = "note-pop"; pop.popover = "auto"; sizes.className = "size";
   const bb = btn("B", "굵게 (글자를 골라 두면 그 글자만)", bold); bb.style.fontWeight = "800";
   sizes.append(btn("가−", "글씨 작게", () => size(-2)), btn("가+", "글씨 크게", () => size(2)), bb);
-  tip.textContent = "동그라미를 누르면 그 색으로 바뀌고, 아래에서 그 동그라미 색을 바꿔요. 글자를 골라 두면 그 글자만, 안 고르면 전체가 바뀌어요";
+  tip.textContent = "글자를 골라 두면 그 글자만, 안 고르면 전체 색이 바뀌어요";
   const chalk = ta.dataset.key === "notice", ct = colorTools(chalk, color, () => st.color || COLORS[0]);
   pop.append(sizes, UF.picker(st.font, n => { st.font = n; apply(); }, "기본 글꼴"), ...ct.els, tip);
   const open = btn("", "글씨체·크기·색", () => {});
