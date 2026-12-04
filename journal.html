@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#e9e2d6"><!-- 창 위 버튼 줄과 머리줄을 같은 색으로: 잡고 옮기는 곳이 보이게 -->
 <title>교사일지</title>
 <link rel="icon" href="icon-j-192.png?v=2">
-<link rel="manifest" href="journal.webmanifest"><script src="ufont.js"></script><script src="qr.js"></script><link rel="apple-touch-icon" href="icon-j-192.png?v=2"><meta name="apple-mobile-web-app-title" content="교사일지"><!-- 교사 일지는 따로 설치하는 앱 (보드에서 여는 창은 그대로) -->
+<link rel="manifest" href="journal.webmanifest"><script src="ufont.js"></script><script src="cpick.js"></script><script src="qr.js"></script><link rel="apple-touch-icon" href="icon-j-192.png?v=2"><meta name="apple-mobile-web-app-title" content="교사일지"><!-- 교사 일지는 따로 설치하는 앱 (보드에서 여는 창은 그대로) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;700&family=Do+Hyeon&family=Gowun+Dodum&display=swap"><!-- 고를 수 있는 기본 글꼴 (ufont.js BUILT) -->
 <style>
@@ -66,7 +66,8 @@
   :is(.pop, .pop-in) .chk { display: flex; align-items: center; gap: 6px; font-size: 14px; } :is(.pop, .pop-in) .num { width: 64px; } :is(.pop, .pop-in) .row .sp { flex: 1; }
   .ddl .grab { cursor: grab; color: #c9beb3; padding: 0 2px; user-select: none; touch-action: none; } .ddl .grab.off { visibility: hidden; } .ddl .row.moving { opacity: .5; }
   .ddl .fixtag { flex: none; width: 26px; font-size: 11px; color: var(--muted); text-align: center; }
-  .ddl .sw { width: 30px; height: 28px; padding: 0; border: 0; background: none; flex: none; cursor: pointer; }
+  .ddl .sw { width: 26px; height: 26px; padding: 0; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #0003; flex: none; cursor: pointer; }
+  .cp-pop { inset: auto; margin: 0; padding: 10px; border: 1px solid #e3e3e0; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px #0002; }
   .ring .btns.col { flex-direction: column; align-items: stretch; } .ring .btns .danger { color: #e03131; }
   :is(.pop, .pop-in) .wdays { display: flex; gap: 2px; } :is(.pop, .pop-in) .wdays button { width: 28px; height: 26px; padding: 0; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; } :is(.pop, .pop-in) .wdays button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   :is(.pop, .pop-in) .moderow.col { display: grid; gap: 6px; } :is(.pop, .pop-in) .modes .chips { flex: 1; min-width: 0; flex-wrap: wrap; } /* 종류는 왼쪽, 연속·반복은 오른쪽 */
@@ -1040,16 +1041,28 @@ function colorList(get, set, rename, ph, fixed, fixedAt) { // fixedAt {get, set}
   } }, "⠿");
   const draw = () => { const L = get(), fr = fixed?.(); if (fr && fixedAt) { fr.classList.add("it"); fr.dataset.base = "1"; fr.firstChild.replaceWith(grab(fr)); }
     const rows = L.map((it, i) => { const row = el("div", { class: "row it", "data-n": it[0] }); row.append(grab(row), ...[
-      el("input", { type: "color", class: "sw", value: it[1], title: "색", oninput: ev => { it[1] = ev.target.value; set(L); } }),
+      swatch(it[1], v => { it[1] = v; set(L); }),
       el("input", { type: "text", class: "grow", value: it[0], placeholder: ph, onchange: ev => { const v = ev.target.value.trim(); if (!v || L.some((x, j) => j !== i && x[0] === v)) { ev.target.value = it[0]; return; } rename(it[0], v); it[0] = v; ev.target.closest(".row").dataset.n = v; set(L); } }),
       el("button", { type: "button", class: "x", title: "지우기", onclick: () => { L.splice(i, 1); set(L); draw(); } }, "✕")]); return row; });
     if (fr) rows.splice(fixedAt ? Math.min(fixedAt.get(), rows.length) : 0, 0, fr);
     box.replaceChildren(...rows, el("button", { type: "button", onclick: () => { let n = 1; while (L.some(x => x[0] === `새 종류 ${n}`)) n++; L.push([`새 종류 ${n}`, "#868e96"]); set(L); draw(); box.querySelector(".row:last-of-type .grow")?.select(); } }, "+ 종류 더하기")); };
   draw(); return box;
 }
+function swatch(c0, onc) { // 카테고리 색: 누르면 격자 · 스펙트럼 · 슬라이드 (cpick.js). 고르는 동안 이 동그라미·달력에 바로
+  let c = c0; const b = el("button", { type: "button", class: "sw", title: "색", "aria-label": "색" }); b.style.background = c;
+  b.onclick = () => {
+    document.querySelector(".cp-pop")?.remove();
+    const put = v => { c = v; b.style.background = v; onc(v); };
+    const m = el("div", { class: "cp-pop", popover: "auto" }, CP.panel({ cur: () => c, live: put, done: put }));
+    document.body.append(m); m.addEventListener("toggle", e => { if (e.newState === "closed") m.remove(); }); m.showPopover();
+    const r = b.getBoundingClientRect(), w = m.offsetWidth, hh = m.offsetHeight;
+    m.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px"; m.style.top = (r.bottom + 6 + hh < innerHeight - 8 ? r.bottom + 6 : Math.max(8, r.top - hh - 6)) + "px";
+  };
+  return b;
+}
 function jrSettings(anchor) {
   const baseRow = () => { const b = J.evBase ||= [...evBase()]; return el("div", { class: "row" }, el("span", { class: "grab off" }, "⠿"),
-    el("input", { type: "color", class: "sw", value: b[1], title: "색", oninput: ev => { b[1] = ev.target.value; store(); } }),
+    swatch(b[1], v => { b[1] = v; store(); }),
     el("input", { type: "text", class: "grow", value: b[0], placeholder: "기본", onchange: ev => { const v = ev.target.value.trim(); if (v) b[0] = v; else ev.target.value = b[0]; store(); } }),
     el("span", { class: "fixtag", title: "종류를 고르지 않은 일정" }, "기본")); };
   const cats = colorList(() => J.evCats ||= DEF_CATS.map(x => [...x]), L => { J.evCats = L; store(); }, (a, b) => J.events.forEach(x => { if (x.cat === a) x.cat = b; }), "일정 종류", baseRow, { get: () => J.evBaseAt || 0, set: i => { if (i > 0) J.evBaseAt = i; else delete J.evBaseAt; } });

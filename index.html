@@ -319,13 +319,7 @@
   .note-pop .favs { display: contents; }
   .note-pop .wheel-btn { background: conic-gradient(#f03e3e, #fab005, #40c057, #15aabf, #4c6ef5, #be4bdb, #f03e3e); }
   .note-pop .uf-pick { grid-column: span 5; } .note-pop .uf-pick select { font: 13px var(--uf), "Pretendard Variable", "Malgun Gothic", sans-serif; height: 26px; border: 1.5px solid var(--line); border-radius: 6px; max-width: 190px; }
-  .cwheel { grid-column: span 5; display: grid; gap: 6px; justify-items: center; }
-  .cwheel .ring { position: relative; width: 150px; height: 150px; border-radius: 50%; cursor: crosshair; touch-action: none;
-                  background: radial-gradient(circle closest-side, #fff, #fff0), conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
-  .cwheel .shade { position: absolute; inset: 0; border-radius: 50%; background: #000; pointer-events: none; }
-  .cwheel i { position: absolute; width: 12px; height: 12px; margin: -8px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #0008; pointer-events: none; }
-  .cwheel input { width: 150px; accent-color: #555; }
-  .cwheel b { font: 12px monospace; color: var(--muted); font-weight: normal; }
+  .note-pop .cwheel { grid-column: span 5; justify-self: center; } .note-pop .cwheel[hidden] { display: none; }
   .tt-big { flex: 1; display: grid; place-items: center; align-content: center; gap: 4px; text-align: center; font-size: clamp(18px, min(7cqw, 14cqh), 42px); line-height: 1.2; min-height: 0; }
   .tt-big small { display: block; font-size: .5em; color: var(--muted); }
   .tt-now { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--card); } /* 지금 상태: 따로 칸으로 강조 */
@@ -1934,7 +1928,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
     </div>
   </section>
 </div>
-<script src="ufont.js"></script><script src="qr.js"></script>
+<script src="ufont.js"></script><script src="cpick.js"></script><script src="qr.js"></script>
 <script src="avatar.js?v=126"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script>
 setTimeout(() => document.body.classList.add("ready"), 2000); // 혹시 아래에서 오류가 나도 2초 뒤엔 카드를 보여 줌
@@ -2972,27 +2966,18 @@ const CHALK_COLORS = ["#fdfdf6", "#ffe066", "#ff8fab", "#74c0fc", "#8ce99a"]; //
 // 글씨 색 고르기: 자주 쓰는 색 4개(색상 휠로 고른 색이 맨 앞에 들어감) + 색상 휠. pick(색, 다 골랐나), cur() = 지금 색
 const favGet = chalk => { try { const f = JSON.parse(localStorage.getItem(chalk ? "fav-colors-chalk" : "fav-colors")); if (Array.isArray(f) && f.length) return f.slice(0, 4); } catch (e) {} return (chalk ? CHALK_COLORS : NOTE_COLORS).slice(0, 4); };
 const favAdd = (chalk, c) => { try { localStorage.setItem(chalk ? "fav-colors-chalk" : "fav-colors", JSON.stringify([c, ...favGet(chalk).filter(x => x !== c)].slice(0, 4))); } catch (e) {} };
-function colorTools(chalk, pick, cur) {
+function colorTools(chalk, pick, cur) { // 즐겨찾기 4개 + 🎨(격자·스펙트럼·슬라이드, cpick.js). 고르는 동안 맨 앞 동그라미에 그 색이 바로 보임 (고른 글자는 파랗게 가려져서)
   const mk = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
-  const favs = mk("span", "favs"), wb = mk("button", "dot wheel-btn"), wheel = mk("div", "cwheel"), ring = mk("div", "ring"), shade = mk("div", "shade"), knob = mk("i"), hex = mk("b");
-  const light = Object.assign(mk("input"), { type: "range", min: 15, max: 100, value: 100, title: "밝기" });
-  wb.title = "다른 색 (색상 휠)"; wb.setAttribute("aria-label", "색상 휠"); wheel.hidden = true; ring.append(shade, knob); wheel.append(ring, light, hex);
-  let hs = [0, 0];
-  const hsv = (h, s, v) => { const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return "#" + [f(5), f(3), f(1)].map(x => Math.round(x * 255).toString(16).padStart(2, "0")).join(""); };
-  const now = () => hsv(hs[0], hs[1], light.value / 100);
-  const show = () => { const r = 75, a = hs[0] * Math.PI / 180; knob.style.left = r + Math.sin(a) * hs[1] * r + "px"; knob.style.top = r - Math.cos(a) * hs[1] * r + "px"; shade.style.opacity = 1 - light.value / 100; hex.textContent = now(); };
-  const draw = () => { const c = cur(); favs.replaceChildren(...favGet(chalk).map(x => { const b = mk("button", "dot" + (x === c ? " on" : "")); b.style.background = x; b.title = "글씨 색"; b.setAttribute("aria-label", "글씨 색"); b.onmousedown = e => e.preventDefault(); b.onclick = () => { pick(x, true); draw(); }; return b; })); };
-  const at = e => { const r = ring.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
-    hs = [(Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360, Math.min(1, Math.hypot(dx, dy) / (r.width / 2))]; show(); pick(now(), false); };
-  const done = () => { const c = now(); favAdd(chalk, c); pick(c, true); draw(); };
-  ring.onmousedown = e => e.preventDefault(); // 고른 글자가 풀리지 않게
-  ring.onpointerdown = e => { ring.setPointerCapture(e.pointerId); at(e); ring.onpointermove = at; };
-  ring.onpointerup = () => { ring.onpointermove = null; done(); };
-  light.oninput = () => { show(); pick(now(), false); }; light.onchange = done;
-  wb.onmousedown = e => e.preventDefault(); wb.onclick = () => { wheel.hidden = !wheel.hidden; show();
-    const p = wheel.closest(".note-pop"), H = p?.ownerDocument.defaultView.innerHeight, r = p?.getBoundingClientRect(); if (p && r.bottom > H - 4) p.style.top = Math.max(8, H - r.height - 8) + "px"; }; // 휠을 펼쳐 아래가 잘리면 위로
-  draw(); show();
-  return { els: [favs, wb, wheel], draw };
+  const favs = mk("span", "favs"), wb = mk("button", "dot wheel-btn");
+  wb.title = "다른 색 (격자 · 스펙트럼 · 슬라이드)"; wb.setAttribute("aria-label", "다른 색");
+  const draw = live => { const c = live || cur(), L = live ? [live, ...favGet(chalk).filter(x => x !== live)].slice(0, 4) : favGet(chalk);
+    favs.replaceChildren(...L.map(x => { const b = mk("button", "dot" + (x === c ? " on" : "")); b.style.background = x; b.title = "글씨 색"; b.setAttribute("aria-label", "글씨 색"); b.onmousedown = e => e.preventDefault(); b.onclick = () => { pick(x, true); draw(); }; return b; })); };
+  const panel = CP.panel({ cur, live: c => { pick(c, false); draw(c); }, done: c => { favAdd(chalk, c); pick(c, true); draw(); } });
+  panel.classList.add("cwheel"); panel.hidden = true;
+  wb.onmousedown = e => e.preventDefault(); wb.onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden) panel.sync();
+    const p = panel.closest(".note-pop"), H = p?.ownerDocument.defaultView.innerHeight, r = p?.getBoundingClientRect(); if (p && r.bottom > H - 4) p.style.top = Math.max(8, H - r.height - 8) + "px"; }; // 펼쳐서 아래가 잘리면 위로
+  draw();
+  return { els: [favs, wb, panel], draw: () => draw() };
 }
 const fontCss = n => UF.fam(n) ? UF.fam(n) + ', "Noto Emoji", sans-serif' : "";
 // 급훈: 글자만 저장. 색·굵기는 Tt 팝업에서 (급훈 전체에 적용)
@@ -3052,7 +3037,11 @@ function initNoteTools(ta) {
     if (!s.isCollapsed && ta.contains(s.anchorNode) && ta.contains(s.focusNode)) {
       document.execCommand("foreColor", false, c); // input 이벤트로 저장됨
       if (end) s.collapseToEnd(); // 다 고르면 고른 표시(흰 글씨)를 풀어서 바뀐 색이 바로 보이게 (휠을 돌리는 동안은 그대로)
-    } else { st.color = c; apply(); }
+    } else { // 아무 글자도 안 골랐으면 전체: 일부 글자에 따로 칠한 색도 지우고 같은 색으로
+      let ch = false; ta.querySelectorAll("font[color], [style*='color']").forEach(e => { if (e.hasAttribute("color")) { e.removeAttribute("color"); ch = true; } if (e.style.color) { e.style.removeProperty("color"); if (!e.getAttribute("style")) e.removeAttribute("style"); ch = true; } });
+      if (ch) ta.dispatchEvent(new Event("input", { bubbles: true })); // 저장
+      st.color = c; apply();
+    }
   };
   const size = d => { st.fs = Math.max(14, Math.min(96, (st.fs || parseFloat(getComputedStyle(ta).fontSize)) + d)); apply(); };
   const bold = () => { // 글자를 골라 두면 그 글자만, 아니면 글 전체를 굵게
@@ -3064,7 +3053,7 @@ function initNoteTools(ta) {
   bar.className = "note-tools"; pop.className = "note-pop"; pop.popover = "auto"; sizes.className = "size";
   const bb = btn("B", "굵게 (글자를 골라 두면 그 글자만)", bold); bb.style.fontWeight = "800";
   sizes.append(btn("가−", "글씨 작게", () => size(-2)), btn("가+", "글씨 크게", () => size(2)), bb);
-  tip.textContent = "글자를 골라 두면 그 글자만 색·굵기가 바뀌어요";
+  tip.textContent = "글자를 골라 두면 그 글자만, 안 고르면 전체 색·굵기가 바뀌어요";
   const chalk = ta.dataset.key === "notice", ct = colorTools(chalk, color, () => st.color || COLORS[0]);
   pop.append(sizes, UF.picker(st.font, n => { st.font = n; apply(); }, "기본 글꼴"), ...ct.els, tip);
   const open = btn("", "글씨체·크기·색", () => {});
