@@ -8127,7 +8127,7 @@ async function fbLoad() { // 필요할 때만 불러옴 (로그인 안 하면 �
     }
     lsSet("sync-owner", u.uid);
     const first = lsGet("sync-uid") !== u.uid || !lsGet("sync-at"); // 이 컴퓨터에서 이 계정으로 처음 로그인
-    if (first) { lsDel("sync-at"); if (!lsGet("sync-wiped")) lsSet("sync-dirty", "1"); } // 방금 비웠으면 묻지 않고 서버 보드를 받음
+    if (first) { lsDel("sync-at"); if (lsGet("sync-wiped")) { lsDel("sync-dirty"); lsDel("sync-keys"); } else lsSet("sync-dirty", "1"); } // 방금 비웠으면 묻지 않고 서버 보드를 받음 (빈 보드가 켜지며 기본값을 저장해 생긴 '바뀜' 표시도 지움)
     lsDel("sync-wiped");
     lsSet("sync-uid", u.uid); UF.cloud(fb, u.uid).catch(() => {}); // 내 글꼴: 서버와 맞춤 (휴대폰 교사일지도 받아 감)
     syncStart(first).then(syncListen).catch(() => syncShow("서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요."));
