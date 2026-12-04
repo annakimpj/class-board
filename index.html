@@ -4783,7 +4783,7 @@ function lookCss() {
   cs.push(`:root { --bg: ${t.bg}; --ink: ${t.ink}; --muted: ${t.muted}; --accent: ${t.accent}; --line: ${t.line}; }`,
     t.grid ? "" : "html, body { background: var(--bg); }", t.card || "", lookBase(t)); // 테마마다 카드 모양도 (네모·포스트잇·선) + 공통 기준
   if (t.head && look.bg !== "color" && look.bg !== "img") cs.push(`header, .inst button { color: ${t.head}; } header b { color: ${t.headB}; }`);
-  if (look.dockName === "always") cs.push(".dock .dk-t { display: block !important; max-width: 4.8em; font-size: 11.5px; line-height: 1.15; text-align: center; word-break: keep-all; } #dock-tip { display: none !important; }"); // 아래 바 이름: 늘 보이게
+  if (look.dockName === "always") cs.push(".dock .dk-t { display: block !important; font-size: 11.5px; line-height: 1.15; text-align: center; white-space: nowrap; } #dock-tip { display: none !important; }"); // 아래 바 이름: 늘 보이게
   if (look.dockName !== "always") cs.push(".dock .dk-t { display: none !important; } #dock-tip { display: block !important; }"); // 마우스를 올릴 때만
   if (f) cs.push(`:root { --uf: ${f}; }`);
   for (const [k, n] of Object.entries(look.cards || {})) if (UF.fam(n)) { const sel = `.card:is([data-card="${k}"], [data-card^="${k}-"])`; // Tt로 칸마다 고른 글씨체가 이것보다 먼저
