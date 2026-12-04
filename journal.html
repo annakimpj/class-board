@@ -2073,7 +2073,7 @@ async function jStart() {
   });
 }
 async function jSwitch(u) { // 이 기기에서 다른 계정으로 로그인: 계정마다 따로 → 남아 있던 앞 계정 일지·명단은 이 기기에서 비우고(앞 계정 서버엔 그대로) 이 계정 것만 받음
-  const prev = localStorage.getItem("jr-uid") || localStorage.getItem("sync-uid"); localStorage.setItem("jr-uid", u.uid);
+  const prev = localStorage.getItem("sync-jowner") || localStorage.getItem("sync-uid"); localStorage.setItem("sync-jowner", u.uid); // 일지가 마지막으로 쓴 계정 (보드 sync-owner와 따로: 먼저 안 쪽이 다른 쪽 판단을 가리지 않게. sync-*: 서버에 안 올라감)
   if (!prev || prev === u.uid) return;
   jKey = null; jLock = null;
   for (const k of ["journal", "roster", "gender", "reward", "sync-key", "sync-jdirty", "sync-jroster"]) localStorage.removeItem(k);
