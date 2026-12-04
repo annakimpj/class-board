@@ -280,7 +280,7 @@
     .jreload { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); flex: none; } .jreload .i { width: 19px; height: 19px; } .cal-head > .pinfo { display: none !important; } /* 쓰는 법은 설정 맨 위로 */ /* 휴대폰: 홈 화면 앱은 당겨서 새로고침이 안 돼서 */
     header .jinst { width: 26px; height: 26px; padding: 0; font-size: 17px; line-height: 1; display: grid; place-items: center; flex: none; animation: none; } header .dday { white-space: nowrap; }
     main { overflow: visible; padding: 8px; position: relative; } .subtabs { overflow-x: auto; }
-    .subtabs { display: none; position: absolute; top: 2px; z-index: 60; background: #fff; border-radius: 10px; box-shadow: 0 4px 14px #0002; padding: 4px; } .subtabs.open { display: flex; } /* 휴대폰: 위 탭을 누르면 아래 칸 고르기가 떴다가 고르면 닫힘 */
+    .subtabs { display: none; position: absolute; top: 2px; right: auto; max-width: calc(100% - 16px); z-index: 60; background: #fff; border-radius: 10px; box-shadow: 0 4px 14px #0002; padding: 4px; } .subtabs.open { display: flex; } /* 휴대폰: 위 탭을 누르면 아래 칸 고르기가 떴다가 고르면 닫힘 */
     .pane, #p-cal, #p-rec, #p-cs, #p-note, #p-info { height: auto; grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .box { padding: 10px 12px; } .scroll { flex: none; overflow: visible; } .side { grid-template-rows: auto; }
     #p-cal > .box:first-child { height: 68vh; } .cal-head { gap: 2px; } .cal-head b { font-size: 14.5px; min-width: 0; flex: none; white-space: nowrap; } .cal-head > * { white-space: nowrap; } .cal-head > button { padding: 4px 6px; } .cal-head .sp { flex: 1; } .cal-head > .pinfo { padding: 0; flex: none; } .cal { gap: 2px; }
@@ -296,7 +296,9 @@
     @supports (-webkit-touch-callout: none) { .infogrp .f input[type=date] { -webkit-appearance: none; appearance: none; min-height: 2.4em; text-align: left; } } /* 아이폰: 날짜 칸이 제 너비를 고집해서 넘침 */
     html { touch-action: manipulation; } input, textarea, select { font-size: 16px !important; } /* 16px보다 작으면 아이폰이 누를 때 화면을 확대함 */ /* 두 번 눌러 확대 막기 (두 손가락 확대는 됨) */ /* 학생 정보: 칸 너비 맞춤 (관계·이름만 나란히) */
     #note { min-height: 55vh; }
-    .rec { grid-template-columns: minmax(0, 1fr) !important; gap: 2px !important; } .bar input[type=search] { width: 120px; }
+    .rec { grid-template-columns: minmax(0, 1fr) auto !important; grid-template-areas: "d d" "who acts" "txt txt"; gap: 2px 8px !important; } .bar input[type=search] { width: 120px; }
+    .rec .d { grid-area: d; } .rec .who { grid-area: who; align-self: center; } .rec .txt { grid-area: txt; } .rec .acts { grid-area: acts; flex-direction: row !important; align-self: center; gap: 4px !important; } .rec .acts .cp { opacity: .7; } .rec:has(> .who:empty) { grid-template-areas: "d acts" "txt txt"; } .rec > .who:empty { display: none; } /* 지우기·복사는 이름 줄 오른쪽 (누르는 화면이라 복사도 늘 보임) */
+    #p-rec .bar { flex-wrap: wrap; row-gap: 8px; } #p-rec .bar .sp { display: none; } #rec-title { flex: 1 1 auto; } #rec-add { order: 1; margin-left: auto; } #p-rec .bar::after { content: ""; order: 2; flex-basis: 100%; } #rec-year, #rec-filter, #rec-q { order: 3; flex: 0 1 auto; min-width: 0; width: auto; } #rec-q { flex: 1 1 60px; } /* 1줄: 제목 + 기록, 2줄: 학년도·종류·찾기 */
     .duo .scroll, .duo #day-evs, .duo #day-list { flex: none !important; max-height: none; } /* 일정 칸 높이를 정하던 것(PC용)을 풀어서 입력칸과 안 겹치게 */
     .day .ev { font-size: 9.5px !important; line-height: 1.3; padding: 0 2px !important; margin: 0 1px !important; border-radius: 3px; letter-spacing: -.03em; } .day .ev .i, .day .ev .et { display: none; } .day .ev { white-space: normal; overflow-wrap: anywhere; word-break: break-all; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } /* 휴대폰: 시간은 빼고 두 줄까지 */
     .spbar { font-size: 9.5px !important; height: 13px !important; line-height: 13px !important; padding: 0 2px !important; } .day .evs { padding-bottom: 0; } /* 달력 칸이 작아서 글씨를 작게 (시간·아이콘은 빼고), 자세한 건 고른 날 목록에 */
@@ -563,6 +565,7 @@ const groupOf = t => Object.keys(GROUPS).find(g => GROUPS[g].some(([k]) => k ===
 let subLast = {}; try { subLast = JSON.parse(localStorage.getItem("journal-sub")) || {}; } catch (e) {}
 function subCenter() { // 작은 탭 줄의 가운데 = 고른 위 탭의 가운데 (화면 밖으로는 안 나가게)
   const n = $("subnav"), b = document.querySelector(".tab.on"); if (!b) return; if (n.classList.contains("seg")) { n.style.left = ""; return; }
+  if (PHONE.matches) { n.style.left = "0px"; n.style.left = Math.max(0, (n.parentNode.clientWidth - n.offsetWidth) / 2) + "px"; return; } // 휴대폰: 화면 가운데
   n.style.left = "0px"; const nr = n.getBoundingClientRect(), br = b.getBoundingClientRect(), w = n.classList.contains("seg") ? n.offsetWidth : [...n.children].reduce((x, c) => x + c.offsetWidth + 2, 0), max = n.parentNode.clientWidth - 28;
   n.style.left = Math.max(0, Math.min(max - w, br.left + br.width / 2 - nr.left - w / 2)) + "px";
 }
@@ -1586,6 +1589,14 @@ function attSpan(a, b) { // a~b 사이 학교 가는 날 (주말·공휴일·재
   const out = []; for (let d = a; d <= b; d = addDays(d, 1)) { const wd = new Date(d + "T12:00").getDay(); if (wd > 0 && wd < 6 && !holiName(d) && !offOf(d)) out.push(d); if (out.length > 120) break; }
   return out;
 }
+// 한꺼번에 넣은 날들(같은 g). 예전 것(g 없음)은 앞뒤로 이어진 학교 가는 날 중 종류·분류·사유가 같은 날
+function attGroup(s, p) {
+  const A = J.att || {}, a = A[s]?.[p]; if (!a) return [];
+  if (a.g) return Object.keys(A).filter(d => A[d][p]?.g === a.g).sort();
+  const same = d => { const b = A[d]?.[p]; return b && !b.g && b.t === a.t && b.r === a.r && (b.m || "") === (a.m || ""); }, out = [s];
+  for (const dir of [-1, 1]) for (let d = s, i = 0; i < 60; i++) { do d = addDays(d, dir); while (!attSpan(d, d).length && Math.abs(Date.parse(d) - Date.parse(s)) < 864e7); if (!same(d)) break; out.push(d); }
+  return out.sort();
+}
 function attForm(s, p, anchor) { // 하루 또는 여러 날 (~까지)
   const A = J.att ||= {}, cur = A[s]?.[p];
   const tc = chips(ATT_T, cur?.t || null), rc = chips(ATT_R.map(x => x[0]), cur?.r || "질병", attColor), memo = el("input", { type: "text", value: cur?.m || "", placeholder: "사유 (예: 감기, 체험학습)" });
@@ -1605,7 +1616,9 @@ function attForm(s, p, anchor) { // 하루 또는 여러 날 (~까지)
   const close = pop(anchor, `${nameOf(p)} · ${dayName(s)}`, "att", [tc.box, rc.box, memo, el("div", { class: "row" }, el("span", { class: "tip" }, "여러 날이면"), until, el("span", { class: "tip" }, "까지 (주말·공휴일 빼고)")),
     el("p", { class: "sub" }, "필요 서류 (□ 아직 · ✓ 받음)"), docBox, el("div", { class: "row" }, docIn)], () => {
     if (!tc.get()) return false; // 종류를 안 골랐으면 저장 안 함
-    for (const d of span()) (A[d] ||= {})[p] = { t: tc.get(), r: rc.get(), m: memo.value.trim(), ...(Object.keys(docs).length ? { d: { ...docs } } : {}) };
+    const days = span(), grp = cur ? attGroup(s, p) : [], g = days.length > 1 || grp.length > 1 ? cur?.g || uid() : undefined; // 여러 날을 한꺼번에 넣으면 같은 묶음(g)
+    for (const d of days) (A[d] ||= {})[p] = { t: tc.get(), r: rc.get(), m: memo.value.trim(), ...(Object.keys(docs).length ? { d: { ...docs } } : {}), ...(g ? { g } : {}) };
+    for (const d of grp) if (A[d]?.[p] && !days.includes(d)) { const a = A[d][p]; if (Object.keys(docs).length) a.d = { ...docs }; else delete a.d; a.g = g; } // 서류는 묶음 전체가 같이 (하루만 내도 다 냄)
     store();
   }, { cancel: "취소", foot: cur ? el("button", { type: "button", class: "danger", onclick: () => { for (const d of span()) if (A[d]) { delete A[d][p]; if (!Object.keys(A[d]).length) delete A[d]; } store(); close(); } }, "출석으로") : null });
 }
