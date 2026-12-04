@@ -1483,7 +1483,7 @@ function infoDraw() {
   $("info-ptitle").textContent = `학생 정보 (${new Date().toLocaleDateString("ko-KR")})`;
   if (!ppl.length) return $("info-form").replaceChildren(el("p", { class: "empty" }, "⚙ 설정 → 명단에 학생을 넣어 주세요."));
   if (infoAll) return $("info-form").replaceChildren(el("table", { class: "itable" }, el("tr", {}, ...INFO_COLS.map(c => el("th", {}, c[0]))),
-    ...ppl.map(p => el("tr", { title: "누르면 이 학생 정보 고치기", onclick: () => { infoAll = false; infoWho = p; infoDraw(); } }, ...INFO_COLS.map(c => el("td", {}, c[1](p)))))));
+    ...ppl.map(p => el("tr", { title: "누르면 이 학생 정보 고치기", onclick: () => { if (getSelection().toString()) return; infoAll = false; infoWho = p; infoDraw(); } }, ...INFO_COLS.map(c => el("td", {}, c[1](p)))))));
   const v = (J.info ||= {})[infoWho] ||= {};
   const save = () => { $("info-saved").textContent = "저장하는 중…"; clearTimeout(infoT); infoT = setTimeout(() => { if (!Object.values(v).some(Boolean)) delete J.info[infoWho]; store(); $("info-saved").textContent = "저장했어요"; }, 400); };
   const field = ([k, label, type, ph]) => {
