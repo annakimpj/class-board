@@ -296,9 +296,9 @@
     @supports (-webkit-touch-callout: none) { .infogrp .f input[type=date] { -webkit-appearance: none; appearance: none; min-height: 2.4em; text-align: left; } } /* 아이폰: 날짜 칸이 제 너비를 고집해서 넘침 */
     html { touch-action: manipulation; } input, textarea, select { font-size: 16px !important; } /* 16px보다 작으면 아이폰이 누를 때 화면을 확대함 */ /* 두 번 눌러 확대 막기 (두 손가락 확대는 됨) */ /* 학생 정보: 칸 너비 맞춤 (관계·이름만 나란히) */
     #note { min-height: 55vh; }
-    .rec { grid-template-columns: minmax(0, 1fr) auto !important; grid-template-areas: "d d" "who acts" "txt txt"; gap: 2px 8px !important; } .bar input[type=search] { width: 120px; }
-    .rec .d { grid-area: d; } .rec .who { grid-area: who; align-self: center; } .rec .txt { grid-area: txt; } .rec .acts { grid-area: acts; flex-direction: row !important; align-self: center; gap: 4px !important; } .rec .acts .cp { opacity: .7; } .rec:has(> .who:empty) { grid-template-areas: "d acts" "txt txt"; } .rec > .who:empty { display: none; } /* 지우기·복사는 이름 줄 오른쪽 (누르는 화면이라 복사도 늘 보임) */
-    #p-rec .bar { flex-wrap: wrap; row-gap: 8px; } #p-rec .bar .sp { display: none; } #rec-title { flex: 1 1 auto; } #rec-add { order: 1; margin-left: auto; } #p-rec .bar::after { content: ""; order: 2; flex-basis: 100%; } #rec-year, #rec-filter, #rec-q { order: 3; flex: 0 1 auto; min-width: 0; width: auto; } #rec-q { flex: 1 1 60px; } /* 1줄: 제목 + 기록, 2줄: 학년도·종류·찾기 */
+    .rec { grid-template-columns: minmax(0, 1fr) auto !important; grid-template-areas: "d acts" "who who" "txt txt"; gap: 2px 8px !important; } .bar input[type=search] { width: 120px; }
+    .rec .d { grid-area: d; align-self: center; } .rec .d .meta { display: inline; margin-left: 6px; } .rec .who { grid-area: who; } .rec .txt { grid-area: txt; } .rec .acts { grid-area: acts; flex-direction: row !important; align-self: center; gap: 4px !important; } .rec .acts .cp { opacity: .7; } .rec > .who:empty { display: none; } /* 지우기·복사는 날짜 줄 오른쪽 (누르는 화면이라 복사도 늘 보임) */
+    :is(#p-rec, #p-cs) .bar { flex-wrap: wrap; row-gap: 8px; } :is(#p-rec, #p-cs) .bar .sp { display: none; } #rec-title, #cs-title { flex: 1 1 auto; } #rec-add, #cs-add { order: 1; margin-left: auto; } :is(#p-rec, #p-cs) .bar::after { content: ""; order: 2; flex-basis: 100%; } #rec-year, #rec-filter, #rec-q, #cs-year, #cs-filter, #cs-q { order: 3; flex: 0 1 auto; min-width: 0; width: auto; } #rec-q, #cs-q { flex: 1 1 60px; } /* 1줄: 제목 + 기록, 2줄: 학년도·종류·찾기 */
     .duo .scroll, .duo #day-evs, .duo #day-list { flex: none !important; max-height: none; } /* 일정 칸 높이를 정하던 것(PC용)을 풀어서 입력칸과 안 겹치게 */
     .day .ev { font-size: 9.5px !important; line-height: 1.3; padding: 0 2px !important; margin: 0 1px !important; border-radius: 3px; letter-spacing: -.03em; } .day .ev .i, .day .ev .et { display: none; } .day .ev { white-space: normal; overflow-wrap: anywhere; word-break: break-all; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } /* 휴대폰: 시간은 빼고 두 줄까지 */
     .spbar { font-size: 9.5px !important; height: 13px !important; line-height: 13px !important; padding: 0 2px !important; } .day .evs { padding-bottom: 0; } /* 달력 칸이 작아서 글씨를 작게 (시간·아이콘은 빼고), 자세한 건 고른 날 목록에 */
@@ -579,6 +579,7 @@ function showTab(t) {
   if (GROUPS[t] && !TABS.includes(t)) t = lastSub(t); // '학생'처럼 묶음을 누름
   if (PHONE.matches && PC_ONLY.has(t)) { if ($("p-" + tab) && !$("p-" + tab).hidden) return pcOnly(); t = "cal"; } // 처음 열 때 보관함이었으면 그냥 달력으로
   if (!TABS.includes(t)) t = "cal";
+  if (t === "info" && tab !== "info") infoAll = true; // 학생 정보는 늘 전체부터
   tab = t; try { localStorage.setItem("journal-tab", t); } catch (e) {}
   const g = groupOf(t); subLast[g] = t; try { localStorage.setItem("journal-sub", JSON.stringify(subLast)); } catch (e) {}
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === g)); tabPill();
@@ -1461,7 +1462,7 @@ const INFO = [["학생", [["birth", "생년월일", "date"], ["phone", "학생 �
   ["보호자 1", [["g1rel", "관계", "text", "예: 어머니"], ["g1name", "이름", "text"], ["g1phone", "연락처", "tel"]]],
   ["보호자 2", [["g2rel", "관계", "text", "예: 아버지"], ["g2name", "이름", "text"], ["g2phone", "연락처", "tel"]]],
   ["특이사항", [["memo", "알레르기·건강·주의할 점", "area"]]]];
-let infoWho = "", infoAll = false, infoT = 0;
+let infoWho = "", infoAll = true, infoT = 0;
 const iv = p => J.info?.[p] || {}, filled = p => Object.values(iv(p)).some(Boolean);
 function bdOf(m, s) { const t = today(), y = +t.slice(0, 4) - (+t.slice(5, 7) < 3 ? 1 : 0); return s >= `${y}-03-01` && s < `${y + 1}-03-01` ? m[s.slice(5)] : undefined; } // 생일은 올해 학년도(3월 1일~2월 말)만
 function bdays() { const m = {}; people().forEach(p => { const b = iv(p).birth; if (b) (m[b.slice(5)] ||= []).push(nameOf(p)); }); return m; } // "MM-DD": [이름]
