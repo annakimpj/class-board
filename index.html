@@ -3276,7 +3276,7 @@ function timerTick0() {
   tLeft = Math.max(0, tEnd - Date.now());
   const sec = Math.ceil(tLeft / 1000);
   if (sec && sec <= 3 && sec !== tLastSec) tone(1000, 0, .1, "square", .45); // 마지막 3초 똑딱
-  else if (sec && sec <= 10 && sec !== tLastSec) tone(880, 0, .12, "triangle", .5); // 10초 남았을 때부터 '삐' 경고음 (째깍 대신, 소리를 꺼도 남)
+  else if (sec && sec <= 10 && sec !== tLastSec) tone(1320, 0, .15, "square", .5); // 10초 남았을 때부터 '삐' 경고음 (째깍 대신, 소리를 꺼도 남)
   else if (tSfx && sec && sec !== tLastSec) tone(sec % 2 ? 1500 : 1100, 0, .05, "square", .32); // 그 전엔 1초마다 째깍짹깍
   tLastSec = sec;
   if (!tLeft) {
