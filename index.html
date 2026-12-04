@@ -1527,7 +1527,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
       <button onclick="timerAdd(5)">+5분</button><button onclick="timerAdd(10)">+10분</button>
     </div>
     <div class="acts">
-      <button class="main" id="timer-go" onclick="timerToggle()">시작</button><button class="again" onclick="timerReset()" title="00:00으로">↺ 0:00</button><button class="sfx" id="timer-sfx" onclick="timerSfx()" title="시작·멈춤·째깍 소리 켜기/끄기 (마지막 3초와 끝날 때 소리는 늘 나요)"></button>
+      <button class="main" id="timer-go" onclick="timerToggle()">시작</button><button class="again" onclick="timerReset()" title="00:00으로">↺ 0:00</button><button class="sfx" id="timer-sfx" onclick="timerSfx()" title="시작·멈춤·째깍 소리 켜기/끄기 (마지막 10초 경고음과 끝날 때 소리는 늘 나요)"></button>
     </div>
     </div>
     <div class="tm-pane" data-pane="sw" hidden>
@@ -3276,6 +3276,7 @@ function timerTick0() {
   tLeft = Math.max(0, tEnd - Date.now());
   const sec = Math.ceil(tLeft / 1000);
   if (sec && sec <= 3 && sec !== tLastSec) tone(1000, 0, .1, "square", .45); // 마지막 3초 똑딱
+  else if (sec && sec <= 10 && sec !== tLastSec) tone(880, 0, .12, "triangle", .5); // 10초 남았을 때부터 '삐' 경고음 (째깍 대신, 소리를 꺼도 남)
   else if (tSfx && sec && sec !== tLastSec) tone(sec % 2 ? 1500 : 1100, 0, .05, "square", .32); // 그 전엔 1초마다 째깍짹깍
   tLastSec = sec;
   if (!tLeft) {
