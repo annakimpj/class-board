@@ -8115,7 +8115,9 @@ async function fbLoad() { // 필요할 때만 불러옴 (로그인 안 하면 �
     syncUnsub?.(); syncUnsub = null;
     if (!u) return lsDel("sync-uid");
     const owner = lsGet("sync-owner") || lsGet("sync-uid"); // sync-owner: 이 컴퓨터에서 마지막으로 쓴 계정 (로그아웃해도 남음)
-    if (owner && owner !== u.uid) { // 다른 계정: 계정마다 따로 → 이 컴퓨터 보드를 비우고 이 계정 서버 보드만 받음 (앞 계정 서버 보드는 그대로)
+    let other = !!owner && owner !== u.uid;
+    if (!owner && lsGet("sync-key")) { const d0 = (await fb.getDoc(boardRef())).data(); dataKey = await keyLocal(); try { if (!d0?.lock) throw 0; await unseal(d0.lock.check); } catch (e) { other = true; dataKey = null; } } // 서버를 못 읽으면(인터넷) 여기서 멈춤: 지우지 않음 // 예전 버전에서 넘어와 표시가 없음: 이 컴퓨터 열쇠로 이 계정 잠금이 열리면 이 계정 것
+    if (other) { // 다른 계정: 계정마다 따로 → 이 컴퓨터 보드를 비우고 이 계정 서버 보드만 받음 (앞 계정 서버 보드는 그대로)
       if ((lsGet("sync-dirty") && lsGet("sync-at")) || lsGet("sync-jdirty")) { // 앞 계정에서 아직 못 올린 것: 비우면 사라짐
         if (!await seConfirm(document.body, "다른 계정으로 로그인했어요.\n그런데 앞 계정에서 아직 서버에 올라가지 않은 내용이 있어요. 이대로 바꾸면 그 내용은 사라져요.\n\n안전하게 하려면 '취소'를 누르고 앞 계정으로 다시 로그인해 저장한 뒤 바꿔 주세요.", "지우고 이 계정으로", "취소")) return fb.signOut(fb.auth);
       }
