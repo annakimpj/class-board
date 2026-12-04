@@ -317,7 +317,7 @@
   .note-pop .dot { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
   .note-pop .dot.on { box-shadow: 0 0 0 2px var(--ink); }
   .note-pop .favs { display: contents; }
-  .note-pop .wheel-btn { background: conic-gradient(#f03e3e, #fab005, #40c057, #15aabf, #4c6ef5, #be4bdb, #f03e3e); }
+  .note-pop .dot.edit { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
   .note-pop .uf-pick { grid-column: span 5; } .note-pop .uf-pick select { font: 13px var(--uf), "Pretendard Variable", "Malgun Gothic", sans-serif; height: 26px; border: 1.5px solid var(--line); border-radius: 6px; max-width: 190px; }
   .note-pop .cwheel { grid-column: span 5; justify-self: center; } .note-pop .cwheel[hidden] { display: none; }
   .tt-big { flex: 1; display: grid; place-items: center; align-content: center; gap: 4px; text-align: center; font-size: clamp(18px, min(7cqw, 14cqh), 42px); line-height: 1.2; min-height: 0; }
@@ -2965,19 +2965,20 @@ const NOTE_COLORS = ["#2b1d14", "#e03131", "#1c7ed6", "#2f9e44", "#7048e8"]; // 
 const CHALK_COLORS = ["#fdfdf6", "#ffe066", "#ff8fab", "#74c0fc", "#8ce99a"]; // 알림장 분필 색
 // 글씨 색 고르기: 자주 쓰는 색 4개(색상 휠로 고른 색이 맨 앞에 들어감) + 색상 휠. pick(색, 다 골랐나), cur() = 지금 색
 const favGet = chalk => { try { const f = JSON.parse(localStorage.getItem(chalk ? "fav-colors-chalk" : "fav-colors")); if (Array.isArray(f) && f.length) return f.slice(0, 4); } catch (e) {} return (chalk ? CHALK_COLORS : NOTE_COLORS).slice(0, 4); };
-const favAdd = (chalk, c) => { try { localStorage.setItem(chalk ? "fav-colors-chalk" : "fav-colors", JSON.stringify([c, ...favGet(chalk).filter(x => x !== c)].slice(0, 4))); } catch (e) {} };
-function colorTools(chalk, pick, cur) { // 즐겨찾기 4개 + 🎨(격자·스펙트럼·슬라이드, cpick.js). 고르는 동안 맨 앞 동그라미에 그 색이 바로 보임 (고른 글자는 파랗게 가려져서)
-  const mk = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
-  const favs = mk("span", "favs"), wb = mk("button", "dot wheel-btn");
-  wb.title = "다른 색 (격자 · 스펙트럼 · 슬라이드)"; wb.setAttribute("aria-label", "다른 색");
-  const draw = live => { const c = live || cur(), L = live ? [live, ...favGet(chalk).filter(x => x !== live)].slice(0, 4) : favGet(chalk);
-    favs.replaceChildren(...L.map(x => { const b = mk("button", "dot" + (x === c ? " on" : "")); b.style.background = x; b.title = "글씨 색"; b.setAttribute("aria-label", "글씨 색"); b.onmousedown = e => e.preventDefault(); b.onclick = () => { pick(x, true); draw(); }; return b; })); };
-  const panel = CP.panel({ cur, live: c => { pick(c, false); draw(c); }, done: c => { favAdd(chalk, c); pick(c, true); draw(); } });
+const favPut = (chalk, i, c) => { const L = favGet(chalk); L[i] = c; try { localStorage.setItem(chalk ? "fav-colors-chalk" : "fav-colors", JSON.stringify(L)); } catch (e) {} };
+function colorTools(chalk, pick, cur) { // 즐겨찾기 동그라미 4개: 누르면 그 색으로 + 아래에 색 피커(격자·스펙트럼·슬라이드, cpick.js) → 고르는 색으로 그 동그라미와 글씨가 같이 바뀜
+  const favs = document.createElement("span"); favs.className = "favs";
+  let slot = -1; // 피커로 바꾸는 중인 동그라미
+  const draw = () => { const c = cur();
+    favs.replaceChildren(...favGet(chalk).map((x, i) => { const b = document.createElement("button"); b.className = "dot" + (x === c ? " on" : "") + (i === slot && !panel.hidden ? " edit" : "");
+      b.style.background = x; b.title = "이 색으로 · 아래에서 이 동그라미 색 바꾸기"; b.setAttribute("aria-label", "글씨 색 " + (i + 1)); b.onmousedown = e => e.preventDefault();
+      b.onclick = () => { pick(x, false); if (slot === i && !panel.hidden) panel.hidden = true; else { slot = i; panel.hidden = false; panel.sync(); place(); } draw(); }; return b; })); };
+  const put = c => { if (slot < 0) return; favPut(chalk, slot, c); pick(c, false); draw(); }; // 고른 글자는 도구 창을 닫을 때까지 그대로 (색은 동그라미에 보임)
+  const panel = CP.panel({ cur: () => favGet(chalk)[slot] || cur(), live: put, done: put });
   panel.classList.add("cwheel"); panel.hidden = true;
-  wb.onmousedown = e => e.preventDefault(); wb.onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden) panel.sync();
-    const p = panel.closest(".note-pop"), H = p?.ownerDocument.defaultView.innerHeight, r = p?.getBoundingClientRect(); if (p && r.bottom > H - 4) p.style.top = Math.max(8, H - r.height - 8) + "px"; }; // 펼쳐서 아래가 잘리면 위로
+  const place = () => { const p = panel.closest(".note-pop"), H = p?.ownerDocument.defaultView.innerHeight, r = p?.getBoundingClientRect(); if (p && r.bottom > H - 4) p.style.top = Math.max(8, H - r.height - 8) + "px"; }; // 펼쳐서 아래가 잘리면 위로
   draw();
-  return { els: [favs, wb, panel], draw: () => draw() };
+  return { els: [favs, panel], draw };
 }
 const fontCss = n => UF.fam(n) ? UF.fam(n) + ', "Noto Emoji", sans-serif' : "";
 // 급훈: 글자만 저장. 색·굵기는 Tt 팝업에서 (급훈 전체에 적용)
@@ -3053,7 +3054,7 @@ function initNoteTools(ta) {
   bar.className = "note-tools"; pop.className = "note-pop"; pop.popover = "auto"; sizes.className = "size";
   const bb = btn("B", "굵게 (글자를 골라 두면 그 글자만)", bold); bb.style.fontWeight = "800";
   sizes.append(btn("가−", "글씨 작게", () => size(-2)), btn("가+", "글씨 크게", () => size(2)), bb);
-  tip.textContent = "글자를 골라 두면 그 글자만, 안 고르면 전체 색·굵기가 바뀌어요";
+  tip.textContent = "동그라미를 누르면 그 색으로 바뀌고, 아래에서 그 동그라미 색을 바꿔요. 글자를 골라 두면 그 글자만, 안 고르면 전체가 바뀌어요";
   const chalk = ta.dataset.key === "notice", ct = colorTools(chalk, color, () => st.color || COLORS[0]);
   pop.append(sizes, UF.picker(st.font, n => { st.font = n; apply(); }, "기본 글꼴"), ...ct.els, tip);
   const open = btn("", "글씨체·크기·색", () => {});
@@ -3067,6 +3068,7 @@ function initNoteTools(ta) {
   });
   pop.addEventListener("toggle", e => { // 아래에 자리가 없으면 버튼 위로
     if (e.newState === "open" && pop.getBoundingClientRect().bottom > open.ownerDocument.defaultView.innerHeight - 4) pop.style.top = Math.max(8, open.getBoundingClientRect().top - pop.offsetHeight - 4) + "px";
+    if (e.newState === "closed") { const sl = getSelection(); if (!sl.isCollapsed && ta.contains(sl.anchorNode)) sl.collapseToEnd(); } // 닫으면 고른 표시를 풀어 바뀐 색이 보이게
   });
   pop.dataset.for = ta.dataset.key; // 카드를 없앨 때 같이 치우려고
   open.addEventListener("pointerdown", () => { const d = open.ownerDocument; (d.fullscreenElement || d.body).append(pop); }); // 전체 화면이면 그 카드 안에 띄워야 보임. 다른 창으로 뗀 카드면 그 창에
