@@ -83,6 +83,10 @@
   /* 달력 (크게) + 오른쪽 좁게 */
   #p-cal { grid-template-columns: minmax(0, 1fr) 270px; }
   .cal-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; } .cal-head b { font-size: 20px; min-width: 130px; text-align: center; }
+  .cal-head .mfocus { flex: 1; max-width: 460px; min-width: 0; display: flex; align-items: center; gap: 8px; margin-left: 14px; padding: 4px 6px 4px 12px; border-radius: 10px; background: var(--soft); } /* 이달의 중점: 달마다 바뀌는 한 줄 메모 */
+  .cal-head .mfocus span { flex: none; font-size: 13px; font-weight: 700; color: var(--accent); } .cal-head .mfocus input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--ink); padding: 3px 2px; outline: none; } .cal-head .mfocus input::placeholder { color: var(--muted); opacity: .7; }
+  .cal-head .mfocus:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+  @media (max-width: 700px) and (pointer: coarse) { .cal-head .mfocus { display: none; } } /* PC만 */
   .cal-head .sp { flex: 1; } .cal-head .hint { position: relative; color: var(--muted); opacity: .45; cursor: help; display: flex; padding: 4px; border-radius: 8px; outline: none; } .cal-head .hint svg { width: 22px; height: 22px; }
   .cal-head .hint:hover, .cal-head .hint:focus { opacity: 1; } .cal-head .hint .tipbox { display: none; position: absolute; right: 0; top: 100%; z-index: 30; background: #fff; color: var(--ink); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 13px; line-height: 1.7; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
   .cal-head .hint:hover .tipbox, .cal-head .hint:focus .tipbox { display: block; }
@@ -406,7 +410,7 @@
   <nav class="subtabs" id="subnav"></nav>
   <section class="pane" id="p-cal" hidden>
     <div class="box">
-      <div class="cal-head"><button id="cal-prev" aria-label="지난달">◀</button><b id="cal-title"></b><button id="cal-next" aria-label="다음 달">▶</button><button id="cal-today">오늘</button>
+      <div class="cal-head"><button id="cal-prev" aria-label="지난달">◀</button><b id="cal-title"></b><button id="cal-next" aria-label="다음 달">▶</button><button id="cal-today">오늘</button><label class="mfocus" title="달마다 따로 적어 둬요"><span id="cal-focus-m">이달의 중점</span><input id="cal-focus" maxlength="100" placeholder="이번 달에 집중할 것을 적어요" spellcheck="false"></label>
         <span class="sp"></span><button type="button" class="pinfo" id="cal-info" aria-label="쓰는 법">i</button><span class="hint" tabindex="0" data-i="bulb" aria-label="도움말"><span class="tipbox">빈 칸 더블클릭: 일정 등록<br>일정 클릭: 완료<br>더블클릭: 수정<br>드래그: 옮기기<br>스크롤해서 넘기기</span></span></div>
       <div class="cal" id="cal"></div>
     </div>
@@ -1310,6 +1314,7 @@ function calDraw() {
   $("cal").style.gridTemplateColumns = noWe ? "repeat(5, minmax(0, 1fr))" : "";
   const mid = new Date(y0, m0, 1 - lead + 17), y = mid.getFullYear(), m = mid.getMonth(); // 주를 넘기면 가운데 주의 달이 제목·진한 칸
   $("cal-title").textContent = `${y}년 ${m + 1}월`;
+  { const fi = $("cal-focus"); fi.dataset.k = `${y}-${String(m + 1).padStart(2, "0")}`; $("cal-focus-m").textContent = `${m + 1}월 중점`; if (document.activeElement !== fi) fi.value = (J.focus || {})[fi.dataset.k] || ""; } // 보이는 달의 중점
   // 연속 일정 막대: 주마다 겹치지 않게 줄(lane)을 정해서 달력 칸 위에 가로로 놓음 (칸 사이도 이어짐)
   const lanes = [], bars = [];
   for (let w = 0; w < 6; w++) {
@@ -1413,6 +1418,8 @@ $("cal-prev").onclick = () => { if (PHONE.matches) { pick = addDays(pick, -7); r
     acc += e.deltaY; if (Math.abs(acc) >= 60) { calWk += acc > 0 ? 1 : -1; acc = 0; wt = Date.now() + 120; calDraw(); } }, { passive: false });
 }
 $("cal-next").onclick = () => { if (PHONE.matches) { pick = addDays(pick, 7); return calDraw(); } calBase(); month.setMonth(month.getMonth() + 1); calDraw(); };
+$("cal-focus").oninput = e => { const k = e.target.dataset.k, v = e.target.value.trim(); J.focus ||= {}; if (v) J.focus[k] = e.target.value; else delete J.focus[k]; store(); };
+$("cal-focus").onkeydown = e => { if (e.key === "Enter" || e.key === "Escape") e.target.blur(); };
 $("cal-today").onclick = () => { month = new Date(); month.setDate(1); calWk = 0; pick = today(); calDraw(); };
 document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => add(b.dataset.add, pick, b));
 // 다른 창을 보고 있을 때: 작업 표시줄의 일지 창 이름이 '⏰ …'로 깜빡임 (일지 창을 다시 보면 멈춤)
