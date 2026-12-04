@@ -3275,7 +3275,7 @@ function timerTick() { toneTimer = true; try { timerTick0(); } finally { toneTim
 function timerTick0() {
   tLeft = Math.max(0, tEnd - Date.now());
   const sec = Math.ceil(tLeft / 1000);
-  if (sec && sec <= 3 && sec !== tLastSec) tone(1000, 0, .1, "square", .45); // 마지막 3초 똑딱
+  if (sec && sec <= 3 && sec !== tLastSec) thud(); // 마지막 3초: 북 소리 "둥"
   else if (sec && sec <= 10 && sec !== tLastSec) bell(); // 10초 남았을 때부터 '댕' 종소리 (째깍 대신, 소리를 꺼도 남)
   else if (tSfx && sec && sec !== tLastSec) tone(sec % 2 ? 1500 : 1100, 0, .05, "square", .32); // 그 전엔 1초마다 째깍짹깍
   tLastSec = sec;
@@ -3318,7 +3318,17 @@ function timerReset() { timerStop(); tTotal = tLeft = 0; timerCard.classList.rem
 // 효과음: 파일 없이 브라우저에서 바로 만든 소리
 let toneTimer = false; // 타이머 소리는 '효과음 끄기'와 상관없이 (타이머 카드의 소리 단추가 따로 있음)
 // 종소리 '댕': 배음이 딱 맞지 않는 사인파 여러 개를 길게 줄어들게 (금속 종 느낌)
-const bell = (f = 784) => [[1, .55, 1.6], [2.01, .28, 1.1], [2.76, .22, .8], [4.07, .12, .5], [5.4, .08, .35]].forEach(([m, v, d]) => tone(f * m, 0, d, "sine", v));
+const bell = (f = 784, at = 0, k = 1) => [[1, .55, 1.6], [2.01, .28, 1.1], [2.76, .22, .8], [4.07, .12, .5], [5.4, .08, .35]].forEach(([m, v, d]) => tone(f * m, at, d * k, "sine", v));
+function thud() { // 북 "둥": 낮은 소리가 아래로 떨어지며 짧게 (째깍·종소리와 다른 결)
+  if (MJ || (!toneTimer && sfxOff())) return;
+  try {
+    actx = actx || new AudioContext(); actx.resume();
+    const t0 = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = "triangle"; o.frequency.setValueAtTime(240, t0); o.frequency.exponentialRampToValueAtTime(70, t0 + .3); // 삼각파: 작은 스피커에서도 들리게 o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(1, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + .45); o.start(t0); o.stop(t0 + .45);
+  } catch (e) {}
+  tone(2200, 0, .02, "square", .15); // 북채가 닿는 "탁"
+}
 function tone(freq, at, dur, type = "sine", vol = .25) {
   if (MJ || (!toneTimer && sfxOff())) return; // 휴대폰 교사 일지: 뒤의 보드 소리(타이머·칭찬 등)는 안 냄
   try {
@@ -3341,7 +3351,7 @@ function pkBgm(run) {
     i++;
   }, 125);
 }
-function beep() { melody([784, 988, 1175, 1568, 0, 784, 988, 1175, 1568], .14, "triangle", .3); } // 타이머 끝: 띠로리 ×2
+function beep() { [659, 523, 587, 392, 0, 392, 587, 659, 523].forEach((f, i) => f && bell(f, i * .42, i === 8 ? 1.8 : 1)); } // 타이머 끝: 학교 종 "딩동댕동 · 동댕딩동"
 timerDraw();
 
 // 뽑기: 전체(명단) · 선택(명단 중 고른 사람) · 모둠 · 직접(그때그때 입력)
