@@ -3276,7 +3276,7 @@ function timerTick0() {
   tLeft = Math.max(0, tEnd - Date.now());
   const sec = Math.ceil(tLeft / 1000);
   if (sec && sec <= 3 && sec !== tLastSec) tone(1000, 0, .1, "square", .45); // 마지막 3초 똑딱
-  else if (sec && sec <= 10 && sec !== tLastSec) tone(1320, 0, .15, "square", .5); // 10초 남았을 때부터 '삐' 경고음 (째깍 대신, 소리를 꺼도 남)
+  else if (sec && sec <= 10 && sec !== tLastSec) bell(); // 10초 남았을 때부터 '댕' 종소리 (째깍 대신, 소리를 꺼도 남)
   else if (tSfx && sec && sec !== tLastSec) tone(sec % 2 ? 1500 : 1100, 0, .05, "square", .32); // 그 전엔 1초마다 째깍짹깍
   tLastSec = sec;
   if (!tLeft) {
@@ -3317,6 +3317,8 @@ try { tmTab(localStorage.getItem("timer-tab") || "timer"); } catch (e) {}
 function timerReset() { timerStop(); tTotal = tLeft = 0; timerCard.classList.remove("done"); timerDraw(); } // 00:00으로. + 버튼으로 다시 맞춤
 // 효과음: 파일 없이 브라우저에서 바로 만든 소리
 let toneTimer = false; // 타이머 소리는 '효과음 끄기'와 상관없이 (타이머 카드의 소리 단추가 따로 있음)
+// 종소리 '댕': 배음이 딱 맞지 않는 사인파 여러 개를 길게 줄어들게 (금속 종 느낌)
+const bell = (f = 784) => [[1, .55, 1.6], [2.01, .28, 1.1], [2.76, .22, .8], [4.07, .12, .5], [5.4, .08, .35]].forEach(([m, v, d]) => tone(f * m, 0, d, "sine", v));
 function tone(freq, at, dur, type = "sine", vol = .25) {
   if (MJ || (!toneTimer && sfxOff())) return; // 휴대폰 교사 일지: 뒤의 보드 소리(타이머·칭찬 등)는 안 냄
   try {
