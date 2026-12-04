@@ -3278,8 +3278,7 @@ function timerTick() { toneTimer = true; try { timerTick0(); } finally { toneTim
 function timerTick0() {
   tLeft = Math.max(0, tEnd - Date.now());
   const sec = Math.ceil(tLeft / 1000);
-  if (sec && sec <= 3 && sec !== tLastSec) pip(sec); // 마지막 3초: 높은 "삑"
-  else if (sec && sec <= 10 && sec !== tLastSec) bell(); // 10초 남았을 때부터 '댕' 종소리 (째깍 대신, 소리를 꺼도 남)
+  if (sec && sec <= 10 && sec !== tLastSec) { bell(); if (sec <= 3) pip(sec); } // 10초 남았을 때부터 '댕' 종소리 (째깍 대신, 소리를 꺼도 남), 마지막 3초는 높은 "삑"을 더함
   else if (tSfx && sec && sec !== tLastSec) tone(sec % 2 ? 1500 : 1100, 0, .05, "square", .32); // 그 전엔 1초마다 째깍짹깍
   tLastSec = sec;
   if (!tLeft) {
@@ -3344,11 +3343,11 @@ function bell(f = 784, at = 0, k = 1) {
     [[.5, .14, 2.8], [1, .42, 2.4], [2, .17, 1.6], [2.76, .1, 1.1], [4.07, .04, .6]].forEach(([m, v, d]) => [-4, 4].forEach(det => voice(t0, f * m, 0, d * k, "sine", v / 2, .55, .008, det)));
   } catch (e) {}
 }
-function pip(sec) { // 마지막 3초 "삑": 아주 높고 짧게. 3·2·1로 갈수록 조금씩 높아짐 (종소리보다 또렷하게)
+function pip(sec) { // 마지막 3초 "삑": 종소리 위에 얹는 아주 높고 짧은 소리. 3·2·1로 갈수록 조금씩 높아짐
   try {
     if (!sndOk()) return; const t0 = actx.currentTime, f = [2349, 2093, 1865][sec - 1] || 1865;
-    voice(t0, f, 0, .14, "sine", .6, 0, .003);
-    voice(t0, f, 0, .1, "triangle", .25, 0, .003);
+    voice(t0, f, 0, .14, "sine", .45, 0, .003);
+    voice(t0, f, 0, .1, "triangle", .18, 0, .003);
   } catch (e) {}
 }
 function tone(freq, at, dur, type = "sine", vol = .25) {
@@ -3373,7 +3372,12 @@ function pkBgm(run) {
     i++;
   }, 125);
 }
-function beep() { [659, 523, 587, 392, 0, 392, 587, 659, 523].forEach((f, i) => f && bell(f, i * .42, i === 8 ? 1.8 : 1)); } // 타이머 끝: 학교 종 "딩동댕동 · 동댕딩동"
+function beep() { // 타이머 끝: 알람시계처럼 빠르게 "삐삑삑삑" 세 번
+  try {
+    if (!sndOk()) return; const t0 = actx.currentTime;
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) { const t = t0 + r * .75 + i * .11; voice(t, 2093, 0, .08, "sine", .5, 0, .002); voice(t, 2093, 0, .08, "square", .15, 0, .002); }
+  } catch (e) {}
+}
 timerDraw();
 
 // 뽑기: 전체(명단) · 선택(명단 중 고른 사람) · 모둠 · 직접(그때그때 입력)
