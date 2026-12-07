@@ -1812,7 +1812,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
   <p class="panel-title">설정</p>
   <nav>
     <button data-tab="feat" onclick="openTab('feat')">기능</button>
-    <button data-tab="look" onclick="openTab('look')">꾸미기</button>
+    <button data-tab="look" onclick="openTab('look')">테마</button>
     <button data-tab="time" onclick="openTab('time')">시간표</button>
     <button data-tab="roster" onclick="openTab('roster')">명단</button>
     <button data-tab="kids" onclick="openTab('kids')">학생 페이지</button>
@@ -1852,7 +1852,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
   <section id="tab-look" hidden>
     <h3>색 테마</h3>
     <div class="lk-bg" id="lk-theme"></div>
-    <h3>아래 바 이름</h3>
+    <h3>하단 도구 글씨</h3>
     <div class="lk-bg" id="lk-dock"></div>
     <h3>배경</h3>
     <p class="sum">보드 바탕을 바꿔요. 고른 사진은 이 컴퓨터에만 저장돼요.</p>
@@ -4788,7 +4788,7 @@ function featDraw() {
 }
 function featDress(on) { if (on) delete reward.noDress; else reward.noDress = true; rwStore(); rwDraw(); }
 function featSfx(on) { try { on ? localStorage.removeItem("sfx-off") : localStorage.setItem("sfx-off", "1"); } catch (e) {} }
-// 설정 → 꾸미기: 배경(모눈·단색·사진)과 글씨체(보드 전체·카드마다). 이 기기에만 (board-look, 사진·글꼴은 IndexedDB)
+// 설정 → 테마: 배경(모눈·단색·사진)과 글씨체(보드 전체·카드마다). 이 기기에만 (board-look, 사진·글꼴은 IndexedDB)
 let look = (() => { try { return JSON.parse(localStorage.getItem("board-look")) || {}; } catch (e) { return {}; } })(), lookImg = "";
 // 색 테마: 바탕·글씨·포인트 색. 안 골랐으면 깨끗한 회색
 const THEMES = {
@@ -5080,7 +5080,7 @@ function rwDressPick(btn) { // 한 명을 골라 두었으면 바로, 아니면 
 // 아바타 꾸미기: 피부·머리색은 마음대로. 머리 모양·상의·하의는 입어 볼 수 있고, 안 가진 건 저장할 때 점수로 삼 (학생 화면 student.html과 같은 방식)
 let rwTab = "hair", rwMine = ""; // rwMine: 내 아이템에서 보는 칸 (빈 값 = 전체)
 function rwAvatar(p) {
-  if (reward.noDress) return; // 설정 → 꾸미기에서 꾸미기를 안 씀
+  if (reward.noDress) return; // 설정 → 기능에서 아바타 꾸미기를 안 씀
   rwCard.querySelector(".card-ed")?.remove();
   const s = rwSt(p), unit = reward.unit.trim() || "점", body = h("div", { class: "card-ed-list" });
   const was = rwWear(p, s.wear), d = { av: { ...s.av }, wear: { ...was } }, start = JSON.stringify(d); // 저장 전까지는 여기서만 바꿈
