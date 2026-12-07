@@ -614,9 +614,9 @@
   .roster-cls > b { display: block; font-size: 26px; font-weight: 800; color: var(--ink, #2b2420); margin-top: 10px; }
   #tab-roster .rc-tabs { display: flex; flex-wrap: wrap; gap: 6px; } #tab-roster .rc-tabs button { border-radius: 999px; padding: 5px 14px; } #tab-roster .rc-tabs button.on { background: #3b82f6; border-color: #3b82f6; color: #fff; font-weight: 700; }
   .no-pts .pts { display: none !important; } #panel.popped nav .pop, #panel.popped nav .close { display: none !important; } /* 따로 창으로 뜬 설정: 붙이기·닫기 대신 창의 닫기(✕) */ /* 개별 보상을 끄면 점수 버튼 숨김 */ #tab-feat .feat-row { margin-bottom: 18px; } #tab-feat .feat-row .cls-on small { display: block; } #tab-feat .feat-sub { margin: 12px 0 0 46px; padding-top: 12px; border-top: 1px dashed var(--line, #e7e0d6); } #tab-feat .feat-sub[hidden] { display: none; }
-  #tab-feat .cls-on > input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 42px; height: 24px; margin: 0 4px 0 0; border-radius: 999px; background: #d6cfc6; position: relative; cursor: pointer; transition: background .15s; } /* 기능 켜기·끄기: ON/OFF 스위치 */
-  #tab-feat .cls-on > input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0003; transition: left .15s; }
-  #tab-feat .cls-on > input[type=checkbox]:checked { background: #3b82f6; } #tab-feat .cls-on > input[type=checkbox]:checked::after { left: 21px; }
+  :is(#tab-feat, #tab-look) .cls-on > input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 42px; height: 24px; margin: 0 4px 0 0; border-radius: 999px; background: #d6cfc6; position: relative; cursor: pointer; transition: background .15s; } /* 기능 켜기·끄기: ON/OFF 스위치 */
+  :is(#tab-feat, #tab-look) .cls-on > input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0003; transition: left .15s; }
+  :is(#tab-feat, #tab-look) .cls-on > input[type=checkbox]:checked { background: #3b82f6; } :is(#tab-feat, #tab-look) .cls-on > input[type=checkbox]:checked::after { left: 21px; }
   #tab-account .fold { border-top: 1px solid var(--line, #e7e0d6); } #tab-account .fold:last-child { border-bottom: 1px solid var(--line, #e7e0d6); } /* 평소엔 접어 두고 오른쪽 꺾쇠로 펼침 (교사 일지와 같게) */
   #tab-account .fold summary { list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 12px 2px; font-weight: 600; cursor: pointer; } #tab-account .fold summary::-webkit-details-marker { display: none; }
   #tab-account .fold summary::after { content: ""; width: 8px; height: 8px; border: solid #8d8279; border-width: 0 2px 2px 0; transform: rotate(45deg); margin: 0 6px 4px 0; transition: transform .15s; } #tab-account .fold[open] summary::after { transform: rotate(-135deg); margin-bottom: -2px; } #tab-account .acct-who { margin: 10px 0 4px; } /* 로그인 칸: 버튼이 다닥다닥 붙지 않게 */
@@ -1852,8 +1852,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
   <section id="tab-look" hidden>
     <h3>색 테마</h3>
     <div class="lk-bg" id="lk-theme"></div>
-    <h3>하단 도구 글씨</h3>
-    <div class="lk-bg" id="lk-dock"></div>
+    <div class="cls-set"><label class="cls-on"><input type="checkbox" id="lk-dock" onchange="look.dockName = this.checked ? 'always' : undefined; if (!this.checked) delete look.dockName; lookSave(); lookDraw();"><b>하단 글씨 표시</b></label></div><!-- 끄면 마우스를 올릴 때만 -->
     <h3>배경</h3>
     <p class="sum">보드 바탕을 바꿔요. 고른 사진은 이 컴퓨터에만 저장돼요.</p>
     <div class="lk-bg" id="lk-bg"></div>
@@ -4863,7 +4862,7 @@ function lookDraw() {
   $s("lk-theme").replaceChildren(...Object.entries(THEMES).map(([k, t]) => h("button", { class: "thp" + (lookTheme() === t ? " on" : ""), title: t.name, "aria-label": t.name, onclick: () => { look.theme = k; lookSave(); lookDraw(); } },
     h("div", { class: "thp-b", style: `background:${pvBg(t)};aspect-ratio:${innerWidth} / ${innerHeight}` }, ...cs.map(c => h("div", { class: "thp-c", style: `left:${c.x * 100}%;top:${c.y * 100}%;width:${c.w * 100}%;height:${c.hh * 100}%;--c:${c.c};--a:${c.a};${t.pv.c}` },
       h("i", { style: `background:${t.pv.h === "mix" ? `color-mix(in srgb, ${c.c} 60%, #fff)` : t.pv.h}` }, h("b"), h("u")))), dq.width ? h("div", { class: "thp-d", style: `left:${dq.left / innerWidth * 100}%;width:${dq.width / innerWidth * 100}%;top:${dq.top / innerHeight * 100}%;height:${dq.height / innerHeight * 100}%;${t.pv.d}` }) : ""), h("span", {}, t.name))));
-  $s("lk-dock").replaceChildren(...[["", "마우스를 올리면"], ["always", "항상"]].map(([v, n]) => h("button", { class: (look.dockName === "always" ? "always" : "") === v ? "on" : "", onclick: () => { if (v) look.dockName = v; else delete look.dockName; lookSave(); lookDraw(); } }, n)));
+  $s("lk-dock").checked = look.dockName === "always"; // 하단 도구 글씨: 켜면 늘, 끄면 마우스를 올릴 때만
   $s("lk-bg").replaceChildren(h("button", { class: bg === "grid" ? "on" : "", onclick: () => set("grid") }, "테마 바탕"),
     ...LOOK_SW.map(c => h("button", { class: "sw" + (bg === "color" && look.color === c ? " on" : ""), style: `background:${c}`, title: c, onclick: () => set("color", c) })),
     h("label", { class: bg === "color" && !LOOK_SW.includes(look.color) ? "on" : "", title: "원하는 색 고르기" }, col, "다른 색"),
@@ -9046,6 +9045,14 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
     for (const r of R.docs) rep[r.id] = r.data();
     if (drvOk()) { const byNum = new Map(people().map(p => [kidNum(p), p])); S.docs.forEach(s => { const w = byNum.get(s.id.split("-")[0]); hwRename(s.ref, s.data(), w ? seName(w) : s.id.split("-")[0] + "번", d.data().title).catch(() => {}); }); }
     const kids = people(), sent = kids.filter(p => hwSent(by[kidNum(p)]));
+    if (d.data().noSub) { // 제출 없는 과제: 학생이 열어 보면 남는 '봤어요'(seen)로 읽음·안 읽음
+      const rd = kids.filter(p => by[kidNum(p)]);
+      return box.replaceChildren(h("div", { class: "hw-row" }, h("b", {}, `읽은 학생 ${rd.length} / ${kids.length}명`), h("span", { class: "rw-h" }, "· 📖 제출 없는 과제 (학생이 열어 보면 읽음)"), h("button", { onclick: () => subs(d, box) }, "새로 고침")),
+        h("p", { class: "hw-legend" }, h("i", { class: "ok" }), "읽었어요 ", h("i"), "안 읽었어요"),
+        h("div", { class: "hw-big" }, ...kids.map(p => { const n = kidNum(p), v = by[n];
+          return h("div", { class: "hw-bc rd " + (v ? "ok" : ""), title: v ? "읽었어요" : "안 읽었어요" }, h("div", { class: "st" }, v ? "✅ 읽었어요" : "안 읽었어요"), h("span", { class: "who" }, h("b", {}, n), seName(p).replace(/^\d+번\s*/, "")));
+        })));
+    }
     const cards = sent.map(p => { const v = by[kidNum(p)]; return { p, n: kidNum(p), name: seName(p).replace(/^\d+번\s*/, "") || seName(p), v, key: v.key, rep: rep[v.key] }; });
     const paid = p => reward.log.some(l => l.hw === d.id && l.d > 0 && l.who.includes(p)); // 이 과제로 이미 받은 학생
     const unpaid = sent.filter(p => !paid(p)), pay = (btn, who) => rwMenu(btn, 1, who, { hw: d.id }, () => subs(d, box));
@@ -9066,7 +9073,6 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
     body.replaceChildren(h("button", { class: "hw-back", onclick: load }, "← 과제 목록"),
       h("div", { class: "hw-it" }, h("button", { class: "hw-edit", onclick: () => edit(d) }, "✎ 고치기"), h("button", { class: "hw-edit", title: "받아 두었거나 다 본 과제: 학생이 낸 사진·파일을 서버와 선생님 드라이브에서 지워요 (글은 남아요)", onclick: e => hwFilesDel(d, box, e.currentTarget) }, "🗑 파일 삭제"), h("h4", { class: "hw-tt" }, v.title || "과제"), v.t ? h("p", {}, ...hwText(v.t)) : null, hwLink(v.link) ? h("p", {}, "🔗 ", h("a", { href: v.link, target: "_blank", rel: "noopener noreferrer" }, v.link)) : null, hwFileView(v),
         h("small", { class: "rw-h" }, new Date(v.at).toLocaleDateString("ko-KR"))), box);
-    if (v.noSub) return box.replaceChildren(h("p", { class: "rw-h" }, "📖 제출 없는 과제예요 (학생 화면에는 읽기만). 제출을 받으려면 '✎ 고치기'에서 '제출 없는 과제'를 꺼 주세요."));
     const run = () => box.querySelector(".hw-view") || document.querySelector(".hw-view") ? 0 : subs(d, box).catch(() => box.replaceChildren(h("p", { class: "rw-h" }, "⚠︎ 불러오지 못했어요.")));
     run(); const tick = setInterval(() => box.isConnected ? run() : clearInterval(tick), 20000); // 크게 보는 중에는 새로 고치지 않음
   };
