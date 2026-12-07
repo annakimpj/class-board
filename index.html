@@ -1221,7 +1221,7 @@
   .sc-ed-title { flex: 1; font-size: 15px; color: var(--accent); }
   .sc-pane { display: flex; flex-direction: column; gap: 8px; }
   .sc-list-head { display: flex; align-items: center; gap: 6px; border-top: 1px solid #eee8de; padding-top: 10px; font-size: 14px; }
-  .sc-list-head .sp { display: none; } .sc-list-head > b { margin-right: auto; text-align: left; } .sc-list-head input { margin: 0; flex: none; width: auto; } .tool-card .sc-list-head .danger:disabled { opacity: .4; cursor: default; }
+  .sc-list-head .sp { display: none; } .sc-list-head .sc-subj { margin-right: auto; font: inherit; font-weight: 600; padding: 4px 8px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; max-width: 60%; } .sc-list-head > b { margin-right: auto; text-align: left; } .sc-list-head input { margin: 0; flex: none; width: auto; } .tool-card .sc-list-head .danger:disabled { opacity: .4; cursor: default; }
   .sc-list { display: flex; flex-direction: column; }
   .sc-row b { font-weight: 600; } .sc-row .sc-n { font-size: 12px; color: var(--accent); background: var(--card); border-radius: 7px; padding: 0 8px; }
   .sc-row .sc-task { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -5845,7 +5845,7 @@ function scSeenSave() { try { localStorage.setItem("sc-seen", JSON.stringify([..
 function scDraw() {
   const t = scTest(), sel = document.getElementById("sc-test");
   const all = scores.cur === ALL && scores.tests.length;
-  sel.replaceChildren(...(scores.tests.length ? [h("option", { value: ALL }, "📚 모든 평가 한 번에"), ...scores.tests.map(x => h("option", { value: x.id }, x.name))] : [h("option", { value: "" }, "평가를 먼저 만들어 주세요")]));
+  sel.replaceChildren(...(scores.tests.length ? [h("option", { value: ALL }, "📚 모든 평가 한 번에"), ...scores.tests.map(x => h("option", { value: x.id }, x.name + (x.task ? " · " + x.task : "")))] : [h("option", { value: "" }, "평가를 먼저 만들어 주세요")]));
   if (all) sel.value = ALL; else if (t) sel.value = t.id;
   const ppl = people(), key = all ? ALL : t?.id, has = p => all ? scores.tests.some(x => x.s[p]) : t.s[p];
   document.getElementById("sc-hint").textContent = !ppl.length ? "설정 → 명단을 먼저 넣어 주세요" : !scores.tests.length ? "'✎ 점수 넣기·고치기'에서 나이스 결과지를 넣거나 평가를 만들어요" : all ? "이름을 누르면 그 학생의 모든 평가 결과가 보여요" : "이름을 누르면 그 학생 점수만 크게 보여요";
@@ -5923,20 +5923,26 @@ function scEdit() { // 넣기·고치기 한 창: 위는 결과지 PDF 넣기, �
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove("on"); take([...e.dataTransfer.files]); };
   const draw = () => {
     const ppl = people(), t = scTest();
-    const add = h("button", { onclick: () => { const n = { id: String(Date.now()), name: `수행평가 ${scores.tests.length + 1}`, max: t?.max || "", s: {} }; scores.tests.push(n); scores.cur = n.id; scSave(); draw(); } }, "✎ 직접 입력");
-    const list = h("div", { class: "sc-list" }, scores.tests.length ? scores.tests.map(x => h("div", { class: "sc-row" + (x === t ? " on" : "") },
-      h("button", { class: "sc-pick", onclick: () => { scores.cur = x.id; scSave(); draw(); } }, h("b", {}, x.name), h("span", { class: "sc-n" }, `${Object.keys(x.s).length}명`), h("span", { class: "sc-task" }, x.task || "")),
+    const subj = t?.name, subs = [...new Set(scores.tests.map(x => x.name))], mine = scores.tests.filter(x => x.name === subj); // 과목(= 평가 이름)별로 골라서 그 과목 평가만
+    const mk = name => { const n = { id: Date.now() + "-" + scores.tests.length, name, max: t?.max || "", s: {} }; scores.tests.push(n); scores.cur = n.id; scSave(); draw(); };
+    const pickS = h("select", { class: "sc-subj", "aria-label": "과목", onchange: () => { if (pickS.value === "+") mk("새 과목"); else { scores.cur = scores.tests.find(x => x.name === pickS.value).id; scSave(); draw(); } } },
+      ...subs.map(n => h("option", { value: n }, n)), h("option", { value: "+" }, "+ 새 과목"));
+    if (subj) pickS.value = subj;
+    const add = h("button", { onclick: () => mk(subj || "과목") }, subj ? "+ 평가 추가" : "✎ 직접 입력");
+    const tname = (x, i) => x.task || `평가 ${i + 1}`;
+    const list = h("div", { class: "sc-list" }, mine.length ? mine.map((x, i) => h("div", { class: "sc-row" + (x === t ? " on" : "") },
+      h("button", { class: "sc-pick", onclick: () => { scores.cur = x.id; scSave(); draw(); } }, h("b", {}, tname(x, i)), h("span", { class: "sc-n" }, `${Object.keys(x.s).length}명`), h("span", { class: "sc-task" }, x.area || "")),
       h("button", { class: "sc-x", title: `'${x.name}' 지우기`, "aria-label": `'${x.name}' 지우기`, onclick: async () => {
         if (!await seConfirm(scCard, `'${x.name}' 평가와 결과를 지울까요?`, "지우기")) return;
-        scores.tests = scores.tests.filter(y => y !== x); if (scores.cur === x.id) scores.cur = scores.tests[0]?.id || null; scSave(); draw();
+        scores.tests = scores.tests.filter(y => y !== x); if (scores.cur === x.id) scores.cur = (scores.tests.find(y => y.name === x.name) || scores.tests[0])?.id || null; scSave(); draw();
       } }, "✕"))) : [h("p", { class: "sc-empty" }, "아직 넣은 평가가 없어요. 결과지를 넣거나 '✎ 직접 입력'으로 만들어요.")]);
-    const parts = [h("div", { class: "sc-list-head" }, h("b", {}, "넣은 평가"), h("span", { class: "sp" }), add), list];
+    const parts = [h("div", { class: "sc-list-head" }, scores.tests.length ? pickS : h("b", {}, "넣은 평가"), h("span", { class: "sp" }), add), list];
     if (t && !ppl.length) parts.push(h("p", { class: "sc-empty" }, "설정 → 명단을 먼저 넣어 주세요."));
     else if (t) {
-      const name = h("input", { value: t.name, placeholder: "평가 이름 (과목)" }), max = h("input", { class: "max", value: t.max || "", placeholder: "만점" });
+      const name = h("input", { value: t.name, placeholder: "과목" }), max = h("input", { class: "max", value: t.max || "", placeholder: "만점" });
       const task = h("input", { value: t.task || "", placeholder: "평가요소 (짧게, 비워도 돼요)" });
-      const label = () => { const b = list.querySelector(".sc-row.on .sc-pick"); if (b) { b.querySelector("b").textContent = t.name; b.querySelector(".sc-task").textContent = t.task || ""; b.querySelector(".sc-n").textContent = `${Object.keys(t.s).length}명`; } };
-      name.oninput = () => { t.name = name.value.trim() || "평가"; scSave(); label(); }; max.oninput = () => { t.max = max.value.trim(); scSave(); };
+      const label = () => { const b = list.querySelector(".sc-row.on .sc-pick"); if (b) { b.querySelector("b").textContent = tname(t, mine.indexOf(t)); b.querySelector(".sc-n").textContent = `${Object.keys(t.s).length}명`; } };
+      name.oninput = () => { t.name = name.value.trim() || "과목"; scSave(); }; name.onchange = draw; // 과목을 바꾸면 그 과목으로 옮겨 감 max.oninput = () => { t.max = max.value.trim(); scSave(); };
       task.oninput = () => { t.task = task.value.trim(); scSave(); label(); };
       // 칸마다 점수(숫자)나 결과 단계(매우잘함·잘함·보통·노력요함)를 써요. 단계는 목록에서 골라도 돼요
       const ins = ppl.map(p => { const i = h("input", { value: t.s[p] || "", list: "sc-steps" }); i.oninput = () => { if (i.value.trim()) t.s[p] = i.value.trim(); else delete t.s[p]; scSave(); label(); }; return i; });
@@ -5984,7 +5990,7 @@ async function scImport(f, body, after) { // PDF 하나 → 과목·평가요소
       h("div", { class: "sc-acts" },
         h("button", { onclick: () => { wait.remove(); done(); } }, "넣지 않기"),
         h("button", { class: "main", onclick: () => {
-          const t = { id: String(Date.now()), name: subj.value.trim() || "과목", task: task.value.trim(), max: "", s: {} };
+          const t = { id: String(Date.now()), name: subj.value.trim() || "과목", task: task.value.trim(), ...(r.area ? { area: r.area } : {}), max: "", s: {} };
           for (const x of r.rows) if (x.res) t.s[keyOf(x)] = x.res;
           scores.tests.push(t); scSave(); after?.(t.id);
           wait.replaceChildren(h("p", { class: "sc-file ok" }, `✓ '${t.name}' 평가를 넣었어요 (${Object.keys(t.s).length}명)`)); done();

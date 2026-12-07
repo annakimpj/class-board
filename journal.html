@@ -2045,8 +2045,13 @@ const jBoardHere = () => new Promise(r => { // 같은 기기에 보드가 켜져
   jBc.addEventListener("message", on); jBc.postMessage("ping");
 });
 function jSay(t, bad) { const e = $("jsync"); e.textContent = t || ""; e.hidden = !t; e.classList.toggle("bad", !!bad); }
+function newTip() { // 새 기능 안내 (한 번만)
+  if (localStorage.getItem("journal-tip-kind")) return;
+  setTimeout(() => { if (!$("gate").hidden || document.querySelector(".ring") || localStorage.getItem("journal-tip-kind")) return; // 비밀번호 창·다른 안내가 떠 있으면 다음에
+    try { localStorage.setItem("journal-tip-kind", "1"); } catch (er) {} ask("✨ 새 기능: 일정과 할일을 나눠 쓸 수 있어요\n\n· 일정: 왼쪽 색 막대로 칸 위쪽에\n· 할일: 체크박스로 그 아래에\n둘 다 누르면 완료(줄 긋기)돼요.\n\n쓸 때 입력칸 위의 [일정 | 할일]에서 골라요.\n지금까지 쓴 것은 모두 할일로 들어가 있어요.\n" + (PHONE.matches ? "두 번 눌러 고치기 창에서" : "오른쪽 버튼 → '일정으로 바꾸기'로") + " 일정으로 옮길 수 있어요.\n\n예전처럼 하나로 쓰고 싶으면\n⚙ 설정 → 달력 → 일정·할일 → 하나로 쓰기", "알겠어요", null); }, 2500);
+}
 function gate(kind, msg) { // 로그인 / 동기화 비밀번호 / 안내 화면 (이게 떠 있으면 일지를 못 씀)
-  const g = $("gate"); g.hidden = !kind; if (!kind) return;
+  const g = $("gate"); g.hidden = !kind; if (!kind) return newTip();
   const m = el("p", { class: "gm" }, msg || "");
   if (kind === "login") g.replaceChildren(el("div", { class: "gbox" }, el("b", {}, "교사 일지"), el("p", {}, "로그인해야 쓸 수 있어요.\n쓴 것은 바로 서버에 저장돼서 PC 보드와 휴대폰에서 똑같이 보여요."),
     el("button", { type: "button", class: "main", onclick: jLogin }, "구글로 로그인"), m));
