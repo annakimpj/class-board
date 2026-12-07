@@ -284,7 +284,7 @@
   .pick-bottom .acts { flex: 1 1 auto; }
   .pick-opt { flex: none; white-space: nowrap; display: flex; font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .tool-card .pick-opt button { border-radius: 6px; padding: 3px 8px; font-size: 13px; color: var(--muted); }
-  #team-teach { margin-right: 8px; }
+  #team-teach { margin-right: 6px; } #team-teach.set { color: #e8a200; } #team-teach.set svg { fill: currentColor; } /* 선생님 모드에서 정한 것이 있으면 채운 별 */
   .pick-opt .groups { display: flex; align-items: center; gap: 4px; color: var(--muted); }
   .pick-opt .groups input { width: 40px; font: inherit; padding: 2px 4px; border: 1.5px solid var(--line); border-radius: 6px; text-align: center; }
   .tt-left { position: relative; }
@@ -367,6 +367,9 @@
   .tm-teach { max-width: 860px; margin: 0 auto; padding: 18px 22px 40px; font-size: 15px; overflow: auto; height: 100%; box-sizing: border-box; } .tm-teach h2 { font-size: 20px; margin: 4px 0; } .tm-teach h3 { font-size: 15px; margin: 0 0 4px; }
   .tm-teach section { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1.5px solid var(--line); display: grid; gap: 8px; } .tm-sub { color: var(--muted); font-size: 13px; margin: 0; }
   .tm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .tm-row input[type=number] { width: 56px; font: inherit; padding: 3px 6px; border: 1.5px solid var(--line); border-radius: 8px; text-align: center; }
+  .tm-tabs { display: flex; gap: 4px; margin-top: 14px; padding: 3px; border-radius: 10px; background: #ebe7df; width: max-content; } .tm-tabs button { border: 0; background: none; padding: 6px 16px; border-radius: 8px; font: inherit; color: var(--muted); cursor: pointer; } .tm-tabs button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px #0002; }
+  .tm-on { margin: 12px 0 0; padding: 8px 12px; border-radius: 10px; background: #fff4d6; color: #8a5a00; font-weight: 600; font-size: 14px; }
+  .tm-tabs + section { margin-top: 8px; }
   .tm-chips { display: flex; flex-wrap: wrap; gap: 5px; } .tm-chip { font-size: 14px; padding: 3px 9px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; } .tm-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; } .tm-chip.bad { border-color: #e03131; color: #c92a2a; }
   .tm-set { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 4px 8px; border-radius: 8px; background: #f6f4ef; } .tm-set span { flex: 1; }
   .tm-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; } .tm-groups .team-box { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; } .tm-groups .team-box > b { width: 100%; font-size: 13px; }
@@ -1575,7 +1578,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
   <section class="card tool-card" data-card="picker">
     <p class="label">🎲 뽑기</p>
     <div class="modes" role="group" aria-label="뽑기 방법">
-      <button data-mode="all" title="명단 전체에서 뽑기">전체</button><button data-mode="select" title="명단에서 고른 사람만">선택</button><button data-mode="group" title="모둠 뽑기">모둠</button><button data-mode="team" title="고른 학생을 모둠으로 나누기">모둠 정하기</button><button data-mode="order" title="명단 전체가 핀볼처럼 굴러떨어져 빠진 순서대로 순서 정하기">순서</button><button data-mode="ladder" title="위에 이름, 아래에 결과를 쓰고 사다리 타기">사다리</button><button data-mode="direct" title="그때그때 직접 입력한 것 중에서">직접입력</button>
+      <button data-mode="all" title="명단 전체에서 뽑기">전체</button><button data-mode="select" title="명단에서 고른 사람만">선택</button><button data-mode="group" title="모둠 번호 하나를 뽑기 (발표할 모둠 등)">모둠 뽑기</button><button data-mode="team" title="고른 학생을 모둠으로 나누기">모둠 짜기</button><button data-mode="order" title="명단 전체가 핀볼처럼 굴러떨어져 빠진 순서대로 순서 정하기">순서</button><button data-mode="ladder" title="위에 이름, 아래에 결과를 쓰고 사다리 타기">사다리</button><button data-mode="direct" title="그때그때 직접 입력한 것 중에서">직접입력</button>
     </div>
     <div class="pick-filter" id="pick-filter" hidden></div>
     <div class="big" id="pick-name" aria-live="polite">?</div>
@@ -1593,7 +1596,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
       </div>
       <!-- 방법마다 정할 것: 오른쪽 아래 작게 -->
       <div class="pick-opt">
-        <button id="team-teach" onclick="teamTeach()" hidden title="선생님 모드: 따로 뜨는 창에서 떨어뜨릴 학생·미리 섞기를 정해요">★ 선생님</button><button id="pick-hist" onclick="pickHist()" hidden title="지난 순서 뽑기 결과">📜 기록</button><button id="edit-btn" onclick="toggleEdit()"></button>
+        <button id="team-teach" data-ic="star" onclick="teamTeach()" hidden title="선생님 모드" aria-label="선생님 모드"></button><button id="pick-hist" onclick="pickHist()" hidden title="지난 순서 뽑기 결과">📜 기록</button><button id="edit-btn" onclick="toggleEdit()"></button>
         <label class="groups" id="pick-groups-row" title="모둠 수" hidden>모둠 <input type="number" id="pick-groups" min="2" max="20" value="6"></label>
       </div>
     </div>
@@ -3567,7 +3570,7 @@ function pickInfo() {
   pickLeft.textContent = pk.mode === "team" && all.length ? (pk.tres ? `${pk.tres.length}모둠 · ${all.length}명 · '처음부터'를 누르면 다시 골라요` : `${all.length}명 → ${teamN(all)}모둠 · 카드를 눌러 빼거나 넣어요`) : pkOrdSel && pk.mode === "order" ? `${all.length}명 골랐어요 · 카드를 눌러 빼거나 넣고 '✓ 완료'` : !all.length ? empty[pk.mode] : pk.mode !== "order" ? `남은 ${left.length} / ${all.length}`
     : pk.order ? "빠진 순서예요" : `${all.length}명 · '뽑기'를 누르면 구슬이 떨어져요`;
   document.querySelectorAll(".modes [data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === pk.mode));
-  editBtn.hidden = ["group", "select", "team"].includes(pk.mode); document.getElementById("pick-clear").hidden = !["direct", "select", "order", "ladder", "team"].includes(pk.mode); document.getElementById("team-teach").hidden = pk.mode !== "team"; pickFilter.hidden = !pkChoosing() || !people().length; if (!pickFilter.hidden) pickFilters(); groupsRow.hidden = !["group", "team"].includes(pk.mode); document.getElementById("pick-hist").hidden = !["order", "ladder"].includes(pk.mode);
+  editBtn.hidden = ["group", "select", "team"].includes(pk.mode); document.getElementById("pick-clear").hidden = !["direct", "select", "order", "ladder", "team"].includes(pk.mode); document.getElementById("team-teach").hidden = pk.mode !== "team"; teamMark(); pickFilter.hidden = !pkChoosing() || !people().length; if (!pickFilter.hidden) pickFilters(); groupsRow.hidden = !["group", "team"].includes(pk.mode); document.getElementById("pick-hist").hidden = !["order", "ladder"].includes(pk.mode);
   editBtn.textContent = pickEdit.hidden && !(pk.mode === "order" && pkOrdSel) ? EDIT_LABEL[pk.mode] : "✓ 완료";
   if (pickGo.disabled) return left; // 뽑는 중에는 카드를 다시 그리지 않음
   if (pk.mode === "ladder") { // 사다리: 카드 대신 사다리 그림 (탄 뒤에는 결과 그대로)
@@ -3723,7 +3726,8 @@ function teamPlay(all) {
   };
   step();
 }
-let teamWin = null;
+const teamMark = () => { const all = candidates("team"); document.getElementById("team-teach").classList.toggle("set", !!all.length && (teamDraftOk(all) || teamApart(all).length > 0 || !!pk.teven)); };
+let teamWin = null, teamTab = "apart";
 async function teamTeach() { // 선생님 모드: 학생이 보는 보드 말고 늘 따로 창으로
   if (teamWin && !teamWin.closed) return teamWin.focus();
   const w = openOnMain("", "team-teach", 900, 720);
@@ -3738,6 +3742,7 @@ async function teamTeach() { // 선생님 모드: 학생이 보는 보드 말고
 let tmPick = [], tmSwap = null; // 선생님 창: 떨어뜨릴 학생으로 고르는 중 / 미리 섞은 모둠에서 바꿀 학생
 function teamSync() { // 선생님 창 다시 그리기
   const box = teamWin && !teamWin.closed && teamWin.document.getElementById("tm-teach"); if (!box) return;
+  teamMark();
   const all = candidates("team"), n = teamN(all), re = () => { pkSave(); teamSync(); };
   tmPick = tmPick.filter(p => all.includes(p));
   const name = p => `${seNum(p) ? seNum(p) + " " : ""}${seName(p)}`;
@@ -3747,14 +3752,16 @@ function teamSync() { // 선생님 창 다시 그리기
   nIn.onchange = teamSync;
   const ok = teamDraftOk(all), D = pk.tdraft;
   box.replaceChildren(
-    h("h2", {}, "★ 모둠 정하기 · 선생님 모드"), h("p", { class: "tm-sub" }, "이 창은 학생들에게 보이지 않아요. 여기서 정한 대로 보드의 '뽑기'가 모둠을 나눠요."),
+    h("h2", {}, "★ 모둠 짜기 · 선생님 모드"), h("p", { class: "tm-sub" }, "이 창은 학생들에게 보이지 않아요. 여기서 정한 대로 보드의 '뽑기'가 모둠을 나눠요."),
     h("section", {}, h("h3", {}, "기본"), h("div", { class: "tm-row" }, h("label", {}, "모둠 수 ", nIn), h("span", { class: "tm-sub" }, `${all.length}명 → 모둠마다 ${Math.floor(all.length / n)}${all.length % n ? "~" + Math.ceil(all.length / n) : ""}명`),
       h("label", { class: "tm-chk" }, h("input", { type: "checkbox", ...(pk.teven ? { checked: "" } : {}), onchange: e => { pk.teven = e.target.checked; re(); } }), " 남녀 고르게 섞기 (명단의 성별)"))),
-    h("section", {}, h("h3", {}, "같은 모둠이 되면 안 되는 학생"), h("p", { class: "tm-sub" }, "학생을 둘 이상 고르고 '떨어뜨리기'를 누르면 서로 다른 모둠이 돼요."),
+    ok ? h("p", { class: "tm-on" }, "✓ 미리 섞기 설정됨 · 다음에 보드에서 '뽑기'를 누르면 미리 섞은 모둠 그대로 나와요") : null,
+    h("div", { class: "tm-tabs" }, ...[["apart", `떨어뜨리기${teamApart(all).length ? ` · ${teamApart(all).length}묶음` : ""}`], ["draft", `미리 섞기${ok ? " · 설정됨" : ""}`]].map(([k, t]) => h("button", { class: teamTab === k ? "on" : "", onclick: () => { teamTab = k; teamSync(); } }, t))),
+    teamTab === "apart" ? h("section", {}, h("h3", {}, "같은 모둠이 되면 안 되는 학생"), h("p", { class: "tm-sub" }, "학생을 둘 이상 고르고 '떨어뜨리기'를 누르면 서로 다른 모둠이 돼요."),
       h("div", { class: "tm-chips" }, ...all.map(p => chip(p, tmPick.includes(p), () => { tmPick = tmPick.includes(p) ? tmPick.filter(x => x !== p) : [...tmPick, p]; teamSync(); }))),
       h("div", { class: "tm-row" }, h("button", { class: "main", ...(tmPick.length < 2 ? { disabled: "" } : {}), onclick: () => { (pk.tapart ||= []).push(tmPick); tmPick = []; re(); } }, `떨어뜨리기${tmPick.length ? ` (${tmPick.length}명)` : ""}`)),
-      ...(pk.tapart || []).map((set, i) => h("div", { class: "tm-set" }, h("span", {}, set.map(name).join(" · ")), h("button", { class: "x", title: "지우기", "aria-label": "지우기", onclick: () => { pk.tapart.splice(i, 1); re(); } }, "✕")))),
-    h("section", {}, h("h3", {}, "미리 섞기"), h("p", { class: "tm-sub" }, ok ? "다음에 보드에서 '뽑기'를 누르면 아래 모둠 그대로 나와요 (한 번 쓰면 지워져요). 이름 두 개를 차례로 누르면 서로 바꿔요." : D ? "명단이나 모둠 수가 바뀌어서 미리 섞은 모둠을 쓸 수 없어요. 다시 섞어 주세요." : "미리 섞어 보고 마음에 들게 바꿔 둘 수 있어요. 안 섞어 두면 보드에서 '뽑기'를 누를 때 새로 섞어요."),
+      ...(pk.tapart || []).map((set, i) => h("div", { class: "tm-set" }, h("span", {}, set.map(name).join(" · ")), h("button", { class: "x", title: "지우기", "aria-label": "지우기", onclick: () => { pk.tapart.splice(i, 1); re(); } }, "✕")))) :
+    h("section", {}, h("h3", {}, "미리 섞기"), h("p", { class: "tm-sub" }, ok ? "이름 두 개를 차례로 누르면 서로 바꿔요. 보드에서 한 번 뽑으면 미리 섞기는 풀려요 (떨어뜨리기는 그대로)." : D ? "명단이나 모둠 수가 바뀌어서 미리 섞은 모둠을 쓸 수 없어요. 다시 섞어 주세요." : "미리 섞어 보고 마음에 들게 바꿔 둘 수 있어요. 안 섞어 두면 보드에서 '뽑기'를 누를 때 새로 섞어요."),
       h("div", { class: "tm-row" }, h("button", { class: "main", ...(all.length ? {} : { disabled: "" }), onclick: () => { pk.tdraft = teamMake(all, n, teamApart(all), pk.teven); tmSwap = null; re(); } }, D ? "다시 섞기" : "미리 섞기"), D ? h("button", { onclick: () => { delete pk.tdraft; tmSwap = null; re(); } }, "미리 섞은 것 지우기") : null),
       ok ? h("div", { class: "tm-groups" }, ...D.map((g, i) => h("div", { class: "team-box" }, h("b", {}, `${i + 1}모둠 · ${g.length}명`), ...g.map(p => chip(p, tmSwap === p, () => {
         if (!tmSwap) tmSwap = p; else if (tmSwap === p) tmSwap = null; else { const a = D.findIndex(x => x.includes(tmSwap)), b = i; D[a][D[a].indexOf(tmSwap)] = p; D[b][D[b].indexOf(p)] = tmSwap; tmSwap = null; pkSave(); }
