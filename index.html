@@ -9098,7 +9098,7 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
     if (arch) return body.replaceChildren(h("div", { class: "hw-arch-h" }, h("button", { onclick: () => { arch = false; load(); } }, "← 과제로"), h("b", {}, `🗄 보관함 ${hid.length}`), h("span", { class: "rw-h" }, "학생 화면에는 안 보여요")),
       hid.length ? h("div", { class: "hw-tcs" }, ...hid.map(card)) : h("p", { class: "rw-h" }, "보관함이 비었어요."));
     body.replaceChildren(ds.length ? h("div", { class: "hw-tcs" }, ...ds.map(card)) : h("p", { class: "rw-h" }, hid.length ? "지금 학생에게 보이는 과제가 없어요." : "아직 낸 과제가 없어요. '+ 과제 추가'로 내요."),
-      hid.length ? h("button", { class: "hw-arch-b", onclick: () => { arch = true; load(); } }, `🗄 보관함 ${hid.length}`) : null);
+      ...(hid.length ? [h("button", { class: "hw-arch-b", onclick: () => { arch = true; load(); } }, `🗄 보관함 ${hid.length}`)] : [])); // replaceChildren은 null을 "null" 글씨로 넣음
   }, () => body.replaceChildren(h("p", { class: "rw-h" }, "⚠︎ 과제를 불러오지 못했어요. Firestore 규칙을 새로 게시했는지 확인해 주세요.")));
   load();
   // 예전 방식으로 서버에 남은 큰 파일 조각이 있으면만 보임 (지금은 학생이 선생님 드라이브로 바로 올림)
