@@ -960,9 +960,8 @@
   .hw-new .hw-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); } .hw-new .hw-foot .rw-h { margin-right: auto; font-size: 13px; }
   .tool-card .hw-new .hw-foot button { font-size: 14px; padding: 6px 16px; } .tool-card .hw-new .hw-foot .ghost { border-color: transparent; background: none; color: var(--muted); }
   .tool-card .hw-head .hw-ghost { border-color: transparent; background: none; color: var(--muted); } .tool-card .hw-head .hw-ghost:hover, .tool-card .hw-head .hw-ghost.on { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); } .hw-more { margin: -2px 0 10px; justify-content: flex-end; }
-  .hw-it-tools { display: flex; justify-content: flex-end; align-items: center; gap: 6px; } .tool-card .hw-it .hw-it-tools .hw-edit { float: none; margin: 0; } .hw-saved { margin-right: auto; font-size: 12px; } /* 과제 자세히: 위 오른쪽 도구 */
-  .hw-inl { display: block; box-sizing: border-box; width: calc(100% + 12px); margin: 2px -6px; padding: 3px 6px; border: 1px solid transparent; border-radius: 8px; background: none; font: inherit; color: var(--ink); outline: none; } /* 제목·내용 바로 고치기 */
-  .hw-inl:hover { border-color: var(--line); } .hw-inl:focus { border-color: var(--accent); background: #fff; } input.hw-inl.hw-tt { font-size: 17px; font-weight: 700; } .hw-tx { font-size: 16px; line-height: 1.5; resize: none; overflow: hidden; min-height: 1.5em; field-sizing: content; }
+  .hw-ed { margin-bottom: 14px; } .hw-ed-h { display: flex; align-items: center; } .hw-ed-h .hw-saved { margin: 0 0 0 auto; font-size: 12px; } .hw-ed-x:empty { display: none; } .hw-ed-x { margin: 2px 0 0; } /* 과제 자세히: 쓰는 칸과 같은 모양 */
+  .hw-new > textarea.hw-tx { min-height: 72px; field-sizing: content; resize: none; overflow: hidden; } .tool-card .hw-new .hw-tl.danger { color: var(--muted); } .tool-card .hw-new .hw-tl.danger:hover { color: #e03131; }
   .hw-rd { display: grid; grid-template-columns: 64px 1fr; gap: 8px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); } .hw-rd-h { font-size: 13px; font-weight: 700; color: var(--muted); padding-top: 3px; } .hw-rd.ok .hw-rd-h { color: #2b8a3e; } /* 제출 없는 과제: 읽음·안 읽음 두 줄 */
   .hw-rd-l { display: flex; flex-wrap: wrap; gap: 4px; } .hw-rd-p { font-size: 13px; padding: 2px 9px; border-radius: 999px; background: #f1f3f5; color: var(--ink); white-space: nowrap; } .hw-rd-p b { margin-right: 3px; color: var(--muted); font-weight: 600; } .hw-rd.ok .hw-rd-p { background: #ebfbee; color: #2b8a3e; }
   .hw-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .hw-img { max-width: 160px; max-height: 120px; border-radius: 6px; cursor: zoom-in; display: block; } .hw-img.big { max-width: 100%; max-height: none; cursor: zoom-out; }
@@ -9091,15 +9090,20 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
       try { await fb.setDoc(d.ref, p, { merge: true }); ok.textContent = "저장됨"; } catch (e) { dirty = true; ok.textContent = "⚠︎ 저장하지 못했어요"; } };
     const save = () => { dirty = true; ok.textContent = ""; clearTimeout(st); st = setTimeout(flush, 700); };
     const grow = () => { if (!tx.offsetParent) return; tx.style.height = "auto"; tx.style.height = tx.scrollHeight + 2 + "px"; }; // 숨은 채로 재면 0이라 건너뜀 (CSS field-sizing이 받쳐 줌)
-    const ti = h("input", { class: "hw-tt hw-inl", maxlength: "60", placeholder: "제목", "aria-label": "제목", oninput: save });
-    const tx = h("textarea", { class: "hw-inl hw-tx", rows: "1", placeholder: "과제 내용 (비워 둬도 돼요)", "aria-label": "과제 내용", oninput: () => { grow(); save(); } });
+    const ti = h("input", { class: "hw-title", maxlength: "60", placeholder: "예: 수학 익힘 32쪽", "aria-label": "제목", oninput: save });
+    const tx = h("textarea", { class: "hw-tx", rows: "2", placeholder: "학생에게 보일 설명", "aria-label": "내용", oninput: () => { grow(); save(); } });
     ti.value = v.title || ""; tx.value = v.t || "";
+    const ns = h("input", { type: "checkbox" }); ns.checked = !!v.noSub; // 제출 없음도 바로 바꿈 → 아래 명단이 그에 맞게 바뀜
+    ns.onchange = async () => { cur.noSub = ns.checked; ok.textContent = "저장 중…"; try { await fb.setDoc(d.ref, { noSub: ns.checked, edited: Date.now() }, { merge: true }); ok.textContent = "저장됨"; } catch (e) { ok.textContent = "⚠︎ 저장하지 못했어요"; } run(); };
     body.replaceChildren(h("button", { class: "hw-back", onclick: async () => { await flush(); load(); } }, "← 과제 목록"),
-      h("div", { class: "hw-it" }, h("div", { class: "hw-it-tools" }, ok, h("button", { class: "hw-edit", title: "사진·파일·링크·'제출 없음' 바꾸기", onclick: () => edit(dd) }, "📎 사진·파일"), h("button", { class: "hw-edit", title: "받아 두었거나 다 본 과제: 학생이 낸 사진·파일을 서버와 선생님 드라이브에서 지워요 (글은 남아요)", onclick: e => hwFilesDel(d, box, e.currentTarget) }, "🗑 낸 파일 삭제")),
-        ti, tx, hwLink(v.link) ? h("p", {}, "🔗 ", h("a", { href: v.link, target: "_blank", rel: "noopener noreferrer" }, v.link)) : null, hwFileView(v),
-        h("small", { class: "rw-h" }, new Date(v.at).toLocaleDateString("ko-KR"))), box);
+      h("div", { class: "hw-new hw-ed" }, h("div", { class: "hw-ed-h" }, h("small", { class: "rw-h" }, new Date(v.at).toLocaleDateString("ko-KR") + " 낸 과제"), ok), // 쓰는 칸과 같은 모양: 고치면 바로 저장
+        h("span", { class: "fl" }, "제목"), ti, h("span", { class: "fl" }, "내용"), tx,
+        hwLink(v.link) ? h("p", { class: "hw-ed-x" }, "🔗 ", h("a", { href: v.link, target: "_blank", rel: "noopener noreferrer" }, v.link)) : null, h("div", { class: "hw-ed-x" }, hwFileView(v)),
+        h("div", { class: "hw-tools" }, h("button", { class: "hw-tl", title: "사진·파일·링크 바꾸기", onclick: () => edit(dd) }, iconEl("photo"), "사진·파일 바꾸기"),
+          h("button", { class: "hw-tl danger", title: "받아 두었거나 다 본 과제: 학생이 낸 사진·파일을 서버와 선생님 드라이브에서 지워요 (글은 남아요)", onclick: e => hwFilesDel(d, box, e.currentTarget) }, "학생이 낸 파일 지우기"),
+          h("label", { class: "hw-nosub" }, ns, "제출 없는 과제 (읽기만)"))), box);
     requestAnimationFrame(grow);
-    const run = () => box.querySelector(".hw-view") || document.querySelector(".hw-view") ? 0 : subs(d, box).catch(() => box.replaceChildren(h("p", { class: "rw-h" }, "⚠︎ 불러오지 못했어요.")));
+    const run = () => box.querySelector(".hw-view") || document.querySelector(".hw-view") ? 0 : subs(dd, box).catch(() => box.replaceChildren(h("p", { class: "rw-h" }, "⚠︎ 불러오지 못했어요.")));
     run(); const tick = setInterval(() => box.isConnected ? run() : clearInterval(tick), 20000); // 크게 보는 중에는 새로 고치지 않음
   };
   // ── 첫 화면: 낸 과제 카드 (누르면 자세히, ✕로 지우기). 나중 것이 오른쪽
