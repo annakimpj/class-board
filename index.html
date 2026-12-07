@@ -962,7 +962,9 @@
   .tool-card .hw-head .hw-ghost { border-color: transparent; background: none; color: var(--muted); } .tool-card .hw-head .hw-ghost:hover, .tool-card .hw-head .hw-ghost.on { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); } .hw-more { margin: -2px 0 10px; justify-content: flex-end; }
   .hw-it-tools { display: flex; justify-content: flex-end; align-items: center; gap: 6px; } .tool-card .hw-it .hw-it-tools .hw-edit { float: none; margin: 0; } .hw-saved { margin-right: auto; font-size: 12px; } /* 과제 자세히: 위 오른쪽 도구 */
   .hw-inl { display: block; box-sizing: border-box; width: calc(100% + 12px); margin: 2px -6px; padding: 3px 6px; border: 1px solid transparent; border-radius: 8px; background: none; font: inherit; color: var(--ink); outline: none; } /* 제목·내용 바로 고치기 */
-  .hw-inl:hover { border-color: var(--line); } .hw-inl:focus { border-color: var(--accent); background: #fff; } input.hw-inl.hw-tt { font-size: 17px; font-weight: 700; } .hw-tx { font-size: 16px; line-height: 1.5; resize: none; overflow: hidden; min-height: 0; }
+  .hw-inl:hover { border-color: var(--line); } .hw-inl:focus { border-color: var(--accent); background: #fff; } input.hw-inl.hw-tt { font-size: 17px; font-weight: 700; } .hw-tx { font-size: 16px; line-height: 1.5; resize: none; overflow: hidden; min-height: 1.5em; field-sizing: content; }
+  .hw-rd { display: grid; grid-template-columns: 64px 1fr; gap: 8px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); } .hw-rd-h { font-size: 13px; font-weight: 700; color: var(--muted); padding-top: 3px; } .hw-rd.ok .hw-rd-h { color: #2b8a3e; } /* 제출 없는 과제: 읽음·안 읽음 두 줄 */
+  .hw-rd-l { display: flex; flex-wrap: wrap; gap: 4px; } .hw-rd-p { font-size: 13px; padding: 2px 9px; border-radius: 999px; background: #f1f3f5; color: var(--ink); white-space: nowrap; } .hw-rd-p b { margin-right: 3px; color: var(--muted); font-weight: 600; } .hw-rd.ok .hw-rd-p { background: #ebfbee; color: #2b8a3e; }
   .hw-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .hw-img { max-width: 160px; max-height: 120px; border-radius: 6px; cursor: zoom-in; display: block; } .hw-img.big { max-width: 100%; max-height: none; cursor: zoom-out; }
   .hw-view { position: fixed; inset: env(titlebar-area-height, 0px) 0 0 0; /* 앱 창의 맨 위 줄(– □ ×) 아래부터 */ z-index: 9999; background: rgba(15, 12, 10, .92); display: grid; grid-template-rows: auto 1fr auto; color: #fff; }
   .hw-view .bar { display: flex; gap: 8px; align-items: center; padding: 10px 14px; font-size: 18px; } .hw-view .bar b { flex: 1; }
@@ -9061,10 +9063,8 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
     if (d.data().noSub) { // 제출 없는 과제: 학생이 열어 보면 남는 '봤어요'(seen)로 읽음·안 읽음
       const rd = kids.filter(p => by[kidNum(p)]);
       return box.replaceChildren(h("div", { class: "hw-row" }, h("b", {}, `읽은 학생 ${rd.length} / ${kids.length}명`), h("span", { class: "rw-h" }, "· 📖 제출 없는 과제 (학생이 열어 보면 읽음)"), h("button", { onclick: () => subs(d, box) }, "새로 고침")),
-        h("p", { class: "hw-legend" }, h("i", { class: "ok" }), "읽었어요 ", h("i"), "안 읽었어요"),
-        h("div", { class: "hw-big" }, ...kids.map(p => { const n = kidNum(p), v = by[n];
-          return h("div", { class: "hw-bc rd " + (v ? "ok" : ""), title: v ? "읽었어요" : "안 읽었어요" }, h("div", { class: "st" }, v ? "✅ 읽었어요" : "안 읽었어요"), h("span", { class: "who" }, h("b", {}, n), seName(p).replace(/^\d+번\s*/, "")));
-        })));
+        ...[["안 읽음", kids.filter(p => !by[kidNum(p)]), ""], ["읽음", rd, " ok"]].map(([t, L, c]) => h("div", { class: "hw-rd" + c }, h("span", { class: "hw-rd-h" }, `${t} ${L.length}`), // 표처럼 두 줄: 안 읽은 학생이 먼저 보이게
+          L.length ? h("div", { class: "hw-rd-l" }, ...L.map(p => h("span", { class: "hw-rd-p" }, h("b", {}, kidNum(p)), seName(p).replace(/^\d+번\s*/, "")))) : h("span", { class: "rw-h" }, "없어요"))));
     }
     const cards = sent.map(p => { const v = by[kidNum(p)]; return { p, n: kidNum(p), name: seName(p).replace(/^\d+번\s*/, "") || seName(p), v, key: v.key, rep: rep[v.key] }; });
     const paid = p => reward.log.some(l => l.hw === d.id && l.d > 0 && l.who.includes(p)); // 이 과제로 이미 받은 학생
@@ -9090,7 +9090,7 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
       const p = { title: ti.value.trim() || cur.title || "과제", t: tx.value.trim(), edited: Date.now() }; Object.assign(cur, p); ok.textContent = "저장 중…";
       try { await fb.setDoc(d.ref, p, { merge: true }); ok.textContent = "저장됨"; } catch (e) { dirty = true; ok.textContent = "⚠︎ 저장하지 못했어요"; } };
     const save = () => { dirty = true; ok.textContent = ""; clearTimeout(st); st = setTimeout(flush, 700); };
-    const grow = () => { tx.style.height = "auto"; tx.style.height = tx.scrollHeight + 2 + "px"; };
+    const grow = () => { if (!tx.offsetParent) return; tx.style.height = "auto"; tx.style.height = tx.scrollHeight + 2 + "px"; }; // 숨은 채로 재면 0이라 건너뜀 (CSS field-sizing이 받쳐 줌)
     const ti = h("input", { class: "hw-tt hw-inl", maxlength: "60", placeholder: "제목", "aria-label": "제목", oninput: save });
     const tx = h("textarea", { class: "hw-inl hw-tx", rows: "1", placeholder: "과제 내용 (비워 둬도 돼요)", "aria-label": "과제 내용", oninput: () => { grow(); save(); } });
     ti.value = v.title || ""; tx.value = v.t || "";
