@@ -660,6 +660,7 @@
   .uf-list > span { display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 1px solid #e6dccf; border-radius: 999px; padding: 3px 4px 3px 12px; color: var(--ink); font-size: 16px; }
   #panel .uf-list button { border: 0; background: none; padding: 0 6px; color: var(--muted); }
   #panel h3:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+  #tab-look .lk-sw { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 15px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #f1e9dd; } #tab-look .lk-sw small { color: var(--muted); font-size: 12.5px; } /* 하단 도구 글씨: 스위치 한 줄 */
   /* 글꼴 위아래가 잘리지 않게 줄 높이와 높이를 넉넉히 */
   #panel select:not(:where(.hp-wrap *)) { font: inherit; line-height: 1.4; height: 36px; padding: 0 28px 0 10px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; }
   .tt-bells { display: grid; grid-template-columns: max-content; gap: 4px; }
@@ -1868,7 +1869,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
   <section id="tab-look" hidden>
     <h3>색 테마</h3>
     <div class="lk-bg" id="lk-theme"></div>
-    <div class="cls-set"><label class="cls-on"><input type="checkbox" id="lk-dock" onchange="look.dockName = this.checked ? 'always' : undefined; if (!this.checked) delete look.dockName; lookSave(); lookDraw();"><b>하단 글씨 표시</b></label></div><!-- 끄면 마우스를 올릴 때만 -->
+    <label class="cls-on lk-sw"><input type="checkbox" id="lk-dock" onchange="if (this.checked) look.dockName = 'always'; else delete look.dockName; lookSave(); lookDraw();"><span>하단 도구 이름 늘 보이기</span><small>끄면 마우스를 올릴 때만 보여요</small></label>
     <h3>배경</h3>
     <p class="sum">보드 바탕을 바꿔요. 고른 사진은 이 컴퓨터에만 저장돼요.</p>
     <div class="lk-bg" id="lk-bg"></div>
