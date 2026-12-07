@@ -523,7 +523,7 @@ const nbListen = l => { const a = fs.onSnapshot(fs.doc(db, "classes", l.code, "n
 function hwListen(l) { // 과제 목록을 계속 듣고, 내가 낸 것은 한 번씩 받아 옴
   hwL = l;
   return fs.onSnapshot(fs.collection(db, "classes", l.code, "hw"), async s => {
-    hws = s.docs.map(x => ({ id: x.id, ...x.data() })).sort((a, b) => (a.at || 0) - (b.at || 0)); // 나중에 낸 과제가 오른쪽(뒤)
+    hws = s.docs.map(x => ({ id: x.id, ...x.data() })).filter(x => !x.hide).sort((a, b) => (a.at || 0) - (b.at || 0)); // 나중에 낸 과제가 오른쪽(뒤). 선생님이 숨긴 과제(다 한 것)는 빼고
     await Promise.all(hws.filter(x => !(x.id in mine)).map(async x => { const [r, q] = await Promise.all([fs.getDoc(subRef(x.id)).catch(() => null), fs.getDoc(repRef(x.id)).catch(() => null)]); mine[x.id] = r?.exists() ? r.data() : null; reps[x.id] = q?.exists() ? q.data() : null; }));
     if (hwL === l) hwDraw();
   }, () => {});

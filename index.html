@@ -901,6 +901,8 @@
   .hw-tc-b { width: 100%; height: 100%; min-height: 84px; display: flex; flex-direction: column; gap: 2px; text-align: left; align-items: flex-start; padding: 10px 28px 10px 12px !important; border-radius: 12px !important; background: #fff !important; }
   .hw-tc-b b { font-size: 16px; } .hw-tc-b small { color: var(--muted); font-size: 12px; } .hw-tc-b span { font-size: 13px; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .hw-tc .x { position: absolute; top: 4px; right: 4px; border: 0 !important; background: none !important; color: var(--muted); padding: 2px 6px !important; } .hw-tc .x:hover { color: #e03131; }
+  .hw-tc .hw-hide { position: absolute; right: 6px; bottom: 6px; border: 0 !important; background: none !important; color: var(--muted); font-size: 12px; padding: 2px 6px !important; opacity: .7; } .hw-tc .hw-hide:hover { opacity: 1; color: var(--ink); }
+  .hw-tc.hid .hw-tc-b { opacity: .5; } /* 학생에게 숨긴 과제: 흐리게 */
   .hw-back { margin-bottom: 8px; } .hw-fl { display: inline-block; margin: 4px 0; word-break: break-all; }
   .tpv { position: fixed; inset: env(titlebar-area-height, 0px) 0 0 0; z-index: 9999; background: rgba(30, 20, 10, .45); display: grid; place-items: center; }
   .tpv-box { background: #fff; width: min(860px, 94vw); height: 88vh; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; font-family: var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", sans-serif; }
@@ -9069,8 +9071,10 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
   };
   // ── 첫 화면: 낸 과제 카드 (누르면 자세히, ✕로 지우기). 나중 것이 오른쪽
   const card = d => { const v = d.data();
-    return h("div", { class: "hw-tc" + (v.kind === "topic" ? " topic" : "") }, h("button", { class: "hw-tc-b", onclick: () => detail(d) }, h("b", {}, v.title || (v.t || "").split("\n")[0].slice(0, 40) || "과제"),
-        h("small", {}, new Date(v.at).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" }), v.noSub ? h("span", { class: "nosub" }, " · 제출 없음") : null), v.t ? h("span", {}, v.t.slice(0, 60)) : null),
+    return h("div", { class: "hw-tc" + (v.kind === "topic" ? " topic" : "") + (v.hide ? " hid" : "") }, h("button", { class: "hw-tc-b", onclick: () => detail(d) }, h("b", {}, v.title || (v.t || "").split("\n")[0].slice(0, 40) || "과제"),
+        h("small", {}, new Date(v.at).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" }), v.noSub ? h("span", { class: "nosub" }, " · 제출 없음") : null, v.hide ? h("span", { class: "nosub" }, " · 학생에게 숨김") : null), v.t ? h("span", {}, v.t.slice(0, 60)) : null),
+      h("button", { class: "hw-hide", title: v.hide ? "학생 화면에 다시 보이게" : "다 한 과제: 학생 화면에서 숨겨요 (낸 것·답장은 그대로, 언제든 다시 보이게)", onclick: async e => { // 숨기기: 지우지 않고 학생 목록에서만 빠짐
+        e.currentTarget.disabled = true; try { await fb.setDoc(d.ref, { hide: !v.hide }, { merge: true }); } catch (er) { say("⚠︎ 바꾸지 못했어요. 인터넷 연결을 확인해 주세요."); } load(); } }, v.hide ? "보이기" : "숨기기"),
       h("button", { class: "x", title: "과제 지우기", "aria-label": "과제 지우기", onclick: async () => {
         if (!await seConfirm(host, `'${v.title || "과제"}'를 지울까요?\n학생이 낸 것과 답장도 모두 지워져요.`, "지우기")) return;
         await Promise.all([...(await fb.getDocs(hwCol(code, d.id, "sub"))).docs, ...(await fb.getDocs(hwCol(code, d.id, "reply")).catch(() => ({ docs: [] }))).docs].map(s => fb.deleteDoc(s.ref))); await fb.deleteDoc(d.ref); load();
