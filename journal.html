@@ -2014,7 +2014,8 @@ $("cover-date").textContent = new Date().toLocaleDateString("ko-KR", { month: "l
 $("cover").ondblclick = () => { history.replaceState(null, "", location.pathname); coverSync(); };
 addEventListener("hashchange", coverSync); coverSync();
 const onBoard = () => { try { const b = opener; if (!b || b.closed) return false; const x = screenX + outerWidth / 2, y = screenY + 20; return x >= b.screenX && x < b.screenX + b.outerWidth && y >= b.screenY && y < b.screenY + b.outerHeight; } catch (e) { return false; } }; // 보드(학생 화면) 위에 있나
-const spotSave = () => { if (!$("cover").hidden || onBoard() || PHONE.matches || outerWidth < 700 || outerHeight < 480 || screenX < -9000 || document.hidden) return; // 작게 줄였거나 최소화된 크기는 기억 안 함 try { localStorage.setItem("teacher-win", JSON.stringify({ x: screenX, y: screenY, w: outerWidth, h: outerHeight })); } catch (e) {} };
+// 작게 줄였거나 최소화된 크기는 기억 안 함
+const spotSave = () => { if (!$("cover").hidden || onBoard() || PHONE.matches || outerWidth < 700 || outerHeight < 480 || screenX < -9000 || document.hidden) return; try { localStorage.setItem("teacher-win", JSON.stringify({ x: screenX, y: screenY, w: outerWidth, h: outerHeight })); } catch (e) {} };
 setInterval(spotSave, 4000); addEventListener("pagehide", spotSave);
 try { // 선생님이 옮겨 둔 자리와 다르면 그 자리로 (보드가 연 창이라 스스로 옮길 수 있음). 보드 화면을 벗어났으면 덮개를 걷음
   const p = JSON.parse(localStorage.getItem("teacher-win"));
