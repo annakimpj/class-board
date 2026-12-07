@@ -950,13 +950,16 @@
   .hw-legend i.ok { background: #d3f9d8; border-color: #51cf66; } .hw-legend i.seen { background: #fff3bf; border-color: #fcc419; }
   .hw-nt { margin-bottom: 8px; } .hw-nt input { flex: 1; min-width: 160px; font: inherit; font-size: 15px; padding: 5px 8px; border: 1.5px solid var(--line); border-radius: 8px; }
   .hw-new { display: grid; gap: 6px; margin-bottom: 12px; } .hw-new[hidden] { display: none; } .hw-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .hw-head > b { flex: 1; } .hw-send { justify-content: flex-end; } .hw-send .rw-h { margin-right: auto; } .hw-it p a { word-break: break-all; } .hw-new textarea, .hw-new input:not([type=file]) { font: inherit; font-size: 15px; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 8px; width: 100%; box-sizing: border-box; }
-  .hw-new { gap: 0 !important; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; } /* 쓰는 칸: 한 상자 */
-  .hw-new .hw-title { border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; padding: 10px 12px !important; outline: none; background: none; }
-  .hw-new > textarea { border: 0; border-radius: 0; padding: 10px 12px; font: inherit; font-size: 15px; line-height: 1.5; min-height: 96px; resize: vertical; outline: none; background: none; }
-  .hw-new > .hw-att, .hw-new > .hw-row:not(.hw-tools) { padding: 0 12px 8px; }
-  .hw-new .hw-tools { border-top: 1px solid var(--line); padding: 6px 8px; background: color-mix(in srgb, var(--ink) 3%, #fff); gap: 4px; }
-  .tool-card .hw-new .hw-tl { border-color: transparent; background: none; color: var(--muted); } .tool-card .hw-new .hw-tl:hover { color: var(--ink); background: #fff; border-color: var(--line); } .hw-new .hw-tl .ic { width: 15px; height: 15px; }
-  .hw-new .hw-tools .hw-nosub { margin: 0 0 0 6px; } .hw-new .hw-tools .rw-h { margin-left: auto; font-size: 12px; } .hw-new .hw-tools .rw-h:empty { margin-left: auto; }
+  .hw-root.hw-writing .hw-head > :not(b), .hw-root.hw-writing > .hw-more, .hw-root.hw-writing > .hw-nt, .hw-root.hw-writing > :last-child { display: none !important; } /* 쓰는 동안은 쓰는 칸만 */
+  .hw-new { gap: 6px !important; } .hw-new .fl { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 4px; } /* 쓰는 칸: 제목·내용을 따로 */
+  .hw-new .hw-title { padding: 10px 12px !important; font-size: 17px !important; border-radius: 10px !important; background: #fff; outline: none; } .hw-new .hw-title:focus, .hw-new > textarea:focus { border-color: var(--accent) !important; }
+  .hw-new > textarea { border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 15px; line-height: 1.55; min-height: 150px; resize: vertical; outline: none; background: #fff; }
+  .hw-new .hw-tools { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 2px 2px 0; }
+  .tool-card .hw-new .hw-tl { border: 0; background: none; color: var(--accent); padding: 0; font-size: 13.5px; display: inline-flex; align-items: center; gap: 4px; } .tool-card .hw-new .hw-tl:hover { text-decoration: underline; } .hw-new .hw-tl .ic { width: 15px; height: 15px; }
+  .hw-new .hw-tools .hw-nosub { margin: 0 0 0 auto; }
+  .hw-new .hw-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); } .hw-new .hw-foot .rw-h { margin-right: auto; font-size: 13px; }
+  .tool-card .hw-new .hw-foot button { font-size: 14px; padding: 6px 16px; } .tool-card .hw-new .hw-foot .ghost { border-color: transparent; background: none; color: var(--muted); }
+  .tool-card .hw-head .hw-ghost { border-color: transparent; background: none; color: var(--muted); } .tool-card .hw-head .hw-ghost:hover, .tool-card .hw-head .hw-ghost.on { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); } .hw-more { margin: -2px 0 10px; justify-content: flex-end; }
   .hw-it-tools { display: flex; justify-content: flex-end; align-items: center; gap: 6px; } .tool-card .hw-it .hw-it-tools .hw-edit { float: none; margin: 0; } .hw-saved { margin-right: auto; font-size: 12px; } /* 과제 자세히: 위 오른쪽 도구 */
   .hw-inl { display: block; box-sizing: border-box; width: calc(100% + 12px); margin: 2px -6px; padding: 3px 6px; border: 1px solid transparent; border-radius: 8px; background: none; font: inherit; color: var(--ink); outline: none; } /* 제목·내용 바로 고치기 */
   .hw-inl:hover { border-color: var(--line); } .hw-inl:focus { border-color: var(--accent); background: #fff; } input.hw-inl.hw-tt { font-size: 17px; font-weight: 700; } .hw-tx { font-size: 16px; line-height: 1.5; resize: none; overflow: hidden; min-height: 0; }
@@ -8955,9 +8958,9 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
   if (!kidOn()) return h("div", {}, h("p", { class: "rw-h" }, "과제는 학생 화면으로 내요. 먼저 ⚙ 설정 → '학생 입장'에서 반 코드를 정해 주세요."), kidCodeChip());
   const code = reward.cls.code, body = h("div", {}, h("p", { class: "rw-h" }, "불러오는 중…")), msg = h("span", { class: "rw-h" }), say = t => msg.textContent = t;
   // ── 과제 추가 칸
-  const title = h("input", { class: "hw-title", placeholder: "제목 (예: 수학 익힘 32쪽)", maxlength: "60" });
+  const title = h("input", { class: "hw-title", placeholder: "예: 수학 익힘 32쪽", maxlength: "60" });
   const noSub = h("input", { type: "checkbox" }), noSubL = h("label", { class: "hw-nosub", title: "읽기만 하는 과제: 학생 화면에 제출 칸이 안 보이고 '아직 안 냈어요'로 세지 않아요" }, noSub, "제출 없는 과제 (읽기만)");
-  const t = h("textarea", { rows: "4", placeholder: "내용 (링크는 붙여 넣으면 저절로 걸려요)" });
+  const t = h("textarea", { rows: "4", placeholder: "학생에게 보일 설명 · 링크는 붙여 넣으면 저절로 걸려요" });
   // 링크 달기: 고른 글(없으면 주소)에 링크를 걸어 [글](주소)로 넣음. 저절로 안 걸리는 주소(naver.com 같은)도 이걸로
   const lkIn = h("input", { placeholder: "주소 (예: naver.com 또는 https://…)", "aria-label": "링크 주소" }), lkRow = h("div", { class: "hw-row", hidden: "" });
   const lkTx = h("input", { placeholder: "학생에게 보일 말 (예: 오늘 볼 영상)", "aria-label": "학생에게 보일 말" }); // 비우면 고른 글, 그것도 없으면 주소
@@ -8971,10 +8974,11 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
   lkRow.append(lkTx, lkIn, h("button", { onclick: lkGo }, "달기"), h("button", { onclick: () => { lkRow.hidden = true; } }, "취소"));
   const files = [], att = hwAttBox(files, say);
   let editing = null; // 고치는 중인 과제 (없으면 새 과제)
-  const close = () => { form.hidden = true; addB.hidden = false; say(""); if (editing) { editing = null; t.value = title.value = ""; noSub.checked = false; files.length = 0; att.draw(); go.textContent = "과제 내기"; } };
+  const writing = on => { root.classList.toggle("hw-writing", on); headT.textContent = on ? (editing ? "과제 고치기" : "새 과제") : "과제"; }; // 쓰는 동안은 쓰는 칸만 (목록·위 버튼은 숨김)
+  const close = () => { form.hidden = true; addB.hidden = false; say(""); writing(false); if (editing) { editing = null; t.value = title.value = ""; noSub.checked = false; files.length = 0; att.draw(); go.textContent = "과제 내기"; } };
   const edit = d => { // 이미 낸 과제 고치기: 같은 칸에 불러와 고치고 '고친 것 저장' (낸 날짜·학생이 낸 것은 그대로)
     const v = d.data(); editing = d; title.value = v.title || ""; t.value = v.t || ""; noSub.checked = !!v.noSub; files.splice(0, files.length, ...hwFiles(v)); att.draw();
-    go.textContent = "고친 것 저장"; form.hidden = false; addB.hidden = true; ntRow.hidden = true; say(""); form.scrollIntoView({ block: "nearest" }); title.focus();
+    go.textContent = "고친 것 저장"; form.hidden = false; addB.hidden = true; ntRow.hidden = true; say(""); writing(true); form.scrollIntoView({ block: "nearest" }); title.focus();
   };
   const go = h("button", { class: "main", onclick: async () => {
     const v = { title: title.value.trim(), t: t.value.trim(), files: [...files], at: Date.now(), noSub: noSub.checked };
@@ -8987,11 +8991,11 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
       hwUpPool().catch(() => {}); }
     catch (e) { say("⚠︎ 올리지 못했어요. 인터넷 연결이나 Firestore 규칙을 확인해 주세요."); } finally { go.disabled = false; }
   } }, "과제 내기");
-  // 쓰는 칸: 한 상자 안에 제목 / 내용 / (첨부·링크) / 맨 아래 도구 한 줄
-  const form = h("div", { class: "hw-new", hidden: "" }, title, t, att.box, lkRow,
-    h("div", { class: "hw-row hw-tools" }, h("button", { class: "hw-tl", title: "사진·파일 넣기", onclick: att.pick }, iconEl("photo"), "사진·파일"), h("button", { class: "hw-tl", title: "고른 글에 링크 달기", onclick: () => { lkRow.hidden = false; const a = t.selectionStart, b = t.selectionEnd; lkTx.value = t.value.slice(a, b).trim(); lkTx.focus(); } }, iconEl("world"), "링크"),
-      noSubL, msg, h("button", { onclick: close }, "취소"), go));
-  const addB = h("button", { class: "main", onclick: () => { form.hidden = false; addB.hidden = true; ntRow.hidden = true; title.focus(); } }, "+ 과제 추가");
+  // 쓰는 칸: 제목 칸 / 내용 칸을 따로, 첨부·링크·제출 없음은 글자 단추 한 줄, 맨 아래 오른쪽에 취소·과제 내기
+  const form = h("div", { class: "hw-new", hidden: "" }, h("span", { class: "fl" }, "제목"), title, h("span", { class: "fl" }, "내용"), t, att.box, lkRow,
+    h("div", { class: "hw-tools" }, h("button", { class: "hw-tl", title: "사진·파일 넣기", onclick: att.pick }, iconEl("photo"), "사진·파일 넣기"), h("button", { class: "hw-tl", title: "고른 글에 링크 달기", onclick: () => { lkRow.hidden = false; const a = t.selectionStart, b = t.selectionEnd; lkTx.value = t.value.slice(a, b).trim(); lkTx.focus(); } }, iconEl("world"), "링크 달기"), noSubL),
+    h("div", { class: "hw-foot" }, msg, h("button", { class: "ghost", onclick: close }, "취소"), go));
+  const addB = h("button", { class: "main", onclick: () => { form.hidden = false; addB.hidden = true; ntRow.hidden = true; writing(true); title.focus(); } }, "+ 새 과제");
   // ── 공지: classes/{코드}/notice/now = { t, at }. 학생 화면이 열려 있으면 (다른 탭에 있어도) 알림으로 뜸
   const ntIn = h("input", { placeholder: "학생 화면에 띄울 공지 (예: 5분 뒤에 모여요)", maxlength: "200", "aria-label": "공지" }), ntMsg = h("span", { class: "rw-h" });
   const ntSet = async t => { try { await fb.setDoc(fb.doc(fb.db, "classes", code, "notice", "now"), { t, at: Date.now() }); ntIn.value = ""; ntMsg.textContent = t ? "보냈어요" : "내렸어요"; } catch (e) { ntMsg.textContent = "⚠︎ 보내지 못했어요. Firestore 규칙을 새로 게시했는지 확인해 주세요."; } };
@@ -9128,7 +9132,12 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
   bigDraw = () => { bigB.hidden = !bigN; bigB.textContent = bigBusy ? "📁 드라이브로 옮기는 중…" : `📁 큰 파일 ${bigN}개 드라이브로 옮기기`; }; bigDraw();
   const vacLb = () => { vacB.innerHTML = VAC_ICO; vacB.append(reward.vac ? " 방학 모드 켜짐" : " 방학 모드"); };
   const vacB = h("button", { class: "hw-vac" + (reward.vac ? " on" : ""), title: "방학처럼 보드를 오래 안 열 때: 학생 큰 파일이 계속 선생님 드라이브로", onclick: () => vacPanel(vacB.closest(".card"), () => { vacLb(); vacB.classList.toggle("on", !!reward.vac); }) }); vacLb();
-  return h("div", {}, h("div", { class: "hw-head" }, h("b", {}, "과제"), kidCodeChip(), bigB, vacB, ntB, addB), ntRow, form, body);
+  // 위 줄: 제목 · (큰 파일 알림) · 공지 · ⋯(반 코드·방학 모드) · + 새 과제
+  const moreRow = h("div", { class: "hw-row hw-more", hidden: "" }, kidCodeChip(), vacB);
+  const moreB = h("button", { class: "hw-ghost", title: "반 코드 · 방학 모드", "aria-label": "더 보기", onclick: () => { moreRow.hidden = !moreRow.hidden; moreB.classList.toggle("on", !moreRow.hidden); } }, "⋯");
+  ntB.classList.add("hw-ghost");
+  const headT = h("b", {}, "과제"), root = h("div", { class: "hw-root" }, h("div", { class: "hw-head" }, headT, bigB, ntB, moreB, addB), moreRow, ntRow, form, body);
+  return root;
 }
 // 메인 보드 📮 과제함 카드: 점수 설정 → 과제 탭과 같은 화면. 로그인·반 코드가 바뀌면 새로 그림
 let hwCardKey = null;
