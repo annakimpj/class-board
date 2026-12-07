@@ -313,7 +313,7 @@
   .note-pop { inset: auto; margin: 0; padding: 8px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
               box-shadow: 0 8px 24px rgba(60, 40, 20, .18); }
   .note-pop:popover-open { display: grid; grid-template-columns: repeat(5, auto); gap: 6px; align-items: center; }
-  .note-pop .size { grid-column: span 5; display: flex; gap: 4px; }
+  .note-pop .size { grid-column: span 5; display: flex; gap: 4px; } .note-pop .fs-in { width: 70px; font: inherit; font-size: 14px; padding: 3px 8px; border: 1.5px solid #d9dee6; border-radius: 6px; background: #fff; box-sizing: border-box; }
   .note-pop small { grid-column: span 5; font: 12px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
   .note-pop small.warn { animation: tipWarn 1.2s; } @keyframes tipWarn { 0%, 60% { color: #e03131; font-weight: 700; } } /* 글자를 안 고르고 색을 누르면 안내를 빨갛게 깜빡 */
   .note-pop .cbtn { grid-column: span 5; justify-self: start; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px 0 8px; }
@@ -3043,7 +3043,7 @@ function initNoteTools(ta) {
   const apply = () => {
     ta.style.fontSize = st.fs ? st.fs + "px" : ""; ta.dataset.fs = st.fs || ""; ta.style.color = st.color || ""; ta.style.fontWeight = st.bold ? "700" : ""; ta.style.fontFamily = fontCss(st.font);
     if (FITS.includes(ta.dataset.key)) noteFit(ta.dataset.key); // 글씨가 커지면 카드도
-    ct?.draw();
+    ct?.draw(); if (fsIn && document.activeElement !== fsIn) fsIn.value = Math.round(st.fs || parseFloat(getComputedStyle(ta).fontSize)) || "";
     try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) {}
   };
   const btn = (txt, title, fn) => { // 누를 때 고른 글자가 풀리지 않게 mousedown 막음
@@ -3062,7 +3062,8 @@ function initNoteTools(ta) {
       unpick(s); // 칠하면 글자가 새 칸으로 감싸져서 다시 기억
     } else { tip.classList.remove("warn"); void tip.offsetWidth; tip.classList.add("warn"); } // 안 골랐으면 아무것도 안 바꿈 (전체가 바뀌지 않게): 안내만 깜빡
   };
-  const size = d => { st.fs = Math.max(14, Math.min(96, (st.fs || parseFloat(getComputedStyle(ta).fontSize)) + d)); apply(); };
+  let fsIn = null;
+  const sizeTo = v => { if (!(v > 0)) return; st.fs = Math.max(14, Math.min(96, Math.round(v))); apply(); };
   const bold = () => { // 글자를 골라 두면 그 글자만, 아니면 글 전체를 굵게
     const s = grab();
     if (picked(s)) { ta.ownerDocument.execCommand("bold"); if (keep) unpick(s); else s.collapseToEnd(); }
@@ -3071,7 +3072,17 @@ function initNoteTools(ta) {
   const bar = document.createElement("div"), pop = document.createElement("div"), sizes = document.createElement("div"), tip = document.createElement("small");
   bar.className = "note-tools"; pop.className = "note-pop"; pop.popover = "auto"; sizes.className = "size";
   const bb = btn("B", "굵게 (글자를 골라 두면 그 글자만)", bold); bb.style.fontWeight = "800";
-  sizes.append(btn("가−", "글씨 작게", () => size(-2)), btn("가+", "글씨 크게", () => size(2)), bb);
+  fsIn = Object.assign(document.createElement("input"), { type: "text", inputMode: "numeric", title: "글씨 크기 (써 넣거나 목록에서 골라요)", className: "fs-in" });
+  fsIn.setAttribute("list", "fs-list"); fsIn.setAttribute("aria-label", "글씨 크기");
+  if (!document.getElementById("fs-list")) { const dl = document.createElement("datalist"); dl.id = "fs-list"; dl.append(...[14, 16, 18, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72, 80, 96].map(n => Object.assign(document.createElement("option"), { value: n }))); document.body.append(dl); }
+  let fsTyped;
+  fsIn.onfocus = () => { fsTyped = false; fsIn.placeholder = fsIn.value; fsIn.value = ""; }; // 비워야 목록에 크기가 다 뜸
+  fsIn.oninput = () => { fsTyped = true; fsIn.value = fsIn.value.replace(/\D/g, ""); if (CHOICE.has(fsIn.value)) sizeTo(+fsIn.value); }; // 목록에서 고르면 바로
+  fsIn.onchange = () => sizeTo(+fsIn.value);
+  fsIn.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); sizeTo(+fsIn.value); fsIn.blur(); } else if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); sizeTo((+fsIn.value || +fsIn.placeholder) + (e.key === "ArrowUp" ? 1 : -1)); fsIn.value = st.fs; fsTyped = true; } };
+  fsIn.onblur = () => { fsIn.placeholder = ""; if (!fsTyped || !fsIn.value) fsIn.value = ""; apply(); };
+  const CHOICE = new Set(["14", "16", "18", "20", "24", "28", "32", "36", "40", "48", "56", "64", "72", "80", "96"]);
+  sizes.append(fsIn, bb);
   tip.textContent = "색을 바꿀 글자를 먼저 드래그해서 골라요";
   const chalk = ta.dataset.key === "notice", ct = colorTools(chalk, color, () => st.color || COLORS[0]);
   pop.append(sizes, UF.picker(st.font, n => { st.font = n; apply(); }, "기본 글꼴"), ...ct.els, tip);
