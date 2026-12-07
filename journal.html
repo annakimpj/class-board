@@ -67,6 +67,7 @@
   .ddl .grab { cursor: grab; color: #c9beb3; padding: 0 2px; user-select: none; touch-action: none; } .ddl .grab.off { visibility: hidden; } .ddl .row.moving { opacity: .5; }
   .ddl .fixtag { flex: none; width: 26px; font-size: 11px; color: var(--muted); text-align: center; }
   .ddl .sw { width: 26px; height: 26px; padding: 0; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #0003; flex: none; cursor: pointer; }
+  .cbtn { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 6px 0 8px; } .cbtn .ga { display: grid; justify-items: center; line-height: 1; } .cbtn .ga b { font-size: 14px; } .cbtn .ga i { width: 16px; height: 4px; margin-top: 2px; border-radius: 1px; box-shadow: 0 0 0 1px #0002; } .cbtn .car { font-size: 9px; color: var(--muted); }
   .cp-pop { inset: auto; margin: 0; padding: 10px; border: 1px solid #e3e3e0; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px #0002; }
   .ring .btns.col { flex-direction: column; align-items: stretch; } .ring .btns .danger { color: #e03131; }
   :is(.pop, .pop-in) .wdays { display: flex; gap: 2px; } :is(.pop, .pop-in) .wdays button { width: 28px; height: 26px; padding: 0; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; } :is(.pop, .pop-in) .wdays button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -1932,6 +1933,21 @@ const memoClean = html => { const t = document.createElement("template"); t.inne
   walk(t.content); return t.innerHTML; };
 const memoBody = x => { if (!x.html) return [x.text || ""]; const t = document.createElement("template"); t.innerHTML = memoClean(x.html); return [...t.content.childNodes]; };
 const memoCss = x => [x.fs ? `font-size:${x.fs}px` : "", x.font ? `font-family:${UF.fam(x.font)}` : "", x.color ? `color:${x.color}` : ""].filter(Boolean).join(";"); // 메모 글씨: 크기·글씨체·색
+function colorBtn(paint) { // 한글 글자색처럼 '가' 버튼 하나(아래 막대 = 고른 색) → 격자·스펙트럼·슬라이드 + 최근 사용한 색 (보드와 같은 기록)
+  const rec = () => { try { const f = JSON.parse(localStorage.getItem("fav-colors")); if (Array.isArray(f) && f.length) return f.slice(0, 12); } catch (e) {} return ["#2b1d14", "#e03131", "#1c7ed6", "#2f9e44", "#7048e8"]; };
+  let c = rec()[0];
+  const b = el("button", { type: "button", class: "cbtn", title: "고른 글자 색", "aria-label": "글씨 색", onmousedown: e => e.preventDefault() }, el("span", { class: "ga" }, el("b", {}, "가"), el("i")), el("span", { class: "car" }, "▾"));
+  const put = v => { c = v; b.querySelector("i").style.background = v; paint(v); }; b.querySelector("i").style.background = c;
+  b.onclick = () => {
+    document.querySelector(".cp-pop")?.remove();
+    const done = v => { put(v); try { localStorage.setItem("fav-colors", JSON.stringify([v, ...rec().filter(x => x !== v)].slice(0, 12))); } catch (e) {} };
+    const m = el("div", { class: "cp-pop", popover: "auto" }, CP.panel({ cur: () => c, recent: rec, live: put, done }));
+    document.body.append(m); m.addEventListener("toggle", e => { if (e.newState === "closed") m.remove(); }); m.showPopover();
+    const r = b.getBoundingClientRect(), w = m.offsetWidth, hh = m.offsetHeight;
+    m.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px"; m.style.top = (r.bottom + 6 + hh < innerHeight - 8 ? r.bottom + 6 : Math.max(8, r.top - hh - 6)) + "px";
+  };
+  return b;
+}
 function boxForm(type, x, anchor) {
   const link = type === "link", t = el("input", { type: "text", value: x?.title || "", placeholder: link ? "이름 (예: 에듀넷 티-클리어, 학교 홈페이지)" : "제목" });
   const u = link ? el("input", { type: "text", value: x?.url || "", placeholder: "주소 (https://…)" }) : null, tx = link ? null : el("div", { class: "tx-ed", contenteditable: "true", role: "textbox", "aria-multiline": "true", "data-ph": "메모 (예: 생기부 문구, 자주 쓰는 안내문)" });
@@ -1949,9 +1965,8 @@ function boxForm(type, x, anchor) {
   const sz = el("input", { type: "number", class: "tt-n", min: "10", max: "40", list: "tt-sizes", title: "글씨 크기 (적거나 골라요)", "aria-label": "글씨 크기",
     oninput: () => { const v = +sz.value; if (v >= 10 && v <= 40) { st.fs = v; tx.style.cssText = memoCss(st); } }, onchange: () => { sz.value = st.fs; } }); // 적는 중에는 맞는 숫자일 때만 바꾸고, 다 적으면 맞는 값으로
   if (!document.getElementById("tt-sizes")) document.body.append(el("datalist", { id: "tt-sizes" }, ...[12, 14, 16, 18, 20, 24, 28, 32].map(n => el("option", { value: n }))));
-  const dots = ["", "#e03131", "#1c7ed6", "#2f9e44", "#e8590c"].map(c => { const d = el("button", { type: "button", class: "tt-dot", title: c ? "고른 글자 색" : "고른 글자를 기본 색으로", onmousedown: e => e.preventDefault(), onclick: () => paint(c) }); d.style.background = c || "var(--ink)"; return d; });
   const ttRow = link ? null : el("div", { class: "tt-row tt-pop", hidden: "" }, el("label", { class: "tt-fs" }, "크기", sz),
-    UF.picker(st.font, n => { st.font = n; setFs(); }, "기본 글꼴"), el("span", { class: "tt-dots" }, ...dots, swatch("#495057", paint)), tip);
+    UF.picker(st.font, n => { st.font = n; setFs(); }, "기본 글꼴"), el("span", { class: "tt-dots" }, colorBtn(paint)), tip);
   const tt = link ? null : el("button", { type: "button", class: "tt", title: "글씨체·크기·색", onmousedown: e => e.preventDefault(), onclick: () => { ttRow.hidden = !ttRow.hidden; tt.classList.toggle("on", !ttRow.hidden); } }, el("b", {}, "T"), "T");
   // Tt는 입력 칸 안 오른쪽 위, 누르면 그 아래에 잠깐 뜨는 작은 창 (밖을 누르면 닫힘)
   const wrap = link ? null : el("div", { class: "tx-wrap" }, tx, tt, ttRow);

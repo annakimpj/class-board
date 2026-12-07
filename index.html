@@ -316,10 +316,9 @@
   .note-pop .size { grid-column: span 5; display: flex; gap: 4px; }
   .note-pop small { grid-column: span 5; font: 12px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
   .note-pop small.warn { animation: tipWarn 1.2s; } @keyframes tipWarn { 0%, 60% { color: #e03131; font-weight: 700; } } /* 글자를 안 고르고 색을 누르면 안내를 빨갛게 깜빡 */
-  .note-pop .dot { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
-  .note-pop .dot.on { box-shadow: 0 0 0 2px var(--ink); }
-  .note-pop .favs { display: contents; }
-  .note-pop .dot.edit { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+  .note-pop .cbtn { grid-column: span 5; justify-self: start; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px 0 8px; }
+  .note-pop .cbtn.on { background: var(--soft, #f1efe9); } .note-pop .cbtn .ga { display: grid; justify-items: center; line-height: 1; } .note-pop .cbtn .ga b { font-size: 15px; } .note-pop .cbtn .ga i { width: 18px; height: 4px; margin-top: 2px; border-radius: 1px; box-shadow: 0 0 0 1px #0002; }
+  .note-pop .cbtn small { font-size: 12.5px; color: var(--muted); } .note-pop .cbtn .car { font-size: 10px; color: var(--muted); }
   .note-pop .uf-pick { grid-column: span 5; } .note-pop .uf-pick select { font: 13px var(--uf), "Pretendard Variable", "Malgun Gothic", sans-serif; height: 26px; border: 1.5px solid var(--line); border-radius: 6px; max-width: 190px; }
   .note-pop .cwheel { grid-column: span 5; justify-self: center; } .note-pop .cwheel[hidden] { display: none; }
   .tt-big { flex: 1; display: grid; place-items: center; align-content: center; gap: 4px; text-align: center; font-size: clamp(18px, min(7cqw, 14cqh), 42px); line-height: 1.2; min-height: 0; }
@@ -2984,21 +2983,18 @@ document.querySelectorAll(".note[data-key]").forEach(initNote);
 const NOTE_COLORS = ["#2b1d14", "#e03131", "#1c7ed6", "#2f9e44", "#7048e8"]; // 메모·규칙·준비물·급훈 글씨 색
 const CHALK_COLORS = ["#fdfdf6", "#ffe066", "#ff8fab", "#74c0fc", "#8ce99a"]; // 알림장 분필 색
 // 글씨 색 고르기: 자주 쓰는 색 4개(색상 휠로 고른 색이 맨 앞에 들어감) + 색상 휠. pick(색, 다 골랐나), cur() = 지금 색
-const favGet = chalk => { try { const f = JSON.parse(localStorage.getItem(chalk ? "fav-colors-chalk" : "fav-colors")); if (Array.isArray(f) && f.length) return f.slice(0, 4); } catch (e) {} return (chalk ? CHALK_COLORS : NOTE_COLORS).slice(0, 4); };
-const favPut = (chalk, i, c) => { const L = favGet(chalk); L[i] = c; try { localStorage.setItem(chalk ? "fav-colors-chalk" : "fav-colors", JSON.stringify(L)); } catch (e) {} };
-function colorTools(chalk, pick, cur) { // 즐겨찾기 동그라미 4개: 누르면 그 색으로 + 아래에 색 피커(격자·스펙트럼·슬라이드, cpick.js) → 고르는 색으로 그 동그라미와 글씨가 같이 바뀜
-  const favs = document.createElement("span"); favs.className = "favs";
-  let slot = -1; // 피커로 바꾸는 중인 동그라미
-  const draw = () => { const c = cur();
-    favs.replaceChildren(...favGet(chalk).map((x, i) => { const b = document.createElement("button"); b.className = "dot" + (x === c ? " on" : "") + (i === slot && !panel.hidden ? " edit" : "");
-      b.style.background = x; b.title = "이 색으로 · 아래에서 이 동그라미 색 바꾸기"; b.setAttribute("aria-label", "글씨 색 " + (i + 1)); b.onmousedown = e => e.preventDefault();
-      b.onclick = () => { pick(x, false); if (slot === i && !panel.hidden) panel.hidden = true; else { slot = i; panel.hidden = false; panel.sync(); place(); } draw(); }; return b; })); };
-  const put = c => { if (slot < 0) return; favPut(chalk, slot, c); pick(c, false); draw(); }; // 고른 글자는 도구 창을 닫을 때까지 그대로 (색은 동그라미에 보임)
-  const panel = CP.panel({ cur: () => favGet(chalk)[slot] || cur(), live: put, done: put });
+const favGet = chalk => { try { const f = JSON.parse(localStorage.getItem(chalk ? "fav-colors-chalk" : "fav-colors")); if (Array.isArray(f) && f.length) return f.slice(0, 12); } catch (e) {} return (chalk ? CHALK_COLORS : NOTE_COLORS).slice(); }; // 최근 사용한 색
+const favAdd = (chalk, c) => { try { localStorage.setItem(chalk ? "fav-colors-chalk" : "fav-colors", JSON.stringify([c, ...favGet(chalk).filter(x => x !== c)].slice(0, 12))); } catch (e) {} };
+function colorTools(chalk, pick, cur) { // 한글 글자색처럼 버튼 하나('가' 아래 막대 = 지금 색) → 격자·스펙트럼·슬라이드 + 최근 사용한 색 (cpick.js). 고르는 동안 막대에 바로 보임
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "cbtn"; btn.title = "글씨 색"; btn.setAttribute("aria-label", "글씨 색");
+  btn.innerHTML = '<span class="ga"><b>가</b><i></i></span><small>글씨 색</small><span class="car">▾</span>';
+  const draw = (c = cur()) => { btn.querySelector("i").style.background = c; };
+  const panel = CP.panel({ cur, recent: () => favGet(chalk), live: c => { pick(c, false); draw(c); }, done: c => { favAdd(chalk, c); pick(c, false); draw(c); } }); // 고른 글자는 도구 창을 닫을 때 풀림
   panel.classList.add("cwheel"); panel.hidden = true;
   const place = () => { const p = panel.closest(".note-pop"), H = p?.ownerDocument.defaultView.innerHeight, r = p?.getBoundingClientRect(); if (p && r.bottom > H - 4) p.style.top = Math.max(8, H - r.height - 8) + "px"; }; // 펼쳐서 아래가 잘리면 위로
+  btn.onmousedown = e => e.preventDefault(); btn.onclick = () => { panel.hidden = !panel.hidden; btn.classList.toggle("on", !panel.hidden); if (!panel.hidden) { panel.sync(); place(); } };
   draw();
-  return { els: [favs, panel], draw };
+  return { els: [btn, panel], draw: () => draw() };
 }
 const fontCss = n => UF.fam(n) ? UF.fam(n) + ', "Noto Emoji", sans-serif' : "";
 // 급훈: 글자만 저장. 색·굵기는 Tt 팝업에서 (급훈 전체에 적용)
