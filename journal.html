@@ -158,7 +158,10 @@
   .pop { position: fixed; width: 380px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; background: #fff; border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; box-shadow: 0 12px 36px rgba(40, 30, 20, .22); }
   :is(.pop, .pop-in) h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 6px; } .pop h3 .pop-x { margin-left: auto; flex: none; padding: 2px 8px; color: var(--muted); font-size: 15px; } .pop h3 .pop-x:hover { color: var(--warn); } /* 오른쪽 위 ✕: 창이 길어도 바로 닫기 */ :is(.pop, .pop-in) h3 input[type=date] { margin-left: auto; font-size: 13px; padding: 2px 6px; }
   :is(.pop, .pop-in) .row { display: flex; gap: 6px; align-items: center; } :is(.pop, .pop-in) .grow { flex: 1; min-width: 0; }
-  :is(.pop, .pop-in) textarea { width: 100%; resize: vertical; } .pop.rs { display: flex; flex-direction: column; max-width: none; } .pop.rs textarea, .pop.rs .tx-ed { flex: 1; resize: none; min-height: 120px; }
+  :is(.pop, .pop-in) textarea { width: 100%; resize: vertical; } .pop.rs { display: flex; flex-direction: column; max-width: none; } .pop.rs textarea, .pop.rs .tx-wrap { flex: 1; resize: none; min-height: 120px; }
+  .tx-wrap { position: relative; display: flex; flex-direction: column; } .tx-wrap .tx-ed { flex: 1; padding-right: 44px; } /* 메모 입력 칸 + 안쪽 Tt */
+  .tx-wrap > .tt { position: absolute; top: 5px; right: 7px; padding: 2px 7px; border: 0; border-radius: 7px; background: rgba(255, 255, 255, .9); color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; } .tx-wrap > .tt b { font-size: 17px; } .tx-wrap > .tt:hover, .tx-wrap > .tt.on { color: var(--accent); background: var(--soft); }
+  .tt-pop { position: absolute; top: 36px; right: 6px; z-index: 6; width: min(330px, calc(100% - 12px)); box-sizing: border-box; background: #fff; border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, .14); }
   .tx-ed { border: 1.5px solid var(--line); border-radius: 8px; padding: 5px 9px; background: #fff; min-height: 140px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; } .tx-ed:focus { border-color: var(--accent); } .tx-ed:empty::before { content: attr(data-ph); color: var(--muted); opacity: .7; } /* 메모: 고른 글자만 색 */
   ::highlight(tt-pick) { background-color: rgba(90, 140, 255, .22); } .tt-tip { flex-basis: 100%; font-size: 12px; color: var(--muted); } .tt-tip.warn { animation: tipWarn 1.2s; } @keyframes tipWarn { 0%, 60% { color: #e03131; font-weight: 700; } }
   :is(.pop, .pop-in) .grip { position: absolute; right: 3px; bottom: 3px; width: 16px; height: 16px; cursor: nwse-resize; touch-action: none;
@@ -1947,12 +1950,16 @@ function boxForm(type, x, anchor) {
     oninput: () => { const v = +sz.value; if (v >= 10 && v <= 40) { st.fs = v; tx.style.cssText = memoCss(st); } }, onchange: () => { sz.value = st.fs; } }); // 적는 중에는 맞는 숫자일 때만 바꾸고, 다 적으면 맞는 값으로
   if (!document.getElementById("tt-sizes")) document.body.append(el("datalist", { id: "tt-sizes" }, ...[12, 14, 16, 18, 20, 24, 28, 32].map(n => el("option", { value: n }))));
   const dots = ["", "#e03131", "#1c7ed6", "#2f9e44", "#e8590c"].map(c => { const d = el("button", { type: "button", class: "tt-dot", title: c ? "고른 글자 색" : "고른 글자를 기본 색으로", onmousedown: e => e.preventDefault(), onclick: () => paint(c) }); d.style.background = c || "var(--ink)"; return d; });
-  const ttRow = link ? null : el("div", { class: "tt-row", hidden: "" }, el("label", { class: "tt-fs" }, "크기", sz),
+  const ttRow = link ? null : el("div", { class: "tt-row tt-pop", hidden: "" }, el("label", { class: "tt-fs" }, "크기", sz),
     UF.picker(st.font, n => { st.font = n; setFs(); }, "기본 글꼴"), el("span", { class: "tt-dots" }, ...dots, swatch("#495057", paint)), tip);
-  const tt = link ? null : el("button", { type: "button", class: "tt", title: "글씨체·크기·색", onclick: () => { ttRow.hidden = !ttRow.hidden; tt.classList.toggle("on", !ttRow.hidden); } }, el("b", {}, "T"), "T");
+  const tt = link ? null : el("button", { type: "button", class: "tt", title: "글씨체·크기·색", onmousedown: e => e.preventDefault(), onclick: () => { ttRow.hidden = !ttRow.hidden; tt.classList.toggle("on", !ttRow.hidden); } }, el("b", {}, "T"), "T");
+  // Tt는 입력 칸 안 오른쪽 위, 누르면 그 아래에 잠깐 뜨는 작은 창 (밖을 누르면 닫힘)
+  const wrap = link ? null : el("div", { class: "tx-wrap" }, tx, tt, ttRow);
+  const offTt = e => { if (!wrap.isConnected) return document.removeEventListener("pointerdown", offTt, true); if (ttRow.hidden || ttRow.contains(e.target) || tt.contains(e.target) || e.target.closest?.(".cp-pop")) return; ttRow.hidden = true; tt.classList.remove("on"); };
+  if (wrap) document.addEventListener("pointerdown", offTt, true);
   if (tt) setFs();
   const here = boxById(x ? x.in : boxIn), tg = chips(boxTags(), x?.tag || here?.tag || boxTag || boxTags()[0]);
-  const close = pop(link ? anchor : null, x ? "고치기" : link ? "링크 넣기" : "메모 넣기", link ? "link" : "memo", [t, u, ttRow, tx, el("span", { class: "tip" }, here ? `분류 (지금 '${here.title}' 폴더 안)` : "분류"), tg.box], () => {
+  const close = pop(link ? anchor : null, x ? "고치기" : link ? "링크 넣기" : "메모 넣기", link ? "link" : "memo", [t, u, wrap, el("span", { class: "tip" }, here ? `분류 (지금 '${here.title}' 폴더 안)` : "분류"), tg.box], () => {
     let url = u?.value.trim() || "";
     if (link && !url) return false; if (url && !/^[a-z][a-z0-9+.-]*:/i.test(url)) url = "https://" + url;
     if (!link && !tx.innerText.trim() && !t.value.trim()) return false;
@@ -1960,7 +1967,7 @@ function boxForm(type, x, anchor) {
     if (x) { if (here && v.tag !== here.tag) delete x.in; Object.assign(x, v); } // 분류를 바꾸면 그 분류 맨 위로
     else (J.box ||= []).push({ id: uid(), type, ...v, ...(here && v.tag === here.tag ? { in: here.id } : {}), at: Date.now() });
     store();
-  }, { cancel: "취소", head: tt, foot: x ? el("button", { type: "button", class: "danger", onclick: async ev => { if (await boxDel(x, ev.currentTarget)) document.querySelector(".pop-wrap")?.remove(); } }, "지우기") : null });
+  }, { cancel: "취소", foot: x ? el("button", { type: "button", class: "danger", onclick: async ev => { if (await boxDel(x, ev.currentTarget)) document.querySelector(".pop-wrap")?.remove(); } }, "지우기") : null });
   if (!link) { // 오른쪽 아래 모서리를 끌어 가로·세로 크기 바꾸기
     const f = tx.closest(".pop"), grip = el("span", { class: "grip", title: "끌어서 크기 바꾸기" });
     f.classList.add("rs"); f.append(grip);
