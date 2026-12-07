@@ -7718,7 +7718,7 @@ async function teachPlace(w) {
   if (!scrDet) await screensInit(true);
   const p = teacherSpot(1140, 800);
   if (!p) return false;
-  try { w.resizeTo(Math.round(p.w), Math.round(p.h)); w.moveTo(Math.round(p.x), Math.round(p.y)); } catch (e) {}
+  try { w.resizeTo(Math.max(900, Math.round(p.w)), Math.max(640, Math.round(p.h))); w.moveTo(Math.round(p.x), Math.round(p.y)); } catch (e) {}
   return awayFromBoard(w);
 }
 // 교사 일지(journal.html): 메인 모니터에 따로 창으로 (학생이 보는 보드에는 안 나옴). 보드 화면에 떴으면 평범한 덮개로 가려 둠
