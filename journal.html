@@ -145,6 +145,9 @@
   .addseg button:first-child { flex: 7; } .addseg button + button { border-left: 1.5px solid var(--line); } .addseg button:hover { background: var(--soft); color: var(--accent); } .addseg .i { width: 15px; height: 15px; }
   .item { display: flex; align-items: flex-start; gap: 6px; padding: 5px 2px; border-bottom: 1px solid #f1ece5; font-size: 14px; }
   .item .t { font-variant-numeric: tabular-nums; color: var(--accent); font-size: 12.5px; padding-top: 1px; flex: none; }
+  .kseg { display: flex; width: max-content; padding: 2px; border-radius: 8px; background: #efefed; } .kseg button { border: 0 !important; box-shadow: none; background: none; padding: 3px 14px; border-radius: 6px; font-size: 13px; color: #777; } .kseg button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px #0002; } /* 일정 / 할일 */
+  .evlab { display: flex; justify-content: space-between; } .item.sch .cdot { width: 3px; height: auto; align-self: stretch; margin: 3px 0; border-radius: 2px; } .item.sch .x2 { cursor: default; }
+  .evsep { display: block; flex: none; height: 1px; background: #e8e8e5; margin: 3px 2px; } /* 일정과 할일 사이 */
   .item .cdot { flex: none; width: 7px; height: 7px; border-radius: 50%; margin-top: 7px; }
   .item .x2 { flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: pointer; } .item.done .x2 { text-decoration: line-through; color: var(--muted); } .item.done .x2 .t { color: inherit; padding: 0; } .item.done .cdot { opacity: .4; }
   .item .d { font-size: 12px; color: var(--muted); min-width: 52px; padding-top: 1px; }
@@ -266,6 +269,7 @@
     #cal .day .ev { align-self: flex-start; max-width: 100%; box-sizing: border-box; position: relative; background: none !important; color: var(--ink) !important; padding: 1px 4px 1px 19px; border-radius: 4px; line-height: 1.45; }
     #cal .day .ev::before { content: ""; position: absolute; left: 4px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border: 2px solid var(--ec, #6f8fb8); border-radius: 3px; background: color-mix(in srgb, var(--ec, #6f8fb8) 15%, #fff); } /* 미완료: 연한 틴트 + 진한 테두리 */
     #cal .day .ev:hover { background: #f3f3f1 !important; }
+    #cal .day .ev.sch { padding-left: 10px; background: color-mix(in srgb, var(--ec, #6f8fb8) 10%, #fff) !important; } #cal .day .ev.sch::before { left: 3px; top: 3px; bottom: 3px; width: 3px; height: auto; margin: 0; border: 0; border-radius: 2px; background: var(--ec, #6f8fb8); } #cal .day .ev.sch .et { color: #888; font-size: .92em; } /* 일정: 왼쪽 색 막대 (체크 없음) */
     #cal .day .ev.done { opacity: 1; color: #9ca3af !important; text-decoration: line-through; text-decoration-thickness: 1px; }
     #cal .day .ev.done::before { background: color-mix(in srgb, var(--ec, #6f8fb8) 35%, #fff); border-color: transparent; } #cal .day .ev.done::after { content: ""; position: absolute; left: 8.5px; top: 50%; width: 2.5px; height: 5.5px; margin-top: -5px; border: solid #fff; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); } /* 완료: 연한 파스텔 + 흰 체크 (종류 색은 남음) */
     #cal .day .evs { scrollbar-width: thin; scrollbar-color: transparent transparent; } #cal .day:hover .evs { scrollbar-color: #d4d4d0 transparent; } /* 얇게, 마우스를 올릴 때만 */
@@ -330,7 +334,7 @@
     .wkc.sun .wh b, .wkc.sun .wh span { color: #e03131; } .wkc.sat .wh b, .wkc.sat .wh span { color: #1c7ed6; }
     .wev { display: flex; align-items: center; gap: 5px; font-size: 12.5px; line-height: 1.35; padding: 1px 0; cursor: default; } .wev input { margin: 0; width: 14px; height: 14px; flex: none; accent-color: var(--ec, var(--accent)); }
     .wev span { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; border-radius: 4px; background: color-mix(in srgb, var(--ec) 24%, transparent); cursor: pointer; } /* 일정 종류 색: 글씨만큼만 배경 블록 */ .wev span b { font-weight: inherit; } .wev span small { color: var(--muted); }
-    .wev.done span { text-decoration: line-through; color: var(--muted); }
+    .wev.done span { text-decoration: line-through; color: var(--muted); } .wev.sch::before { content: ""; flex: none; width: 3px; align-self: stretch; margin: 1px 5.5px; border-radius: 2px; background: var(--ec, #8fa3bf); } /* 일정: 체크 칸 자리에 색 막대 */
     .wkc .wholi { font-size: 11.5px; color: #e8590c; } .wkc .wholi.bd { color: #c2255c; } .wkc .wmk { margin-top: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; position: sticky; bottom: 0; background: #fff; padding-top: 4px; } .wchip { display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-height: 30px; min-width: 30px; padding: 0 7px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font: inherit; font-size: 12px; } .wchip .i { width: 16px; height: 16px; color: var(--accent); } .wchip:active { filter: brightness(.95); } .addmore { display: inline-flex; gap: 4px; margin-left: auto; } .pop h3 .addmore + .pop-x { margin-left: 2px; } .addmore button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: var(--soft); color: var(--accent); } .addmore .i { width: 17px; height: 17px; } /* 일정이 많아 넘쳐도 기록·일지 표시는 늘 보임 */
     .wkmini { background: #fff; cursor: default; } .wkmini .mh { display: flex; align-items: center; justify-content: space-between; } .wkmini .mh b { font-size: 13px; } .wkmini .mh button { padding: 0 8px; font-size: 16px; }
     .wkmini .mg { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: minmax(0, 1fr); flex: 1; min-height: 0; text-align: center; row-gap: 1px; } .wkmini .mg i { line-height: 1; align-self: center; } .wkmini .mg i { font-style: normal; font-size: 10px; color: var(--muted); }
@@ -761,6 +765,10 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
   const bell = bellBtn(() => alarm, v => alarm = v, () => !parseTime(x.value).time && (tbox.hidden || !hh.value)); // 🕒로 고른 시간도 시간 있는 일정으로
   const upd = () => bell.show(); // 시간을 쓰거나 지우면 종 모양(정시·분 전 / 종일)이 바뀜
   x.oninput = upd; upd();
+  let sch = e ? !!e.sch : localStorage.getItem("ev-kind") === "sch";
+  const schB = el("button", { type: "button", onclick: () => setKind(true) }, "일정"), todoB = el("button", { type: "button", onclick: () => setKind(false) }, "할일"), kindSeg = el("span", { class: "kseg" }, schB, todoB);
+  const setKind = (v, keep) => { sch = v; schB.classList.toggle("on", v); todoB.classList.toggle("on", !v); if (!e) { x.placeholder = v ? "일정 쓰고 Enter" : "할일 쓰고 Enter"; if (!keep) try { localStorage.setItem("ev-kind", v ? "sch" : "todo"); } catch (er) {} } if (!keep) x.focus(); };
+  setKind(sch, true);
   const d = e ? dateIn(e.date) : null, list = el("div", { class: "plist" });
   let mode = e?.end ? "span" : e?.rep ? "rep" : "", endV = e?.end || "", untilV = e ? e.until || "" : schoolEnd(date); // 새 반복 일정은 종업식까지
   const endF = dateField(endV, v => endV = v), untilF = dateField(untilV, v => untilV = v);
@@ -786,7 +794,7 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
     if (mode === "span" && endV > start) o.end = endV;
     if (mode === "rep") { o.rep = repSel.value; o.until = untilV && untilV >= start ? untilV : undefined; if (o.rep === "week") o.wdays = [...wset].sort(); if (o.rep === "month") o.mby = mbySel.value; }
     else o.skip = undefined;
-    o.cat = catC.get() === base ? undefined : catC.get();
+    o.cat = catC.get() === base ? undefined : catC.get(); o.sch = sch ? 1 : undefined;
     return o;
   };
   const redraw = () => { drawList(); calDraw(); };
@@ -806,7 +814,7 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
       askPick("반복 일정을 어떻게 고칠까요?", [["이 일정만", "one"], ["이 날부터 앞으로의 일정", "next"], ["모든 일정", "all"]], saveB, false).then(how => {
         if (!how) return;
         if (how === "all" || (how === "next" && date <= e.date)) { const st = d.value || e.date; clean(Object.assign(e, { date: st, ...fields }, modeOf(st))); }
-        else if (how === "one") { (e.skip ||= []).push(date); J.events.push(clean({ id: uid(), date, ...fields, done: false, ord: e.ord, cat: modeOf(date).cat })); } // 그날만 따로 떼어 냄
+        else if (how === "one") { (e.skip ||= []).push(date); J.events.push(clean({ id: uid(), date, ...fields, done: false, ord: e.ord, cat: modeOf(date).cat, sch: modeOf(date).sch })); } // 그날만 따로 떼어 냄
         else { // 이 날부터: 앞은 그 전날에 끝내고, 이 날부터 새 반복으로
           const n = clean({ ...JSON.parse(JSON.stringify(e)), id: uid(), date, ...fields, ...modeOf(date) });
           if (n.skip) { n.skip = n.skip.filter(k => k >= date); if (!n.skip.length) delete n.skip; }
@@ -820,8 +828,8 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
     J.events.push(clean({ id: uid(), date, time, text, done: false, alarm, ord: evOf(date).length, ...modeOf(date) })); store();
     x.value = ""; alarm = ""; bell.show(); upd(); setMode(""); redraw(); x.focus(); return false; // 닫지 않고 이어서 (종·연속·반복은 다시 꺼짐)
   };
-  if (host) { host.dataset.date = date; host.replaceChildren(addRow, tbox, modeRow, spanRow, repRow); host.onsubmit = ev => { ev.preventDefault(); saveFn(); }; return; }
-  close = pop(anchor, e ? "일정 고치기" : `${dayName(date)} 일정`, "cal", [e ? null : list, addRow, tbox, modeRow, spanRow, repRow,
+  if (host) { host.dataset.date = date; host.replaceChildren(kindSeg, addRow, tbox, modeRow, spanRow, repRow); host.onsubmit = ev => { ev.preventDefault(); saveFn(); }; return; }
+  close = pop(anchor, e ? "일정 고치기" : `${dayName(date)} 일정`, "cal", [e ? null : list, kindSeg, addRow, tbox, modeRow, spanRow, repRow,
     e ? el("div", { class: "btns" }, el("button", { type: "button", class: "danger", onclick: async ev => { if (await evDel(e, date, ev.currentTarget)) close(); } }, "지우기")) : null,
   ], saveFn, { head: !e && PHONE.matches ? el("span", { class: "addmore" }, ...[["rec", "pen", "학생 기록"], ["cs", "chat", "상담"], ["note", "note", "일지"]].map(([k, i, t]) => el("button", { type: "button", title: t + " 쓰기", "aria-label": t + " 쓰기", onclick: () => { close(); add(k, date, anchor); } }, ico(i)))) : d, noFoot: true, opened: () => { // 처음 한 번 사용법
     if (localStorage.getItem("journal-tip-ev")) return;
@@ -840,7 +848,7 @@ function ctx(ev, items) {
   m.style.left = Math.min(ev.clientX, innerWidth - m.offsetWidth - 6) + "px"; m.style.top = Math.min(ev.clientY, innerHeight - m.offsetHeight - 6) + "px";
   addEventListener("pointerdown", out, true); addEventListener("keydown", esc, true); addEventListener("blur", shut);
 }
-const evCtx = (ev, e, day, refresh = calDraw) => ctx(ev, [["고치기", a => evForm(day, e, a)], [isDone(e, day) ? "줄 긋기 취소" : "줄 긋기", () => { setDone(e, day); refresh(); }], null,
+const evCtx = (ev, e, day, refresh = calDraw) => ctx(ev, [["고치기", a => evForm(day, e, a)], e.sch ? null : [isDone(e, day) ? "줄 긋기 취소" : "줄 긋기", () => { setDone(e, day); refresh(); }], [e.sch ? "할일로 바꾸기" : "일정으로 바꾸기", () => { if (e.sch) delete e.sch; else e.sch = 1; store(); refresh(); }], null,
   ["지우기", async a => { if (await evDel(e, day, a)) refresh(); }, "danger"]]);
 const recCtx = (ev, r) => ctx(ev, [["고치기", a => recForm(r.date, r, a)], null, ["지우기", a => recDel(r, a), "danger"]]);
 const csCtx = (ev, c) => ctx(ev, [["고치기", a => csForm(c.date, c, a)], null, ["지우기", a => csDel(c, a), "danger"]]);
@@ -890,8 +898,8 @@ function occurs(e, d) { // 이 일정이 그날에 있나
   return { day: true, wday: b.getDay() % 6 !== 0, week: (e.wdays?.length ? e.wdays : [a.getDay()]).includes(b.getDay()),
     month: e.mby === "nth" ? b.getDay() === a.getDay() && nth(b) === nth(a) : e.mby === "last" ? b.getDay() === a.getDay() && addDays(d, 7).slice(5, 7) !== d.slice(5, 7) : a.getDate() === b.getDate(), year: a.getMonth() === b.getMonth() && a.getDate() === b.getDate() }[e.rep];
 }
-const isDone = (e, d) => e.rep ? !!e.dones?.[d] : !!e.done;
-function setDone(e, d) { if (e.rep) { e.dones ||= {}; if (e.dones[d]) delete e.dones[d]; else e.dones[d] = 1; } else e.done = !e.done; store(); }
+const isDone = (e, d) => !e.sch && (e.rep ? !!e.dones?.[d] : !!e.done); // sch: 일정 (체크 없음). 없으면 할일
+function setDone(e, d) { if (e.sch) return; if (e.rep) { e.dones ||= {}; if (e.dones[d]) delete e.dones[d]; else e.dones[d] = 1; } else e.done = !e.done; store(); }
 const evIcon = e => e.end ? ico("span") : e.rep ? ico("rep") : null;
 // 일정 정렬 (설정 → 달력): ord 등록순(끌어서 바꾼 순서) · cat 카테고리순(일정 종류 순서, 기본이 맨 위) · abc 가나다순(시간 있는 일정은 J.evTimePos 맨 위/맨 아래, 시간순)
 function evCmp(a, b) {
@@ -903,7 +911,7 @@ function evCmp(a, b) {
   }
   return 0;
 }
-const evOf = d => J.events.filter(e => occurs(e, d)).sort((a, b) => (b.end ? 1 : 0) - (a.end ? 1 : 0) || isDone(a, d) - isDone(b, d) || evCmp(a, b) || (a.ord ?? 1e9) - (b.ord ?? 1e9)); // 연속 일정 먼저, 다 한 일정은 아래로, 그다음 끌어서 정한 순서
+const evOf = d => J.events.filter(e => occurs(e, d)).sort((a, b) => (b.end ? 1 : 0) - (a.end ? 1 : 0) || !!b.sch - !!a.sch || isDone(a, d) - isDone(b, d) || evCmp(a, b) || (a.ord ?? 1e9) - (b.ord ?? 1e9)); // 연속 일정 먼저, 다 한 일정은 아래로, 그다음 끌어서 정한 순서
 const recOf = d => J.recs.filter(r => r.date === d).sort((a, b) => (a.ord ?? 1e9) - (b.ord ?? 1e9) || (a.at || 0) - (b.at || 0)), csOf = d => J.counsels.filter(c => c.date === d);
 const toggle = (e, d) => { setDone(e, d); calDraw(); };
 function addMenu(btn, date) { // 칸의 +: 무엇을 쓸지
@@ -930,7 +938,7 @@ async function evDel(e, day, btn) { // 반복 일정은 이 일정만 / 앞으�
 }
 function itemEv(e, refresh = calDraw, day = e.date, icon = false) {
   const bell = bellBtn(() => e.alarm || "", v => { e.alarm = v; store(); }, () => !e.time); // 종은 그 자리에서 바뀜. 종일 일정은 정한 시각(설정)에
-  return el("div", { class: "item" + (isDone(e, day) ? " done" : ""), "data-id": e.id, "data-day": day, title: "누르면 줄 긋기 · 더블클릭으로 수정 · 끌면 옮기기 · 오른쪽 버튼: 메뉴", oncontextmenu: ev => evCtx(ev, e, day, refresh),
+  return el("div", { class: "item" + (isDone(e, day) ? " done" : "") + (e.sch ? " sch" : ""), "data-id": e.id, "data-day": day, style: e.sch ? `--ec:${evColor(e) || evBase()[1]}` : "", title: (e.sch ? "" : "누르면 줄 긋기 · ") + "더블클릭으로 수정 · 끌면 옮기기 · 오른쪽 버튼: 메뉴", oncontextmenu: ev => evCtx(ev, e, day, refresh),
     onclick: tap(() => { setDone(e, day); refresh(); }, a => evForm(day, e, a)) }, el("i", { class: "cdot", style: `background:${evColor(e) || evBase()[1]}` }), e.time && !isDone(e, day) ? el("span", { class: "t" }, e.time) : null,
     el("span", { class: "x2" }, e.time && isDone(e, day) ? el("span", { class: "t" }, e.time + " ") : null, e.text, icon ? evIcon(e) : null), bell, // 완료: 시간도 글과 한 줄로 넣어 취소선이 이어지게
     PHONE.matches ? el("button", { type: "button", class: "x ed", title: "고치기", "aria-label": "고치기", onclick: ev => evForm(day, e, ev.currentTarget) }, "✎") : null,
@@ -1232,10 +1240,10 @@ function calWeek() {
       onclick: e => { if (e.target.closest(".wev, input")) return; pick = s; evForm(s, null, card); } }, // 빈 곳: 그날 상세 창
       el("div", { class: "wh" }, el("b", {}, "일월화수목금토"[wd], s === t ? el("span", { class: "tdb" }, "오늘") : null, empty ? el("span", { class: "wnone" }, "일정 없음") : null), el("span", {}, `${d.getMonth() + 1}/${d.getDate()}`)),
       ho ? el("div", { class: "wholi" }, ho) : null, bdOf(bd, s) ? el("div", { class: "wholi bd" }, "🎂 " + bdOf(bd, s).join(", ")) : null,
-      ...evs.map(e => wkDrag(el("div", { class: "wev" + (isDone(e, s) ? " done" : ""), style: evStyle(e) ? `--ec:${evColor(e)}` : "",
+      ...evs.flatMap((e, k) => [k && !e.sch && evs[k - 1].sch ? el("i", { class: "evsep" }) : null, wkDrag(el("div", { class: "wev" + (isDone(e, s) ? " done" : "") + (e.sch ? " sch" : ""), style: evStyle(e) ? `--ec:${evColor(e)}` : "",
         onclick: ev => { if (ev.target.tagName !== "INPUT") { wkHit = !!ev.target.closest("span"); wkTap(ev); } }, "data-s": s, "data-id": e.id },
-        el("input", { type: "checkbox", ...(isDone(e, s) ? { checked: "" } : {}), onchange: () => { setDone(e, s); calDraw(); } }),
-        el("span", {}, e.time ? el("b", {}, e.time + " ") : null, e.text, e.end ? el("small", {}, ` ~${+e.end.slice(5, 7)}/${+e.end.slice(8)}`) : null)), e, s)),
+        e.sch ? null : el("input", { type: "checkbox", ...(isDone(e, s) ? { checked: "" } : {}), onchange: () => { setDone(e, s); calDraw(); } }),
+        el("span", {}, e.time ? el("b", {}, e.time + " ") : null, e.text, e.end ? el("small", {}, ` ~${+e.end.slice(5, 7)}/${+e.end.slice(8)}`) : null)), e, s)]),
       el("div", { class: "wpad" }), // 맨 아래 빈 줄: 일정이 많아도 빈 곳을 누르기 쉽게
       nr || nc || nt ? el("div", { class: "wmk" }, ...[nr && ["pen", "학생 기록", nr, a => dayRecs(s, a)], nc && ["chat", "상담", nc, a => dayCs(s, a)], nt && ["note", "일지", "", a => dayNote(s, a)]].filter(Boolean) // 누르면 그날 기록·상담·일지 (손가락 크기 칩)
         .map(([ic, t, n, fn]) => el("button", { type: "button", class: "wchip", title: t, "aria-label": n ? `${t} ${n}개` : t, onclick: ev => { ev.stopPropagation(); pick = s; fn(ev.currentTarget); } }, ico(ic), n > 1 ? String(n) : ""))) : null);
@@ -1351,7 +1359,7 @@ function calDraw() {
       on(wrote ? mk("note", "nt on", "일지 씀") : null, a => noteForm(s, a)), on(bdOf(bd, s) ? mk("cake", "bd", "생일: " + bdOf(bd, s).join(", ")) : null, a => dayBd(s, bdOf(bd, s), a)));
     cells.push(el("div", { class: `day${d.getMonth() !== m ? " out" : ""}${s === t ? " today" : ""}${s === pick ? " sel" : ""}${wd === 0 || (holiName(s) && !offOf(s)) ? " sun" : wd === 6 ? " sat" : ""}${offOf(s) ? " off" : ""}`, "data-d": s, style: `grid-row:${Math.floor(i / 7) + 2};grid-column:${col(i % 7)}`, ondblclick: ev => { if (!ev.target.closest(".ev, .spbar, .plus, .marks, button")) evForm(s, null, ev.currentTarget); }, onclick: () => choose(s) }, // 자리를 정해 둬야 연속 일정 막대와 겹쳐 놓을 수 있음
       el("div", { class: "top" }, el("span", { class: "n", title: holiName(s) }, String(d.getDate())), holiName(s) ? el("small", { class: "holi" }, holiName(s)) : null, marks),
-      el("div", { class: "evs", style: lanes[Math.floor(i / 7)] ? `padding-top:${lanes[Math.floor(i / 7)] * 19}px` : "" }, ...evs.map(e => { const c = el("span", { class: "ev" + (isDone(e, s) ? " done" : ""), "data-id": e.id, oncontextmenu: ev => evCtx(ev, e, s), style: evStyle(e), title: `${e.time ? e.time + " " : ""}${e.text}${e.rep ? " (반복)" : ""} (누르면 줄 긋기 · 더블클릭으로 수정 · 끌면 다른 날로)`, onclick: tap(() => toggle(e, s), a => evForm(s, e, a)) }, ...(e.time ? [el("span", { class: "et" }, e.time + " ")] : []), e.text); chipDrag(c, e); return c; })), plus));
+      el("div", { class: "evs", style: lanes[Math.floor(i / 7)] ? `padding-top:${lanes[Math.floor(i / 7)] * 19}px` : "" }, ...evs.flatMap((e, k) => { const c = el("span", { class: "ev" + (isDone(e, s) ? " done" : "") + (e.sch ? " sch" : ""), "data-id": e.id, oncontextmenu: ev => evCtx(ev, e, s), style: evStyle(e), title: `${e.time ? e.time + " " : ""}${e.text}${e.rep ? " (반복)" : ""} (${e.sch ? "" : "누르면 줄 긋기 · "}더블클릭으로 수정 · 끌면 다른 날로)`, onclick: tap(() => toggle(e, s), a => evForm(s, e, a)) }, ...(e.time ? [el("span", { class: "et" }, e.time + " ")] : []), e.text); chipDrag(c, e); return k && !e.sch && evs[k - 1].sch ? [el("i", { class: "evsep" }), c] : [c]; })), plus));
   }
   $("cal").replaceChildren(...cells, ...bars);
   requestAnimationFrame(monthLine);
@@ -1388,7 +1396,8 @@ function sideDraw() {
   const t = today();
   $("day-title").textContent = dayName(pick) + (pick === t ? " · 오늘" : "");
   const evs = evOf(pick), recs = recOf(pick), cs = csOf(pick), nt = J.notes[pick]?.trim();
-  $("day-evs").replaceChildren(...(evs.length ? evs.map(e => itemEv(e, calDraw, pick)) : [el("p", { class: "empty" }, "일정이 없어요.")]));
+  const sc = evs.filter(e => e.sch), td = evs.filter(e => !e.sch), lab = (t, n) => el("p", { class: "sub evlab" }, el("span", {}, t), n ? el("span", {}, n) : null);
+  $("day-evs").replaceChildren(...(evs.length ? [sc.length ? lab("일정") : null, ...sc.map(e => itemEv(e, calDraw, pick)), td.length ? lab("할일", `${td.filter(e => isDone(e, pick)).length} / ${td.length}`) : null, ...td.map(e => itemEv(e, calDraw, pick))].filter(Boolean) : [el("p", { class: "empty" }, "일정·할일이 없어요.")]));
   sortable($("day-evs"), calDraw);
   if ($("ev-quick").dataset.date !== pick) evForm(pick, null, null, $("ev-quick")); // 고른 날이 바뀌면 오른쪽 입력 칸을 그날 것으로 (같은 날이면 쓰던 글 그대로)
   const bdn = jset().hideBd ? null : bdOf(bdays(), pick);
