@@ -1214,14 +1214,14 @@
   .sc-files .sc-row { display: flex; align-items: stretch; gap: 4px; margin: 3px 0; }
   .tool-card .sc-files .sc-pick { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; text-align: left; padding: 5px 10px; font-size: 14px; background: #fff; }
   .tool-card .sc-files .sc-row.on .sc-pick { border-color: var(--accent); background: var(--card); box-shadow: inset 3px 0 0 var(--accent); }
-  .sc-pick b, .sc-pick .sc-n { flex: none; white-space: nowrap; } .sc-pick .sc-n { font-size: 12px; color: var(--muted); } .sc-pick .sc-task { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sc-pick b, .sc-pick .sc-n { flex: none; white-space: nowrap; } .sc-pick b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* 이름이 길면 이름만 줄이고 몇 명은 그대로 */ .sc-pick .sc-n { font-size: 12px; color: var(--muted); } .sc-pick .sc-task { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tool-card .sc-files .sc-x { padding: 2px 9px; color: #c92a2a; }
   .sc-edit { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #eee8de; padding-top: 10px; }
   .sc-edit-h { margin: 0; font-size: 14px; font-weight: 600; color: var(--accent); }
   .sc-ed-title { flex: 1; font-size: 15px; color: var(--accent); }
   .sc-pane { display: flex; flex-direction: column; gap: 8px; }
   .sc-list-head { display: flex; align-items: center; gap: 6px; border-top: 1px solid #eee8de; padding-top: 10px; font-size: 14px; }
-  .sc-list-head .sp { display: none; } .sc-list-head .sc-subj { margin-right: auto; font: inherit; font-weight: 600; padding: 4px 8px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; max-width: 60%; } .sc-list-head > b { margin-right: auto; text-align: left; } .sc-list-head input { margin: 0; flex: none; width: auto; } .tool-card .sc-list-head .danger:disabled { opacity: .4; cursor: default; }
+  .sc-list-head .sp { display: none; } .sc-list-head .sc-sel { margin-right: auto; font: inherit; font-weight: 600; padding: 4px 8px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; max-width: 60%; } .sc-list-head > b { margin-right: auto; text-align: left; } .sc-list-head input { margin: 0; flex: none; width: auto; } .tool-card .sc-list-head .danger:disabled { opacity: .4; cursor: default; }
   .sc-list { display: flex; flex-direction: column; }
   .sc-row b { font-weight: 600; } .sc-row .sc-n { font-size: 12px; color: var(--accent); background: var(--card); border-radius: 7px; padding: 0 8px; }
   .sc-row .sc-task { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -5925,7 +5925,7 @@ function scEdit() { // 넣기·고치기 한 창: 위는 결과지 PDF 넣기, �
     const ppl = people(), t = scTest();
     const subj = t?.name, subs = [...new Set(scores.tests.map(x => x.name))], mine = scores.tests.filter(x => x.name === subj); // 과목(= 평가 이름)별로 골라서 그 과목 평가만
     const mk = name => { const n = { id: Date.now() + "-" + scores.tests.length, name, max: t?.max || "", s: {} }; scores.tests.push(n); scores.cur = n.id; scSave(); draw(); };
-    const pickS = h("select", { class: "sc-subj", "aria-label": "과목", onchange: () => { if (pickS.value === "+") mk("새 과목"); else { scores.cur = scores.tests.find(x => x.name === pickS.value).id; scSave(); draw(); } } },
+    const pickS = h("select", { class: "sc-sel", "aria-label": "과목", onchange: () => { if (pickS.value === "+") mk("새 과목"); else { scores.cur = scores.tests.find(x => x.name === pickS.value).id; scSave(); draw(); } } },
       ...subs.map(n => h("option", { value: n }, n)), h("option", { value: "+" }, "+ 새 과목"));
     if (subj) pickS.value = subj;
     const add = h("button", { onclick: () => mk(subj || "과목") }, subj ? "+ 평가 추가" : "✎ 직접 입력");
@@ -5945,7 +5945,10 @@ function scEdit() { // 넣기·고치기 한 창: 위는 결과지 PDF 넣기, �
       name.oninput = () => { t.name = name.value.trim() || "과목"; scSave(); }; name.onchange = draw; // 과목을 바꾸면 그 과목으로 옮겨 감 max.oninput = () => { t.max = max.value.trim(); scSave(); };
       task.oninput = () => { t.task = task.value.trim(); scSave(); label(); };
       // 칸마다 점수(숫자)나 결과 단계(매우잘함·잘함·보통·노력요함)를 써요. 단계는 목록에서 골라도 돼요
-      const ins = ppl.map(p => { const i = h("input", { value: t.s[p] || "", list: "sc-steps" }); i.oninput = () => { if (i.value.trim()) t.s[p] = i.value.trim(); else delete t.s[p]; scSave(); label(); }; return i; });
+      const ins = ppl.map(p => { const i = h("input", { value: t.s[p] || "", list: "sc-steps" }); let typed;
+        i.onfocus = () => { typed = false; i.placeholder = i.value; i.value = ""; }; // 칸이 차 있으면 목록에 그 글자가 든 단계만 떠서: 누르면 비워 네 단계가 다 보이게
+        i.onblur = () => { if (!typed) i.value = t.s[p] || ""; i.placeholder = ""; };
+        i.addEventListener("input", () => typed = true); i.oninput = () => { if (i.value.trim()) t.s[p] = i.value.trim(); else delete t.s[p]; scSave(); label(); }; return i; });
       const fill = v => h("button", { title: `빈 칸을 모두 '${v}'(으)로`, onclick: () => ins.forEach(i => { if (!i.value.trim()) { i.value = v; i.dispatchEvent(new Event("input")); } }) }, v);
       ins.forEach((inp, k) => {
         inp.onkeydown = e => { if (e.key === "Enter" || e.key === "ArrowDown") { e.preventDefault(); ins[k + 1]?.focus(); } else if (e.key === "ArrowUp") { e.preventDefault(); ins[k - 1]?.focus(); } };
