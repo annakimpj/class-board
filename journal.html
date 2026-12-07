@@ -146,7 +146,7 @@
   .item { display: flex; align-items: flex-start; gap: 6px; padding: 5px 2px; border-bottom: 1px solid #f1ece5; font-size: 14px; }
   .item .t { font-variant-numeric: tabular-nums; color: var(--accent); font-size: 12.5px; padding-top: 1px; flex: none; }
   .kseg { display: flex; width: max-content; padding: 2px; border-radius: 8px; background: #efefed; } .kseg button { border: 0 !important; box-shadow: none; background: none; padding: 3px 14px; border-radius: 6px; font-size: 13px; color: #777; } .kseg[hidden] { display: none !important; } .kseg button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px #0002; } /* 일정 / 할일 */
-  .evlab { display: flex; justify-content: space-between; } .item.sch .cdot { width: 3px; height: auto; align-self: stretch; margin: 3px 0; border-radius: 2px; } .item.sch .x2 { cursor: default; }
+  .evlab { display: flex; justify-content: space-between; } .item.sch .cdot { width: 3px; height: auto; align-self: stretch; margin: 3px 0; border-radius: 2px; }
   .evsep { display: block; flex: none; height: 1px; background: #e8e8e5; margin: 3px 2px; } /* 일정과 할일 사이 */
   .item .cdot { flex: none; width: 7px; height: 7px; border-radius: 50%; margin-top: 7px; }
   .item .x2 { flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: pointer; } .item.done .x2 { text-decoration: line-through; color: var(--muted); } .item.done .x2 .t { color: inherit; padding: 0; } .item.done .cdot { opacity: .4; }
@@ -269,7 +269,7 @@
     #cal .day .ev { align-self: flex-start; max-width: 100%; box-sizing: border-box; position: relative; background: none !important; color: var(--ink) !important; padding: 1px 4px 1px 19px; border-radius: 4px; line-height: 1.45; }
     #cal .day .ev::before { content: ""; position: absolute; left: 4px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border: 2px solid var(--ec, #6f8fb8); border-radius: 3px; background: color-mix(in srgb, var(--ec, #6f8fb8) 15%, #fff); } /* 미완료: 연한 틴트 + 진한 테두리 */
     #cal .day .ev:hover { background: #f3f3f1 !important; }
-    #cal .day .ev.sch { padding-left: 10px; background: color-mix(in srgb, var(--ec, #6f8fb8) 10%, #fff) !important; } #cal .day .ev.sch::before { left: 3px; top: 3px; bottom: 3px; width: 3px; height: auto; margin: 0; border: 0; border-radius: 2px; background: var(--ec, #6f8fb8); } #cal .day .ev.sch .et { color: #888; font-size: .92em; } /* 일정: 왼쪽 색 막대 (체크 없음) */
+    #cal .day .ev.sch { padding-left: 10px; background: color-mix(in srgb, var(--ec, #6f8fb8) 10%, #fff) !important; } #cal .day .ev.sch::before { left: 3px; top: 3px; bottom: 3px; width: 3px; height: auto; margin: 0; border: 0; border-radius: 2px; background: var(--ec, #6f8fb8); } #cal .day .ev.sch .et { color: #888; font-size: .92em; } #cal .day .ev.sch.done { background: none !important; } #cal .day .ev.sch.done::before { background: color-mix(in srgb, var(--ec, #6f8fb8) 35%, #fff); } #cal .day .ev.sch.done::after { display: none; } /* 일정: 왼쪽 색 막대 (체크 없음) */
     #cal .day .ev.done { opacity: 1; color: #9ca3af !important; text-decoration: line-through; text-decoration-thickness: 1px; }
     #cal .day .ev.done::before { background: color-mix(in srgb, var(--ec, #6f8fb8) 35%, #fff); border-color: transparent; } #cal .day .ev.done::after { content: ""; position: absolute; left: 8.5px; top: 50%; width: 2.5px; height: 5.5px; margin-top: -5px; border: solid #fff; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); } /* 완료: 연한 파스텔 + 흰 체크 (종류 색은 남음) */
     #cal .day .evs { scrollbar-width: thin; scrollbar-color: transparent transparent; } #cal .day:hover .evs { scrollbar-color: #d4d4d0 transparent; } /* 얇게, 마우스를 올릴 때만 */
@@ -848,7 +848,7 @@ function ctx(ev, items) {
   m.style.left = Math.min(ev.clientX, innerWidth - m.offsetWidth - 6) + "px"; m.style.top = Math.min(ev.clientY, innerHeight - m.offsetHeight - 6) + "px";
   addEventListener("pointerdown", out, true); addEventListener("keydown", esc, true); addEventListener("blur", shut);
 }
-const evCtx = (ev, e, day, refresh = calDraw) => ctx(ev, [["고치기", a => evForm(day, e, a)], isSch(e) ? null : [isDone(e, day) ? "줄 긋기 취소" : "줄 긋기", () => { setDone(e, day); refresh(); }], jset().one ? null : [e.sch ? "할일로 바꾸기" : "일정으로 바꾸기", () => { if (e.sch) delete e.sch; else e.sch = 1; store(); refresh(); }], null,
+const evCtx = (ev, e, day, refresh = calDraw) => ctx(ev, [["고치기", a => evForm(day, e, a)], [isDone(e, day) ? "줄 긋기 취소" : "줄 긋기", () => { setDone(e, day); refresh(); }], jset().one ? null : [e.sch ? "할일로 바꾸기" : "일정으로 바꾸기", () => { if (e.sch) delete e.sch; else e.sch = 1; store(); refresh(); }], null,
   ["지우기", async a => { if (await evDel(e, day, a)) refresh(); }, "danger"]]);
 const recCtx = (ev, r) => ctx(ev, [["고치기", a => recForm(r.date, r, a)], null, ["지우기", a => recDel(r, a), "danger"]]);
 const csCtx = (ev, c) => ctx(ev, [["고치기", a => csForm(c.date, c, a)], null, ["지우기", a => csDel(c, a), "danger"]]);
@@ -899,8 +899,8 @@ function occurs(e, d) { // 이 일정이 그날에 있나
     month: e.mby === "nth" ? b.getDay() === a.getDay() && nth(b) === nth(a) : e.mby === "last" ? b.getDay() === a.getDay() && addDays(d, 7).slice(5, 7) !== d.slice(5, 7) : a.getDate() === b.getDate(), year: a.getMonth() === b.getMonth() && a.getDate() === b.getDate() }[e.rep];
 }
 const isSch = e => !!e.sch && !jset().one; // 설정 → 하나로 쓰기면 모두 체크 목록
-const isDone = (e, d) => !isSch(e) && (e.rep ? !!e.dones?.[d] : !!e.done); // sch: 일정 (체크 없음). 없으면 할일
-function setDone(e, d) { if (isSch(e)) return; if (e.rep) { e.dones ||= {}; if (e.dones[d]) delete e.dones[d]; else e.dones[d] = 1; } else e.done = !e.done; store(); }
+const isDone = (e, d) => e.rep ? !!e.dones?.[d] : !!e.done; // e.sch: 일정 (색 막대), 없으면 할일 (체크 칸). 둘 다 눌러서 완료
+function setDone(e, d) { if (e.rep) { e.dones ||= {}; if (e.dones[d]) delete e.dones[d]; else e.dones[d] = 1; } else e.done = !e.done; store(); }
 const evIcon = e => e.end ? ico("span") : e.rep ? ico("rep") : null;
 // 일정 정렬 (설정 → 달력): ord 등록순(끌어서 바꾼 순서) · cat 카테고리순(일정 종류 순서, 기본이 맨 위) · abc 가나다순(시간 있는 일정은 J.evTimePos 맨 위/맨 아래, 시간순)
 function evCmp(a, b) {
@@ -939,7 +939,7 @@ async function evDel(e, day, btn) { // 반복 일정은 이 일정만 / 앞으�
 }
 function itemEv(e, refresh = calDraw, day = e.date, icon = false) {
   const bell = bellBtn(() => e.alarm || "", v => { e.alarm = v; store(); }, () => !e.time); // 종은 그 자리에서 바뀜. 종일 일정은 정한 시각(설정)에
-  return el("div", { class: "item" + (isDone(e, day) ? " done" : "") + (isSch(e) ? " sch" : ""), "data-id": e.id, "data-day": day, style: isSch(e) ? `--ec:${evColor(e) || evBase()[1]}` : "", title: (isSch(e) ? "" : "누르면 줄 긋기 · ") + "더블클릭으로 수정 · 끌면 옮기기 · 오른쪽 버튼: 메뉴", oncontextmenu: ev => evCtx(ev, e, day, refresh),
+  return el("div", { class: "item" + (isDone(e, day) ? " done" : "") + (isSch(e) ? " sch" : ""), "data-id": e.id, "data-day": day, style: isSch(e) ? `--ec:${evColor(e) || evBase()[1]}` : "", title: "누르면 줄 긋기 · 더블클릭으로 수정 · 끌면 옮기기 · 오른쪽 버튼: 메뉴", oncontextmenu: ev => evCtx(ev, e, day, refresh),
     onclick: tap(() => { setDone(e, day); refresh(); }, a => evForm(day, e, a)) }, el("i", { class: "cdot", style: `background:${evColor(e) || evBase()[1]}` }), e.time && !isDone(e, day) ? el("span", { class: "t" }, e.time) : null,
     el("span", { class: "x2" }, e.time && isDone(e, day) ? el("span", { class: "t" }, e.time + " ") : null, e.text, icon ? evIcon(e) : null), bell, // 완료: 시간도 글과 한 줄로 넣어 취소선이 이어지게
     PHONE.matches ? el("button", { type: "button", class: "x ed", title: "고치기", "aria-label": "고치기", onclick: ev => evForm(day, e, ev.currentTarget) }, "✎") : null,
@@ -1360,7 +1360,7 @@ function calDraw() {
       on(wrote ? mk("note", "nt on", "일지 씀") : null, a => noteForm(s, a)), on(bdOf(bd, s) ? mk("cake", "bd", "생일: " + bdOf(bd, s).join(", ")) : null, a => dayBd(s, bdOf(bd, s), a)));
     cells.push(el("div", { class: `day${d.getMonth() !== m ? " out" : ""}${s === t ? " today" : ""}${s === pick ? " sel" : ""}${wd === 0 || (holiName(s) && !offOf(s)) ? " sun" : wd === 6 ? " sat" : ""}${offOf(s) ? " off" : ""}`, "data-d": s, style: `grid-row:${Math.floor(i / 7) + 2};grid-column:${col(i % 7)}`, ondblclick: ev => { if (!ev.target.closest(".ev, .spbar, .plus, .marks, button")) evForm(s, null, ev.currentTarget); }, onclick: () => choose(s) }, // 자리를 정해 둬야 연속 일정 막대와 겹쳐 놓을 수 있음
       el("div", { class: "top" }, el("span", { class: "n", title: holiName(s) }, String(d.getDate())), holiName(s) ? el("small", { class: "holi" }, holiName(s)) : null, marks),
-      el("div", { class: "evs", style: lanes[Math.floor(i / 7)] ? `padding-top:${lanes[Math.floor(i / 7)] * 19}px` : "" }, ...evs.flatMap((e, k) => { const c = el("span", { class: "ev" + (isDone(e, s) ? " done" : "") + (isSch(e) ? " sch" : ""), "data-id": e.id, oncontextmenu: ev => evCtx(ev, e, s), style: evStyle(e), title: `${e.time ? e.time + " " : ""}${e.text}${e.rep ? " (반복)" : ""} (${isSch(e) ? "" : "누르면 줄 긋기 · "}더블클릭으로 수정 · 끌면 다른 날로)`, onclick: tap(() => toggle(e, s), a => evForm(s, e, a)) }, ...(e.time ? [el("span", { class: "et" }, e.time + " ")] : []), e.text); chipDrag(c, e); return k && !isSch(e) && isSch(evs[k - 1]) ? [el("i", { class: "evsep" }), c] : [c]; })), plus));
+      el("div", { class: "evs", style: lanes[Math.floor(i / 7)] ? `padding-top:${lanes[Math.floor(i / 7)] * 19}px` : "" }, ...evs.flatMap((e, k) => { const c = el("span", { class: "ev" + (isDone(e, s) ? " done" : "") + (isSch(e) ? " sch" : ""), "data-id": e.id, oncontextmenu: ev => evCtx(ev, e, s), style: evStyle(e), title: `${e.time ? e.time + " " : ""}${e.text}${e.rep ? " (반복)" : ""} (누르면 줄 긋기 · 더블클릭으로 수정 · 끌면 다른 날로)`, onclick: tap(() => toggle(e, s), a => evForm(s, e, a)) }, ...(e.time ? [el("span", { class: "et" }, e.time + " ")] : []), e.text); chipDrag(c, e); return k && !isSch(e) && isSch(evs[k - 1]) ? [el("i", { class: "evsep" }), c] : [c]; })), plus));
   }
   $("cal").replaceChildren(...cells, ...bars);
   requestAnimationFrame(monthLine);
