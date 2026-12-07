@@ -161,7 +161,9 @@
   :is(.pop, .pop-in) textarea { width: 100%; resize: vertical; } .pop.rs { display: flex; flex-direction: column; max-width: none; } .pop.rs textarea { flex: 1; resize: none; min-height: 120px; }
   :is(.pop, .pop-in) .grip { position: absolute; right: 3px; bottom: 3px; width: 16px; height: 16px; cursor: nwse-resize; touch-action: none;
     background: linear-gradient(135deg, transparent 50%, #c9beb3 50%, #c9beb3 58%, transparent 58%, transparent 70%, #c9beb3 70%, #c9beb3 78%, transparent 78%); }
-  :is(.pop, .pop-in) h3 .tt { margin-left: auto; padding: 2px 8px; color: var(--muted); font-size: 13px; font-weight: 600; align-items: baseline; gap: 0; } :is(.pop, .pop-in) h3 .tt b { font-size: 17px; } :is(.pop, .pop-in) h3 .tt:hover { color: var(--accent); } :is(.pop, .pop-in) select { padding: 4px 6px; }
+  :is(.pop, .pop-in) h3 .tt { margin-left: auto; padding: 2px 8px; color: var(--muted); font-size: 13px; font-weight: 600; align-items: baseline; gap: 0; } :is(.pop, .pop-in) h3 .tt b { font-size: 17px; } :is(.pop, .pop-in) h3 .tt:hover { color: var(--accent); } :is(.pop, .pop-in) h3 .tt + .pop-x { margin-left: 0; } :is(.pop, .pop-in) h3 .tt.on { color: var(--accent); } /* Tt는 ✕ 바로 옆 */
+  .tt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 10px; background: var(--soft); } .tt-row[hidden] { display: none; } .tt-row > button { padding: 2px 8px; font-size: 13px; } .tt-row select { max-width: 130px; }
+  .tt-n { min-width: 20px; text-align: center; font-size: 13px; color: var(--muted); } .tt-dots { display: flex; align-items: center; gap: 5px; margin-left: auto; } .tt-dot, .tt-dots .sw { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; } .tt-dot.on { box-shadow: 0 0 0 2px var(--accent); } /* 메모 Tt 줄 */ :is(.pop, .pop-in) select { padding: 4px 6px; }
   :is(.pop, .pop-in) .btns { display: flex; justify-content: flex-end; gap: 6px; align-items: center; } :is(.pop, .pop-in) .btns .saved { margin-right: auto; }
   :is(.pop, .pop-in) .plist { max-height: 140px; overflow-y: auto; } :is(.pop, .pop-in) .plist .item { font-size: 13px; padding: 3px 2px; }
   :is(.pop, .pop-in) .kidpick { max-height: 120px; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); } :is(.pop, .pop-in) .kidpick button { font-size: 13px; padding: 3px 6px; }
@@ -1858,11 +1860,11 @@ function boxRow(x) {
   const title = x.type === "link" ? el("a", { href: x.url, target: "_blank", rel: "noopener", class: "btitle", draggable: "false", title: "새 창으로 열기", onclick: e => { if (boxDragged) e.preventDefault(); } }, x.title || x.url) : el("b", { class: "btitle" }, x.title || (x.text || "").split("\n")[0]);
   const memo = x.type !== "link";
   return el("div", { class: "brow" + (memo ? " memo" : ""), "data-id": x.id, title: memo ? "누르면 보기 · 더블클릭: 고치기·지우기 · 끌어서 순서 바꾸기 · 오른쪽 버튼: 메뉴" : "끌어서 순서 바꾸기 · 폴더나 위의 분류에 놓으면 옮겨져요 · 더블클릭: 고치기 · 오른쪽 버튼: 메뉴", oncontextmenu: ev => boxCtx(ev, x),
-    onclick: memo ? (h => ev => { if (!boxDragged) h(ev); })(tap(a => boxView(x, a), a => boxForm("memo", x, a))) : null }, ico(memo ? "memo" : "link"), el("div", { class: "bmain", ondblclick: ev => { if (!memo && !ev.target.closest("a")) boxForm(x.type, x, ev.currentTarget); } }, title, x.type === "link" ? el("small", {}, x.url) : x.text && x.title ? el("div", { class: "btext", style: x.fs ? `font-size:${x.fs}px` : "" }, x.text) : null),
+    onclick: memo ? (h => ev => { if (!boxDragged) h(ev); })(tap(a => boxView(x, a), a => boxForm("memo", x, a))) : null }, ico(memo ? "memo" : "link"), el("div", { class: "bmain", ondblclick: ev => { if (!memo && !ev.target.closest("a")) boxForm(x.type, x, ev.currentTarget); } }, title, x.type === "link" ? el("small", {}, x.url) : x.text && x.title ? el("div", { class: "btext", style: memoCss(x) }, x.text) : null),
     !boxTag && x.tag ? el("span", { class: "btag" }, x.tag) : null, copy, del);
 }
 function boxView(x, anchor) { // 메모 보기 창: 내용을 더블클릭하면 고치기
-  const body = el("div", { class: "bview", title: "더블클릭: 고치기", style: x.fs ? `font-size:${x.fs}px` : "", ondblclick: () => { close(); boxForm("memo", x, anchor); } }, x.text || "");
+  const body = el("div", { class: "bview", title: "더블클릭: 고치기", style: memoCss(x), ondblclick: () => { close(); boxForm("memo", x, anchor); } }, x.text || "");
   const close = pop(anchor, x.title || "메모", "memo", [body], () => true, { noSave: true });
   const f = body.closest(".pop"); if (f) { f.style.width = "min(560px, calc(100vw - 16px))"; const r = f.getBoundingClientRect(); if (r.right > innerWidth - 8) f.style.left = Math.max(8, innerWidth - 8 - r.width) + "px"; } // 보기 창은 조금 넓게
 }
@@ -1917,19 +1919,25 @@ function boxSortable(list) { // 줄 아무 데나 잡고 끌기
     addEventListener("pointermove", mv); addEventListener("pointerup", up);
   });
 }
+const memoCss = x => [x.fs ? `font-size:${x.fs}px` : "", x.font ? `font-family:${UF.fam(x.font)}` : "", x.color ? `color:${x.color}` : ""].filter(Boolean).join(";"); // 메모 글씨: 크기·글씨체·색
 function boxForm(type, x, anchor) {
   const link = type === "link", t = el("input", { type: "text", value: x?.title || "", placeholder: link ? "이름 (예: 에듀넷 티-클리어, 학교 홈페이지)" : "제목" });
   const u = link ? el("input", { type: "text", value: x?.url || "", placeholder: "주소 (https://…)" }) : null, tx = link ? null : el("textarea", { rows: 7, placeholder: "메모 (예: 생기부 문구, 자주 쓰는 안내문)" });
   if (tx) tx.value = x?.text || "";
-  const SIZES = [14, 16, 18, 22], fs = { v: x?.fs || 14 }, setFs = () => { tx.style.fontSize = fs.v + "px"; tt.title = `글씨 크기 ${fs.v}`; };
-  const tt = link ? null : el("button", { type: "button", class: "tt", onclick: () => { fs.v = SIZES[(SIZES.indexOf(fs.v) + 1) % SIZES.length]; setFs(); } }, el("b", {}, "T"), "T");
+  // Tt: 메모 전체의 글씨 크기·글씨체·색 (누르면 입력 칸 위에 한 줄이 펼쳐짐)
+  const st = { fs: x?.fs || 14, font: x?.font || "", color: x?.color || "" }, setFs = () => { tx.style.cssText = memoCss(st); sz.textContent = st.fs; dots.forEach(d => d.classList.toggle("on", d.dataset.c === st.color)); };
+  const sz = el("span", { class: "tt-n" }), step = d => () => { st.fs = Math.max(12, Math.min(32, st.fs + d)); setFs(); };
+  const dots = ["", "#e03131", "#1c7ed6", "#2f9e44", "#e8590c"].map(c => { const d = el("button", { type: "button", class: "tt-dot", title: c ? "글씨 색" : "기본 색", onclick: () => { st.color = c; setFs(); } }); d.dataset.c = c; d.style.background = c || "var(--ink)"; return d; });
+  const ttRow = link ? null : el("div", { class: "tt-row", hidden: "" }, el("button", { type: "button", title: "글씨 작게", onclick: step(-2) }, "가−"), sz, el("button", { type: "button", title: "글씨 크게", onclick: step(2) }, "가+"),
+    UF.picker(st.font, n => { st.font = n; setFs(); }, "기본 글꼴"), el("span", { class: "tt-dots" }, ...dots, swatch(st.color || "#495057", c => { st.color = c; setFs(); })));
+  const tt = link ? null : el("button", { type: "button", class: "tt", title: "글씨체·크기·색", onclick: () => { ttRow.hidden = !ttRow.hidden; tt.classList.toggle("on", !ttRow.hidden); } }, el("b", {}, "T"), "T");
   if (tt) setFs();
   const here = boxById(x ? x.in : boxIn), tg = chips(boxTags(), x?.tag || here?.tag || boxTag || boxTags()[0]);
-  const close = pop(link ? anchor : null, x ? "고치기" : link ? "링크 넣기" : "메모 넣기", link ? "link" : "memo", [t, u, tx, el("span", { class: "tip" }, here ? `분류 (지금 '${here.title}' 폴더 안)` : "분류"), tg.box], () => {
+  const close = pop(link ? anchor : null, x ? "고치기" : link ? "링크 넣기" : "메모 넣기", link ? "link" : "memo", [t, u, ttRow, tx, el("span", { class: "tip" }, here ? `분류 (지금 '${here.title}' 폴더 안)` : "분류"), tg.box], () => {
     let url = u?.value.trim() || "";
     if (link && !url) return false; if (url && !/^[a-z][a-z0-9+.-]*:/i.test(url)) url = "https://" + url;
     if (!link && !tx.value.trim() && !t.value.trim()) return false;
-    const v = { title: t.value.trim(), tag: tg.get(), ...(link ? { url } : { text: tx.value, fs: fs.v > 14 ? fs.v : undefined }) };
+    const v = { title: t.value.trim(), tag: tg.get(), ...(link ? { url } : { text: tx.value, fs: st.fs !== 14 ? st.fs : undefined, font: st.font || undefined, color: st.color || undefined }) };
     if (x) { if (here && v.tag !== here.tag) delete x.in; Object.assign(x, v); } // 분류를 바꾸면 그 분류 맨 위로
     else (J.box ||= []).push({ id: uid(), type, ...v, ...(here && v.tag === here.tag ? { in: here.id } : {}), at: Date.now() });
     store();
