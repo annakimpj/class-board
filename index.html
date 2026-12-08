@@ -1412,6 +1412,8 @@
   .yt-key { grid-column: 1 / -1; display: flex; gap: 6px; } .yt-key input { flex: 1; min-width: 0; border: 1.5px solid var(--line); border-radius: 7px; padding: 6px 8px; }
   .yt-play { position: absolute; inset: 42px 0 0; z-index: 4; display: flex; flex-direction: column; background: #000; } /* 제목줄 아래를 영상으로 꽉 채움 */
   .yt-bar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: #fff; font-size: 13px; } .yt-bar .sp { flex: 1; } .yt-bar a { color: var(--muted); }
+  .yt-list .yt-item { position: relative; } .tool-card .yt-list .yt-item .x { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; background: #000a; color: #fff; font-size: 12px; text-align: center; padding: 0; opacity: 0; } .yt-list .yt-item:hover .x, .yt-list .yt-item .x:focus { opacity: 1; }
+  #yt-keep.on { color: #e8a200; font-weight: 600; }
   .yt-play iframe { flex: 1; width: 100%; border: 0; }
   /* 받아쓰기 */
   [data-card="dict"] { --accent: #bf6635; --card: #f5e7dd; --line: #e7c8b5; }
@@ -1699,9 +1701,9 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
   </section>
   <section class="card tool-card" data-card="youtube" id="yt-card">
     <p class="label">📺 유튜브</p>
-    <form class="yt-top" id="yt-form"><input id="yt-q" type="search" placeholder="검색어 또는 유튜브 주소" aria-label="유튜브 검색"><button class="main">🔍 검색</button><button type="button" onclick="ytKeyEdit()" title="검색용 API 키">⚙︎</button></form>
+    <form class="yt-top" id="yt-form"><input id="yt-q" type="search" placeholder="검색어 또는 유튜브 주소" aria-label="유튜브 검색"><button class="main">🔍 검색</button><button type="button" onclick="ytShelf()" title="저장해 둔 영상 (검색 없이 바로 틀어요)">🗂︎ 보관함</button><button type="button" onclick="ytKeyEdit()" title="검색용 API 키">⚙︎</button></form>
     <div class="yt-list" id="yt-list"></div>
-    <div class="yt-play" id="yt-play" hidden><div class="yt-bar"><button onclick="ytClose()">← 목록</button><span class="sp"></span><a id="yt-out" target="_blank" rel="noopener">유튜브에서 열기</a></div><iframe id="yt-frame" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <div class="yt-play" id="yt-play" hidden><div class="yt-bar"><button onclick="ytClose()">← 목록</button><button id="yt-keep" onclick="ytKeep()" title="보관함에 저장 (자주 트는 영상)">☆ 저장</button><span class="sp"></span><a id="yt-out" target="_blank" rel="noopener">유튜브에서 열기</a></div><iframe id="yt-frame" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
   </section>
   <section class="card tool-card" data-card="scores" id="sc-card">
     <p class="label">📊 성적 알리미</p>
@@ -9388,7 +9390,30 @@ const YT_SHARED_KEY = "AIzaSyD85dA8O0GsXXyxqdIGbPmP-450lnNOfXc"; // 모두가 �
 const ytCard = document.getElementById("yt-card"), ytList = document.getElementById("yt-list");
 const ytId = t => (t.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})/) || [])[1];
 const ytEsc = t => new DOMParser().parseFromString(t, "text/html").documentElement.textContent; // API 제목의 &quot; 등 풀기
-function ytPlay(id) {
+// 보관함: yt-shelf = [{ id, title, ch, at }] (최근 저장한 것이 위). 썸네일은 i.ytimg.com에서 바로 → 검색 API를 안 씀
+let ytNow = null; // 지금 트는 영상 { id, title, ch }
+const ytShelfGet = () => { try { return JSON.parse(localStorage.getItem("yt-shelf")) || []; } catch (e) { return []; } };
+const ytShelfSet = L => { try { localStorage.setItem("yt-shelf", JSON.stringify(L)); } catch (e) {} };
+const ytKeepDraw = () => { const b = document.getElementById("yt-keep"), on = !!ytNow && ytShelfGet().some(x => x.id === ytNow.id); b.classList.toggle("on", on); b.textContent = on ? "★ 저장됨" : "☆ 저장"; b.title = on ? "누르면 보관함에서 빼요" : "보관함에 저장 (자주 트는 영상)"; };
+async function ytKeep() {
+  if (!ytNow) return;
+  const L = ytShelfGet(), i = L.findIndex(x => x.id === ytNow.id);
+  if (i >= 0) L.splice(i, 1);
+  else {
+    if (!ytNow.title) try { const r = await (await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent("https://www.youtube.com/watch?v=" + ytNow.id)}`)).json(); ytNow.title = r.title; ytNow.ch = r.author_name; } catch (e) {} // 주소로 튼 영상: 제목 알아내기 (안 되면 주소로)
+    L.unshift({ id: ytNow.id, title: ytNow.title || "youtu.be/" + ytNow.id, ch: ytNow.ch || "", at: Date.now() });
+  }
+  ytShelfSet(L); ytKeepDraw();
+}
+function ytShelf() {
+  const L = ytShelfGet();
+  if (!L.length) return ytMsg("보관함이 비어 있어요.<br>영상을 틀고 위의 '☆ 저장'을 누르면 여기에 모여요. 다음부터는 검색하지 않고 바로 틀 수 있어요.");
+  ytList.replaceChildren(h("p", { class: "yt-msg" }, `🗂︎ 보관함 · ${L.length}개`), ...L.map(v => h("div", { class: "yt-item" },
+    h("button", { onclick: () => ytPlay(v.id, v), title: v.title }, h("img", { src: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`, alt: "", loading: "lazy" }), h("b", {}, v.title), h("small", {}, v.ch)),
+    h("button", { class: "x", title: "보관함에서 빼기", "aria-label": "보관함에서 빼기", onclick: async ev => { if (await seConfirm(ytCard, `'${v.title}'을(를) 보관함에서 뺄까요?`, "빼기")) { ytShelfSet(ytShelfGet().filter(x => x.id !== v.id)); ytShelf(); } } }, "✕"))));
+}
+function ytPlay(id, info = {}) {
+  ytNow = { id, title: info.title || "", ch: info.ch || "" }; ytKeepDraw();
   document.getElementById("yt-frame").src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
   document.getElementById("yt-out").href = `https://www.youtube.com/watch?v=${id}`;
   document.getElementById("yt-play").hidden = false;
@@ -9419,11 +9444,11 @@ document.getElementById("yt-form").onsubmit = async e => {
         : `검색하지 못했어요. (${ytEsc(r.error.message || why)})`);
     }
     if (!r.items?.length) return ytMsg("찾은 영상이 없어요.");
-    ytList.replaceChildren(...r.items.map(v => h("button", { onclick: () => ytPlay(v.id.videoId), title: ytEsc(v.snippet.title) },
+    ytList.replaceChildren(...r.items.map(v => h("button", { onclick: () => ytPlay(v.id.videoId, { title: ytEsc(v.snippet.title), ch: ytEsc(v.snippet.channelTitle) }), title: ytEsc(v.snippet.title) },
       h("img", { src: v.snippet.thumbnails?.medium?.url || "", alt: "", loading: "lazy" }), h("b", {}, ytEsc(v.snippet.title)), h("small", {}, ytEsc(v.snippet.channelTitle)))));
   } catch (er) { ytMsg("인터넷 연결을 확인해 주세요."); }
 };
-ytMsg("검색하거나 유튜브 주소를 붙여넣어요.<br>내 유튜브 계정으로 보려면 이 브라우저에서 youtube.com에 그 계정으로 로그인해 두세요.");
+if (ytShelfGet().length) ytShelf(); else ytMsg("검색하거나 유튜브 주소를 붙여넣어요.<br>내 유튜브 계정으로 보려면 이 브라우저에서 youtube.com에 그 계정으로 로그인해 두세요."); // 저장한 영상이 있으면 처음 화면이 보관함
 // ───── 전담 모드: 한 선생님이 여러 반. 왼쪽 위에서 반을 바꿈
 // 반마다 따로: 명단·성별·자리·뽑기·우리반 점수(학생 페이지·과제 반 코드 포함)·1인 1역·성적·받아쓰기·알림장·떠든 사람·체크표·토너먼트·온도계·소음 횟수·급훈·우리반 규칙·메모·준비물·숙제·화이트보드
 // 나머지(시간표·교사 일지·즐겨찾기·카드 자리 등)는 모든 반이 같이 씀
