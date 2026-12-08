@@ -9041,10 +9041,12 @@ function hwAttBox(files, say) { // 첨부 칸: 여러 사진·PDF 한꺼번에, 
   const inp = h("input", { type: "file", multiple: "", hidden: "" }), box = h("div", { class: "hw-att" });
   const draw = () => box.replaceChildren(...files.map((f, i) => h("div", { class: "hw-th" }, hwIsImg(f) ? h("img", { src: f.file, alt: "" }) : h("span", {}, iconEl("file-text"), f.fname || "파일"),
     h("button", { type: "button", class: "x", title: "빼기", "aria-label": "빼기", onclick: () => { files.splice(i, 1); draw(); } }, "✕"))), inp);
-  inp.onchange = async () => { const L = [...inp.files]; inp.value = ""; say("파일 넣는 중…");
+  const add = async L => { if (!L.length) return; say("파일 넣는 중…");
     for (const f of L) { try { const a = await hwAttach(f); if (files.reduce((n, x) => n + x.file.length, a.file.length) > 900000) { say("⚠︎ 용량이 넘쳐요. 사진은 4~5장, PDF는 작은 것만 돼요."); break; } files.push(a); say(""); } catch (e) { say(e.message === "big" ? `⚠︎ ${f.name}: 너무 커요 (600KB까지)` : `⚠︎ ${f.name}: 열 수 없어요`); } }
     draw(); };
-  draw(); return { box, pick: () => inp.click(), draw };
+  inp.onchange = () => { const L = [...inp.files]; inp.value = ""; add(L); };
+  const paste = e => { const L = [...(e.clipboardData?.files || [])]; if (L.length) { e.preventDefault(); add(L); } }; // Ctrl+V로 사진 붙여넣기 (글은 그대로 붙음)
+  draw(); return { box, pick: () => inp.click(), draw, paste };
 }
 const hwSent = v => !!(v && (v.text || hwFiles(v).length || v.link)); // 냈음 (안 냈는데 문서가 있으면 열어 본 것: seen)
 const hwThread = (mine, rep) => [...(mine || []).map(m => ({ ...m, me: 1 })), ...(rep || []).map(m => ({ ...m, me: 0 }))].sort((a, b) => a.at - b.at); // 학생 글·선생님 답장을 시간 순으로
@@ -9127,8 +9129,8 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
     catch (e) { say("⚠︎ 올리지 못했어요. 인터넷 연결이나 Firestore 규칙을 확인해 주세요."); } finally { go.disabled = false; }
   } }, "과제 내기");
   // 쓰는 칸: 제목 칸 / 내용 칸을 따로, 첨부·링크·제출 없음은 글자 단추 한 줄, 맨 아래 오른쪽에 취소·과제 내기
-  const form = h("div", { class: "hw-new", hidden: "" }, h("span", { class: "fl" }, "제목"), title, h("span", { class: "fl" }, "내용"), t, att.box, lkRow,
-    h("div", { class: "hw-tools" }, h("button", { class: "hw-tl", title: "사진·파일 넣기", onclick: att.pick }, iconEl("photo"), "사진·파일 넣기"), h("button", { class: "hw-tl", title: "고른 글에 링크 달기", onclick: () => { lkRow.hidden = false; const a = t.selectionStart, b = t.selectionEnd; lkTx.value = t.value.slice(a, b).trim(); lkTx.focus(); } }, iconEl("world"), "링크 달기"), noSubL),
+  const form = h("div", { class: "hw-new", hidden: "", onpaste: att.paste }, h("span", { class: "fl" }, "제목"), title, h("span", { class: "fl" }, "내용"), t, att.box, lkRow,
+    h("div", { class: "hw-tools" }, h("button", { class: "hw-tl", title: "사진·파일 넣기", onclick: att.pick }, iconEl("photo"), "사진·파일 넣기 (Ctrl+V도 돼요)"), h("button", { class: "hw-tl", title: "고른 글에 링크 달기", onclick: () => { lkRow.hidden = false; const a = t.selectionStart, b = t.selectionEnd; lkTx.value = t.value.slice(a, b).trim(); lkTx.focus(); } }, iconEl("world"), "링크 달기"), noSubL),
     h("div", { class: "hw-foot" }, msg, h("button", { class: "ghost", onclick: close }, "취소"), go));
   const addB = h("button", { class: "main", onclick: () => { form.hidden = false; addB.hidden = true; ntRow.hidden = true; writing(true); title.focus(); } }, "+ 새 과제");
   // ── 공지: classes/{코드}/notice/now = { t, at }. 학생 화면이 열려 있으면 (다른 탭에 있어도) 알림으로 뜸

@@ -411,7 +411,7 @@ function hwDraw() {
     const text = el("textarea", { rows: x.kind === "topic" ? "7" : "4", placeholder: x.kind === "topic" ? "주제에 맞게 내 생각을 써요" : "내용을 써요 (링크도 붙여 넣을 수 있어요)" }), file = el("input", { type: "file", multiple: "", hidden: "" });
     const cnt = el("small", { class: "cnt" }), fit = () => { text.style.height = "auto"; text.style.height = Math.min(text.scrollHeight + 4, innerHeight * .6) + "px"; cnt.textContent = text.value.length ? `${text.value.length}자` : ""; }; // 긴 글: 칸이 글에 맞춰 늘어나고(화면 60%까지) 글자 수
     text.value = dr.text; text.oninput = () => { dr.text = text.value; fit(); }; requestAnimationFrame(fit);
-    file.onchange = async () => { let L = [...file.files]; file.value = ""; if (!L.length) return; toast("파일 넣는 중…");
+    const addFiles = async L => { if (!L.length) return; toast("파일 넣는 중…");
       L = (await Promise.all(L.map(async f => { // 압축 파일(.zip): 안의 사진만 꺼내서 넣음
         if (/\.(alz|egg)$/i.test(f.name)) { toast(`${f.name}: 알집 전용 압축(.alz·.egg)은 풀 수 없어요. 그대로 내요. (알집에서 zip으로 압축하면 사진만 꺼내 줘요)`); return [f]; }
         if (!/\.zip$/i.test(f.name)) return [f];
@@ -431,10 +431,12 @@ function hwDraw() {
           dr.files.push(a);
         } catch (e) { toast(e.message === "big" ? `${f.name}: 너무 커요 (600KB까지). 선생님이 '용량 업그레이드'를 켜면 영상도 낼 수 있어요.` : e.message === "huge" ? `${f.name}: 너무 커요 (2GB까지)` : `${f.name}: 열 수 없어요`); } }
       hwDraw(); };
+    file.onchange = () => { const L = [...file.files]; file.value = ""; addFiles(L); };
+    text.onpaste = e => { const L = [...(e.clipboardData?.files || [])]; if (L.length) { e.preventDefault(); addFiles(L); } }; // 캡처한 사진을 Ctrl+V로
     const go = el("button", { class: "main", onclick: () => hwSend(x.id, go) }, sent(s) ? "고친 것 내기" : "선생님께 내기");
     me = [text, cnt, el("div", { class: "atts" }, ...dr.files.map((f, i) => el("div", { class: "th" }, isImg(f) ? el("img", { src: f.file, alt: "" }) : el("span", {}, (f.link || f.up || f.big ? "☁️ " : "📄 ") + (f.fname || "파일") + (f.up ? " (낼 때 보내요)" : "")),
         el("button", { class: "x", title: "빼기", "aria-label": "빼기", onclick: () => { dr.files.splice(i, 1); hwDraw(); } }, "✕"))),
-        ), el("div", {}, dzBtn(() => file.click(), "사진 · 한글 · PDF · 파일 (4개까지)"), file),
+        ), el("div", {}, dzBtn(() => file.click(), "사진 · 한글 · PDF · 파일 (4개까지, 글 칸에 Ctrl+V도 돼요)"), file),
       el("div", { class: "row" }, go, sent(s) ? el("button", { onclick: () => { hwDraft[x.id] = null; hwDraw(); } }, "취소") : null)];
   }
   // 선생님의 한마디: 선생님이 남긴 말이 쌓임 (학생은 읽기만)
