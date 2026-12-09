@@ -42,6 +42,7 @@
   .meal-nav { display: flex; align-items: center; justify-content: space-between; font-weight: 600; } .meal-nav button { border: 0; background: none; color: var(--muted); padding: 2px 8px; cursor: pointer; font: inherit; } .meal-nav button:hover { color: var(--accent); }
   .meal-nav .today { font-size: 12px; font-weight: 400; border: 1px solid var(--line); border-radius: 6px; color: var(--accent); margin-left: 6px; padding: 0 7px; }
   .meal-ls { background: var(--soft); border-radius: 10px; padding: 10px 12px; display: grid; gap: 3px; text-align: center; font-size: 16px; font-weight: 600; } .meal-ls small { color: var(--accent); font-size: 12px; } .meal-ls .none { font-size: 13px; font-weight: 400; color: var(--muted); }
+  .pop.meal-pop { width: auto; min-width: 240px; } /* 급식: 메뉴 글자 폭에 맞춤 */
   .meal-res { display: grid; gap: 4px; } .meal-res button { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 9px; cursor: pointer; font: inherit; font-size: 13px; } .meal-res button:hover { border-color: var(--accent); }
   @media (max-width: 700px) and (pointer: coarse) { header .mealb { display: none; } } /* 급식은 PC만 */
   header .dday:hover .dd { box-shadow: inset 0 0 0 1.5px var(--accent); } header .dday:empty::after, header .dday .dd-empty { padding: 4px 10px; }
@@ -670,7 +671,7 @@ function draw() { ddayDraw(); $("today").textContent = (d => `${d.getFullYear()}
 // ── 작은 팝업 (누른 곳 바로 옆). 바깥을 누르거나 Esc면 닫힘
 function pop(anchor, title, icon, body, onSave, o = {}) {
   document.querySelectorAll(".pop-wrap").forEach(x => x.remove());
-  const f = el("form", { class: "pop" }, el("h3", {}, ico(icon), title, o.head || null, el("button", { type: "button", class: "pop-x", "aria-label": "닫기", title: "닫기 (Esc)", onclick: () => close() }, "✕")), ...body,
+  const f = el("form", { class: "pop" + (o.cls ? " " + o.cls : "") }, el("h3", {}, ico(icon), title, o.head || null, el("button", { type: "button", class: "pop-x", "aria-label": "닫기", title: "닫기 (Esc)", onclick: () => close() }, "✕")), ...body,
     o.noFoot ? null : el("div", { class: "btns" }, o.foot || null, el("button", { type: "button", onclick: () => close() }, o.cancel || "닫기"), o.noSave ? null : el("button", { class: "main" }, o.save || "저장")));
   const wrap = el("div", { class: "pop-wrap", onmousedown: e => { if (e.target === wrap) close(); } }, f);
   const close = () => { o.onClose?.(); wrap.remove(); draw(); };
@@ -1244,9 +1245,11 @@ function mealPop(anchor) {
     }
     const M = mealCache[key] || [];
     ls.replaceChildren(...(M.length ? M.flatMap(m => [...(M.length > 1 ? [el("small", {}, m.t)] : []), ...m.d.map(x => el("span", {}, x))]) : [el("span", { class: "none" }, "급식이 없는 날이에요")]));
+    const f = box.closest(".pop"), r = f?.getBoundingClientRect(); // 메뉴가 들어와 넓어져도 화면 밖으로 안 나가게
+    if (r && r.right > innerWidth - 8) f.style.left = Math.max(8, innerWidth - 8 - r.width) + "px";
   };
   draw();
-  pop(anchor, sch ? sch.name + " 급식" : "급식", "spoon", [box], () => {}, { noSave: true, foot: el("button", { type: "button", onclick: () => { finding = true; draw(); } }, "학교 바꾸기") });
+  pop(anchor, sch ? sch.name + " 급식" : "급식", "spoon", [box], () => {}, { noSave: true, cls: "meal-pop", foot: el("button", { type: "button", onclick: () => { finding = true; draw(); } }, "학교 바꾸기") });
 }
 $("mealb").onclick = e => mealPop(e.currentTarget);
 function ddayForm(anchor) { // 디데이(방학식 등)와 재량휴업일: 쓰는 대로 저장
