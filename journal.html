@@ -152,7 +152,7 @@
   .addseg button:first-child { flex: 7; } .addseg button + button { border-left: 1.5px solid var(--line); } .addseg button:hover { background: var(--soft); color: var(--accent); } .addseg .i { width: 15px; height: 15px; }
   .item { display: flex; align-items: flex-start; gap: 6px; padding: 5px 2px; border-bottom: 1px solid #f1ece5; font-size: 14px; }
   .item .t { font-variant-numeric: tabular-nums; color: var(--accent); font-size: 12.5px; padding-top: 1px; flex: none; }
-  .kseg { display: flex; width: max-content; padding: 2px; border-radius: 8px; background: #efefed; } .kseg button { border: 0 !important; box-shadow: none; background: none; padding: 3px 14px; border-radius: 6px; font-size: 13px; color: #777; } .kseg[hidden] { display: none !important; } .kseg button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px #0002; } /* 일정 / 할일 */
+  .kseg { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: max-content; padding: 2px; border-radius: 8px; background: #efefed; } .kseg::before { content: ""; position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px); border-radius: 6px; background: #fff; box-shadow: 0 1px 2px #0002; transition: transform .22s ease; } .kseg.todo::before { transform: translateX(100%); } .kseg button { position: relative; border: 0 !important; box-shadow: none; background: none !important; padding: 3px 14px; border-radius: 6px; font-size: 13px; color: #777; transition: color .22s; } .kseg[hidden] { display: none !important; } .kseg button.on { color: var(--ink); font-weight: 600; } /* 일정 / 할일 */
   .evlab { display: flex; justify-content: space-between; } .item.sch .cdot { width: 3px; height: auto; align-self: stretch; margin: 3px 0; border-radius: 2px; }
   .evsep { display: block; flex: none; height: 1px; background: #e8e8e5; margin: 3px 2px; } /* 일정과 할일 사이 */
   .item .cdot { flex: none; width: 7px; height: 7px; border-radius: 50%; margin-top: 7px; }
@@ -774,7 +774,7 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
   x.oninput = upd; upd();
   let sch = e ? !!e.sch : !jset().one && localStorage.getItem("ev-kind") === "sch";
   const schB = el("button", { type: "button", onclick: () => setKind(true) }, "일정"), todoB = el("button", { type: "button", onclick: () => setKind(false) }, "할일"), kindSeg = el("span", { class: "kseg" }, schB, todoB);
-  const setKind = (v, keep) => { sch = v; schB.classList.toggle("on", v); todoB.classList.toggle("on", !v); if (!e) { x.placeholder = v || jset().one ? "일정 쓰고 Enter" : "할일 쓰고 Enter"; if (!keep) try { localStorage.setItem("ev-kind", v ? "sch" : "todo"); } catch (er) {} } if (!keep) x.focus(); };
+  const setKind = (v, keep) => { if (v !== sch) addRow.animate([{ transform: `translateX(${v ? -24 : 24}px)`, opacity: .3 }, { transform: "none", opacity: 1 }], { duration: 220, easing: "ease-out" }); sch = v; kindSeg.classList.toggle("todo", !v); schB.classList.toggle("on", v); todoB.classList.toggle("on", !v); if (!e) { x.placeholder = v || jset().one ? "일정 쓰고 Enter" : "할일 쓰고 Enter"; if (!keep) try { localStorage.setItem("ev-kind", v ? "sch" : "todo"); } catch (er) {} } if (!keep) x.focus(); };
   setKind(sch, true); kindSeg.hidden = !!jset().one;
   const d = e ? dateIn(e.date) : null, list = el("div", { class: "plist" });
   let mode = e?.end ? "span" : e?.rep ? "rep" : "", endV = e?.end || "", untilV = e ? e.until || "" : schoolEnd(date); // 새 반복 일정은 종업식까지
@@ -844,15 +844,19 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
     ask("일정을 쓰고 Enter를 누르면 이어서 계속 써요.\n\n시간을 넣고 싶으면 앞에 14:00처럼 써요.\n(오후 2시, 2시 반도 알아봐요)\n입력칸의 🕒를 눌러 골라도 돼요.\n\n시간이 있는 일정은 🔔를 누르면 알람이 켜져요.\n(한 번 더: 10분 전 · 한 번 더: 원하는 분 전 · 한 번 더: 꺼짐)\n\n" + (PHONE.matches ? "일정을 누르면 완료, 두 번 누르면 고쳐요. 꾹 누른 채 끌면 다른 날로 옮겨요. (설정 → 달력에서 다시 볼 수 있어요)" : "일정은 끌어서 달력의 다른 날로 옮길 수 있어요.") + "", "알겠어요", null);
   } });
   if (PHONE.matches && !kindSeg.hidden) { // 휴대폰: 창을 좌우로 밀면 일정 ↔ 할일 (오른쪽으로 밀면 일정, 왼쪽은 할일)
-    const f = kindSeg.closest(".pop"); let sx = null, sy = 0;
-    f?.addEventListener("touchstart", ev => { const t = ev.touches[0]; sx = ev.touches.length > 1 || ev.target.closest("input, textarea, select") ? null : t.clientX; sy = t.clientY; }, { passive: true }); // 글 쓰는 칸 안은 커서 옮기기라 빼고
-    f?.addEventListener("touchend", ev => {
+    const f = kindSeg.closest(".pop"); let sx = null, sy = 0, lx = 0, ly = 0;
+    if (f) f.style.touchAction = "pan-y"; // 가로 밀기를 브라우저가 가져가 touchcancel 나는 것 막기
+    const end = () => {
       if (sx == null) return;
-      const t = ev.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
+      const dx = lx - sx, dy = ly - sy; sx = null;
       if (Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx) * .6) return; // 위아래 스크롤은 그대로
       const v = dx > 0; if (v === sch) return;
       setKind(v, true); if (!e) try { localStorage.setItem("ev-kind", v ? "sch" : "todo"); } catch (er) {}
-    }, { passive: true });
+    };
+    const opt = { passive: true, capture: true }; // 안쪽 목록·입력칸이 이벤트를 막아도 받도록
+    f?.addEventListener("touchstart", ev => { const t = ev.touches[0]; sx = ev.touches.length > 1 ? null : t.clientX; sy = t.clientY; lx = sx; ly = sy; }, opt);
+    f?.addEventListener("touchmove", ev => { const t = ev.touches[0]; lx = t.clientX; ly = t.clientY; }, opt);
+    f?.addEventListener("touchend", end, opt); f?.addEventListener("touchcancel", end, opt);
   }
 }
 const startKids = w => tab !== "cal" && w ? [w] : []; // 학생 기록·상담 탭에서 고른 학생으로 시작 (창을 닫으면 풀림)
@@ -2088,6 +2092,8 @@ addEventListener("storage", e => { if (["journal", "roster", "reward", null].inc
 // 학생이 보는 모니터에 떴으면(#cover) 평범한 보드 화면처럼 덮어 둠. 메인 모니터로 옮긴 뒤 두 번 누르면 열림
 const coverSync = () => { const on = location.hash === "#cover"; $("cover").hidden = !on; document.querySelector("header").style.display = on ? "none" : ""; }; // 덮개일 때 머리줄을 숨겨야 그 버튼들이 창 옮기기를 막지 않음
 $("cover-date").textContent = new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" });
+const onText = ev => { const r = document.caretRangeFromPoint?.(ev.clientX, ev.clientY), t = r?.startContainer; if (t?.nodeType !== 3) return false; const rr = document.createRange(); rr.selectNodeContents(t); return [...rr.getClientRects()].some(b => ev.clientX >= b.left && ev.clientX <= b.right && ev.clientY >= b.top && ev.clientY <= b.bottom); };
+$("day-evs").parentNode.ondblclick = ev => { if (!ev.target.closest(".item, form, button, input, label, a, svg") && !onText(ev)) { getSelection().removeAllRanges(); evForm(pick, null, ev.target); } }; // 일정 칸 빈 곳 더블클릭: 고른 날에 일정 추가
 $("cover").ondblclick = () => { history.replaceState(null, "", location.pathname); coverSync(); };
 addEventListener("hashchange", coverSync); coverSync();
 const onBoard = () => { try { const b = opener; if (!b || b.closed) return false; const x = screenX + outerWidth / 2, y = screenY + 20; return x >= b.screenX && x < b.screenX + b.outerWidth && y >= b.screenY && y < b.screenY + b.outerHeight; } catch (e) { return false; } }; // 보드(학생 화면) 위에 있나
