@@ -983,6 +983,11 @@
   .hw-new .hw-tools { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 2px 2px 0; }
   .tool-card .hw-new .hw-tl { border: 0; background: none; color: var(--accent); padding: 0; font-size: 13.5px; display: inline-flex; align-items: center; gap: 4px; } .tool-card .hw-new .hw-tl:hover { text-decoration: underline; } .hw-new .hw-tl .ic { width: 15px; height: 15px; }
   .hw-new .hw-tools .hw-nosub { margin: 0 0 0 auto; }
+  .hw-favs { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .hw-favs .fl { font-size: 12.5px; color: var(--muted); margin-right: 2px; }
+  .hw-fav { display: inline-flex; align-items: center; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; overflow: hidden; }
+  .tool-card .hw-fav button { border: 0; background: none; padding: 3px 4px 3px 11px; font-size: 13.5px; color: var(--ink); cursor: pointer; } .tool-card .hw-fav button:hover { color: var(--accent); }
+  .tool-card .hw-fav button.x { padding: 3px 9px 3px 3px; font-size: 11px; color: var(--muted); } .tool-card .hw-fav button.x:hover { color: #e03131; }
+  .tool-card .hw-favs .hw-fav-add { border: 0; background: none; padding: 3px 4px; font-size: 13px; color: var(--accent); cursor: pointer; }
   .hw-new .hw-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); } .hw-new .hw-foot .rw-h { margin-right: auto; font-size: 13px; }
   .tool-card .hw-new .hw-foot button { font-size: 14px; padding: 6px 16px; } .tool-card .hw-new .hw-foot .ghost { border-color: transparent; background: none; color: var(--muted); }
   .tool-card .hw-head .hw-ghost { border-color: transparent; background: none; color: var(--muted); } .tool-card .hw-head .hw-ghost:hover, .tool-card .hw-head .hw-ghost.on { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); } .hw-more { margin: -2px 0 10px; justify-content: flex-end; }
@@ -9263,7 +9268,21 @@ function hwPanel(host) { // 📮 과제함: 첫 화면은 낸 과제 카드, 누
     t.setRangeText(`[${sel}](${u})`, a, b, "end"); lkIn.value = lkTx.value = ""; lkRow.hidden = true; say(""); t.focus();
   };
   lkIn.onkeydown = lkTx.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); lkGo(); } };
-  lkRow.append(lkTx, lkIn, h("button", { onclick: lkGo }, "달기"), h("button", { onclick: () => { lkRow.hidden = true; } }, "취소"));
+  // 자주 쓰는 링크: 눌러서 바로 넣기. 이 기기에 저장 (처음엔 네이버·캔바·유튜브)
+  const favBox = h("div", { class: "hw-favs" });
+  const favs = () => { try { return JSON.parse(localStorage.getItem("hw-favs")) || null; } catch (e) { return null; } } , favSave = L => { try { localStorage.setItem("hw-favs", JSON.stringify(L)); } catch (e) {} };
+  const favList = () => favs() || [{ n: "네이버", u: "https://www.naver.com" }, { n: "캔바", u: "https://www.canva.com" }, { n: "유튜브", u: "https://www.youtube.com" }];
+  const favDraw = () => favBox.replaceChildren(h("span", { class: "fl" }, "자주 쓰는 링크"),
+    ...favList().map((f, i) => h("span", { class: "hw-fav" },
+      h("button", { title: f.u + " 넣기", onclick: () => { lkIn.value = f.u; if (!lkTx.value.trim() && t.selectionStart === t.selectionEnd) lkTx.value = f.n; lkGo(); } }, f.n),
+      h("button", { class: "x", title: "목록에서 빼기", "aria-label": f.n + " 빼기", onclick: () => { const L = favList(); L.splice(i, 1); favSave(L); favDraw(); } }, "✕"))),
+    h("button", { class: "hw-fav-add", title: "아래에 쓴 주소를 자주 쓰는 링크에 넣어 둬요 (이름은 '학생에게 보일 말')", onclick: () => {
+      let u = lkIn.value.trim(); if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      if (!lkIn.value.trim() || !hwLink(u)) return say("⚠︎ 저장할 주소를 아래 칸에 먼저 써 주세요.");
+      const L = favList().filter(f => f.u !== u); L.push({ n: lkTx.value.trim() || u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, ""), u }); favSave(L); favDraw(); say("");
+    } }, "+ 이 주소 저장"));
+  favDraw();
+  lkRow.append(favBox, lkTx, lkIn, h("button", { onclick: lkGo }, "달기"), h("button", { onclick: () => { lkRow.hidden = true; } }, "취소"));
   const files = [], att = hwAttBox(files, say);
   let editing = null; // 고치는 중인 과제 (없으면 새 과제)
   const writing = on => { root.classList.toggle("hw-writing", on); headT.textContent = on ? (editing ? "과제 고치기" : "새 과제") : "과제"; }; // 쓰는 동안은 쓰는 칸만 (목록·위 버튼은 숨김)
