@@ -976,12 +976,22 @@ function moveDay(e, d, from = e.date) { // 다른 날 맨 아래로. 연속·반
   e.ord = evOf(d).length; store(); return true;
 }
 let dragged = false; // 끈 뒤 따라오는 클릭(줄 긋기)은 무시
+// 끌어 놓은 자리로 일정/할일 정하기: 줄 위면 그 줄의 종류, 같은 목록 맨 위 바깥은 일정·맨 아래 바깥은 할일, 두 종류 사이 틈은 그대로
+function kindAt(y, rows, own, edge) {
+  if (jset().one) return own;
+  const rs = rows.map(r => [r.getBoundingClientRect(), r.classList.contains("sch")]);
+  const on = rs.find(([b]) => y >= b.top && y <= b.bottom); if (on) return on[1];
+  if (!edge || !rs.length) return own;
+  if (y < rs[0][0].top) return true; if (y > rs.at(-1)[0].bottom) return false;
+  const i = rs.findIndex(([b]) => b.top > y); return rs[i - 1][1] === rs[i][1] ? rs[i][1] : own;
+}
+const setSch = (e, v) => { if (!!e.sch === v) return false; e.sch = v ? 1 : undefined; return true; };
 function sortable(box, done) { // 줄(⠿·시간·글자 어디든)을 위아래로 끌면 순서, 목록 밖 달력 날짜에 놓으면 그날로 옮김
   box.querySelectorAll(".item[data-id]").forEach(row => row.onpointerdown = p => {
     if (p.button || p.target.closest("button, input, select, .bell")) return;
     const sx = p.clientX, sy = p.clientY, ev0 = J.events.find(v => v.id === row.dataset.id);
     const gh = el("div", { class: "ghost", hidden: "" }, ev0?.text || "");
-    let on = false, to = null;
+    let on = false, to = null, kind = !!ev0?.sch;
     const mv = ev => {
       if (!on && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return; // 조금 움직인 건 그냥 누르기
       if (!on) { on = true; row.classList.add("moving"); document.body.append(gh); getSelection().removeAllRanges(); }
@@ -991,12 +1001,13 @@ function sortable(box, done) { // 줄(⠿·시간·글자 어디든)을 위아�
       gh.hidden = inside; gh.style.left = ev.clientX + 12 + "px"; gh.style.top = ev.clientY + 8 + "px";
       if (!inside) return;
       const rows = [...box.querySelectorAll(".item[data-id]")].filter(r => r !== row), over = rows.find(r => { const rr = r.getBoundingClientRect(); return ev.clientY < rr.top + rr.height / 2; }); if (over) over.before(row); else rows.at(-1)?.after(row);
+      kind = kindAt(ev.clientY, [...box.querySelectorAll(".item[data-id], .evlab")].filter(r => r !== row), !!ev0?.sch, true); row.classList.toggle("sch", kind); // 일정 ↔ 할일 칸으로 옮기기
     };
     const up = () => {
       removeEventListener("pointermove", mv); removeEventListener("pointerup", up); gh.remove(); dropMark(null);
       if (!on) return;
       row.classList.remove("moving"); dragged = true; setTimeout(() => dragged = false, 50); // 끈 뒤 따라오는 클릭(줄 긋기)은 무시
-      if (!(to && ev0 && moveDay(ev0, to, row.dataset.day))) { [...box.querySelectorAll(".item[data-id]")].forEach((r, i) => { const x = J.events.find(v => v.id === r.dataset.id); if (x) x.ord = i; }); store(); }
+      if (!(to && ev0 && moveDay(ev0, to, row.dataset.day))) { [...box.querySelectorAll(".item[data-id]")].forEach((r, i) => { const x = J.events.find(v => v.id === r.dataset.id); if (x) x.ord = i; }); if (ev0 && !to) setSch(ev0, kind); store(); }
       done();
     };
     addEventListener("pointermove", mv); addEventListener("pointerup", up);
@@ -1007,7 +1018,7 @@ function chipDrag(chip, e) { // 달력의 일정을 다른 날로 끌기 (조금
     if (p.button) return;
     p.stopPropagation(); p.preventDefault(); getSelection().removeAllRanges(); // 끌 때 글자가 파랗게 골라지지 않게
     const sx = p.clientX, sy = p.clientY, from = dayAt(sx, sy), gh = el("div", { class: "ghost", hidden: "" }, e.text), cell = chip.closest(".evs");
-    let on = false, to = null;
+    let on = false, to = null, kind = !!e.sch;
     const mv = ev => {
       if (!on && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
       if (!on) { on = true; document.body.append(gh); chip.classList.add("moving"); }
@@ -1016,16 +1027,18 @@ function chipDrag(chip, e) { // 달력의 일정을 다른 날로 끌기 (조금
         gh.hidden = true; dropMark(null);
         const sib = [...cell.querySelectorAll(".ev")].filter(x => x !== chip), over = sib.find(x => { const r = x.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; });
         if (over) over.before(chip); else sib.at(-1)?.after(chip);
+        kind = kindAt(ev.clientY, sib, !!e.sch, true); chip.classList.toggle("sch", kind); // 일정 ↔ 할일 칸으로
         return;
       }
+      kind = kindAt(ev.clientY, [...document.querySelectorAll(`.day[data-d="${to}"] .ev`)], !!e.sch, false); chip.classList.toggle("sch", !!e.sch); // 다른 날: 그날 일정/할일 줄 위에 놓으면 그 종류로
       gh.hidden = false; gh.style.left = ev.clientX + 12 + "px"; gh.style.top = ev.clientY + 8 + "px"; dropMark(to);
     };
     const up = () => {
       removeEventListener("pointermove", mv); removeEventListener("pointerup", up); gh.remove(); dropMark(null);
       if (!on) return;
       dragged = true; setTimeout(() => dragged = false, 50);
-      if (cell && to === from) { [...cell.querySelectorAll(".ev")].forEach((x, i) => { const v = J.events.find(q => q.id === x.dataset.id); if (v) v.ord = i; }); store(); return calDraw(); }
-      if (moveDay(e, to, from)) calDraw(); else chip.classList.remove("moving");
+      if (cell && to === from) { [...cell.querySelectorAll(".ev")].forEach((x, i) => { const v = J.events.find(q => q.id === x.dataset.id); if (v) v.ord = i; }); setSch(e, kind); store(); return calDraw(); }
+      if (moveDay(e, to, from)) { if (setSch(e, kind)) store(); calDraw(); } else chip.classList.remove("moving");
     };
     addEventListener("pointermove", mv); addEventListener("pointerup", up);
   };
@@ -1390,17 +1403,18 @@ $("cal-info").onclick = e => { // 휴대폰: 쓰는 법 (다른 데를 누르거
 function wkDrag(row, e, from) { // 주간 카드: 일정을 다른 날 카드로 끌어 옮기기 (조금만 움직이면 그냥 누르기)
   row.onpointerdown = p => {
     if (p.button || p.target.tagName === "INPUT") return;
-    const sx = p.clientX, sy = p.clientY, gh = el("div", { class: "ghost", hidden: "" }, e.text); let on = false, to = null, lx = sx, ly = sy;
+    const sx = p.clientX, sy = p.clientY, gh = el("div", { class: "ghost", hidden: "" }, e.text); let on = false, to = null, lx = sx, ly = sy, kind = !!e.sch;
     const at = (x, y) => document.elementsFromPoint(x, y).find(n => n.classList?.contains("wkc") && n.dataset.d)?.dataset.d;
     const mark = d => document.querySelectorAll(".wkc").forEach(c => c.classList.toggle("drop", !!d && c.dataset.d === d));
     const start = () => { on = true; document.body.append(gh); row.classList.add("moving"); navigator.vibrate?.(15); gh.hidden = false; gh.style.left = lx + 12 + "px"; gh.style.top = ly + 8 + "px"; };
     const hold = setTimeout(start, 450); // 꾹 누르면 옮기기 (그냥 밀면 카드 스크롤)
     const tm = ev => { if (on) ev.preventDefault(); }; row.addEventListener("touchmove", tm, { passive: false });
     const mv = ev => { lx = ev.clientX; ly = ev.clientY; if (!on) { if (Math.hypot(lx - sx, ly - sy) > 5) clearTimeout(hold); return; }
-      ev.preventDefault(); to = at(ev.clientX, ev.clientY); gh.hidden = false; gh.style.left = ev.clientX + 12 + "px"; gh.style.top = ev.clientY + 8 + "px"; mark(to !== from && to); };
+      ev.preventDefault(); to = at(ev.clientX, ev.clientY); gh.hidden = false; gh.style.left = ev.clientX + 12 + "px"; gh.style.top = ev.clientY + 8 + "px"; mark(to !== from && to);
+      kind = to ? kindAt(ev.clientY, [...document.querySelectorAll(`.wkc[data-d="${to}"] .wev`)].filter(r => r !== row), !!e.sch, to === from) : !!e.sch; row.classList.toggle("sch", to === from ? kind : !!e.sch); }; // 일정 ↔ 할일 칸으로
     const up = () => { clearTimeout(hold); row.removeEventListener("touchmove", tm); removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); gh.remove(); mark(null);
       if (!on) return; dragged = true; setTimeout(() => dragged = false, 80);
-      if (to && to !== from && moveDay(e, to, from)) calDraw(); else row.classList.remove("moving"); };
+      if (to && to !== from && moveDay(e, to, from)) { setSch(e, kind); store(); calDraw(); } else if (to === from && setSch(e, kind)) { store(); calDraw(); } else { row.classList.remove("moving"); row.classList.toggle("sch", !!e.sch); } };
     addEventListener("pointermove", mv, { passive: false }); addEventListener("pointerup", up); addEventListener("pointercancel", up);
   };
   return row;
@@ -1478,7 +1492,7 @@ function sideDraw() {
   const t = today();
   $("day-title").textContent = dayName(pick) + (pick === t ? " · 오늘" : "");
   const evs = evOf(pick), recs = recOf(pick), cs = csOf(pick), nt = J.notes[pick]?.trim();
-  const sc = evs.filter(isSch), td = evs.filter(e => !isSch(e)), lab = (t, n) => el("p", { class: "sub evlab" }, el("span", {}, t), n ? el("span", {}, n) : null);
+  const sc = evs.filter(isSch), td = evs.filter(e => !isSch(e)), lab = (t, n) => el("p", { class: "sub evlab" + (t === "일정" ? " sch" : "") }, el("span", {}, t), n ? el("span", {}, n) : null);
   $("day-evs").replaceChildren(...(evs.length ? [sc.length ? lab("일정") : null, ...sc.map(e => itemEv(e, calDraw, pick)), td.length && !jset().one ? lab("할일", `${td.filter(e => isDone(e, pick)).length} / ${td.length}`) : null, ...td.map(e => itemEv(e, calDraw, pick))].filter(Boolean) : [el("p", { class: "empty" }, "일정·할일이 없어요.")]));
   sortable($("day-evs"), calDraw);
   if ($("ev-quick").dataset.date !== pick) evForm(pick, null, null, $("ev-quick")); // 고른 날이 바뀌면 오른쪽 입력 칸을 그날 것으로 (같은 날이면 쓰던 글 그대로)
