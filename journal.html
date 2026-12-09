@@ -1319,7 +1319,7 @@ function calWeek() {
     const s = iso(d), wd = d.getDay(), evs = evOf(s), ho = holiName(s), nr = recOf(s).length, nc = csOf(s).length, nt = !!J.notes[s]?.trim();
     const empty = (wd === 0 || wd === 6) && !evs.length && !ho && !bdOf(bd, s) && !nr && !nc && !nt; // 빈 주말: 한 줄로
     const card = el("div", { "data-d": s, class: `wkc${empty ? " wkempty" : ""}${s === t ? " today" : ""}${s === pick ? " sel" : ""}${wd === 0 || (ho && !offOf(s)) ? " sun" : wd === 6 ? " sat" : ""}`, style: `--wbg:${WK_BG[wd]}`,
-      onclick: e => { if (e.target.closest(".wev, input")) return; pick = s; evForm(s, null, card); } }, // 빈 곳: 그날 상세 창
+      onclick: (h => e => { if (!e.target.closest(".wev, input")) h(e); })(tap(a => { pick = s; evForm(s, null, a); }, a => { pick = s; evForm(s, null, a); a.ownerDocument.querySelector(".pop .addrow input")?.focus(); })) }, // 빈 곳: 한 번 = 그날 상세 창, 두 번 = 바로 쓰기 (두 번째 누름에 창이 닫히지 않게 둘을 가름)
       el("div", { class: "wh" }, el("b", {}, "일월화수목금토"[wd], s === t ? el("span", { class: "tdb" }, "오늘") : null, empty ? el("span", { class: "wnone" }, "일정 없음") : null), el("span", {}, `${d.getMonth() + 1}/${d.getDate()}`)),
       ho ? el("div", { class: "wholi" }, ho) : null, bdOf(bd, s) ? el("div", { class: "wholi bd" }, "🎂 " + bdOf(bd, s).join(", ")) : null,
       ...evs.flatMap((e, k) => [k && !isSch(e) && isSch(evs[k - 1]) ? el("i", { class: "evsep" }) : null, wkDrag(el("div", { class: "wev" + (isDone(e, s) ? " done" : "") + (isSch(e) ? " sch" : ""), style: evStyle(e) ? `--ec:${evColor(e)}` : "",
