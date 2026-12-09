@@ -149,6 +149,10 @@
   .wb-ctx .row4 { display: flex; gap: 2px; padding: 0 4px; } .wb-ctx .row4 button { flex: 1; justify-content: center; padding: 6px 0; }
   .wb-ctx { position: fixed; z-index: 2147483000; display: flex; flex-direction: column; min-width: 180px; padding: 4px; background: #fff; border-radius: 10px; box-shadow: 0 6px 22px rgba(60, 40, 20, .22); font: 14px var(--uf), "Pretendard Variable", "Malgun Gothic", sans-serif; }
   .wb-ctx button { border: 0; background: none; text-align: left; padding: 6px 10px; border-radius: 6px; font: inherit; color: var(--ink); cursor: pointer; } .wb-ctx button:hover { background: #f1ede6; }
+  .wb-ctx .sws { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 10px 6px; max-width: 230px; } .wb-ctx .sws button { width: 22px; height: 22px; padding: 0; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #d9dee6; } .wb-ctx .sws.sq button { border-radius: 5px; }
+  .wb-ctx .sws button.on { box-shadow: 0 0 0 2px #2b1d14; } .wb-ctx .sws button.none { background: linear-gradient(to top right, #fff calc(50% - 1px), #e2643f calc(50% - 1px) calc(50% + 1px), #fff calc(50% + 1px)); }
+  .wb-ctx .sws.wd button { width: 30px; height: 26px; border-radius: 7px; border: 0; box-shadow: none; background: #f3f5f8; display: grid; place-items: center; } .wb-ctx .sws.wd button.on { box-shadow: 0 0 0 2px #2b1d14; } .wb-ctx .sws.wd i { border-radius: 50%; background: #2b1d14; }
+  .wb-ctx .alpha { display: flex; align-items: center; gap: 8px; padding: 2px 10px 8px; font-size: 12px; color: var(--muted); } .wb-ctx .alpha input { flex: 1; accent-color: var(--accent); } .wb-ctx .alpha output { width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
   .wb-ctx hr { border: 0; border-top: 1px solid #eee8de; margin: 3px 4px; }
   .wb-modal { position: fixed; inset: 0; z-index: 2147483000; background: rgba(30, 30, 40, .55); display: grid; place-items: center; font: 14px var(--uf), "Pretendard Variable", "Malgun Gothic", sans-serif; }
   .wb-mbox { background: #fff; border-radius: 14px; padding: 12px; display: grid; gap: 10px; max-width: 94vw; max-height: 94vh; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); }
@@ -6526,6 +6530,7 @@ function wbRender() {
 let wbBoxRect = null;
 const wbSelGrip = document.getElementById("wb-sel-grip");
 wbSelGrip.addEventListener("pointerdown", e => { // 고른 것 전체를 왼쪽 위 모서리 기준으로 같은 비율로 키우고 줄임
+  if (wbSet.size === 1 && [...wbSet][0].shape) return wbShpResize(e, [...wbSet][0]);
   const r = wbRect(), { x1, y1, x2, y2 } = wbBoxRect, bx = x1 / r.width, by = y1 / r.height, sx = e.clientX;
   const start = [...wbSet].map(it => [it, it.pts ? { pts: it.pts, w: it.w } : { x: it.x, y: it.y, w: it.w, h: it.h, fs: it.fs }]);
   let moved = null;
@@ -6552,6 +6557,22 @@ wbSelGrip.addEventListener("pointerdown", e => { // 고른 것 전체를 왼쪽 
   const up = () => { wbSelGrip.removeEventListener("pointermove", move); wbSelGrip.removeEventListener("pointerup", up); if (moved) wbSave(); };
   wbSelGrip.addEventListener("pointermove", move); wbSelGrip.addEventListener("pointerup", up);
 });
+// 도형 하나: 자유롭게 크기 조절. Shift = 지금 비율 그대로, Ctrl = 정도형(정사각형·정원·정삼각형, 선은 45°)
+function wbShpResize(e, s0) {
+  const r = wbRect(), [a, b, c, d] = s0.pts, l = Math.min(a, c), t = Math.min(b, d), W0 = (Math.max(a, c) - l) * r.width, H0 = (Math.max(b, d) - t) * r.height, sx = e.clientX, sy = e.clientY;
+  let s = null;
+  wbSelGrip.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation();
+  const move = ev => {
+    let w = Math.max(4, W0 + ev.clientX - sx), hh = Math.max(4, H0 + ev.clientY - sy);
+    if (ev.shiftKey && W0 > 1 && H0 > 1) { const k = Math.max(w / W0, hh / H0); w = W0 * k; hh = H0 * k; }
+    else if (ev.ctrlKey || ev.metaKey) { const m = Math.max(w, hh); w = m; hh = s0.shape === "tri" ? m * Math.sqrt(3) / 2 : m; }
+    if (!s) { wbSnap(); s = { ...s0 }; wbData.strokes[wbData.strokes.indexOf(s0)] = s; wbSet = new Set([s]); }
+    const fx = v => l + (W0 ? (v - l) * r.width / W0 : 0) * w / r.width, fy = v => t + (H0 ? (v - t) * r.height / H0 : 0) * hh / r.height; // 가로·세로가 0인 선(수평·수직)은 그 방향 그대로
+    s.pts = [fx(a), fy(b), fx(c), fy(d)]; wbDraw(); wbBox();
+  };
+  const up = () => { wbSelGrip.removeEventListener("pointermove", move); wbSelGrip.removeEventListener("pointerup", up); if (s) wbSave(); };
+  wbSelGrip.addEventListener("pointermove", move); wbSelGrip.addEventListener("pointerup", up);
+}
 const wbBoxEl = document.getElementById("wb-selbox"), wbGroupBtn = document.getElementById("wb-group"), wbUngroupBtn = document.getElementById("wb-ungroup");
 function wbBox() { // 고른 것 둘레 상자 자리 맞추기
   if (!wbSet.size || wbTool !== "select") { wbBoxEl.hidden = true; return; }
@@ -6718,6 +6739,7 @@ function wbResize(e, el, o, r) { // 오른쪽 아래 파란 점: 사진은 비�
 // (x, y)에서 px 픽셀 안으로 선이 지나가는지. 점 사이 선분까지 봐서 빠르게 그은 선도 잡힘
 function wbHit(s, x, y, r, px) {
   const a = r.height / r.width, P = s.shape ? wbShpPts(s) : s.pts, py = y * a, d = px / r.width;
+  if (s.shape && s.shape !== "line") P.push(P[0], P[1]); // 닫힌 도형은 마지막 변(끝 점→첫 점)도
   if (s.f && s.shape !== "line") { let inn = false; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) if ((P[i + 1] > y) !== (P[j + 1] > y) && x < (P[j] - P[i]) * (y - P[i + 1]) / (P[j + 1] - P[i + 1]) + P[i]) inn = !inn; if (inn) return true; } // 채운 도형은 속을 눌러도 골라짐
   for (let i = 0; i < P.length; i += 2) {
     const x1 = P[i], y1 = P[i + 1] * a, x2 = P[i + 2] ?? x1, y2 = (P[i + 3] ?? P[i + 1]) * a, dx = x2 - x1, dy = y2 - y1;
@@ -6750,7 +6772,7 @@ function wbDraw() {
   };
   for (const s of wbData.strokes) {
     if (wbSet.has(s)) { path(s); g.strokeStyle = "rgba(58, 120, 212, .35)"; g.lineWidth = s.w * W + 10; g.stroke(); } // 고른 선은 파란 테두리
-    path(s); if (s.f) { g.fillStyle = s.f; g.fill(); } g.strokeStyle = s.c; g.lineWidth = s.w * W; g.stroke();
+    path(s); if (s.f) { g.fillStyle = s.f; g.globalAlpha = s.fa ?? 1; g.fill(); g.globalAlpha = 1; } g.strokeStyle = s.c; g.lineWidth = s.w * W; g.stroke();
   }
 }
 function wbSize() {
@@ -6867,6 +6889,9 @@ function wbOrder(o, how) { // 겹친 순서: 맨 앞 · 앞 · 뒤 · 맨 뒤
   wbRender(); wbSelect(o); wbSave();
 }
 wb.addEventListener("contextmenu", e => { // 펜일 때는 그림판(캔버스)이 사진 위에 있어서, 누른 자리 아래의 사진을 찾음
+  { const r = wbRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; // 도형은 사진 위에 그려지니 먼저
+    const s = wbData.strokes.findLast(s => s.shape && wbHit(s, x, y, r, 10 + s.w * r.width / 2));
+    if (s) { if (wbTool !== "select") setTool("select"); wbShpCtx(e, s); return; } }
   const o = wbImgOf(wb.ownerDocument.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList?.contains("wb-obj") && x.classList.contains("img")));
   if (!o) return;
   e.preventDefault(); wbSelect(o);
@@ -6882,6 +6907,41 @@ wb.addEventListener("contextmenu", e => { // 펜일 때는 그림판(캔버스)�
   const off = ev => { if (m.contains(ev.target)) return; m.remove(); d.removeEventListener("pointerdown", off, true); };
   d.addEventListener("pointerdown", off, true);
 });
+// 도형 속성 (오른쪽 클릭): 테두리 색·굵기, 채우기 색·투명도. 같이 고른 도형 모두에 적용
+function wbShpCtx(e, s) {
+  e.preventDefault();
+  if (!wbSet.has(s)) wbPick(wbMembers(s));
+  const d = wb.ownerDocument, W = d.defaultView; d.querySelector(".wb-ctx")?.remove();
+  let snapped = false;
+  const first = () => [...wbSet].find(x => x.shape);
+  const set = patch => { // 새 것으로 바꿔 끼워 되돌리기 기록과 안 섞이게. 메뉴 한 번에 되돌리기 한 번
+    if (!snapped) { wbSnap(); snapped = true; }
+    wbSet = new Set([...wbSet].map(x => {
+      if (!x.shape) return x;
+      const n = { ...x, ...patch }; if (!n.f || n.shape === "line") { delete n.f; delete n.fa; }
+      wbData.strokes[wbData.strokes.indexOf(x)] = n; return n;
+    }));
+    wbDraw(); wbBox(); mark(); wbSave();
+  };
+  const sw = (cls, list, key, paint) => h("div", { class: "sws " + cls }, ...list.map(v => { const b = h("button", { "data-v": String(v), title: key === "w" ? "굵기" : v ? "색" : "채우기 없음", onclick: () => set({ [key]: v }) }); paint(b, v); return b; }));
+  const fillable = [...wbSet].some(x => x.shape && x.shape !== "line");
+  const range = h("input", { type: "range", min: "0", max: "90", step: "5", "aria-label": "채우기 투명도", oninput: () => set({ fa: 1 - range.value / 100 }) }), out = h("output");
+  const m = h("div", { class: "wb-ctx" },
+    h("p", { class: "sec" }, "테두리 색"), sw("", WB_COLORS, "c", (b, c) => b.style.background = c),
+    h("p", { class: "sec" }, "테두리 굵기"), sw("wd", [.002, .004, .008, .014], "w", (b, w) => { const i = h("i"); i.style.width = i.style.height = Math.round(w * 900) + "px"; b.append(i); }),
+    fillable ? h("p", { class: "sec" }, "채우기") : null, fillable ? sw("sq", ["", ...WB_COLORS, "#ffffff"], "f", (b, c) => { if (c) b.style.background = c; else b.className = "none"; }) : null,
+    fillable ? h("label", { class: "alpha" }, "투명도", range, out) : null);
+  const mark = () => {
+    const o = first(); if (!o) return;
+    m.querySelectorAll(".sws").forEach((row, i) => { const k = row.classList.contains("wd") ? "w" : row.classList.contains("sq") ? "f" : "c"; row.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === String(o[k] ?? ""))); });
+    const a = Math.round((1 - (o.fa ?? 1)) * 100); range.value = a; out.textContent = a + "%"; range.disabled = !o.f;
+  };
+  mark();
+  (d.fullscreenElement || d.body).append(m);
+  m.style.left = Math.min(e.clientX, W.innerWidth - m.offsetWidth - 8) + "px"; m.style.top = Math.min(e.clientY, W.innerHeight - m.offsetHeight - 8) + "px";
+  const off = ev => { if (m.contains(ev.target)) return; m.remove(); d.removeEventListener("pointerdown", off, true); };
+  d.addEventListener("pointerdown", off, true);
+}
 function wbModal(title, body, tools, onOk, sub = "") { // 사진 고치는 큰 창: 제목줄(제목·안내·취소·적용) + 도구줄 + 사진
   const d = wb.ownerDocument, m = h("div", { class: "wb-modal" }, h("div", { class: "wb-mbox" },
     h("div", { class: "wb-mhead" }, h("div", { class: "ttl" }, h("b", {}, title), typeof sub === "string" ? h("small", {}, sub) : sub), h("span", { class: "sp" }),
