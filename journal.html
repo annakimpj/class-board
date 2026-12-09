@@ -843,6 +843,17 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
     try { localStorage.setItem("journal-tip-ev", "1"); } catch (er) {}
     ask("일정을 쓰고 Enter를 누르면 이어서 계속 써요.\n\n시간을 넣고 싶으면 앞에 14:00처럼 써요.\n(오후 2시, 2시 반도 알아봐요)\n입력칸의 🕒를 눌러 골라도 돼요.\n\n시간이 있는 일정은 🔔를 누르면 알람이 켜져요.\n(한 번 더: 10분 전 · 한 번 더: 원하는 분 전 · 한 번 더: 꺼짐)\n\n" + (PHONE.matches ? "일정을 누르면 완료, 두 번 누르면 고쳐요. 꾹 누른 채 끌면 다른 날로 옮겨요. (설정 → 달력에서 다시 볼 수 있어요)" : "일정은 끌어서 달력의 다른 날로 옮길 수 있어요.") + "", "알겠어요", null);
   } });
+  if (PHONE.matches && !kindSeg.hidden) { // 휴대폰: 창을 좌우로 밀면 일정 ↔ 할일 (오른쪽으로 밀면 일정, 왼쪽은 할일)
+    const f = kindSeg.closest(".pop"); let sx = null, sy = 0;
+    f?.addEventListener("touchstart", ev => { const t = ev.touches[0]; sx = ev.touches.length > 1 || ev.target.closest("input, textarea, select") ? null : t.clientX; sy = t.clientY; }, { passive: true }); // 글 쓰는 칸 안은 커서 옮기기라 빼고
+    f?.addEventListener("touchend", ev => {
+      if (sx == null) return;
+      const t = ev.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
+      if (Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx) * .6) return; // 위아래 스크롤은 그대로
+      const v = dx > 0; if (v === sch) return;
+      setKind(v, true); if (!e) try { localStorage.setItem("ev-kind", v ? "sch" : "todo"); } catch (er) {}
+    }, { passive: true });
+  }
 }
 const startKids = w => tab !== "cal" && w ? [w] : []; // 학생 기록·상담 탭에서 고른 학생으로 시작 (창을 닫으면 풀림)
 // 오른쪽 버튼 메뉴 (탐색기·즐겨찾기처럼). items: [글, (누른 줄) => 할 일, "danger"?] 또는 null(구분선)
