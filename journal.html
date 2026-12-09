@@ -38,7 +38,7 @@
   header .dday .dd b { font-weight: 600; } .dwn { display: none; } header .dday .dn { font-weight: 800; color: var(--accent); }
   header .dday .dw { color: var(--muted); border-left: 1px solid var(--line); padding-left: 6px; }
   header .dday .dd-note { font-size: 11px; color: #b5aaa0; }
-  header .mealb { border: 0; background: var(--soft); border-radius: 8px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--ink); cursor: pointer; } header .mealb:hover { box-shadow: inset 0 0 0 1.5px var(--accent); } header .mealb .i { width: 15px; height: 15px; color: var(--muted); }
+  header .mealb { border: 0; background: var(--soft); border-radius: 8px; padding: 5px 7px; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--ink); cursor: pointer; } header .mealb:hover { box-shadow: inset 0 0 0 1.5px var(--accent); } header .mealb .i { width: 17px; height: 17px; color: var(--muted); }
   .meal-nav { display: flex; align-items: center; justify-content: space-between; font-weight: 600; } .meal-nav button { border: 0; background: none; color: var(--muted); padding: 2px 8px; cursor: pointer; font: inherit; } .meal-nav button:hover { color: var(--accent); }
   .meal-nav .today { font-size: 12px; font-weight: 400; border: 1px solid var(--line); border-radius: 6px; color: var(--accent); margin-left: 6px; padding: 0 7px; }
   .meal-ls { background: var(--soft); border-radius: 10px; padding: 10px 12px; display: grid; gap: 3px; text-align: center; font-size: 16px; font-weight: 600; } .meal-ls small { color: var(--accent); font-size: 12px; } .meal-ls .none { font-size: 13px; font-weight: 400; color: var(--muted); }
@@ -422,7 +422,7 @@
 <header>
   <h1 data-i="book">교사 일지</h1>
   <button class="tab" data-tab="cal" data-i="cal">달력</button><button class="tab" data-tab="stu" data-i="pen">학생</button><button class="tab" data-tab="box" data-i="box">보관함</button>
-  <div class="hright"><button class="dday" id="dday" title="디데이·재량휴업일 정하기"></button><button class="mealb" id="mealb" title="급식 보기" data-i="spoon">급식</button><button class="jinst" id="jinst" hidden>⬇ 교사 일지 앱으로 설치</button><button class="jreload" id="jreload" title="새로고침" aria-label="새로고침" onclick="location.reload()" data-i="reset"></button><span class="today" id="today"></span><button class="jset" id="jset" title="설정" aria-label="설정" data-i="gear"></button></div>
+  <div class="hright"><button class="dday" id="dday" title="디데이·재량휴업일 정하기"></button><button class="mealb" id="mealb" title="급식 보기" aria-label="급식 보기" data-i="spoon"></button><button class="jinst" id="jinst" hidden>⬇ 교사 일지 앱으로 설치</button><button class="jreload" id="jreload" title="새로고침" aria-label="새로고침" onclick="location.reload()" data-i="reset"></button><span class="today" id="today"></span><button class="jset" id="jset" title="설정" aria-label="설정" data-i="gear"></button></div>
 </header>
 <main>
   <nav class="subtabs" id="subnav"></nav>
