@@ -6789,7 +6789,7 @@ wbCv.addEventListener("pointerdown", e => {
   const r = wbRect(), pt = ev => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height];
   wbCv.setPointerCapture(e.pointerId); wbSnap(); wb.focus();
   if (wbTool === "shape") { // 끌어서 도형. 파워포인트처럼 Shift = 정도형 (선은 45° 단위), Ctrl = 누른 곳이 가운데
-    const [x0, y0] = pt(e), s = { c: wbShpC, w: wbWidth, shape: wbShape, pts: [x0, y0, x0, y0] };
+    const [x0, y0] = pt(e), s = { c: wbShpC, w: wbWidth, shape: wbShape, pts: [x0, y0, x0, y0] }, popOpen = wbPop.matches(":popover-open");
     if (wbFill && wbShape !== "line") s.f = wbFill;
     wbData.strokes.push(s);
     const move = ev => {
@@ -6802,7 +6802,7 @@ wbCv.addEventListener("pointerdown", e => {
     };
     const up = () => {
       wbCv.removeEventListener("pointermove", move); wbCv.removeEventListener("pointerup", up);
-      if (Math.abs(s.pts[2] - x0) * r.width < 4 && Math.abs(s.pts[3] - y0) * r.height < 4) { wbData.strokes = wbData.strokes.filter(x => x !== s); wbHist.pop(); wbDraw(); return; } // 그냥 누른 것은 버림
+      if (Math.abs(s.pts[2] - x0) * r.width < 4 && Math.abs(s.pts[3] - y0) * r.height < 4) { wbData.strokes = wbData.strokes.filter(x => x !== s); wbHist.pop(); wbDraw(); if (!popOpen) setTool("select"); return; } // 끌지 않고 빈 곳을 누르면 옮기기로 (도형 팝업을 닫으려고 누른 것은 빼고)
       wbSave();
     };
     wbCv.addEventListener("pointermove", move); wbCv.addEventListener("pointerup", up);
