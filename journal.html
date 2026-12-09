@@ -422,7 +422,7 @@
 <header>
   <h1 data-i="book">교사 일지</h1>
   <button class="tab" data-tab="cal" data-i="cal">달력</button><button class="tab" data-tab="stu" data-i="pen">학생</button><button class="tab" data-tab="box" data-i="box">보관함</button>
-  <div class="hright"><button class="dday" id="dday" title="디데이·재량휴업일 정하기"></button><button class="mealb" id="mealb" title="급식 보기" data-i="bowl">급식</button><button class="jinst" id="jinst" hidden>⬇ 교사 일지 앱으로 설치</button><button class="jreload" id="jreload" title="새로고침" aria-label="새로고침" onclick="location.reload()" data-i="reset"></button><span class="today" id="today"></span><button class="jset" id="jset" title="설정" aria-label="설정" data-i="gear"></button></div>
+  <div class="hright"><button class="dday" id="dday" title="디데이·재량휴업일 정하기"></button><button class="mealb" id="mealb" title="급식 보기" data-i="spoon">급식</button><button class="jinst" id="jinst" hidden>⬇ 교사 일지 앱으로 설치</button><button class="jreload" id="jreload" title="새로고침" aria-label="새로고침" onclick="location.reload()" data-i="reset"></button><span class="today" id="today"></span><button class="jset" id="jset" title="설정" aria-label="설정" data-i="gear"></button></div>
 </header>
 <main>
   <nav class="subtabs" id="subnav"></nav>
@@ -508,7 +508,7 @@
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) k.startsWith("on") ? e[k] = v : e.setAttribute(k, v); e.append(...kids.flat().filter(x => x != null && x !== false)); return e; };
 // 선 아이콘 (보드 아이콘과 같은 모양)
-const IC = { bowl: '<path d="M4 8h16a1 1 0 0 1 1 1v.5c0 1.5-2.5 5.6-4 6.5v1a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-1c-1.7-1-4-5-4-6.5V9a1 1 0 0 1 1-1z"/>', copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>', reset: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M18.5 2.5 19 7l-4.5.5"/>', bulb: '<path d="M9 18v-1.5c0-1.3-.6-2.2-1.5-3.2A6 6 0 1 1 16.5 13.3c-.9 1-1.5 1.9-1.5 3.2V18M9.5 21h5"/><path d="M10 9.5l1.6 1.6 2.6-2.8M12 1v1.5M4.2 4.2l1 1M19.8 4.2l-1 1M1.5 10H3M21 10h1.5"/>', gear: '<path d="M10.3 4.3c.4-1.8 2.9-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.5 1.8 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.8 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-2.9 1.8-3.3 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.8-2.4-2.4a1.7 1.7 0 0 0-1-2.6c-1.8-.4-1.8-2.9 0-3.4a1.7 1.7 0 0 0 1-2.5c-.9-1.6.8-3.3 2.4-2.4 1 .6 2.3.1 2.5-1.1z"/><circle cx="12" cy="12" r="3"/>', span: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>', rep: '<path d="M12 12c-2-3-3.5-4-5.5-4a4 4 0 0 0 0 8c2 0 3.5-1 5.5-4s3.5-4 5.5-4a4 4 0 0 1 0 8c-2 0-3.5-1-5.5-4z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+const IC = { spoon: '<ellipse cx="8" cy="6.5" rx="2.6" ry="3.6"/><path d="M8 10.1V21M15 3l1 18M19.5 3 18 21"/>', copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>', reset: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M18.5 2.5 19 7l-4.5.5"/>', bulb: '<path d="M9 18v-1.5c0-1.3-.6-2.2-1.5-3.2A6 6 0 1 1 16.5 13.3c-.9 1-1.5 1.9-1.5 3.2V18M9.5 21h5"/><path d="M10 9.5l1.6 1.6 2.6-2.8M12 1v1.5M4.2 4.2l1 1M19.8 4.2l-1 1M1.5 10H3M21 10h1.5"/>', gear: '<path d="M10.3 4.3c.4-1.8 2.9-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.5 1.8 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.8 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-2.9 1.8-3.3 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.8-2.4-2.4a1.7 1.7 0 0 0-1-2.6c-1.8-.4-1.8-2.9 0-3.4a1.7 1.7 0 0 0 1-2.5c-.9-1.6.8-3.3 2.4-2.4 1 .6 2.3.1 2.5-1.1z"/><circle cx="12" cy="12" r="3"/>', span: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>', rep: '<path d="M12 12c-2-3-3.5-4-5.5-4a4 4 0 0 0 0 8c2 0 3.5-1 5.5-4s3.5-4 5.5-4a4 4 0 0 1 0 8c-2 0-3.5-1-5.5-4z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
   chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', note: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>',
   book: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7h6"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -1246,7 +1246,7 @@ function mealPop(anchor) {
     ls.replaceChildren(...(M.length ? M.flatMap(m => [...(M.length > 1 ? [el("small", {}, m.t)] : []), ...m.d.map(x => el("span", {}, x))]) : [el("span", { class: "none" }, "급식이 없는 날이에요")]));
   };
   draw();
-  pop(anchor, sch ? sch.name + " 급식" : "급식", "bowl", [box], () => {}, { noSave: true, foot: el("button", { type: "button", onclick: () => { finding = true; draw(); } }, "학교 바꾸기") });
+  pop(anchor, sch ? sch.name + " 급식" : "급식", "spoon", [box], () => {}, { noSave: true, foot: el("button", { type: "button", onclick: () => { finding = true; draw(); } }, "학교 바꾸기") });
 }
 $("mealb").onclick = e => mealPop(e.currentTarget);
 function ddayForm(anchor) { // 디데이(방학식 등)와 재량휴업일: 쓰는 대로 저장
