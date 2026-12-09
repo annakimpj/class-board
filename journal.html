@@ -38,6 +38,12 @@
   header .dday .dd b { font-weight: 600; } .dwn { display: none; } header .dday .dn { font-weight: 800; color: var(--accent); }
   header .dday .dw { color: var(--muted); border-left: 1px solid var(--line); padding-left: 6px; }
   header .dday .dd-note { font-size: 11px; color: #b5aaa0; }
+  header .mealb { border: 0; background: var(--soft); border-radius: 8px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--ink); cursor: pointer; } header .mealb:hover { box-shadow: inset 0 0 0 1.5px var(--accent); } header .mealb .i { width: 15px; height: 15px; color: var(--muted); }
+  .meal-nav { display: flex; align-items: center; justify-content: space-between; font-weight: 600; } .meal-nav button { border: 0; background: none; color: var(--muted); padding: 2px 8px; cursor: pointer; font: inherit; } .meal-nav button:hover { color: var(--accent); }
+  .meal-nav .today { font-size: 12px; font-weight: 400; border: 1px solid var(--line); border-radius: 6px; color: var(--accent); margin-left: 6px; padding: 0 7px; }
+  .meal-ls { background: var(--soft); border-radius: 10px; padding: 10px 12px; display: grid; gap: 3px; text-align: center; font-size: 16px; font-weight: 600; } .meal-ls small { color: var(--accent); font-size: 12px; } .meal-ls .none { font-size: 13px; font-weight: 400; color: var(--muted); }
+  .meal-res { display: grid; gap: 4px; } .meal-res button { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 9px; cursor: pointer; font: inherit; font-size: 13px; } .meal-res button:hover { border-color: var(--accent); }
+  @media (max-width: 700px) and (pointer: coarse) { header .mealb { display: none; } } /* 급식은 PC만 */
   header .dday:hover .dd { box-shadow: inset 0 0 0 1.5px var(--accent); } header .dday:empty::after, header .dday .dd-empty { padding: 4px 10px; }
   header .today { margin-left: 8px; padding-left: 12px; border-left: 1px solid var(--line); font-size: 13px; }
   /* 파일 넣는 칸: 점선 상자 + 구름 화살표 (끌어다 놓아도 된다는 표시) */
@@ -416,7 +422,7 @@
 <header>
   <h1 data-i="book">교사 일지</h1>
   <button class="tab" data-tab="cal" data-i="cal">달력</button><button class="tab" data-tab="stu" data-i="pen">학생</button><button class="tab" data-tab="box" data-i="box">보관함</button>
-  <div class="hright"><button class="dday" id="dday" title="디데이·재량휴업일 정하기"></button><button class="jinst" id="jinst" hidden>⬇ 교사 일지 앱으로 설치</button><button class="jreload" id="jreload" title="새로고침" aria-label="새로고침" onclick="location.reload()" data-i="reset"></button><span class="today" id="today"></span><button class="jset" id="jset" title="설정" aria-label="설정" data-i="gear"></button></div>
+  <div class="hright"><button class="dday" id="dday" title="디데이·재량휴업일 정하기"></button><button class="mealb" id="mealb" title="급식 보기" data-i="bowl">급식</button><button class="jinst" id="jinst" hidden>⬇ 교사 일지 앱으로 설치</button><button class="jreload" id="jreload" title="새로고침" aria-label="새로고침" onclick="location.reload()" data-i="reset"></button><span class="today" id="today"></span><button class="jset" id="jset" title="설정" aria-label="설정" data-i="gear"></button></div>
 </header>
 <main>
   <nav class="subtabs" id="subnav"></nav>
@@ -502,7 +508,7 @@
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) k.startsWith("on") ? e[k] = v : e.setAttribute(k, v); e.append(...kids.flat().filter(x => x != null && x !== false)); return e; };
 // 선 아이콘 (보드 아이콘과 같은 모양)
-const IC = { copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>', reset: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M18.5 2.5 19 7l-4.5.5"/>', bulb: '<path d="M9 18v-1.5c0-1.3-.6-2.2-1.5-3.2A6 6 0 1 1 16.5 13.3c-.9 1-1.5 1.9-1.5 3.2V18M9.5 21h5"/><path d="M10 9.5l1.6 1.6 2.6-2.8M12 1v1.5M4.2 4.2l1 1M19.8 4.2l-1 1M1.5 10H3M21 10h1.5"/>', gear: '<path d="M10.3 4.3c.4-1.8 2.9-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.5 1.8 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.8 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-2.9 1.8-3.3 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.8-2.4-2.4a1.7 1.7 0 0 0-1-2.6c-1.8-.4-1.8-2.9 0-3.4a1.7 1.7 0 0 0 1-2.5c-.9-1.6.8-3.3 2.4-2.4 1 .6 2.3.1 2.5-1.1z"/><circle cx="12" cy="12" r="3"/>', span: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>', rep: '<path d="M12 12c-2-3-3.5-4-5.5-4a4 4 0 0 0 0 8c2 0 3.5-1 5.5-4s3.5-4 5.5-4a4 4 0 0 1 0 8c-2 0-3.5-1-5.5-4z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+const IC = { bowl: '<path d="M4 8h16a1 1 0 0 1 1 1v.5c0 1.5-2.5 5.6-4 6.5v1a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-1c-1.7-1-4-5-4-6.5V9a1 1 0 0 1 1-1z"/>', copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>', reset: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M18.5 2.5 19 7l-4.5.5"/>', bulb: '<path d="M9 18v-1.5c0-1.3-.6-2.2-1.5-3.2A6 6 0 1 1 16.5 13.3c-.9 1-1.5 1.9-1.5 3.2V18M9.5 21h5"/><path d="M10 9.5l1.6 1.6 2.6-2.8M12 1v1.5M4.2 4.2l1 1M19.8 4.2l-1 1M1.5 10H3M21 10h1.5"/>', gear: '<path d="M10.3 4.3c.4-1.8 2.9-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.5 1.8 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.8 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-2.9 1.8-3.3 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.8-2.4-2.4a1.7 1.7 0 0 0-1-2.6c-1.8-.4-1.8-2.9 0-3.4a1.7 1.7 0 0 0 1-2.5c-.9-1.6.8-3.3 2.4-2.4 1 .6 2.3.1 2.5-1.1z"/><circle cx="12" cy="12" r="3"/>', span: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>', rep: '<path d="M12 12c-2-3-3.5-4-5.5-4a4 4 0 0 0 0 8c2 0 3.5-1 5.5-4s3.5-4 5.5-4a4 4 0 0 1 0 8c-2 0-3.5-1-5.5-4z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
   chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', note: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>',
   book: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7h6"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -1186,6 +1192,63 @@ function jrSettings(anchor) {
   }
 }
 let setTab = "gen";
+// ── 급식: 보드와 같은 학교·인증키(같은 사이트 저장소)로 나이스에서 그날 급식. PC만
+const mealCache = {};
+const mealGet = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+const mealYmd = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+const mealWk = (d, step = 1) => { d = new Date(d.getFullYear(), d.getMonth(), d.getDate()); while (d.getDay() % 6 === 0) d.setDate(d.getDate() + step); return d; }; // 주말은 건너뜀
+async function neis(svc, q) {
+  const k = mealGet("meal-key"), u = "https://open.neis.go.kr/hub/" + svc + "?" + new URLSearchParams({ Type: "json", pIndex: 1, pSize: k ? 100 : 5, ...(k ? { KEY: k } : {}), ...q });
+  const j = await (await fetch(u)).json(), b = j[svc];
+  if (b) return b[1]?.row || [];
+  if (j.RESULT?.CODE === "INFO-200") return [];
+  throw new Error(j.RESULT?.MESSAGE || "나이스 응답 오류");
+}
+const mealDishes = s => String(s || "").split(/<br\s*\/?>/i).map(x => x.replace(/\(\s*[\d.\s]+\)/g, "").replace(/\s*(\d{1,2}\.)+\d{0,2}\s*$/, "").replace(/[*#]+/g, "").trim()).filter(Boolean);
+function mealPop(anchor) {
+  let sch = null, day = mealWk(new Date()), finding = false;
+  try { sch = JSON.parse(mealGet("meal-school") || "null"); } catch (e) {}
+  const box = el("div", { class: "meal-box" });
+  const draw = async () => {
+    if (!sch || finding) { // 학교 찾기
+      const q = el("input", { type: "text", placeholder: "학교 이름 (예: 정남초)", "aria-label": "학교 이름" }), res = el("div", { class: "meal-res" });
+      const go = async () => {
+        if (!q.value.trim()) return; res.textContent = "찾는 중…";
+        try {
+          const rows = await neis("schoolInfo", { SCHUL_NM: q.value.trim() });
+          res.replaceChildren(...(rows.length ? rows.map(r => el("button", { type: "button", onclick: () => {
+            sch = { name: r.SCHUL_NM, a: r.ATPT_OFCDC_SC_CODE, s: r.SD_SCHUL_CODE }; try { localStorage.setItem("meal-school", JSON.stringify(sch)); } catch (e) {}
+            finding = false; draw();
+          } }, `${r.SCHUL_NM} (${r.ATPT_OFCDC_SC_NM}${r.ORG_RDNMA ? " · " + r.ORG_RDNMA.split(" ").slice(0, 2).join(" ") : ""})`)) : [el("span", { class: "tip" }, "못 찾았어요. 학교 이름을 다르게 써 보세요.")]));
+        } catch (e) { res.textContent = "찾지 못했어요. 인터넷 연결을 확인해 주세요."; }
+      };
+      q.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
+      box.replaceChildren(el("div", { class: "row" }, q, el("button", { type: "button", onclick: go }, "찾기")), res);
+      setTimeout(() => q.focus());
+      return;
+    }
+    const key = mealYmd(day), ls = el("div", { class: "meal-ls" }, el("span", { class: "none" }, "불러오는 중…"));
+    if (box.contains(document.activeElement) || document.activeElement === document.body) setTimeout(() => box.closest(".pop")?.querySelector(".pop-x")?.focus()); // 눌렀던 단추가 새로 그려져도 Esc로 닫히게
+    box.replaceChildren(el("div", { class: "meal-nav" },
+      el("button", { type: "button", title: "전날", "aria-label": "전날", onclick: () => { const x = new Date(day); x.setDate(x.getDate() - 1); day = mealWk(x, -1); draw(); } }, "◀"),
+      el("span", {}, day.toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "short" }), key === mealYmd(mealWk(new Date())) ? null : el("button", { type: "button", class: "today", onclick: () => { day = mealWk(new Date()); draw(); } }, "오늘")),
+      el("button", { type: "button", title: "다음 날", "aria-label": "다음 날", onclick: () => { const x = new Date(day); x.setDate(x.getDate() + 1); day = mealWk(x, 1); draw(); } }, "▶")), ls);
+    if (!(key in mealCache)) {
+      const mon = new Date(day); mon.setDate(day.getDate() - (day.getDay() + 6) % 7); const fri = new Date(mon); fri.setDate(mon.getDate() + 4);
+      try {
+        const rows = await neis("mealServiceDietInfo", { ATPT_OFCDC_SC_CODE: sch.a, SD_SCHUL_CODE: sch.s, MLSV_FROM_YMD: mealYmd(mon), MLSV_TO_YMD: mealYmd(fri) }); // 한 주를 한 번에
+        for (let x = new Date(mon); x <= fri; x.setDate(x.getDate() + 1)) mealCache[mealYmd(x)] = [];
+        for (const r of rows) (mealCache[r.MLSV_YMD] ||= []).push({ t: r.MMEAL_SC_NM, d: mealDishes(r.DDISH_NM) });
+      } catch (e) { ls.replaceChildren(el("span", { class: "none" }, "불러오지 못했어요. 인터넷 연결이나 인증키를 확인해 주세요.")); return; }
+      if (mealYmd(day) !== key) return; // 기다리는 동안 다른 날로
+    }
+    const M = mealCache[key] || [];
+    ls.replaceChildren(...(M.length ? M.flatMap(m => [...(M.length > 1 ? [el("small", {}, m.t)] : []), ...m.d.map(x => el("span", {}, x))]) : [el("span", { class: "none" }, "급식이 없는 날이에요")]));
+  };
+  draw();
+  pop(anchor, sch ? sch.name + " 급식" : "급식", "bowl", [box], () => {}, { noSave: true, foot: el("button", { type: "button", onclick: () => { finding = true; draw(); } }, "학교 바꾸기") });
+}
+$("mealb").onclick = e => mealPop(e.currentTarget);
 function ddayForm(anchor) { // 디데이(방학식 등)와 재량휴업일: 쓰는 대로 저장
   J.dday ||= []; J.offs ||= [];
   const dd = el("div", { class: "ddl" }), off = el("div", { class: "ddl" });
