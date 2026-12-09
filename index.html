@@ -1751,7 +1751,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
       <div class="wb-objs" id="wb-objs"></div>
       <canvas id="wb-canvas"></canvas>
       <div class="wb-selbox" id="wb-selbox" hidden>
-        <span class="wb-selacts"><button class="wb-tt" id="wb-tt" title="글씨 크기·색" aria-label="글씨 크기·색"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h11M8.5 5v14M13 11h8M17 11v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button id="wb-group" onclick="wbGroup(true)">묶기</button><button id="wb-ungroup" onclick="wbGroup(false)">풀기</button></span>
+        <span class="wb-selacts"><button class="wb-tt" id="wb-tt" title="글씨 크기·색 (글 쓰다가 일부를 끌어 고른 뒤 누르면 그 부분만 색)" aria-label="글씨 크기·색"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h11M8.5 5v14M13 11h8M17 11v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button id="wb-group" onclick="wbGroup(true)">묶기</button><button id="wb-ungroup" onclick="wbGroup(false)">풀기</button></span>
         <span class="grip" id="wb-sel-grip" title="끌어서 크기 조절"></span>
         <button class="del" onclick="wbDelete()" title="지우기 (Delete)" aria-label="지우기">✕</button>
       </div>
@@ -6388,7 +6388,10 @@ function setTool(t) {
 // 펜을 누르면 색·굵기 팝업, 고른 글상자 위 Tt를 누르면 글씨 크기·색 팝업. 바깥(빈 곳)을 눌러야 닫힘
 // 글상자에 고른 크기·색은 다음에 새로 만들 글상자에도 그대로 씀
 const wbPop = document.getElementById("wb-pop"), wbTextSel = () => wbSel && wbSel.type === "text" ? wbSel : null;
+let wbRange = null; // 글 쓰는 중에 골라 둔 부분: Tt 팝업에서 색을 누르면 그 부분만 바꿈
 function wbPopAt(btn, text) {
+  const ed = wbSel && wbEl(wbSel), sel = getSelection();
+  wbRange = text && ed?.isContentEditable && sel.rangeCount && !sel.isCollapsed && ed.contains(sel.getRangeAt(0).commonAncestorContainer) ? sel.getRangeAt(0).cloneRange() : null;
   const r = btn.getBoundingClientRect(), now = text ? (wbTextSel()?.c || wbTextC) : wbColor;
   wbPop.classList.toggle("text", text); if (text) wbFsIn.show();
   document.querySelectorAll(".wb-colors button").forEach(x => x.classList.toggle("on", x.dataset.c === now));
@@ -6401,16 +6404,25 @@ document.querySelectorAll(".wb-tools [data-tool]").forEach(b => b.onclick = () =
 });
 const wbTt = document.getElementById("wb-tt");
 wbTt.onclick = () => wbPopAt(wbTt, true);
+wbTt.onmousedown = e => e.preventDefault(); // 글 쓰던 칸에서 커서·고른 부분이 안 빠지게
 const wbFsIn = fsBox(() => wbSel?.type === "text" ? wbSel.fs : wbTextFs, wbFont, [3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 20, 24, 30, 40, 60]);
 document.querySelector(".wb-sizes").append(wbFsIn);
 const wbPenBtn = document.querySelector('.wb-tools [data-tool="pen"]');
 document.querySelector(".wb-colors").append(...WB_COLORS.map((c, i) => {
   const b = document.createElement("button");
   b.style.background = c; b.dataset.c = c; b.title = "색"; b.setAttribute("aria-label", `색 ${i + 1}`); b.classList.toggle("on", !i);
+  b.onmousedown = e => e.preventDefault();
   b.onclick = () => {
+    const ed = wbTextSel() && wbEl(wbSel);
+    if (wbPop.classList.contains("text") && wbRange && ed?.isContentEditable) { // 고른 부분만 색
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(wbRange);
+      document.execCommand("styleWithCSS", false, true); document.execCommand("foreColor", false, c);
+      if (sel.rangeCount) wbRange = sel.getRangeAt(0).cloneRange();
+      return;
+    }
     document.querySelectorAll(".wb-colors button").forEach(x => x.classList.toggle("on", x === b));
     if (!wbPop.classList.contains("text")) { wbColor = c; wbPenBtn.style.setProperty("--pen", c); }
-    else if (wbTextSel()) { wbSnap(); wbTextC = wbSel.c = c; wbRender(); wbSave(); } // 고른 글상자 글씨 색
+    else if (wbTextSel()) { wbSnap(); wbTextC = wbSel.c = c; delete wbSel.runs; wbRender(); wbSave(); } // 고른 글상자 글씨 색 (일부만 바꾼 색도 다 같이)
     else wbTextC = c; // 새로 만들 글상자 글씨 색
   };
   return b;
@@ -6467,7 +6479,7 @@ function wbRender() {
     el.className = `wb-obj ${o.type}${wbSet.has(o) ? " sel" : ""}${o === wbSel ? " one" : ""}`; el.dataset.id = o.id;
     Object.assign(el.style, { left: o.x * 100 + "%", top: o.y * 100 + "%", width: o.w * 100 + "%", height: o.h * 100 + "%" });
     if (o.type === "img") { const im = new Image(); im.src = o.src; im.alt = ""; el.append(im); }
-    else { el.textContent = o.text; el.style.color = o.c || ""; el.style.fontSize = o.fs + "cqh"; el.style.height = "auto"; el.style.minHeight = o.h * 100 + "%"; } // 글이 많으면 아래로 늘어남
+    else { if (o.runs) el.append(...o.runs.map(x => { if (!x.c) return x.t; const sp = document.createElement("span"); sp.style.color = x.c; sp.textContent = x.t; return sp; })); else el.textContent = o.text; el.style.color = o.c || ""; el.style.fontSize = o.fs + "cqh"; el.style.height = "auto"; el.style.minHeight = o.h * 100 + "%"; } // 글이 많으면 아래로 늘어남
     const grip = document.createElement("span");
     grip.className = "grip"; el.append(grip);
     return el;
@@ -6541,15 +6553,30 @@ function wbGroup(on) { // 묶기·풀기. 새 것으로 바꿔 끼워 되돌리�
   wbRender(); wbPick(items); wbSave();
 }
 const wbEl = o => wbObjs.querySelector(`[data-id="${o.id}"]`);
+// 글상자 글을 [{t, c}] 조각으로 (c: 일부만 바꾼 글씨 색, 없으면 글상자 색). 줄바꿈은 innerText처럼
+function wbRuns(el) {
+  const runs = [], add = (t, c) => { const l = runs.at(-1); if (l && l.c === c) l.t += t; else runs.push({ t, c }); };
+  const walk = (n, c) => n.childNodes.forEach(k => {
+    if (k.nodeType === 3) { if (k.data) add(k.data, c); return; }
+    if (k.nodeType !== 1) return;
+    if (k.tagName === "BR") { add("\n", c); return; }
+    if (/^(DIV|P)$/.test(k.tagName) && runs.length && !runs.at(-1).t.endsWith("\n")) add("\n", c);
+    walk(k, k.style.color || k.getAttribute("color") || c);
+  });
+  walk(el, "");
+  const l = runs.at(-1); if (l) { l.t = l.t.replace(/\n$/, ""); if (!l.t) runs.pop(); }
+  runs.forEach(x => { if (!x.c) delete x.c; });
+  return runs;
+}
 function wbEditText(o) {
   const el = wbEl(o);
   el.querySelectorAll(".grip, .del").forEach(n => n.remove()); // 글만 남기고 고치기
   el.contentEditable = "true"; el.focus();
   getSelection().selectAllChildren(el); getSelection().collapseToEnd();
   el.addEventListener("blur", () => {
-    const t = el.innerText.replace(/\n$/, "");
-    if (o.text && t !== o.text) wbSnap(); // 있던 글을 고쳤으면 되돌릴 수 있게 (새 글상자는 만들 때 기록함)
-    if (!t.trim()) wbData.objs = wbData.objs.filter(x => x !== o); else o.text = t;
+    const runs = wbRuns(el), t = runs.map(x => x.t).join(""), rs = runs.some(x => x.c) ? runs : undefined;
+    if (o.text && (t !== o.text || JSON.stringify(rs) !== JSON.stringify(o.runs))) wbSnap(); // 있던 글을 고쳤으면 되돌릴 수 있게 (새 글상자는 만들 때 기록함)
+    if (!t.trim()) wbData.objs = wbData.objs.filter(x => x !== o); else { o.text = t; if (rs) o.runs = rs; else delete o.runs; }
     wbRender(); wbSave();
   }, { once: true });
 }
