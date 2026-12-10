@@ -267,7 +267,7 @@
   .brow.memo { cursor: pointer; } .bview { white-space: pre-wrap; word-break: break-word; font-size: 15px; line-height: 1.6; max-height: 60vh; overflow: auto; cursor: text; }
   .btag { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: #eee7dd; color: #6d6259; white-space: nowrap; margin-top: 2px; }
   .day .mk.bd { color: #e64980; width: 18px; height: 18px; } .bdline { display: flex; align-items: center; gap: 4px; color: #e64980 !important; } .bdline .i { width: 18px; height: 18px; }
-  .print-title { display: none; }
+  .print-title { display: none; } .itable td.imain { background: color-mix(in srgb, var(--accent) 13%, #fff); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   /* 휴대폰: 공문 다듬기만 'PC에서 해 주세요', 나머지는 다 씀. 칸을 위아래로 쌓고 화면이 스크롤 */
   /* PC 달력·오른쪽 칸 다듬기: 칸은 흰 바탕 + 아주 연한 격자, 일정은 글씨 + 왼쪽 종류 색 네모(체크), 오늘은 날짜 숫자만 동그라미 */
   @media not ((max-width: 700px) and (pointer: coarse)) {
@@ -565,7 +565,7 @@ async function newTerm() { // 새 학기: 지난 기록을 PDF(인쇄 → PDF로
   const html = `<!doctype html><meta charset="utf-8"><title>교사일지 ${schoolYear(today())}학년도 기록 (${today()})</title><style>body{font:12px/1.5 "Pretendard Variable",Pretendard,sans-serif;color:#222;margin:12mm}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;border-bottom:2px solid #333;padding-bottom:3px;margin:22px 0 8px}section{break-before:page}section:first-of-type{break-before:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:3px 6px;text-align:left;vertical-align:top;white-space:pre-wrap}th{background:#f1f1f1}.e{color:#888}.n{margin:0 0 10px}.n b{display:block}</style>
 <h1>교사일지 ${schoolYear(today())}학년도 기록</h1><p class=e>${today()}에 저장</p>
 ${sec("명단", tbl(["번호", "이름"], ppl.map(p => [numOf(p), nameOf(p)])))}
-${sec("학생 정보", tbl(INFO_COLS.map(c => c[0]), ppl.map(p => INFO_COLS.map(c => c[1](p)))))}
+${sec("학생 정보", tbl(INFO_COLS.map(c => c[0]), ppl.map(p => INFO_COLS.map(c => (c[2]?.(p) ? "(주) " : "") + c[1](p)))))}
 ${sec("출결", tbl(["날짜", "학생", "종류", "분류", "메모", "서류"], att))}
 ${sec("학생 기록", tbl(["날짜", "학생", "종류", "내용"], [...J.recs].sort(byDate).map(r => [r.date, names(r.ps || []), r.kind || "", r.text || ""])))}
 ${sec("상담", tbl(["날짜", "학생", "대상 · 방법", "주제", "내용", "후속 조치"], [...J.counsels].sort(byDate).map(c => [(c.date || "") + (c.time ? " " + c.time : ""), names(c.ps || []), [c.target, c.way].filter(Boolean).join(" · "), c.topic || "", c.text || "", c.next || ""])))}
@@ -1656,7 +1656,7 @@ function bdOf(m, s) { const t = today(), y = +t.slice(0, 4) - (+t.slice(5, 7) < 
 function bdays() { const m = {}; people().forEach(p => { const b = iv(p).birth; if (b) (m[b.slice(5)] ||= []).push(nameOf(p)); }); return m; } // "MM-DD": [이름]
 const ageOf = b => { const t = today(); let a = +t.slice(0, 4) - +b.slice(0, 4); if (t.slice(5) < b.slice(5)) a--; return a; };
 const INFO_COLS = [["번호", numOf], ["이름", nameOf], ["생년월일", p => iv(p).birth || ""], ["학생 연락처", p => iv(p).phone || ""],
-  ["보호자1", p => [iv(p).main === "1" ? "(주)" : "", iv(p).g1rel, iv(p).g1name, iv(p).g1phone].filter(Boolean).join(" ")], ["보호자2", p => [iv(p).main === "2" ? "(주)" : "", iv(p).g2rel, iv(p).g2name, iv(p).g2phone].filter(Boolean).join(" ")],
+  ["보호자1", p => [iv(p).g1rel, iv(p).g1name, iv(p).g1phone].filter(Boolean).join(" "), p => iv(p).main === "1"], ["보호자2", p => [iv(p).g2rel, iv(p).g2name, iv(p).g2phone].filter(Boolean).join(" "), p => iv(p).main === "2"], // 셋째: 주 보호자면 칸 색칠
   ["주소", p => iv(p).addr || ""], ["특이사항", p => iv(p).memo || ""]];
 function infoDraw() {
   const ppl = people(); if (!ppl.includes(infoWho)) infoWho = ppl[0] || "";
@@ -1665,7 +1665,7 @@ function infoDraw() {
   $("info-ptitle").textContent = `학생 정보 (${new Date().toLocaleDateString("ko-KR")})`;
   if (!ppl.length) return $("info-form").replaceChildren(el("p", { class: "empty" }, "⚙ 설정 → 명단에 학생을 넣어 주세요."));
   if (infoAll) return $("info-form").replaceChildren(el("table", { class: "itable" }, el("tr", {}, ...INFO_COLS.map(c => el("th", {}, c[0]))),
-    ...ppl.map(p => el("tr", { title: "누르면 이 학생 정보 고치기", onclick: () => { if (getSelection().toString()) return; infoAll = false; infoWho = p; infoDraw(); } }, ...INFO_COLS.map(c => el("td", {}, c[1](p)))))));
+    ...ppl.map(p => el("tr", { title: "누르면 이 학생 정보 고치기", onclick: () => { if (getSelection().toString()) return; infoAll = false; infoWho = p; infoDraw(); } }, ...INFO_COLS.map(c => el("td", c[2]?.(p) ? { class: "imain", title: "주 보호자" } : {}, c[1](p)))))));
   const v = (J.info ||= {})[infoWho] ||= {};
   const save = () => { $("info-saved").textContent = "저장하는 중…"; clearTimeout(infoT); infoT = setTimeout(() => { if (!Object.values(v).some(Boolean)) delete J.info[infoWho]; store(); $("info-saved").textContent = "저장했어요"; }, 400); };
   const field = ([k, label, type, ph]) => {
