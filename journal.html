@@ -242,6 +242,9 @@
   .att .wk1 { border-left: 2px solid #c9bfb2; } .att .sum { background: #faf8f5; } .att td.sum { font-weight: 600; color: #5e554e; }
   .att td.c { position: relative; } .att i.doc, .att-legend i.doc, .att-key i.doc { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #fd7e14; vertical-align: middle; } .att i.doc.ok, .att-legend i.doc.ok, .att-key i.doc.ok { background: #2f9e44; }
   .att td.c i.doc { position: absolute; top: 3px; right: 3px; }
+  .att-due { color: #c2410c !important; font-weight: 600; } .duepop { width: 440px; } .due-list { display: grid; gap: 2px; max-height: 60vh; overflow: auto; } .due { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .due-who { border: 0 !important; background: none !important; padding: 0; box-shadow: none; text-align: left; } .due-who:hover b { text-decoration: underline; } .due-docs { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+  .due-docs button { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; padding: 2px 9px; border-radius: 999px; background: #fff4e6; border-color: #ffd8a8; } .due-docs .bx { width: 11px; height: 11px; border: 1.5px solid #fd7e14; border-radius: 3px; }
   .att-key { display: none; border-collapse: collapse; margin: 0 0 4mm; font-size: 9pt; } .att-key th, .att-key td { border: 1px solid #ccc; padding: 2px 10px; text-align: center; } .att-key th { background: #f1f3f5; } .att-key td.kd { text-align: left; color: #666; }
   :is(.pop, .pop-in) .chips.sub2 { margin-top: 2px; padding-top: 8px; border-top: 1px solid #eee5da; } /* 출결: 종류 아래 분류 줄 */
   :is(.pop, .pop-in) .docs button.need { border-color: #fd7e14; color: #d9480f; background: #fff4e6; } :is(.pop, .pop-in) .docs button.got { border-color: #2f9e44; color: #2b8a3e; background: #ebfbee; } :is(.pop, .pop-in) .docs button { font-size: 13px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; }
@@ -483,7 +486,7 @@
       <table class="att-key" id="att-key"></table>
       <div class="bar"><button id="att-prev" aria-label="지난달">◀</button><b id="att-title"></b><button id="att-next" aria-label="다음 달">▶</button><button id="att-now">이번 달</button><span class="sp"></span>
         <span class="att-legend"><i>결</i>결석 <i>지</i>지각 <i>조</i>조퇴 <i>과</i>결과 · <i style="color:#1c7ed6">질병</i><i style="color:#e03131">미인정</i><i style="color:#868e96">기타</i><i style="color:#2f9e44">출석인정</i> · <i class="doc"></i>서류 아직 <i class="doc ok"></i>다 냄</span>
-        <button id="att-forms" title="학교 출결 서류 양식을 올려 두고 바로 인쇄">서류 양식</button><button id="att-print">출력</button></div>
+        <button id="att-due" class="att-due" hidden></button><button id="att-forms" title="학교 출결 서류 양식을 올려 두고 바로 인쇄">서류 양식</button><button id="att-print">출력</button></div>
       <div class="scroll" id="att-wrap"><table class="att" id="att"></table></div>
     </div>
   </section>
@@ -1756,7 +1759,7 @@ function attDraw() {
   $("att").replaceChildren(cols, head, ...attRows().map(([p, cnt]) => el("tr", {}, el("td", { class: "n" }, numOf(p)), el("td", { class: "nm" }, nameOf(p)),
     ...days.map(s => { const a = A[s]?.[p]; return el("td", { class: "c" + (s === t ? " today" : "") + (a ? " on" : "") + (wk1(s) ? " wk1" : ""), title: a ? `${dayName(s)} ${a.r}${a.t}${a.m ? " · " + a.m : ""}${a.d ? "\n서류: " + Object.entries(a.d).map(([k, v]) => `${k} ${v ? "✓" : "아직"}`).join(", ") : ""}` : `${dayName(s)} 출석 (누르면 결석·지각…)`, style: a ? `color:${attColor(a.r)}` : "", onclick: ev => attForm(s, p, ev.currentTarget) }, a ? ATT_SYM[a.t] : "", Object.keys(a?.d || {}).length ? el("i", { class: attDocLeft(a).length ? "doc" : "doc ok" }) : null); }), // 서류: 다 냄 초록 · 하나라도 아직 주황
     ...ATT_T.map(k => el("td", { class: "sum" }, cnt[k] ? String(cnt[k]) : "")))));
-  attFit();
+  attFit(); { const n = attDue().length, b = $("att-due"); b.hidden = !n; b.textContent = `안 낸 서류 ${n}`; }
   if (PHONE.matches) { const c = $("att").querySelector("th.today"); if (c) $("att-wrap").scrollLeft = c.offsetLeft - 140; } // 휴대폰: 옆으로 넘기며 보고, 처음엔 오늘 칸이 보이게
 }
 function attFit() { // 창 크기에 맞춰 줄 높이·글씨 크기
@@ -1860,6 +1863,26 @@ async function formMgr(anchor) { // 서류마다 양식 올리기·바꾸기·�
   const close = pop(anchor, "출결 서류 양식", "att", [el("p", { class: "tip", style: "white-space:pre-line" }, "학교 양식 파일을 올려 두면 출결 창에서 🖨 버튼으로 바로 인쇄해요.\n한글 파일은 내려받아 열리고, PDF·사진은 바로 인쇄 창이 떠요."),
     ...names.map(row), el("div", { class: "row" }, add), file], () => false, { noSave: true, cls: "fmgr" });
 }
+// 아직 안 받은 출결 서류: 같은 묶음(여러 날 한꺼번에)은 한 줄로
+function attDue() {
+  const A = J.att || {}, seen = new Set(), out = [];
+  for (const s of Object.keys(A).sort()) for (const [p, a] of Object.entries(A[s] || {})) {
+    if (!a?.d || !Object.values(a.d).some(v => !v)) continue;
+    const days = attGroup(s, p), key = p + days[0]; if (seen.has(key)) continue; seen.add(key);
+    out.push({ p, days, a, miss: Object.keys(a.d).filter(k => !a.d[k]) });
+  }
+  return out;
+}
+function attDuePop(anchor) {
+  const md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`, list = attDue();
+  const got = (x, k) => { for (const d of x.days) { const a = J.att[d]?.[x.p]; if (a?.d && k in a.d) a.d[k] = 1; } store(); attDraw(); close(); if (attDue().length) attDuePop(anchor); }; // 묶음 전체에 받음 표시
+  const close = pop(anchor, "안 낸 출결 서류", "att", [el("p", { class: "tip" }, "서류 이름을 누르면 받음으로 표시돼요."),
+    el("div", { class: "due-list" }, ...list.map(x => el("div", { class: "due" },
+      el("button", { type: "button", class: "due-who", title: "그 달 출결로 가서 고치기", onclick: () => { close(); attMonth = new Date(x.days[0] + "T12:00"); attMonth.setDate(1); attDraw(); attForm(x.days[0], x.p, null); } },
+        el("b", {}, nameOf(x.p)), " ", md(x.days[0]) + (x.days.length > 1 ? "~" + md(x.days.at(-1)) : ""), " ", el("span", { class: "tip" }, `${x.a.t}${x.a.r ? "(" + x.a.r + ")" : ""}`)),
+      el("span", { class: "due-docs" }, ...x.miss.map(k => el("button", { type: "button", title: "받음으로 표시", onclick: () => got(x, k) }, el("i", { class: "bx" }), k))))))], () => false, { noSave: true, cls: "duepop" });
+}
+$("att-due").onclick = ev => attDuePop(ev.currentTarget);
 $("att-forms").onclick = ev => formMgr(ev.currentTarget);
 // 앱으로 설치: 브라우저가 '설치할 수 있어요'를 알려 주면 위에 버튼 (보드를 설치하면 이 탭이 #install로 열림)
 let jInst = null;
