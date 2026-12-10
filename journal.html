@@ -1816,7 +1816,7 @@ function attForm(s, p, anchor) { // 하루 또는 여러 날 (~까지)
 $("att-prev").onclick = () => { attMonth.setMonth(attMonth.getMonth() - 1); attDraw(); };
 $("att-next").onclick = () => { attMonth.setMonth(attMonth.getMonth() + 1); attDraw(); };
 $("att-now").onclick = () => { attMonth = new Date(); attMonth.setDate(1); attDraw(); };
-$("att-print").onclick = () => print();
+$("att-print").onclick = () => { const st = document.head.appendChild(el("style", {}, "@page { size: A4 landscape; margin: 10mm; }")); addEventListener("afterprint", () => st.remove(), { once: true }); print(); }; // 출결표는 가로로 (날짜 칸이 많아서)
 // ── 출결 서류 양식: 학교 양식 파일(한글·PDF·사진)을 서류마다 올려 두고, 출결 창에서 바로 인쇄
 // 파일은 이 기기에만 (IndexedDB). PDF·사진은 바로 인쇄 창, 한글 파일은 브라우저가 못 열어서 내려받아 한글에서 인쇄
 const formDB = (mode, fn) => new Promise((ok, no) => { const q = indexedDB.open("journal-forms", 1); q.onupgradeneeded = () => q.result.createObjectStore("f"); q.onerror = () => no(q.error);
