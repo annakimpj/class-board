@@ -242,7 +242,7 @@
   .att .wk1 { border-left: 2px solid #c9bfb2; } .att .sum { background: #faf8f5; } .att td.sum { font-weight: 600; color: #5e554e; }
   .att td.c { position: relative; } .att i.doc, .att-legend i.doc, .att-key i.doc { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #fd7e14; vertical-align: middle; } .att i.doc.ok, .att-legend i.doc.ok, .att-key i.doc.ok { background: #2f9e44; }
   .att td.c i.doc { position: absolute; top: 3px; right: 3px; }
-  .att-due { color: #c2410c !important; font-weight: 600; } .duepop { width: 440px; } .due-list { display: grid; gap: 2px; max-height: 60vh; overflow: auto; } .due { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .att-link { margin: -2px 0 0; color: #1c7ed6 !important; font-size: 12.5px; } .att-due { color: #c2410c !important; font-weight: 600; } .duepop { width: 440px; } .due-list { display: grid; gap: 2px; max-height: 60vh; overflow: auto; } .due { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
   .due-who { border: 0 !important; background: none !important; padding: 0; box-shadow: none; text-align: left; } .due-who:hover b { text-decoration: underline; } .due-docs { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
   .due-docs button { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; padding: 2px 9px; border-radius: 999px; background: #fff4e6; border-color: #ffd8a8; } .due-docs .bx { width: 11px; height: 11px; border: 1.5px solid #fd7e14; border-radius: 3px; }
   .att-key { display: none; border-collapse: collapse; margin: 0 0 4mm; font-size: 9pt; } .att-key th, .att-key td { border: 1px solid #ccc; padding: 2px 10px; text-align: center; } .att-key th { background: #f1f3f5; } .att-key td.kd { text-align: left; color: #666; }
@@ -1791,13 +1791,20 @@ function attGroup(s, p) {
 }
 function attForm(s, p, anchor) { // 하루 또는 여러 날 (~까지)
   const A = J.att ||= {}, cur = A[s]?.[p];
-  const tc = chips(ATT_T, cur?.t || null), rc = chips(ATT_R.map(x => x[0]), cur?.r || "질병", attColor), memo = el("input", { type: "text", value: cur?.m || "", placeholder: "사유 (예: 감기, 체험학습)" });
+  // 바로 전 등교일에도 결석 등이 있으면 그대로 이어 채움: 종류·분류·사유가 같으면 결석계 하나, 바꾸면 따로
+  let pd = s; for (let i = 0; i < 14; i++) { pd = addDays(pd, -1); if (attSpan(pd, pd).length) break; }
+  const prev = cur ? null : A[pd]?.[p], base = cur || prev, md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+  const tc = chips(ATT_T, base?.t || null), rc = chips(ATT_R.map(x => x[0]), base?.r || "질병", attColor), memo = el("input", { type: "text", value: base?.m || "", placeholder: "사유 (예: 감기, 체험학습)" });
+  const same = () => !!prev && tc.get() === prev.t && rc.get() === prev.r && memo.value.trim() === (prev.m || "");
+  const hint = el("p", { class: "tip att-link" }), hintDraw = () => { const g = cur ? attGroup(s, p) : same() ? attGroup(pd, p) : [];
+    hint.textContent = cur ? (g.length > 1 ? `${md(g[0])}~${md(g.at(-1))} 결석계 하나로 묶여 있어요` : "") : same() ? `${md(g[0])}부터 이어진 같은 사유 → 결석계 하나 · 사유를 바꾸면 따로` : prev && tc.get() ? `${md(pd)}과 내용이 달라서 서류를 따로 받아요` : "";
+    hint.hidden = !hint.textContent; };
   const until = el("input", { type: "date", value: s, min: s, title: "여러 날이면 끝나는 날" });
   const span = () => attSpan(s, until.value > s ? until.value : s);
   // 필요 서류: 누를 때마다 필요 → 받음 → 빼기. 처음 쓰는 칸은 분류·종류·사유에 맞춰 저절로 채움 (손댄 뒤로는 그대로)
   let docs = cur?.d ? { ...cur.d } : null, touched = !!cur?.d;
   const docBox = el("div", { class: "chips docs" }), docIn = el("input", { type: "text", placeholder: "서류 직접 쓰기 (Enter)", class: "grow" }), prow = el("div", { class: "row fprint" });
-  const docDraw = () => { if (!touched) docs = Object.fromEntries(attNeed(tc.get(), rc.get(), memo.value).map(k => [k, 0]));
+  const docDraw = () => { hintDraw(); if (!touched) docs = same() && prev.d ? { ...prev.d } : Object.fromEntries(attNeed(tc.get(), rc.get(), memo.value).map(k => [k, 0])); // 이어지면 앞날 서류(받음 표시까지) 그대로
     const all = [...new Set([...Object.values(attDocMap()).flatMap(docList), ...Object.keys(docs)])]; // 순서 고정 (눌러도 자리 안 바뀜)
     // 네모를 누르면 받음 ✓ ↔ 아직, 글을 누르면 이 서류를 필요로 넣기 ↔ 빼기
     prow.replaceChildren(...[...new Set(Object.keys(docs).map(formKey))].filter(k => formHas().includes(k)).map(k => el("button", { type: "button", title: `${k} 양식 인쇄`, onclick: () => formPrint(k) }, "🖨 " + k)),
@@ -1806,11 +1813,12 @@ function attForm(s, p, anchor) { // 하루 또는 여러 날 (~까지)
       onclick: ev => { touched = true; if (ev.target.closest(".bx")) docs[k] = docs[k] ? 0 : 1; else if (k in docs) delete docs[k]; else docs[k] = 0; docDraw(); } }, el("i", { class: "bx" }, k in docs && docs[k] ? "✓" : ""), k))); };
   docIn.onkeydown = e => { if (e.key === "Enter" && docIn.value.trim()) { e.preventDefault(); touched = true; docs[docIn.value.trim()] = 0; docIn.value = ""; docDraw(); } };
   [tc.box, rc.box].forEach(b => b.addEventListener("click", docDraw)); memo.addEventListener("input", docDraw); docDraw();
-  rc.box.classList.add("sub2"); rc.box.hidden = !cur; tc.box.addEventListener("click", () => { rc.box.hidden = !tc.get(); }); // 결석·지각…을 고르면 그 아래에 질병·미인정… 줄이 나옴
-  const close = pop(anchor, `${nameOf(p)} · ${dayName(s)}`, "att", [tc.box, rc.box, memo, el("div", { class: "row" }, el("span", { class: "tip" }, "여러 날이면"), until, el("span", { class: "tip" }, "까지 (주말·공휴일 빼고)")),
+  rc.box.classList.add("sub2"); rc.box.hidden = !base; tc.box.addEventListener("click", () => { rc.box.hidden = !tc.get(); }); // 결석·지각…을 고르면 그 아래에 질병·미인정… 줄이 나옴
+  const close = pop(anchor, `${nameOf(p)} · ${dayName(s)}`, "att", [tc.box, rc.box, memo, hint, el("div", { class: "row" }, el("span", { class: "tip" }, "여러 날이면"), until, el("span", { class: "tip" }, "까지 (주말·공휴일 빼고)")),
     el("p", { class: "sub" }, "필요 서류 (□ 아직 · ✓ 받음)"), docBox, el("div", { class: "row" }, docIn), prow], () => {
     if (!tc.get()) return false; // 종류를 안 골랐으면 저장 안 함
-    const days = span(), grp = cur ? attGroup(s, p) : [], g = days.length > 1 || grp.length > 1 ? cur?.g || uid() : undefined; // 여러 날을 한꺼번에 넣으면 같은 묶음(g)
+    const link = same(), pg = link ? attGroup(pd, p) : []; // 앞날과 이어짐: 그 묶음에 붙임
+    const days = span(), grp = cur ? attGroup(s, p) : pg, g = link && prev.g || (days.length > 1 || grp.length > 1 ? cur?.g || uid() : undefined); // 여러 날을 한꺼번에 넣으면 같은 묶음(g)
     for (const d of days) (A[d] ||= {})[p] = { t: tc.get(), r: rc.get(), m: memo.value.trim(), ...(Object.keys(docs).length ? { d: { ...docs } } : {}), ...(g ? { g } : {}) };
     for (const d of grp) if (A[d]?.[p] && !days.includes(d)) { const a = A[d][p]; if (Object.keys(docs).length) a.d = { ...docs }; else delete a.d; a.g = g; } // 서류는 묶음 전체가 같이 (하루만 내도 다 냄)
     store();
