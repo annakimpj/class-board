@@ -128,7 +128,7 @@
   .duo .scroll { flex: 1 1 0; } .duo .h2b { margin-top: 12px; padding-top: 12px; border-top: 2px solid #e2d6c6; } /* 기능(날짜·일정·기록) 사이는 굵은 선, 일정끼리는 가는 선 */
   .duo .dayh { margin: 0 0 10px; padding-bottom: 10px; border-bottom: 2px solid #e2d6c6; font-size: 16px; }
   .dropline { position: fixed; z-index: 49; height: 0; border-top: 2px dashed var(--accent); opacity: .75; pointer-events: none; } .item.moving, .day .ev.moving { opacity: .4; } .ghost[data-k]::before { content: attr(data-k); font-size: 11px; opacity: .85; margin-right: 6px; padding-right: 6px; border-right: 1px solid #fff8; } /* 끄는 중: 들어갈 종류 */
-  .fprint { flex-wrap: wrap; gap: 6px; } .fprint .fset { margin-left: auto; font-size: 12px; color: var(--muted); } .pop.fmgr { width: 460px; } .fmgr .frow { gap: 6px; } .fmgr .frow .grow { white-space: nowrap; } .fmgr .frow .tip { font-size: 12px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fmgr .row input { flex: 1; } .fmgr .fx { color: var(--muted); padding: 2px 8px; } .fmgr .foff { flex-wrap: wrap; gap: 4px; } .fmgr .foff button { font-size: 12px; padding: 1px 8px; color: var(--muted); }
+  .fprint { flex-wrap: wrap; gap: 6px; } .fprint .fset { margin-left: auto; font-size: 12px; color: var(--muted); } .pop.fmgr { width: 460px; } .fmgr .frow { gap: 6px; } .fmgr .frow .grow { white-space: nowrap; } .fmgr .frow .tip { font-size: 12px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fmgr .row input { flex: 1; } .fmgr .fx { color: var(--muted); padding: 2px 8px; }
   .ghost { position: fixed; z-index: 50; pointer-events: none; background: var(--accent); color: #fff; font-size: 13px; padding: 3px 10px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, .2); max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .day.drop { background: #dbe7f5; } .ev.moving { opacity: .4; } .day .ev { cursor: grab; touch-action: none; }
   .minpop { position: fixed; z-index: 40; display: flex; align-items: center; gap: 6px; background: #fff; border-radius: 10px; padding: 6px 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); font-size: 14px; }
@@ -1848,7 +1848,7 @@ async function formMgr(anchor) { // 서류마다 양식 올리기·바꾸기·�
   const file = el("input", { type: "file", accept: ".hwp,.hwpx,.pdf,application/pdf,image/*,.doc,.docx", hidden: "" }); let target = null;
   file.onchange = async () => { const f = file.files[0]; file.value = ""; if (!f || !target) return;
     const type = f.type || (/\.pdf$/i.test(f.name) ? "application/pdf" : "application/octet-stream");
-    try { await formPut(target, { name: f.name, blob: new Blob([await f.arrayBuffer()], { type }) }); formMark(target, true); close(); formMgr(anchor); }
+    try { await formPut(target, { name: f.name, blob: new Blob([await f.arrayBuffer()], { type }) }); formMark(target, true); if (off.includes(target)) { off.splice(off.indexOf(target), 1); store(); } /* 뺀 서류도 이름 써서 올리면 다시 목록에 */ close(); formMgr(anchor); }
     catch (e) { ask("양식을 저장하지 못했어요. 파일이 너무 크지 않은지 확인해 주세요.", "확인", null); } };
   const up = n => { target = n; file.click(); };
   const row = n => el("div", { class: "row frow" }, el("span", { class: "grow" }, n), el("span", { class: "tip" }, have[n] || ""),
@@ -1856,10 +1856,9 @@ async function formMgr(anchor) { // 서류마다 양식 올리기·바꾸기·�
     el("button", { type: "button", onclick: () => up(n) }, have[n] ? "바꾸기" : "올리기"),
     have[n] ? el("button", { type: "button", class: "danger", onclick: async ev => { if (!await ask(`'${n}' 양식을 지울까요?`, "지우기", "취소", ev.currentTarget)) return; await formDel(n); formMark(n, false); close(); formMgr(anchor); } }, "지우기")
       : el("button", { type: "button", class: "fx", title: "양식 필요 없음 (목록에서 빼기)", "aria-label": `${n} 빼기`, onclick: () => { off.push(n); store(); close(); formMgr(anchor); } }, "✕"));
-  const offRow = off.filter(k => all.includes(k)).length ? el("div", { class: "row foff" }, el("span", { class: "tip" }, "뺀 서류:"), ...off.filter(k => all.includes(k)).map(k => el("button", { type: "button", title: "다시 넣기", onclick: () => { off.splice(off.indexOf(k), 1); store(); close(); formMgr(anchor); } }, "+ " + k))) : null;
   const add = el("input", { type: "text", placeholder: "다른 서류 이름 쓰고 Enter" }); add.onkeydown = e => { if (e.key === "Enter" && add.value.trim()) { e.preventDefault(); up(add.value.trim()); } };
   const close = pop(anchor, "출결 서류 양식", "att", [el("p", { class: "tip", style: "white-space:pre-line" }, "학교 양식 파일을 올려 두면 출결 창에서 🖨 버튼으로 바로 인쇄해요.\n한글 파일은 내려받아 열리고, PDF·사진은 바로 인쇄 창이 떠요."),
-    ...names.map(row), el("div", { class: "row" }, add), offRow, file], () => false, { noSave: true, cls: "fmgr" });
+    ...names.map(row), el("div", { class: "row" }, add), file], () => false, { noSave: true, cls: "fmgr" });
 }
 $("att-forms").onclick = ev => formMgr(ev.currentTarget);
 // 앱으로 설치: 브라우저가 '설치할 수 있어요'를 알려 주면 위에 버튼 (보드를 설치하면 이 탭이 #install로 열림)
