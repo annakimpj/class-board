@@ -128,6 +128,11 @@
   .duo .scroll { flex: 1 1 0; } .duo .h2b { margin-top: 12px; padding-top: 12px; border-top: 2px solid #e2d6c6; } /* 기능(날짜·일정·기록) 사이는 굵은 선, 일정끼리는 가는 선 */
   .duo .dayh { margin: 0 0 10px; padding-bottom: 10px; border-bottom: 2px solid #e2d6c6; font-size: 16px; }
   .dropline { position: fixed; z-index: 49; height: 0; border-top: 2px dashed var(--accent); opacity: .75; pointer-events: none; } .item.moving, .day .ev.moving { opacity: .4; } .ghost[data-k]::before { content: attr(data-k); font-size: 11px; opacity: .85; margin-right: 6px; padding-right: 6px; border-right: 1px solid #fff8; } /* 끄는 중: 들어갈 종류 */
+  .fed { position: fixed; inset: 0; z-index: 300; background: #eeebe5; display: flex; flex-direction: column; } .fed-bar, .fed-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 14px; background: #fff; border-bottom: 1px solid var(--line); }
+  .fed-keys button { font-size: 12px; padding: 2px 9px; } .fed-keys button.on { background: var(--accent); color: #fff; border-color: var(--accent); } .fed-pages { flex: 1; overflow: auto; padding: 16px; display: grid; justify-items: center; align-content: start; gap: 16px; }
+  .fed-pg { position: relative; width: min(100%, 820px); container-type: inline-size; background: #fff; box-shadow: 0 2px 12px #0002; } .fed-pg.arm { cursor: crosshair; } .fed-pg img { width: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+  .fed-f { position: absolute; transform: translateY(-50%); white-space: nowrap; line-height: 1; color: #1b4fc4; background: #e6eeffcc; outline: 1px dashed #1b4fc4; cursor: move; touch-action: none; user-select: none; } .fed-f.sel { background: #ffe9a6dd; outline-style: solid; }
+  .fprint { flex-wrap: wrap; gap: 6px; } .fprint .fset { margin-left: auto; font-size: 12px; color: var(--muted); } .fmgr .frow { gap: 6px; } .fmgr .frow .tip { font-size: 12px; }
   .ghost { position: fixed; z-index: 50; pointer-events: none; background: var(--accent); color: #fff; font-size: 13px; padding: 3px 10px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, .2); max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .day.drop { background: #dbe7f5; } .ev.moving { opacity: .4; } .day .ev { cursor: grab; touch-action: none; }
   .minpop { position: fixed; z-index: 40; display: flex; align-items: center; gap: 6px; background: #fff; border-radius: 10px; padding: 6px 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); font-size: 14px; }
@@ -482,7 +487,7 @@
       <table class="att-key" id="att-key"></table>
       <div class="bar"><button id="att-prev" aria-label="지난달">◀</button><b id="att-title"></b><button id="att-next" aria-label="다음 달">▶</button><button id="att-now">이번 달</button><span class="sp"></span>
         <span class="att-legend"><i>결</i>결석 <i>지</i>지각 <i>조</i>조퇴 <i>과</i>결과 · <i style="color:#1c7ed6">질병</i><i style="color:#e03131">미인정</i><i style="color:#868e96">기타</i><i style="color:#2f9e44">출석인정</i> · <i class="doc"></i>서류 아직 <i class="doc ok"></i>다 냄</span>
-        <button id="att-print">출력</button></div>
+        <button id="att-forms" title="학교 출결 서류 양식을 올려 두고 학생 내용을 채워 인쇄">서류 양식</button><button id="att-print">출력</button></div>
       <div class="scroll" id="att-wrap"><table class="att" id="att"></table></div>
     </div>
   </section>
@@ -1792,17 +1797,20 @@ function attForm(s, p, anchor) { // 하루 또는 여러 날 (~까지)
   const span = () => attSpan(s, until.value > s ? until.value : s);
   // 필요 서류: 누를 때마다 필요 → 받음 → 빼기. 처음 쓰는 칸은 분류·종류·사유에 맞춰 저절로 채움 (손댄 뒤로는 그대로)
   let docs = cur?.d ? { ...cur.d } : null, touched = !!cur?.d;
-  const docBox = el("div", { class: "chips docs" }), docIn = el("input", { type: "text", placeholder: "서류 직접 쓰기 (Enter)", class: "grow" });
+  const docBox = el("div", { class: "chips docs" }), docIn = el("input", { type: "text", placeholder: "서류 직접 쓰기 (Enter)", class: "grow" }), prow = el("div", { class: "row fprint" });
+  const fdays = () => until.value > s ? span() : cur ? attGroup(s, p) : [s]; // 인쇄할 기간: 고친 기간, 아니면 묶음 전체
   const docDraw = () => { if (!touched) docs = Object.fromEntries(attNeed(tc.get(), rc.get(), memo.value).map(k => [k, 0]));
     const all = [...new Set([...Object.values(attDocMap()).flatMap(docList), ...Object.keys(docs)])]; // 순서 고정 (눌러도 자리 안 바뀜)
     // 네모를 누르면 받음 ✓ ↔ 아직, 글을 누르면 이 서류를 필요로 넣기 ↔ 빼기
+    prow.replaceChildren(...Object.keys(docs).filter(k => attForms()[k]).map(k => el("button", { type: "button", title: `${k} 양식에 채워 인쇄`, onclick: () => formPrint(k, formVals(p, tc.get(), rc.get(), memo.value.trim(), fdays())) }, "🖨 " + k)),
+      el("button", { type: "button", class: "fset", onclick: ev => formMgr(ev.currentTarget) }, Object.keys(attForms()).length ? "양식…" : "🖨 서류 양식 올리기")); prow.hidden = !tc.get();
     docBox.replaceChildren(...all.map(k => el("button", { type: "button", class: k in docs ? docs[k] ? "got" : "need" : "", title: k in docs ? "네모: 받음 표시 · 글: 빼기" : "누르면 필요 서류로 넣기",
       onclick: ev => { touched = true; if (ev.target.closest(".bx")) docs[k] = docs[k] ? 0 : 1; else if (k in docs) delete docs[k]; else docs[k] = 0; docDraw(); } }, el("i", { class: "bx" }, k in docs && docs[k] ? "✓" : ""), k))); };
   docIn.onkeydown = e => { if (e.key === "Enter" && docIn.value.trim()) { e.preventDefault(); touched = true; docs[docIn.value.trim()] = 0; docIn.value = ""; docDraw(); } };
   [tc.box, rc.box].forEach(b => b.addEventListener("click", docDraw)); memo.addEventListener("input", docDraw); docDraw();
   rc.box.classList.add("sub2"); rc.box.hidden = !cur; tc.box.addEventListener("click", () => { rc.box.hidden = !tc.get(); }); // 결석·지각…을 고르면 그 아래에 질병·미인정… 줄이 나옴
   const close = pop(anchor, `${nameOf(p)} · ${dayName(s)}`, "att", [tc.box, rc.box, memo, el("div", { class: "row" }, el("span", { class: "tip" }, "여러 날이면"), until, el("span", { class: "tip" }, "까지 (주말·공휴일 빼고)")),
-    el("p", { class: "sub" }, "필요 서류 (□ 아직 · ✓ 받음)"), docBox, el("div", { class: "row" }, docIn)], () => {
+    el("p", { class: "sub" }, "필요 서류 (□ 아직 · ✓ 받음)"), docBox, el("div", { class: "row" }, docIn), prow], () => {
     if (!tc.get()) return false; // 종류를 안 골랐으면 저장 안 함
     const days = span(), grp = cur ? attGroup(s, p) : [], g = days.length > 1 || grp.length > 1 ? cur?.g || uid() : undefined; // 여러 날을 한꺼번에 넣으면 같은 묶음(g)
     for (const d of days) (A[d] ||= {})[p] = { t: tc.get(), r: rc.get(), m: memo.value.trim(), ...(Object.keys(docs).length ? { d: { ...docs } } : {}), ...(g ? { g } : {}) };
@@ -1814,6 +1822,84 @@ $("att-prev").onclick = () => { attMonth.setMonth(attMonth.getMonth() - 1); attD
 $("att-next").onclick = () => { attMonth.setMonth(attMonth.getMonth() + 1); attDraw(); };
 $("att-now").onclick = () => { attMonth = new Date(); attMonth.setDate(1); attDraw(); };
 $("att-print").onclick = () => print();
+// ── 출결 서류 양식: 학교 양식(사진·PDF)을 올리고 칸 자리를 찍어 두면, 출결 창에서 그 학생 내용을 채워 인쇄
+// 양식 그림은 커서 이 기기에만(IndexedDB), 칸 자리·학년·반·담임은 일지와 같이 동기화
+const formDB = (mode, fn) => new Promise((ok, no) => { const q = indexedDB.open("journal-forms", 1); q.onupgradeneeded = () => q.result.createObjectStore("f"); q.onerror = () => no(q.error);
+  q.onsuccess = () => { const t = q.result.transaction("f", mode), r = fn(t.objectStore("f")); t.oncomplete = () => { q.result.close(); ok(r?.result); }; t.onerror = () => no(t.error); }; });
+const formImg = k => formDB("readonly", st => st.get(k)).catch(() => null), formPut = (k, v) => formDB("readwrite", st => st.put(v, k)), formDel = k => formDB("readwrite", st => st.delete(k));
+const attForms = () => J.attForms ||= {}; // { 서류 이름: { f: [{ k: 칸, p: 쪽, x, y: 쪽 안 비율, s: 글자 크기(쪽 폭 비율) }] } }
+const dotD = d => d.split("-").map(Number).join(". ") + ".", ymdN = d => d.split("-").map(Number);
+function formVals(p, t, r, m, days) { // 양식 칸에 들어갈 글
+  const c = jset().cls || {}, a = days[0] || today(), z = days.at(-1) || a, w = today(), [ay, am, ad] = ymdN(a), [, zm, zd] = ymdN(z), [wy, wm, wd] = ymdN(w);
+  const v = { 학년: c.g || "", 반: c.c || "", 번호: p ? String(numOf(p) ?? "") : "", 이름: p ? nameOf(p) : "", 기간: a === z ? dotD(a) : `${dotD(a)} ~ ${dotD(z)}`, 일수: days.length + "일", 시작일: dotD(a), 끝일: dotD(z),
+    "시작 년": ay, "시작 월": am, "시작 일": ad, "끝 월": zm, "끝 일": zd, 종류: t || "", 분류: r || "", 사유: m || "", 작성일: dotD(w), "작성 년": wy, "작성 월": wm, "작성 일": wd, 담임: c.t || "" };
+  for (const k of [...ATT_T, ...ATT_R.map(x => x[0])]) v["✓" + k] = k === t || k === r ? "✓" : ""; // 양식의 □결석 □질병 같은 칸에 체크
+  return v;
+}
+let pdfP = null; const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+const pdfLib = () => pdfP ||= new Promise((ok, no) => { const sc = el("script", { src: PDFJS + "pdf.min.js" }); sc.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js"; ok(pdfjsLib); }; sc.onerror = () => { pdfP = null; sc.remove(); no(new Error("pdf.js")); }; document.head.append(sc); });
+async function formLoad(file) { // 사진·PDF → 쪽마다 JPEG (폭 1654px ≈ A4 200dpi)
+  const out = [], put = src => { const k = Math.min(1, 1654 / src.width), c = el("canvas"); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height); out.push(c.toDataURL("image/jpeg", .85)); };
+  if (/pdf$/i.test(file.type) || /\.pdf$/i.test(file.name)) {
+    const doc = await (await pdfLib()).getDocument({ data: await file.arrayBuffer() }).promise;
+    for (let i = 1; i <= Math.min(doc.numPages, 6); i++) { const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 1654 / pg.getViewport({ scale: 1 }).width }), c = el("canvas"); c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise; put(c); }
+  } else { const im = new Image(), u = URL.createObjectURL(file); im.src = u; try { await im.decode(); put(im); } finally { URL.revokeObjectURL(u); } }
+  return out;
+}
+async function formMgr(anchor) { // 서류마다 양식 올리기·칸 자리·지우기 + 학년·반·담임
+  const c = jset().cls ||= {}, inp = (k, ph, w) => el("input", { type: "text", value: c[k] || "", placeholder: ph, style: `width:${w}px`, oninput: ev => { c[k] = ev.target.value.trim(); store(); } });
+  const names = [...new Set([...Object.values(attDocMap()).flatMap(docList), ...Object.keys(attForms())])], have = {};
+  for (const n of names) have[n] = !!(await formImg(n))?.length;
+  const file = el("input", { type: "file", accept: "image/*,.pdf,application/pdf,.hwp,.hwpx", hidden: "" }); let target = null;
+  file.onchange = async () => { const f = file.files[0]; file.value = ""; if (!f || !target) return;
+    if (/\.hwpx?$/i.test(f.name)) return ask("한글 파일은 바로 못 열어요.\n한글에서 '파일 → PDF로 저장하기'를 한 뒤 그 PDF를 올려 주세요. (사진으로 찍어 올려도 돼요)", "확인", null);
+    try { const pg = await formLoad(f); if (!pg.length) throw 0; await formPut(target, pg); attForms()[target] ||= { f: [] }; store(); close(); formEdit(target); }
+    catch (e) { ask("양식을 못 읽었어요. 사진(JPG·PNG)이나 PDF로 올려 주세요." + (pdfP === null && /pdf/i.test(f.name) ? "\n(PDF는 인터넷이 연결돼 있어야 열 수 있어요)" : ""), "확인", null); } };
+  const up = n => { target = n; file.click(); };
+  const row = n => el("div", { class: "row frow" }, el("span", { class: "grow" }, n),
+    el("span", { class: "tip" }, have[n] ? `칸 ${attForms()[n]?.f.length || 0}개` : attForms()[n] ? "이 기기엔 양식 없음" : ""),
+    have[n] ? el("button", { type: "button", onclick: () => { close(); formEdit(n); } }, "칸 자리") : null,
+    el("button", { type: "button", onclick: () => up(n) }, have[n] ? "바꾸기" : "올리기"),
+    have[n] || attForms()[n] ? el("button", { type: "button", class: "danger", onclick: async ev => { if (!await ask(`'${n}' 양식을 지울까요?`, "지우기", "취소", ev.currentTarget)) return; await formDel(n); delete attForms()[n]; store(); close(); formMgr(anchor); } }, "지우기") : null);
+  const add = el("input", { type: "text", placeholder: "다른 서류 이름 쓰고 Enter → 양식 고르기" }); add.onkeydown = e => { if (e.key === "Enter" && add.value.trim()) { e.preventDefault(); up(add.value.trim()); } };
+  const close = pop(anchor, "출결 서류 양식", "att", [el("p", { class: "tip", style: "white-space:pre-line" }, "학교 양식을 사진이나 PDF로 올리고 칸 자리를 찍어 두면\n출결 창의 🖨 버튼으로 그 학생 내용이 채워진 양식을 인쇄해요."),
+    el("div", { class: "row" }, "학년", inp("g", "6", 44), "반", inp("c", "2", 44), "담임", inp("t", "이름", 90)), ...names.map(row), el("div", { class: "row" }, add), file], () => false, { noSave: true, cls: "fmgr" });
+}
+async function formEdit(name) { // 양식 위에 칸 자리 찍기 (전체 화면)
+  const pages = await formImg(name); if (!pages?.length) return;
+  const F = attForms()[name] ||= { f: [] }, fl = F.f.map(x => ({ ...x })); let arm = null, sel = null, fs = fl.at(-1)?.s || .018;
+  const sample = formVals(people()[0], ATT_T[0], ATT_R[0][0], "감기", [addDays(today(), -1), today()]), show = k => k.startsWith("✓") ? k : String(sample[k] || k);
+  const keys = el("div", { class: "fed-keys" }, ...Object.keys(sample).map(k => el("button", { type: "button", "data-k": k, onclick: () => { arm = arm === k ? null : k; keys.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === arm)); } }, k)));
+  const pgs = el("div", { class: "fed-pages" });
+  const fieldEl = (f, pg) => { const d = el("span", { class: "fed-f" + (f === sel ? " sel" : ""), title: `${f.k} (끌어서 옮기기 · 두 번 누르면 빼기)`, style: `left:${f.x * 100}%;top:${f.y * 100}%;font-size:${f.s * 100}cqw` }, show(f.k));
+    d.onpointerdown = ev => { ev.preventDefault(); ev.stopPropagation(); sel = f; fs = f.s; pgs.querySelectorAll(".fed-f.sel").forEach(x => x.classList.remove("sel")); d.classList.add("sel");
+      const b = pg.getBoundingClientRect(), ox = ev.clientX - f.x * b.width, oy = ev.clientY - f.y * b.height;
+      const mv = e => { f.x = Math.min(1, Math.max(0, (e.clientX - ox) / b.width)); f.y = Math.min(1, Math.max(0, (e.clientY - oy) / b.height)); d.style.left = f.x * 100 + "%"; d.style.top = f.y * 100 + "%"; };
+      const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); }; addEventListener("pointermove", mv); addEventListener("pointerup", up); };
+    d.onclick = ev => ev.stopPropagation(); d.ondblclick = ev => { ev.stopPropagation(); fl.splice(fl.indexOf(f), 1); sel = null; draw(); }; return d; };
+  const draw = () => pgs.replaceChildren(...pages.map((src, i) => { const img = el("img", { src, draggable: "false", alt: `${name} ${i + 1}쪽` });
+    const pg = el("div", { class: "fed-pg" + (arm ? " arm" : ""), onclick: ev => { if (!arm) return; const b = img.getBoundingClientRect(); sel = { k: arm, p: i, x: (ev.clientX - b.left) / b.width, y: (ev.clientY - b.top) / b.height, s: fs }; fl.push(sel); draw(); } });
+    pg.append(img, ...fl.filter(f => f.p === i).map(f => fieldEl(f, pg))); return pg; }));
+  const size = d => { fs = Math.max(.006, Math.min(.06, +(fs + d).toFixed(4))); if (sel) sel.s = fs; draw(); };
+  const kd = e => { if (e.key === "Escape") shut(); else if (sel && (e.key === "Delete" || e.key === "Backspace")) { fl.splice(fl.indexOf(sel), 1); sel = null; draw(); } else if (sel && e.key.startsWith("Arrow")) { e.preventDefault(); const n = e.shiftKey ? .01 : .002; if (e.key === "ArrowLeft") sel.x -= n; if (e.key === "ArrowRight") sel.x += n; if (e.key === "ArrowUp") sel.y -= n; if (e.key === "ArrowDown") sel.y += n; draw(); } };
+  const shut = () => { ov.remove(); removeEventListener("keydown", kd); };
+  const ov = el("div", { class: "fed" }, el("div", { class: "fed-bar" }, el("b", {}, `${name}: 칸 자리 정하기`), el("span", { class: "tip" }, "칸 이름 고르고 → 양식에서 글 시작할 곳 누르기 · 끌어 옮기기 · 두 번 눌러 빼기"), el("span", { class: "sp" }),
+    el("button", { type: "button", onclick: () => size(-.002) }, "글자 −"), el("button", { type: "button", onclick: () => size(.002) }, "글자 +"), el("button", { type: "button", onclick: () => formPrint(name, sample, fl) }, "시험 인쇄"),
+    el("button", { type: "button", onclick: shut }, "취소"), el("button", { type: "button", class: "main", onclick: () => { F.f = fl; store(); shut(); } }, "저장")), keys, pgs);
+  keys.addEventListener("click", () => draw()); document.body.append(ov); addEventListener("keydown", kd); draw();
+}
+async function formPrint(name, v, fl = attForms()[name]?.f || []) { // 양식 그림 + 칸 글 → 인쇄 (A4 한 쪽씩)
+  const pages = await formImg(name); if (!pages?.length) return ask(`이 기기에 '${name}' 양식이 없어요.\n출결 → 서류 양식에서 올려 주세요.`, "확인", null);
+  const E = x => String(x).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+  const html = `<!doctype html><meta charset="utf-8"><title>${E(name)}</title><style>@page{size:A4;margin:0}body{margin:0}.pg{position:relative;width:210mm;break-after:page}.pg:last-child{break-after:auto}.pg img{width:100%;display:block}.f{position:absolute;transform:translateY(-50%);white-space:nowrap;line-height:1;color:#000;font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}</style>`
+    + pages.map((src, i) => `<div class=pg><img src="${src}">${fl.filter(x => x.p === i && v[x.k] !== "" && v[x.k] != null).map(x => `<span class=f style="left:${(x.x * 100).toFixed(3)}%;top:${(x.y * 100).toFixed(3)}%;font-size:${(x.s * 210).toFixed(2)}mm">${E(v[x.k])}</span>`).join("")}</div>`).join("");
+  const fr = el("iframe", { style: "position:fixed;width:0;height:0;border:0;right:0;bottom:0" }); document.body.append(fr);
+  fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close();
+  await Promise.all([...fr.contentDocument.images].map(im => im.decode().catch(() => {})));
+  fr.contentWindow.focus(); fr.contentWindow.print(); setTimeout(() => fr.remove(), 1000);
+}
+$("att-forms").onclick = ev => formMgr(ev.currentTarget);
 // 앱으로 설치: 브라우저가 '설치할 수 있어요'를 알려 주면 위에 버튼 (보드를 설치하면 이 탭이 #install로 열림)
 let jInst = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); jInst = e; $("jinst").hidden = false; $("jinst").classList.toggle("hot", location.hash === "#install"); });
