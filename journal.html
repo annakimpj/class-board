@@ -1423,7 +1423,7 @@ function wkDrag(row, e, from) { // 주간 카드: 일정을 다른 날 카드로
     const at = (x, y) => document.elementsFromPoint(x, y).find(n => n.classList?.contains("wkc") && n.dataset.d)?.dataset.d;
     const mark = d => document.querySelectorAll(".wkc").forEach(c => c.classList.toggle("drop", !!d && c.dataset.d === d));
     const start = () => { on = true; document.body.append(gh); row.classList.add("moving"); navigator.vibrate?.(15); gh.hidden = false; gh.style.left = lx + 12 + "px"; gh.style.top = ly + 8 + "px"; };
-    const hold = setTimeout(start, 450); // 꾹 누르면 옮기기 (그냥 밀면 카드 스크롤)
+    const hold = setTimeout(start, 700); // 꾹 누르면(0.7초) 옮기기 (그냥 밀면 카드 스크롤, 잠깐 누르면 그냥 누르기)
     const tm = ev => { if (on) ev.preventDefault(); }; row.addEventListener("touchmove", tm, { passive: false });
     const mv = ev => { lx = ev.clientX; ly = ev.clientY; if (!on) { if (Math.hypot(lx - sx, ly - sy) > 5) clearTimeout(hold); return; }
       ev.preventDefault(); to = at(ev.clientX, ev.clientY); gh.hidden = false; gh.style.left = ev.clientX + 12 + "px"; gh.style.top = ev.clientY + 8 + "px"; mark(to !== from && to);
