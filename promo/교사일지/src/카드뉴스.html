@@ -1,0 +1,106 @@
+<!doctype html><meta charset=utf-8>
+<!-- 교사일지 인스타 카드뉴스 6장 (1080x1350). 화면은 가짜 학생 이름으로 찍은 것 -->
+<style>
+@font-face{font-family:P;font-weight:45 920;src:url(PretendardVariable.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}
+body{background:#888;font-family:P,sans-serif;color:#2b2622;word-break:keep-all}
+.c{width:1080px;height:1350px;position:relative;overflow:hidden;background:#f5f1ea;margin-bottom:20px}
+.c::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 45% at 85% 10%,#d6ebf6 0,transparent 70%),radial-gradient(50% 40% at 5% 100%,#f4e2b0aa 0,transparent 70%)}
+.c>*{position:absolute}
+.tag{left:80px;top:84px;display:flex;align-items:center;gap:14px;font-size:30px;font-weight:700;color:#3d6ea5}
+.tag img{width:52px;height:52px;border-radius:14px}
+.no{right:80px;top:92px;font-size:28px;font-weight:600;color:#a39889;letter-spacing:.05em}
+h1{left:80px;right:80px;top:170px;font-size:84px;line-height:1.22;font-weight:800;letter-spacing:-.03em}
+h1 em{font-style:normal;color:#3d6ea5;background:linear-gradient(transparent 62%,#cde6f4 62%)}
+.sub{left:80px;right:80px;font-size:36px;line-height:1.5;color:#6d6359;font-weight:500}
+.ph{width:440px;padding:14px;border-radius:64px;background:#1d1b19;box-shadow:0 40px 80px #3a2e2240,inset 0 0 0 2px #ffffff22}
+.ph img{display:block;width:100%;border-radius:52px}
+.ph .crop{border-radius:52px;overflow:hidden}
+.chip{display:inline-flex;align-items:center;gap:12px;padding:18px 30px;border-radius:999px;background:#fff;font-size:32px;font-weight:700;box-shadow:0 14px 34px #5a463022;white-space:nowrap}
+.chip i{font-style:normal;font-size:26px;padding:6px 16px;border-radius:999px;color:#fff;font-weight:700}
+.win{border-radius:36px;background:#fff;box-shadow:0 30px 70px #5a463026;overflow:hidden}
+.win .bar{height:58px;background:#ebe4d9;display:flex;align-items:center;gap:12px;padding:0 26px}
+.win .bar b{width:16px;height:16px;border-radius:50%;background:#d4c9b9}
+.gm{font-size:33px;line-height:1.62;padding:34px 40px;white-space:pre;font-weight:500}
+.gm .m{background:#fff1b8;border-radius:6px;padding:0 3px;font-weight:700;color:#7a4b00}
+.lbl{font-size:28px;font-weight:800;letter-spacing:.06em;margin-bottom:14px}
+ul.li{left:80px;right:80px;list-style:none;padding:0}
+ul.li li{display:flex;align-items:center;gap:26px;font-size:40px;font-weight:700;padding:30px 36px;background:#fff;border-radius:30px;margin-bottom:22px;box-shadow:0 12px 30px #5a46301a}
+ul.li li span{font-size:46px;width:60px;text-align:center}
+ul.li li small{display:block;font-size:28px;font-weight:500;color:#8a7f74;margin-top:6px}
+.cta{left:80px;right:80px;bottom:86px;text-align:center;padding:34px;border-radius:999px;background:#3d6ea5;color:#fff;font-size:40px;font-weight:800}
+</style>
+
+<!-- 1. 표지 -->
+<section class="c" id="c1">
+  <div class="tag"><img src="img/journal.png">교사일지</div><div class="no">1 / 6</div>
+  <h1>수첩, 포스트잇, 메모장…<br><em>선생님의 하루</em>를<br>한 곳에</h1>
+  <p class="sub" style="top:500px">일정 · 학생 기록 · 상담 · 출결 · 공문까지</p>
+  <div class="ph" style="left:540px;top:640px;transform:rotate(4deg)"><div class="crop" style="height:900px"><img src="img/m-cal.png"></div></div>
+  <div class="chip" style="left:96px;top:720px;transform:rotate(-4deg)"><i style="background:#2f9e44">칭찬</i>쉬는 시간에 정리 도움</div>
+  <div class="chip" style="left:150px;top:880px;transform:rotate(3deg)">✅ 결석계 받음</div>
+  <div class="chip" style="left:80px;top:1030px;transform:rotate(-2deg)">✨ 공문 다듬기</div>
+  <div class="chip" style="left:190px;top:1180px;transform:rotate(2deg)">📅 10:40 학예회 리허설</div>
+</section>
+
+<!-- 2. 달력 -->
+<section class="c" id="c2">
+  <div class="tag"><img src="img/journal.png">교사일지</div><div class="no">2 / 6</div>
+  <h1>일정과 할 일,<br><em>달력 한 장</em>에</h1>
+  <p class="sub" style="top:400px">빈 칸 두 번 누르면 바로 쓰고,<br>누르면 완료, 끌어서 다른 날로.</p>
+  <div class="win" style="left:60px;right:60px;top:620px"><div class="bar"><b></b><b></b><b></b></div><img src="img/pc-week.png" style="display:block;width:100%"></div>
+  <div class="chip" style="right:70px;top:1180px">학교 행사 · 업무 · 개인 <span style="color:#8a7f74;font-weight:500">색으로 나눠 보기</span></div>
+</section>
+
+<!-- 3. 학생 기록·상담 -->
+<section class="c" id="c3">
+  <div class="tag"><img src="img/journal.png">교사일지</div><div class="no">3 / 6</div>
+  <h1>그날 있었던 일,<br><em>잊기 전에 한 줄</em></h1>
+  <p class="sub" style="top:400px">학생 기록 · 상담 일지가 학생별로 모여요.<br>생기부 쓸 때 꺼내 보기 좋게.</p>
+  <div class="ph" style="left:90px;top:600px;transform:rotate(-3deg)"><div class="crop" style="height:900px"><img src="img/m-rec.png"></div></div>
+  <div class="ph" style="left:550px;top:660px;transform:rotate(3deg)"><div class="crop" style="height:900px"><img src="img/m-cs.png"></div></div>
+</section>
+
+<!-- 4. 출결 -->
+<section class="c" id="c4">
+  <div class="tag"><img src="img/journal.png">교사일지</div><div class="no">4 / 6</div>
+  <h1>결석계 냈던가?<br><em>안 낸 서류만</em> 쏙</h1>
+  <p class="sub" style="top:400px">출결을 적으면 필요한 서류가 따라오고,<br>받았으면 눌러서 끝. 학교 양식도 바로 인쇄.</p>
+  <div class="ph" style="left:250px;top:580px;width:580px"><div class="crop" style="height:820px"><img src="img/m-due.png"></div></div>
+  <div class="chip" style="left:70px;top:1130px;transform:rotate(-3deg)"><span style="color:#e8590c">●</span> 서류 아직</div>
+  <div class="chip" style="right:70px;top:760px;transform:rotate(3deg)"><span style="color:#2f9e44">●</span> 다 냄</div>
+</section>
+
+<!-- 5. 공문 다듬기 -->
+<section class="c" id="c5">
+  <div class="tag"><img src="img/journal.png">교사일지</div><div class="no">5 / 6</div>
+  <h1>공문은 대충 쓰고<br><em>✨ 다듬기</em> 한 번</h1>
+  <p class="sub" style="top:400px">띄어쓰기·날짜·금액·붙임·끝.까지 공문서 규칙대로. (PC)</p>
+  <div style="left:80px;right:80px;top:520px">
+    <div class="lbl" style="color:#a39889">BEFORE</div>
+    <div class="win"><div class="gm" style="color:#8a7f74">1.대상:3학년 전체
+2.기간:2026.12.14~2026.12.18
+3.참가비:1인 30000원
+붙임 신청서 1부</div></div>
+    <div style="text-align:center;font-size:54px;margin:14px 0;color:#3d6ea5">↓</div>
+    <div class="lbl" style="color:#3d6ea5">AFTER</div>
+    <div class="win" style="box-shadow:0 0 0 4px #3d6ea5,0 30px 70px #3d6ea533"><div class="gm">1.<span class="m"> </span>대상:<span class="m"> </span>3학년 전체
+2.<span class="m"> </span>기간:<span class="m"> </span><span class="m">2026. 12. 14.</span>~<span class="m">2026. 12. 18.</span>
+3.<span class="m"> </span>참가비:<span class="m"> </span>1인 <span class="m">30,000원</span>
+
+붙임<span class="m">  </span>신청서 1부<span class="m">  끝.</span></div></div>
+  </div>
+</section>
+
+<!-- 6. 마무리 -->
+<section class="c" id="c6">
+  <div class="tag"><img src="img/journal.png">교사일지</div><div class="no">6 / 6</div>
+  <h1>휴대폰에서도,<br><em>PC에서도</em> 같은 일지</h1>
+  <ul class="li" style="top:430px">
+    <li><span>📱</span><div>교실 PC · 내 휴대폰 어디서나<small>홈 화면에 추가하면 앱처럼</small></div></li>
+    <li><span>🔒</span><div>내 비밀번호로 잠가서 저장<small>학생 화면에는 나오지 않아요</small></div></li>
+    <li><span>📝</span><div>생기부 도우미도 한 번에<small>보관함에서 평어 만들기로 바로 (PC)</small></div></li>
+    <li><span>🎁</span><div>무료 · 광고 없음<small>우리반 보드와 명단을 같이 써요</small></div></li>
+  </ul>
+  <div class="cta">프로필 링크 → 교사일지</div>
+</section>

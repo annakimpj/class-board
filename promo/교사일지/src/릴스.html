@@ -1,0 +1,110 @@
+<!doctype html><meta charset=utf-8>
+<!-- 교사일지 릴스 (1080x1920, 21초). R(t)로 t초 장면을 그림 → 릴스-만들기.cjs가 한 장씩 찍어 mp4로 -->
+<style>
+@font-face{font-family:P;font-weight:45 920;src:url(PretendardVariable.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:P,sans-serif;color:#2b2622;word-break:keep-all;background:#f5f1ea}
+body::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 40% at 85% 8%,#d6ebf6 0,transparent 70%),radial-gradient(60% 35% at 0% 100%,#f4e2b0aa 0,transparent 70%)}
+.a{position:absolute;opacity:0;will-change:transform,opacity}
+.cap{left:70px;right:70px;top:190px;text-align:center}
+.cap small{display:inline-block;font-size:32px;font-weight:800;letter-spacing:.12em;color:#3d6ea5;background:#fff;padding:12px 30px;border-radius:999px;box-shadow:0 10px 26px #5a46301a;margin-bottom:34px}
+.cap b{display:block;font-size:92px;line-height:1.22;font-weight:800;letter-spacing:-.03em}
+.cap b em{font-style:normal;color:#3d6ea5;background:linear-gradient(transparent 62%,#cde6f4 62%)}
+.ph{width:640px;padding:18px;border-radius:90px;background:#1d1b19;box-shadow:0 50px 100px #3a2e2240,inset 0 0 0 2px #ffffff22;left:220px}
+.ph .crop{border-radius:74px;overflow:hidden;height:1180px}
+.ph img{display:block;width:100%}
+.chip{display:inline-flex;align-items:center;gap:14px;padding:24px 40px;border-radius:999px;background:#fff;font-size:46px;font-weight:800;box-shadow:0 16px 40px #5a463026;white-space:nowrap}
+.chip i{font-style:normal;font-size:34px;padding:8px 20px;border-radius:999px;color:#fff}
+.win{left:70px;right:70px;border-radius:44px;background:#fff;box-shadow:0 30px 70px #5a463026;overflow:hidden}
+.win .bar{height:70px;background:#ebe4d9;display:flex;align-items:center;gap:14px;padding:0 32px}
+.win .bar b{width:20px;height:20px;border-radius:50%;background:#d4c9b9}
+.gm{position:relative;height:470px}
+.gm div{position:absolute;inset:0;font-size:44px;line-height:1.65;padding:44px 50px;white-space:pre;font-weight:500}
+.gm .m{background:#fff1b8;border-radius:8px;font-weight:700;color:#7a4b00}
+.hl{left:70px;right:70px;top:640px;font-size:118px;line-height:1.2;font-weight:850;letter-spacing:-.04em;text-align:center}
+.hl em{font-style:normal;color:#3d6ea5}
+.ring{border:8px solid #e8590c;border-radius:30px}
+</style>
+
+<!-- 0: 흩어진 메모 -->
+<div class="a chip" id="w1" style="left:110px;top:430px">📒 수첩</div>
+<div class="a chip" id="w2" style="left:560px;top:600px">🟨 포스트잇</div>
+<div class="a chip" id="w3" style="left:150px;top:800px">💬 단톡방 메모</div>
+<div class="a chip" id="w4" style="left:520px;top:1000px">🗂 엑셀 출결표</div>
+<div class="a chip" id="w5" style="left:200px;top:1190px">📄 한글 공문</div>
+<div class="a hl" id="q" style="top:1420px;font-size:64px;font-weight:700;color:#8a7f74">선생님, 오늘 할 일<br>어디 적어 두셨어요?</div>
+<div class="a hl" id="h1">선생님의 하루를<br><em>한 곳에</em></div>
+<div class="a" id="logo" style="left:0;right:0;top:1100px;text-align:center"><img src="img/journal.png" style="width:200px;border-radius:48px;box-shadow:0 20px 50px #3d6ea533"><div style="font-size:64px;font-weight:850;margin-top:28px">교사일지</div></div>
+
+<!-- 1: 달력 -->
+<div class="a cap" id="c1"><small>달력</small><b>일정 · 할 일은<br><em>달력 한 장</em>에</b></div>
+<div class="a ph" id="p1" style="top:640px"><div class="crop"><img src="img/m-cal.png"></div></div>
+<div class="a chip" id="k1" style="left:90px;top:1500px">👆 누르면 완료</div>
+<div class="a chip" id="k1b" style="left:520px;top:1660px">✋ 끌어서 옮기기</div>
+
+<!-- 2: 학생 기록·상담 -->
+<div class="a cap" id="c2"><small>학생 기록 · 상담</small><b>그날 있었던 일<br><em>잊기 전에 한 줄</em></b></div>
+<div class="a ph" id="p2b" style="top:700px;left:360px"><div class="crop"><img src="img/m-cs.png"></div></div>
+<div class="a ph" id="p2" style="top:640px;left:80px"><div class="crop"><img src="img/m-rec.png"></div></div>
+<div class="a chip" id="k2" style="left:110px;top:1660px"><i style="background:#2f9e44">칭찬</i>생기부 쓸 때 꺼내 보기</div>
+
+<!-- 3: 출결 서류 -->
+<div class="a cap" id="c3"><small>출결</small><b>결석계 냈던가?<br><em>안 낸 서류만</em> 쏙</b></div>
+<div class="a ph" id="p3" style="top:640px"><div class="crop"><img src="img/m-due.png"></div></div>
+<div class="a ring" id="r3" style="left:244px;top:948px;width:592px;height:276px"></div>
+<div class="a chip" id="k3" style="left:150px;top:1660px">🖨 학교 양식도 바로 인쇄</div>
+
+<!-- 4: 공문 다듬기 -->
+<div class="a cap" id="c4"><small>공문 다듬기 · PC</small><b>공문은 대충 쓰고<br><em>✨ 다듬기</em> 한 번</b></div>
+<div class="a win" id="g4" style="top:720px"><div class="bar"><b></b><b></b><b></b></div><div class="gm">
+<div id="gA" style="color:#8a7f74">1.대상:3학년 전체
+2.기간:2026.12.14~2026.12.18
+3.참가비:1인 30000원
+붙임 신청서 1부</div>
+<div id="gB" style="opacity:0">1.<span class="m"> </span>대상:<span class="m"> </span>3학년 전체
+2.<span class="m"> </span>기간:<span class="m"> </span><span class="m">2026. 12. 14.</span>~<span class="m">2026. 12. 18.</span>
+3.<span class="m"> </span>참가비:<span class="m"> </span>1인 <span class="m">30,000원</span>
+
+붙임<span class="m">  </span>신청서 1부<span class="m">  끝.</span></div></div></div>
+<div class="a" id="sw" style="left:70px;top:790px;width:200px;height:470px;background:linear-gradient(90deg,transparent,#fff8d6,transparent)"></div>
+<div class="a chip" id="k4" style="left:0;right:0;margin:auto;width:max-content;top:1400px">✨ 다듬기</div>
+<div class="a" id="t4" style="left:70px;right:70px;top:1560px;text-align:center;font-size:42px;line-height:1.5;color:#6d6359;font-weight:600">띄어쓰기 · 날짜 · 금액 · 붙임 · 끝.<br>공문서 규칙대로</div>
+
+<!-- 5: 마무리 -->
+<div class="a" id="e1" style="left:0;right:0;top:420px;text-align:center"><img src="img/journal.png" style="width:260px;border-radius:62px;box-shadow:0 26px 60px #3d6ea540"></div>
+<div class="a" id="e2" style="left:0;right:0;top:760px;text-align:center;font-size:120px;font-weight:850;letter-spacing:-.03em">교사일지</div>
+<div class="a" id="e3" style="left:0;right:0;top:930px;text-align:center;font-size:48px;font-weight:600;color:#6d6359;line-height:1.6">일정 · 학생 기록 · 상담 · 출결 · 공문</div>
+<div class="a" id="e4" style="left:120px;right:120px;top:1110px;font-size:46px;font-weight:700;line-height:2.1">📱 휴대폰 · PC 어디서나<br>🔒 내 비밀번호로 잠가서 저장<br>🎁 무료 · 광고 없음</div>
+<div class="a" id="e5" style="left:120px;right:120px;top:1560px;text-align:center;padding:40px;border-radius:999px;background:#3d6ea5;color:#fff;font-size:52px;font-weight:850">프로필 링크 → 교사일지</div>
+
+<script>
+const $=id=>document.getElementById(id),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),
+eo=x=>1-Math.pow(1-cl(x),3),bk=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},
+pr=(t,a,b)=>cl((t-a)/(b-a));
+// [id, 들어옴, 나감, 방식, 기울기]
+const B=.75, T=[0,4.5,7.5,10.5,13.5,17.25,21]; // 80bpm: 한 마디 3초
+const L=[
+ ["w1",.15,2.2,"pop",-5],["w2",.5,2.2,"pop",4],["w3",.85,2.2,"pop",-3],["w4",1.2,2.2,"pop",5],["w5",1.55,2.2,"pop",-4],["q",.3,2.2,"up"],
+ ["h1",2.35,T[1],"up"],["logo",2.8,T[1],"pop"],
+ ["c1",T[1],T[2],"up"],["p1",T[1]+.15,T[2],"rise"],["k1",T[1]+1.1,T[2],"pop",-3],["k1b",T[1]+1.5,T[2],"pop",3],
+ ["c2",T[2],T[3],"up"],["p2",T[2]+.15,T[3],"rise",-3],["p2b",T[2]+.5,T[3],"rise",4],["k2",T[2]+1.3,T[3],"pop",-2],
+ ["c3",T[3],T[4],"up"],["p3",T[3]+.15,T[4],"rise"],["r3",T[3]+1.0,T[4],"pop"],["k3",T[3]+1.6,T[4],"pop",-2],
+ ["c4",T[4],T[5],"up"],["g4",T[4]+.15,T[5],"rise"],["k4",T[4]+.9,T[4]+2.0,"pop"],["t4",T[4]+2.2,T[5],"up"],
+ ["e1",T[5]+.05,99,"pop"],["e2",T[5]+.35,99,"up"],["e3",T[5]+.6,99,"up"],["e4",T[5]+1.0,99,"up"],["e5",T[5]+1.5,99,"pop"]];
+function R(t){
+ for(const [id,a,b,k,r=0] of L){const e=$(id),i=pr(t,a,a+.55),o=pr(t,b-.35,b);let op=cl(i*3)*(1-o),tf="";
+  if(k==="up")tf=`translateY(${(1-eo(i))*70-o*50}px)`;
+  if(k==="rise")tf=`translateY(${(1-eo(i))*500-o*60}px) rotate(${r}deg)`;
+  if(k==="pop")tf=`scale(${.4+.6*bk(i)-o*.15}) rotate(${r}deg)`;
+  if(id[0]==="w"){const m=eo(pr(t,1.75,2.2));tf=`translate(${(540-e.offsetLeft-e.offsetWidth/2)*m}px,${(900-e.offsetTop)*m}px) scale(${(.4+.6*bk(i))*(1-.7*m)}) rotate(${r*(1-m)}deg)`;op=cl(i*3)*(1-m);}
+  e.style.opacity=op;e.style.transform=tf;}
+ // 화면이 천천히 위로 (긴 화면 보여 주기)
+ for(const [id,a] of [["p1",T[1]],["p2",T[2]],["p3",T[3]]]){const im=$(id).querySelector("img");im.style.transform=`translateY(${-eo(pr(t,a+1.2,a+2.8))*(id==="p3"?0:id==="p1"?140:220)}px)`;}
+ $("r3").style.opacity=(+$("r3").style.opacity)*(.6+.4*Math.abs(Math.sin((t-T[3])*4)));
+ // 공문: 버튼 누르면 반짝 지나가며 바뀜
+ const s=pr(t,T[4]+1.7,T[4]+2.3);$("sw").style.opacity=s>0&&s<1?$("g4").style.opacity:0;$("sw").style.transform=`translateX(${s*800}px)`;
+ $("gB").style.opacity=eo(pr(t,T[4]+1.9,T[4]+2.3));$("gA").style.opacity=1-eo(pr(t,T[4]+1.8,T[4]+2.1));
+ $("k4").style.transform+=` scale(${1-.12*Math.sin(Math.PI*pr(t,T[4]+1.5,T[4]+1.8))})`;
+}
+R(+(location.hash.slice(1)||0));
+</script>
