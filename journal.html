@@ -422,6 +422,8 @@
   addEventListener("error", e => { if (e.error && (!e.filename || e.filename.startsWith(location.origin))) show(e.message, e.error.stack); }); // 우리 파일의 코드 오류만 (그림·글꼴을 못 받은 것은 빼고)
 })();
 </script>
+<script>window.goatcounter = { path: location.pathname };</script> <!-- ?v=시각이 붙어 열려도 한 줄로 세게 -->
+<script data-goatcounter="https://annakim.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script> <!-- 교사일지 연 횟수 (쿠키 없음). 우리반 보드와 같은 대시보드에서 따로 보임 -->
 </head>
 <body>
 <div class="gate" id="gate" hidden></div><div class="jsync" id="jsync" hidden></div>
