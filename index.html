@@ -1537,6 +1537,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
   addEventListener("error", e => { if (e.error && (!e.filename || e.filename.startsWith(location.origin))) show(e.message, e.error.stack); }); // 우리 파일의 코드 오류만 (그림·글꼴을 못 받은 것은 빼고)
 })();
 </script>
+<script data-goatcounter="https://annakim.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script> <!-- 방문자 수만 셈 (쿠키 없음, IP 저장 안 함). 학생 화면에는 안 넣음 -->
 </head>
 <body>
 <header><b>우리반 보드</b> <button class="cls-btn" id="cls-btn" hidden title="반 바꾸기" aria-haspopup="true"></button> <span id="today"></span></header>
