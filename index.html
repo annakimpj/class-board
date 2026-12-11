@@ -7153,6 +7153,9 @@ document.addEventListener("keydown", e => {
 });
 setTool("select"); // 켰을 때 기본은 옮기기
 wbLoad(wbPage);
+// 메인 보드: Ctrl+휠·Ctrl +/−/0 으로 화면이 확대되지 않게 (터치패드 두 손가락 확대도 Ctrl+휠로 옴)
+addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && ["+", "=", "-", "_", "0"].includes(e.key)) e.preventDefault(); });
 
 // ───── 미세먼지 ─────
 // Open-Meteo 대기질 API (무료, 키 없음). 5단계: 환경부 기준(PM10: 30/80/150, PM2.5: 15/35/75)에서 '좋음'의 아래 절반을 '최고'로
