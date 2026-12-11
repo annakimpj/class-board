@@ -5904,9 +5904,10 @@ function dcPrint(answers) { // A4 세로. 시험지: 번호마다 쓰는 칸(원
   const gr = dcGrade();
   if (!gr) return dcFiles();
   const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  const cols = Math.max(14, Math.min(22, Math.max(...gr.items.map(t => dcText(t).length)) + 2));
-  const head = `${dcSet().name ? esc(dcSet().name) + " " : ""}${dict.g + 1}급 받아쓰기${answers ? " 정답" : ""}`;
-  const rows = gr.items.map((t, k) => `<div class="row"><b>${k + 1}</b>${answers ? `<span class="ans">${esc(dcText(t))}</span>` : `<span class="boxes">${"<i></i>".repeat(cols)}</span>`}</div>`).join("");
+  const all = dcSet().grades.flatMap(g => g.items); // 시험지는 모든 급이 같은 한 장 (급은 학생이 씀): 칸 수·줄 수를 가장 긴 급에 맞춤
+  const cols = Math.max(14, Math.min(22, Math.max(...(answers ? gr.items : all).map(t => dcText(t).length)) + 2));
+  const head = `${dcSet().name ? esc(dcSet().name) + " " : ""}${answers ? dict.g + 1 + "급 " : ""}받아쓰기${answers ? " 정답" : ""}`;
+  const rows = (answers ? gr.items : Array(Math.max(...dcSet().grades.map(g => g.items.length))).fill("")).map((t, k) => `<div class="row"><b>${k + 1}</b>${answers ? `<span class="ans">${esc(dcText(t))}</span>` : `<span class="boxes">${"<i></i>".repeat(cols)}</span>`}</div>`).join("");
   const practice = `<p class="tip">* 틀린 것은 세 번씩 써요. 틀려도 괜찮아요! 하지만 연습해야 해요!</p>` + `<div class="row"><b></b><span class="boxes">${"<i></i>".repeat(cols)}</span></div>`.repeat(30); // 틀린 문장 10개 × 3번
   const w = window.open("", "_blank");
   if (!w) return seConfirm(dcCard, "출력 창을 열지 못했어요. 주소창 오른쪽에서 팝업을 허용해 주세요.", "확인", null);
@@ -5920,7 +5921,7 @@ function dcPrint(answers) { // A4 세로. 시험지: 번호마다 쓰는 칸(원
     .boxes i { height: 10mm; border-right: 1px solid #888; border-bottom: 1px solid #888; }
     .ans { font-size: 18pt; }
     .tip { margin: 6mm 0 3mm; font-size: 12pt; color: #444; break-after: avoid; } .tip ~ .row { margin-bottom: 2mm; } .tip ~ .row .boxes i { height: 8mm; }
-  </style></head><body><h1>${head}</h1>${gr.title ? `<div class="sub">${esc(gr.title)}</div>` : ""}
+  </style></head><body><h1>${head}</h1>${answers && gr.title ? `<div class="sub">${esc(gr.title)}</div>` : ""}
   <div class="who">${answers ? "" : "<label><span class=\"g\"></span> 급</label><label>번호 <span></span></label><label>이름 <span></span></label><label>점수 <span></span></label>"}</div>${rows}${answers ? "" : practice}</body></html>`);
   w.document.close(); w.focus(); w.print();
 }
