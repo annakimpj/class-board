@@ -648,7 +648,7 @@ function showTab(t) {
   const g = groupOf(t); subLast[g] = t; try { localStorage.setItem("journal-sub", JSON.stringify(subLast)); } catch (e) {}
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === g)); tabPill();
   $("subnav").replaceChildren(...GROUPS[g].map(([k, n]) => el("button", { type: "button", class: k === t ? "on" : "", onclick: () => showTab(k) }, n)),
-    ...(LINKS[g] || []).map(([n, u]) => el("a", { class: "sublink", href: u, target: "_blank", rel: "noopener", title: `${n} (새 탭)` }, n, " ↗"))); // 바깥 사이트: 새 탭(앱으로 설치했으면 기본 브라우저)
+    ...(PHONE.matches ? [] : LINKS[g] || []).map(([n, u]) => el("a", { class: "sublink", href: u, target: "_blank", rel: "noopener", title: `${n} (새 탭)` }, n, " ↗"))); // 바깥 사이트: 새 탭(앱으로 설치했으면 기본 브라우저)
   $("subnav").classList.remove("open");
   { const hd = !PHONE.matches && $("p-" + t).querySelector(".cal-head, .notehead, .bar"), n = $("subnav"); // PC: 작은 탭은 흰 본문 맨 위 한 줄 (제목 없는 줄이면 그 줄 맨 앞)
     if (hd) { const lead = !hd.classList.contains("bar") || !hd.querySelector(":scope > b"); lead ? hd.prepend(n) : hd.before(n); n.classList.add("seg"); n.classList.toggle("top", !lead); n.classList.toggle("lead", lead); }
@@ -662,7 +662,7 @@ const lastSub = g => { const v = subLast[g]; return v && !(PHONE.matches && PC_O
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
   const g = b.dataset.tab, n = $("subnav"), same = groupOf(tab) === g;
   if (!same) showTab(g === "box" || g === "cal" ? lastSub(g) : g);
-  if (PHONE.matches) { n.classList.toggle("open", same ? !n.classList.contains("open") : GROUPS[g].filter(([k]) => !PC_ONLY.has(k)).length + (LINKS[g]?.length || 0) > 1); subCenter(); } // 보관함처럼 휴대폰에서 쓸 칸이 하나뿐이면 안 띄움
+  if (PHONE.matches) { n.classList.toggle("open", same ? !n.classList.contains("open") : GROUPS[g].filter(([k]) => !PC_ONLY.has(k)).length > 1); subCenter(); } // 보관함처럼 휴대폰에서 쓸 칸이 하나뿐이면 안 띄움
 });
 addEventListener("pointerdown", e => { if (!e.target.closest("#subnav, .tab")) $("subnav").classList.remove("open"); });
 $("dday").onclick = e => PHONE.matches && (J.dday || []).some(x => x.d && x.d >= today()) ? ddayInfo(e.currentTarget) : ddayForm(e.currentTarget);
