@@ -63,6 +63,7 @@
   .acct .row { gap: 8px; margin: 6px 0; flex-wrap: wrap; } .acct h4 { margin: 14px 0 4px; } .acct .rcode { font-family: monospace; letter-spacing: 1px; } .stabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
   .stabs button { border: 0; background: none; padding: 5px 12px; border-radius: 999px; font-size: 14px; color: var(--muted); } .stabs button.on { background: var(--soft); color: var(--accent); font-weight: 600; }
   .spane { display: grid; gap: 10px; min-height: 160px; align-content: start; }
+  .appc { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--line, #e6dfd4); border-radius: 14px; background: #fff; color: inherit; text-decoration: none; } .appc img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; display: block; background: #f3efe8; } .appc b { font-size: 15px; } .appc small { color: var(--muted); line-height: 1.45; } .appc .row { gap: 6px; } .appc .row a { flex: 1; text-align: center; padding: 7px; border-radius: 8px; background: #f1ece4; color: inherit; text-decoration: none; font-size: 13px; } .appc .row a.main { background: #3d6ea5; color: #fff; } /* 설정 → 다른 앱 둘러보기 */
   .uf-pick select { width: 100%; height: 34px; } .uf-list { display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 13px; }
   .uf-list > span { display: inline-flex; align-items: center; gap: 2px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 2px 2px 2px 10px; font-size: 15px; } .uf-list button { border: 0; background: none; padding: 0 6px; color: var(--muted); }
   .thdot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: -2px; box-shadow: inset 0 0 0 1px #0003; }
@@ -1223,6 +1224,12 @@ function jrSettings(anchor) {
         el("button", { type: "button", onclick: ev => (navigator.share && PHONE.matches ? navigator.share({ title: "교사일지", url: JURL }) : navigator.clipboard.writeText(JURL).then(() => ev.target.textContent = "복사됐어요!")).catch(() => {}) }, navigator.share && PHONE.matches ? "공유" : "복사")),
       qrCanvas(JURL, 180), el("p", { class: "tip" }, "휴대폰에서 연 뒤 아래 '앱 추가'를 누르면 홈 화면에 교사일지 아이콘이 생겨요."),
       PHONE.matches && !jStandalone ? el("div", { class: "row" }, el("button", { type: "button", class: "main", onclick: jAdd }, "＋ 앱 추가 (홈 화면에)")) : null)],
+    apps: [el("p", { class: "tip" }, "같은 선생님이 만든 다른 앱이에요. 모두 무료예요."), ...[ // 설정 → 다른 앱 둘러보기 (그림: apps/)
+      ["classboard", "우리반보드", "교실 TV에 띄우는 학생용 보드. 오늘의 주제·시간표·알림장·타이머에 학생 과제 페이지까지. 교사일지와 명단을 같이 써요.", [["열기", "./"]]],
+      ["moa", "Moa 모아 · 여행 플래너", "가고 싶은 곳만 고르면 숙소·동선·쇼핑 리스트까지. 친구와 함께 짜는 방학 여행.", [["열기", "https://moa.annakim.workers.dev/"]]],
+      ["weave", "WEAVE 위브 · 플래너·일기", "하루의 기분을 구슬처럼 엮는 플래너. 한 해가 한 장의 천이 돼요. 함께 엮기로 가족·친구와 일정 공유.", [["Google Play", "https://play.google.com/store/apps/details?id=com.annakim.weave"], ["웹에서 열기", "https://weave.annakim.workers.dev/"]]],
+    ].map(([k, n, d, ls]) => el("div", { class: "appc" }, el("a", { href: ls.at(-1)[1], target: "_blank", rel: "noopener" }, el("img", { src: `apps/${k}.webp`, alt: n + " 소개 그림", loading: "lazy" })), el("b", {}, n), el("small", {}, d),
+      el("div", { class: "row" }, ...ls.map(([t, u], i) => el("a", { href: u, target: "_blank", rel: "noopener", class: i === ls.length - 1 ? "main" : "" }, t + " ↗")))))],
     bak: [grp("백업", el("p", { class: "tip" }, "일지 전체를 파일로 내보내 보관하거나 다른 컴퓨터에서 불러와요. 읽거나 인쇄하려면 각 탭의 '출력'에서 PDF로 저장해요."),
       el("div", { class: "row" }, el("button", { type: "button", onclick: backup }, "파일로 내보내기")), el("div", { class: "dzw" }, dzBtn(() => file.click(), "교사 일지 백업 파일 (.json)"), file)),
       grp("초기화", el("p", { class: "tip" }, "지우기 전에 위 '파일로 내보내기'로 백업해 두면 되돌릴 수 있어요. 글씨 크기·글씨체·색 테마는 그대로예요."),
@@ -1237,7 +1244,7 @@ function jrSettings(anchor) {
   const body = el("div", { class: "spane" }), tabs = el("div", { class: "stabs" });
   let close = () => {}; // 백업 불러오기가 닫을 때 씀
   if (!panes[setTab]) setTab = "gen"; // 예전 '종류 · 색' 칸을 마지막에 봤으면
-  const TABS_S = [["view", "꾸미기"], ["ros", "명단"], ["gen", "달력"], ["rec", "학생 기록"], ["cs", "상담"], ["doc", "출결 서류"], ["acct", "로그인"], ["mob", "모바일 웹"], ["bak", "백업"]];
+  const TABS_S = [["view", "꾸미기"], ["ros", "명단"], ["gen", "달력"], ["rec", "학생 기록"], ["cs", "상담"], ["doc", "출결 서류"], ["acct", "로그인"], ["mob", "모바일 웹"], ["bak", "백업"], ["apps", "다른 앱 둘러보기"]];
   { // 세로 목록에서 › 를 누르면 그 칸으로, 왼쪽 위 ‹ 로 목록에 돌아옴 (PC·휴대폰 같게)
     const list = () => { tabs.className = "slist"; tabs.replaceChildren(...TABS_S.map(([k, t]) => el("button", { type: "button", onclick: () => open(k, t) }, el("span", {}, t), el("b", {}, "›")))); body.replaceChildren(); };
     const open = (k, t) => { setTab = k; tabs.className = "sback"; tabs.replaceChildren(el("button", { type: "button", onclick: list, "aria-label": "뒤로" }, "‹"), el("b", {}, t)); body.replaceChildren(...panes[k]); };
