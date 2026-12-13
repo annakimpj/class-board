@@ -1177,6 +1177,9 @@ function jrSettings(anchor) {
         const mute = el("input", { type: "checkbox", ...(st.mute ? { checked: "" } : {}), onchange: ev => { st.mute = ev.target.checked; store(); } });
         const rows = [row("미리 알림", amin, el("span", {}, "분 전")),
           row("종일 일정", el("input", { type: "time", value: ADAY(), onchange: ev => { jset().aday = ev.target.value || "08:00"; store(); } }), el("small", {}, "시간 없는 일정은 이 시각에")),
+          (() => { const tm = el("input", { type: "time", value: st.brief || "07:50", ...(st.brief ? {} : { disabled: "" }), onchange: ev => { if (ev.target.value) { st.brief = ev.target.value; store(); } } });
+            const on = el("input", { type: "checkbox", ...(st.brief ? { checked: "" } : {}), onchange: ev => { if (ev.target.checked) st.brief = tm.value || "07:50"; else delete st.brief; tm.disabled = !st.brief; store(); } });
+            return row("아침 브리핑", el("label", { class: "chk" }, on, "켜기"), tm, el("small", {}, "매일 이 시각에 그날 일정을 모아 알려요")); })(),
           row("소리", el("label", { class: "chk" }, mute, "끄기"), el("small", {}, "모든 알림이 소리 없이"))];
         if (!PHONE.matches && window.Notification) {
           const st2 = el("b", { class: "nst" }), b = el("button", { type: "button" }, "허용하기"), help = el("ol", { class: "nhelp", hidden: "" }, ...["윈도우 설정 → 시스템 → 알림 → 맨 위 '방해 금지' 끄기, 그 아래 '자동으로 방해 금지 켜기'를 펼쳐 '전체 화면 모드에서 앱을 사용하는 경우' 체크 풀기", "알림이 TV(학생 화면)에 뜨면: 윈도우 설정 → 시스템 → 디스플레이 → 선생님 모니터를 누르고 '이 디스플레이를 주 모니터로 만들기' 체크", "위 상태가 '막힘'이면: 크롬 주소창 맨 왼쪽 동그란 아이콘(⚲ 조절 모양) → '알림' 켜기 → 새로고침"].map(t => el("li", {}, t)));
@@ -1569,10 +1572,22 @@ document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => add(b.dat
 // 다른 창을 보고 있을 때: 작업 표시줄의 일지 창 이름이 '⏰ …'로 깜빡임 (일지 창을 다시 보면 멈춤)
 function titleBlink(t) { const t0 = document.title; let n = 0; clearInterval(titleBlink.t); if (document.hasFocus()) return;
   titleBlink.t = setInterval(() => { if (document.hasFocus() || n++ > 600) { clearInterval(titleBlink.t); document.title = t0; return; } document.title = n % 2 ? t : t0; }, 1000); }
+// 아침 브리핑: 설정 → 알람의 시각(jset().brief, 비면 끔)에 그날 일정·할일·생일을 모아 알림 (컴퓨터: 이 창이 열려 있을 때, 휴대폰: pushSched)
+function briefText(d) {
+  const L = evOf(d).filter(e => !isDone(e, d)).map(e => `· ${e.time ? e.time + " " : ""}${e.text}`), b = jset().hideBd ? [] : bdays()[d.slice(5)] || [], hn = holiName(d);
+  return [...(hn ? [`🎌 ${hn}`] : []), ...L, ...(b.length ? [`🎂 ${b.join(", ")} 생일`] : [])].join("\n") || "오늘은 일정이 없어요.";
+}
+const briefHead = d => `☀️ ${dayName(d)} 브리핑`;
 // 알람: 알람을 켠 일정만 (정시 / 10분 전). 이 창에서만 울림 (학생 화면에는 안 나옴)
 const rung = new Set();
+const beep = () => { if (!jset().mute) try { const a = new AudioContext(); [880, 1175, 880, 1175].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(), s0 = a.currentTime + i * .18; o.frequency.value = f; o.type = "triangle"; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.18, s0); g.gain.exponentialRampToValueAtTime(.001, s0 + .16); o.start(s0); o.stop(s0 + .16); }); } catch (er) {} };
 setInterval(() => {
-  const n = new Date(), now = n.getHours() * 60 + n.getMinutes(), t = today();
+  const n = new Date(), now = n.getHours() * 60 + n.getMinutes(), t = today(), bt = jset().brief;
+  if (bt && now === +bt.slice(0, 2) * 60 + +bt.slice(3) && !rung.has("brief" + t)) {
+    rung.add("brief" + t); const head = briefHead(t), body = briefText(t);
+    ask(`${head}\n${body}`, "확인", null); titleBlink(head); beep(); window.focus();
+    try { if (window.Notification?.permission === "granted") new Notification(head, { body, requireInteraction: true, tag: "brief" + t, silent: !!jset().mute }); } catch (er) {}
+  }
   for (const e of J.events) {
     if (!occurs(e, t) || !e.alarm || isDone(e, t)) continue;
     const [h, mi] = (e.time || ADAY()).split(":").map(Number), at = h * 60 + mi - (e.time ? +e.alarm || 0 : 0), key = e.id + t + "@" + at; // 종일 일정: 설정의 시각에
@@ -1580,8 +1595,7 @@ setInterval(() => {
     const head = e.time ? `⏰ ${+e.alarm ? `${e.alarm}분 뒤` : "지금"} ${e.time}` : "⏰ 오늘 일정";
     rung.add(key); ask(`${head}\n${e.text}`, "확인", null); titleBlink(`${head} ${e.text}`);
     try { if (window.Notification?.permission === "granted") new Notification(head, { body: e.text, requireInteraction: true, tag: key, silent: !!jset().mute }); } catch (er) {} // 컴퓨터 알림: 다른 창을 보고 있어도 화면 구석에 뜸
-    if (!jset().mute) try { const a = new AudioContext(); [880, 1175, 880, 1175].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(), s0 = a.currentTime + i * .18; o.frequency.value = f; o.type = "triangle"; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.18, s0); g.gain.exponentialRampToValueAtTime(.001, s0 + .16); o.start(s0); o.stop(s0 + .16); }); } catch (er) {}
-    window.focus();
+    beep(); window.focus();
   }
 }, 5000);
 
@@ -2359,7 +2373,9 @@ async function pushSched() { // 앞으로 30일 동안 알람을 켠 일정 → 
   for (let k = 0; k < 30; k++) { const d = addDays(today(), k);
     for (const e of J.events) { if (!e.alarm || !occurs(e, d) || isDone(e, d)) continue;
       const at = new Date(`${d}T${e.time || ADAY()}:00`).getTime() - (e.time ? +e.alarm || 0 : 0) * 60000; // 종일 일정은 설정의 시각에
-      if (at > now + 20000) out.push({ at, title: e.time ? `⏰ ${e.time}${+e.alarm ? ` (${e.alarm}분 뒤)` : ""}` : "⏰ 오늘 일정", body: e.text, tag: `${e.id}@${d}`, ...(jset().mute ? { silent: "1" } : {}) }); } }
+      if (at > now + 20000) out.push({ at, title: e.time ? `⏰ ${e.time}${+e.alarm ? ` (${e.alarm}분 뒤)` : ""}` : "⏰ 오늘 일정", body: e.text, tag: `${e.id}@${d}`, ...(jset().mute ? { silent: "1" } : {}) }); }
+    const bat = jset().brief && new Date(`${d}T${jset().brief}:00`).getTime(); // 아침 브리핑 (일정을 고치면 다시 씀)
+    if (bat > now + 20000) out.push({ at: bat, title: briefHead(d), body: briefText(d), tag: "brief@" + d, ...(jset().mute ? { silent: "1" } : {}) }); }
   out.sort((a, b) => a.at - b.at); const alarms = out.slice(0, 300);
   await jfb.setDoc(jfb.doc(jfb.db, "push", jUser.uid), { alarms, due: alarms[0]?.at ?? null, at: now }, { merge: true });
 }
