@@ -2592,6 +2592,7 @@ async function clsEdits() { // 다른 선생님이 고친 것을 내 명단에 �
   for (const d of E) { const o = await clsOpen(key, d).catch(() => null); sh.done.push(d.eid); if (!o) continue;
     const ok = (o.moves || []).every(([id, from]) => K.find(k => k.id === id)?.to === from);
     if (ok) { (o.moves || []).forEach(([id, , to]) => { K.find(k => k.id === id).to = to; clsFl.add(id); }); n++; }
+    if (o.info) { const k = K.find(k => k.id === o.info.id); if (k) Object.entries(o.info.v || {}).forEach(([n, x]) => { if (["sex", "lv", "multi", "spec", "vip", "pvip", "uni"].includes(n) && typeof x === "string") k[n] = x.slice(0, 40); }); } // 공유 화면에서 우클릭으로 고친 학생 정보 (고칠 수 있는 칸만)
     if (o.sets) { ["sep", "tog"].forEach(g => S[g] = (o.sets[g] || []).map(ids => ids.filter(id => K.some(k => k.id === id)))); clsFix(); } // 공유 화면에서 바꾼 분리·고정 (순위 포함)
     (S.log ||= []).push({ who: o.who, at: d.at, text: o.text + (ok ? "" : " (그사이 바뀌어서 반영 못 함)"), moves: ok ? o.moves : null, of: o.of }); }
   clsSave(); return n || E.length;
