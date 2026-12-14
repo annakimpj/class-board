@@ -690,7 +690,7 @@ function showTab(t) {
   draw();
 }
 // 묶음에서 마지막에 본 칸. 휴대폰에서는 PC 전용 칸(공문 다듬기)을 건너뜀 (PC에서 마지막에 공문을 봤으면 휴대폰에서 보관함이 안 열리던 것)
-const lastSub = g => { const v = subLast[g]; return v && !(PHONE.matches && PC_ONLY.has(v)) ? v : GROUPS[g][0][0]; };
+const lastSub = g => { const v = subLast[g]; return v && TABS.includes(v) && !(PHONE.matches && PC_ONLY.has(v)) ? v : GROUPS[g][0][0]; }; // 없어진 칸(반편성 → ban.html)을 기억하고 있으면 첫 칸
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
   const g = b.dataset.tab, n = $("subnav"), same = groupOf(tab) === g;
   if (!same) showTab(g === "box" || g === "cal" ? lastSub(g) : g);
