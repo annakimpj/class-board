@@ -26,6 +26,13 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(["at", "iv", "box"]) && request.resource.data.box is string && request.resource.data.box.size() < 3000;
         allow delete: if request.auth != null && get(/databases/$(database)/documents/clsShare/$(id)).data.owner == request.auth.uid;
       }
+      // 지금 보는 중: 브라우저 창마다 하나, 20초마다 덮어씀 (잠근 이름 하나, 크기 제한). 지우기는 담당만
+      match /here/{c} {
+        allow read: if true;
+        allow create, update: if exists(/databases/$(database)/documents/clsShare/$(id))
+          && request.resource.data.keys().hasOnly(["at", "iv", "box"]) && request.resource.data.box is string && request.resource.data.box.size() < 600;
+        allow delete: if request.auth != null && get(/databases/$(database)/documents/clsShare/$(id)).data.owner == request.auth.uid;
+      }
     }
     // 교사일지 휴대폰 알림: 알람 시각·일정 글(잠그지 않음)과 알림 받을 휴대폰 주소. 본인만 (보내는 Apps Script는 서비스 계정이라 규칙과 상관없음)
     match /push/{uid} {
