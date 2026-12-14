@@ -18,6 +18,14 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(["at", "iv", "box"]) && request.resource.data.box is string && request.resource.data.box.size() < 4000;
         allow delete: if request.auth != null && get(/databases/$(database)/documents/clsShare/$(id)).data.owner == request.auth.uid;
       }
+      // 반 바꾸기 기록: 담당이 '다른 선생님도 바꿀 수 있게'(edit)를 켰을 때만, 로그인 없이 (잠근 글 하나, 크기 제한). 확정되면 못 함. 지우기는 담당만
+      match /edits/{e} {
+        allow read: if true;
+        allow create: if get(/databases/$(database)/documents/clsShare/$(id)).data.final == false
+          && get(/databases/$(database)/documents/clsShare/$(id)).data.get("edit", false) == true
+          && request.resource.data.keys().hasOnly(["at", "iv", "box"]) && request.resource.data.box is string && request.resource.data.box.size() < 3000;
+        allow delete: if request.auth != null && get(/databases/$(database)/documents/clsShare/$(id)).data.owner == request.auth.uid;
+      }
     }
     // 교사일지 휴대폰 알림: 알람 시각·일정 글(잠그지 않음)과 알림 받을 휴대폰 주소. 본인만 (보내는 Apps Script는 서비스 계정이라 규칙과 상관없음)
     match /push/{uid} {

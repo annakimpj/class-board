@@ -21,6 +21,11 @@
   .ck.b b { color: #1c7ed6; } .ck.g b { color: #d6336c; } .t { font-size: 11px; padding: 0 4px; border-radius: 4px; background: #f1ece5; } .t.m { background: #d3f9d8; } .t.p { background: #ffec99; } .t.w { background: #e5dbff; } .t.v { background: #ffc9c9; } .t.q { background: #ffd8a8; } .t.u { background: #f3d9fa; } .t.rs { background: #ffc9c9; color: #c92a2a; } .t.rt { background: #a5d8ff; color: #1864ab; }
   aside { width: 300px; flex: none; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px; position: sticky; top: 10px; } aside h3 { margin: 0 0 6px; font-size: 15px; }
   aside input, aside textarea { width: 100%; margin-bottom: 6px; } .notes { max-height: 45vh; overflow: auto; } .cn { border-top: 1px solid var(--line); padding: 6px 0; white-space: pre-wrap; font-size: 14px; } .cn small { color: var(--muted); }
+  .mine { margin-left: auto; font-size: 13px; color: var(--accent); white-space: nowrap; }
+  .who { width: 100%; margin-bottom: 4px; } .whoerr { color: #e03131; font-size: 13px; min-height: 0; } .who.bad { border-color: #e03131; background: #fff5f5; animation: shake .4s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  .lgh { margin-top: 12px !important; display: flex; align-items: center; } .lgh .sm { margin-left: auto; font-size: 12px; padding: 2px 8px; }
+  .ck.sel { outline: 2px solid #f59f00; background: #fff3bf; } .ck.moved { background: #fff3bf; } .col h4.go { cursor: pointer; background: #fff3bf; }
   @media (max-width: 800px) { main { flex-direction: column; } aside { width: 100%; position: static; } }
 </style>
 </head>
@@ -28,9 +33,9 @@
 <div class="lock" id="lock"><h2>반편성 보기</h2><p class="tip">담당 선생님께 받은 공유 암호를 넣어 주세요.</p>
   <form id="lf"><input id="pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="공유 암호" required><div class="err" id="err"></div><button class="main">보기</button></form></div>
 <div id="app" hidden>
-  <header><h1>반편성</h1><span id="fin"></span><span class="tip" id="at"></span><span class="tip">학생 표시: 특경·특중 특수, VIP 학생 지도 어려움, VV 학부모 대응 어려움, 다상·다중·다하 다문화(한국어), 🦄 말 잘 듣는 학생, 분·고 분리·고정 묶음. 보기만 할 수 있어요. 학생을 누르면 의견 칸에 이름이 들어가요.</span></header>
+  <header><h1>반편성</h1><span id="fin"></span><span class="tip" id="at"></span><span class="tip">학생 표시: 특경·특중 특수, VIP 학생 지도 어려움, VV 학부모 대응 어려움, 다상·다중·다하 다문화(한국어), 🦄 말 잘 듣는 학생, 분·고 분리·고정 묶음. <span id="how"></span></span><a class="mine" href="journal.html?ban&j" title="담당 선생님은 로그인한 내 반편성에서 고치고 '다시 올리기'">담당 선생님이면 내 반편성에서 고치기 →</a></header>
   <main><div class="cols" id="cols"></div>
-    <aside><h3>의견</h3><form id="nf"><input id="who" placeholder="반·이름 (예: 4-2 김선생)" maxlength="30" required><textarea id="text" rows="4" maxlength="1000" placeholder="예) 홍길동(2반)이랑 김철수(2반)는 같은 반이면 안 돼요" required></textarea><button class="main">의견 올리기</button></form><div class="notes" id="notes"></div></aside></main>
+    <aside><input id="who" class="who" placeholder="반·이름 (예: 4-2 김선생)" maxlength="30"><div class="whoerr" id="whoerr"></div><h3>의견</h3><form id="nf"><textarea id="text" rows="4" maxlength="1000" placeholder="예) 홍길동(2반)이랑 김철수(2반)는 같은 반이면 안 돼요" required></textarea><button class="main">의견 올리기</button></form><div class="notes" id="notes"></div><h3 class="lgh">수정 기록 <button type="button" id="rf" class="sm">새로 고침</button></h3><div class="notes" id="log"></div></aside></main>
 </div>
 <script type="module">
 // 반편성 공유 보기: journal.html의 담당 선생님이 공유 암호로 잠가 올린 결과(clsShare/{id})를 로그인 없이 보고 의견만 남김. 의견도 같은 암호로 잠가서 올림
@@ -47,19 +52,42 @@ let fs = null; const db = async () => { if (!fs) { const FB = "https://www.gstat
 const net = {
   get: async () => demo ? LS("cls-share:" + id) : (await (await db()).getDoc(fs.doc(fs.db, "clsShare", id))).data() || null,
   notes: async () => demo ? LS("cls-notes:" + id) || [] : (await (await db()).getDocs(fs.collection(fs.db, "clsShare", id, "notes"))).docs.map(d => d.data()),
-  add: async n => { if (demo) return localStorage.setItem("cls-notes:" + id, JSON.stringify([...(LS("cls-notes:" + id) || []), n])); await (await db()).addDoc(fs.collection(fs.db, "clsShare", id, "notes"), n); }
+  add: async n => { if (demo) return localStorage.setItem("cls-notes:" + id, JSON.stringify([...(LS("cls-notes:" + id) || []), n])); await (await db()).addDoc(fs.collection(fs.db, "clsShare", id, "notes"), n); },
+  edits: async () => demo ? LS("cls-edits:" + id) || [] : (await (await db()).getDocs(fs.collection(fs.db, "clsShare", id, "edits"))).docs.map(d => ({ ...d.data(), eid: d.id })),
+  addEdit: async n => { if (demo) return localStorage.setItem("cls-edits:" + id, JSON.stringify([...(LS("cls-edits:" + id) || []), { ...n, eid: "e" + Date.now() + Math.random().toString(36).slice(2, 6) }])); await (await db()).addDoc(fs.collection(fs.db, "clsShare", id, "edits"), n); }
 };
 const yes = v => !!v && !/^(x|n|no|-|0|아니|없)/i.test(String(v).trim()), sp = k => yes(k.spec) ? (/중/.test(k.spec) ? 2 : 1) : 0, ko = k => yes(k.multi) ? ({ 상: 1, 하: 3 }[String(k.multi).match(/[상중하]/)?.[0]] || 2) : 0, pt = k => yes(k.vip) + 2 * yes(k.pvip);
-let key = null, doc = null;
+let key = null, doc = null, P0 = null, V = null, pk = null, fl = new Set(); // P0: 담당이 올린 결과, V: 거기에 다른 선생님 수정을 더한 지금 모습, pk: 고른 학생
+const canEdit = () => doc.edit && !doc.final;
+async function load() { // 올린 결과 + 그 뒤 다른 선생님이 고친 것(담당이 아직 안 받은 것)을 차례로 → 지금 모습과 수정 기록
+  const E = (await net.edits().catch(() => [])).filter(d => !(P0.done || []).includes(d.eid)).sort((a, b) => a.at - b.at);
+  const kids = P0.kids.map(k => ({ ...k })), log = [...(P0.log || [])];
+  for (const d of E) { const o = await open(key, d).catch(() => null); if (!o) continue; const ok = (o.moves || []).every(([i, f]) => kids.find(k => k.id === i)?.to === f);
+    if (ok) o.moves.forEach(([i, , t]) => kids.find(k => k.id === i).to = t); log.push({ who: o.who, at: d.at, text: o.text + (ok ? "" : " (그사이 바뀌어서 반영 못 함)") }); }
+  V = { ...P0, kids, log }; draw(V);
+  $("log").replaceChildren(...(log.length ? log.map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), el("div", {}, o.text))) : [el("p", { class: "tip" }, canEdit() ? "아직 바꾼 것이 없어요." : "바꾼 것이 없어요.")]));
+}
+const whoOk = () => { const w = $("who"), v = w.value.trim(); if (v) { localStorage.setItem("cls-who", v); return v; }
+  w.classList.remove("bad"); void w.offsetWidth; w.classList.add("bad"); $("whoerr").textContent = "이름을 먼저 입력해 주세요"; w.focus(); return ""; };
+async function move(a, c, b) { // a를 c반으로 (b가 있으면 맞바꿈) → 기록으로 올림
+  const who = whoOk(); pk = null; if (!who) return draw(V);
+  const A = V.kids.find(k => k.id === a), B = b && V.kids.find(k => k.id === b); if (!A || A.to === c) return draw(V);
+  const moves = [[A.id, A.to, c], ...(B ? [[B.id, B.to, A.to]] : [])], after = new Map(V.kids.map(k => [k.id, k.to])); moves.forEach(([i, , t]) => after.set(i, t));
+  const tags = new Set(moves.flatMap(([i]) => V.kids.find(k => k.id === i).g)), broke = [...tags].some(g => { const L = V.kids.filter(k => k.g.includes(g)).map(k => after.get(k.id)); return g[0] === "분" ? new Set(L).size < L.length : new Set(L).size > 1; });
+  if (broke) { draw(V); return alert("그렇게 바꾸면 분리·고정 묶음 조건에 어긋나요."); }
+  const text = moves.map(([i, f, t]) => `${V.kids.find(k => k.id === i).name}(${f}반→${t}반)`).join(B ? " ↔ " : "");
+  try { await net.addEdit({ at: Date.now(), ...await seal(key, { who, text, moves }) }); fl = new Set(moves.map(m => m[0])); await load(); fl = new Set(); }
+  catch (e) { alert("바꾸지 못했어요. 담당 선생님이 수정을 껐거나, 확정됐거나, 인터넷 연결이 안 돼요."); doc = await net.get().catch(() => doc); load(); }
+}
 function draw(P) {
   $("fin").replaceChildren(doc.final ? el("span", { class: "fin" }, "확정됐어요") : ""); $("at").textContent = "올린 때 " + new Date(doc.at).toLocaleString("ko");
-  $("nf").hidden = !!doc.final;
+  $("nf").hidden = !!doc.final; $("how").textContent = canEdit() ? "학생을 누르고 다른 학생을 누르면 맞바꿔요 (반 제목을 누르면 그 반으로). 바꾼 것은 이름과 함께 기록에 남아요." : "보기만 할 수 있어요. 학생을 누르면 의견 칸에 이름이 들어가요.";
   const ord = k => [k.g.length ? 0 : 1, 2 - sp(k), yes(k.pvip) ? 0 : 1, yes(k.vip) ? 0 : 1, 3 - ko(k), yes(k.uni) ? 0 : 1, ("상중하".indexOf(k.lv) + 4) % 4];
   const cmp = (a, b) => { const x = ord(a), y = ord(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return a.name.localeCompare(b.name, "ko"); };
   const cnt = (L, f) => L.filter(f).length;
   $("cols").replaceChildren(...Array.from({ length: P.n }, (_, i) => i + 1).map(c => { const L = P.kids.filter(k => k.to === c).sort(cmp);
-    return el("div", { class: "col" }, el("h4", {}, `${c}반 ${L.length}명`, el("small", {}, [`남 ${cnt(L, k => k.sex === "남")} 여 ${cnt(L, k => k.sex === "여")}`, `상 ${cnt(L, k => k.lv === "상")} 중 ${cnt(L, k => k.lv === "중")} 하 ${cnt(L, k => k.lv === "하")}`, `다문화 ${cnt(L, k => yes(k.multi))} (한국어 하 ${cnt(L, k => ko(k) === 3)}) 특수 ${cnt(L, k => yes(k.spec))} (중증 ${cnt(L, k => sp(k) === 2)})`, `VIP ${cnt(L, k => yes(k.vip))} VV ${cnt(L, k => yes(k.pvip))} (점수 ${L.reduce((s, k) => s + pt(k), 0)}점)`, `🦄 ${cnt(L, k => yes(k.uni))}`].map(t => el("span", {}, t)))),
-      ...L.map(k => el("div", { class: "ck " + ({ 남: "b", 여: "g" }[k.sex] || ""), onclick: () => { if (!doc.final) { const t = $("text"); t.value += (t.value && !/\s$/.test(t.value) ? " " : "") + `${k.name}(${c}반) `; t.focus(); } } },
+    return el("div", { class: "col" }, el("h4", { class: pk && P.kids.find(k => k.id === pk)?.to !== c ? "go" : "", onclick: () => pk && move(pk, c) }, `${c}반 ${L.length}명`, el("small", {}, [`남 ${cnt(L, k => k.sex === "남")} 여 ${cnt(L, k => k.sex === "여")}`, `상 ${cnt(L, k => k.lv === "상")} 중 ${cnt(L, k => k.lv === "중")} 하 ${cnt(L, k => k.lv === "하")}`, `다문화 ${cnt(L, k => yes(k.multi))} (한국어 하 ${cnt(L, k => ko(k) === 3)}) 특수 ${cnt(L, k => yes(k.spec))} (중증 ${cnt(L, k => sp(k) === 2)})`, `VIP ${cnt(L, k => yes(k.vip))} VV ${cnt(L, k => yes(k.pvip))} (점수 ${L.reduce((s, k) => s + pt(k), 0)}점)`, `🦄 ${cnt(L, k => yes(k.uni))}`].map(t => el("span", {}, t)))),
+      ...L.map(k => el("div", { class: "ck " + ({ 남: "b", 여: "g" }[k.sex] || "") + (pk === k.id ? " sel" : "") + (fl.has(k.id) ? " moved" : ""), onclick: () => { if (canEdit()) { if (!whoOk()) return; if (!pk || pk === k.id) { pk = pk === k.id ? null : k.id; return draw(P); } return move(pk, c, k.id); } if (!doc.final) { const t = $("text"); t.value += (t.value && !/\s$/.test(t.value) ? " " : "") + `${k.name}(${c}반) `; t.focus(); } } },
         el("b", {}, k.name), el("small", {}, `${k.from}-${k.no}`), k.g.map(g => el("span", { class: "t " + (g[0] === "분" ? "rs" : "rt"), title: (g[0] === "분" ? "분리" : "고정") + " 묶음 " + g.slice(1) }, g)),
         yes(k.spec) ? el("span", { class: "t p" }, sp(k) > 1 ? "특중" : "특경") : null, yes(k.pvip) ? el("span", { class: "t q", title: "학부모 대응이 어려움" + (/^o$/i.test(k.pvip) ? "" : " · " + k.pvip) }, "VV") : null,
         yes(k.vip) ? el("span", { class: "t v", title: "학생 지도가 어려움" + (/^o$/i.test(k.vip) ? "" : " · " + k.vip) }, "VIP") : null, yes(k.multi) ? el("span", { class: "t m" }, "다" + "상중하"[ko(k) - 1]) : null, yes(k.uni) ? el("span", { class: "t u" }, "🦄") : null, k.lv ? el("span", { class: "t" }, k.lv) : null, k.twin ? el("span", { class: "t w" }, "쌍") : null))); }));
@@ -70,11 +98,13 @@ async function notes() { try { const N = await Promise.all((await net.notes()).m
 $("lf").onsubmit = async e => { e.preventDefault(); $("err").textContent = "여는 중…";
   try { doc = await net.get(); if (!doc) return $("err").textContent = "공유가 끝났거나 주소가 맞지 않아요.";
     key = await keyOf($("pw").value.trim().normalize("NFC"), doc.salt); const P = await open(key, doc).catch(() => null); if (!P) return $("err").textContent = "공유 암호가 맞지 않아요. (한/영, 띄어쓰기를 확인해 주세요)";
-    $("lock").hidden = true; $("app").hidden = false; $("who").value = localStorage.getItem("cls-who") || ""; draw(P); notes();
+    $("lock").hidden = true; $("app").hidden = false; $("who").value = localStorage.getItem("cls-who") || ""; P0 = P; await load(); notes();
+    setInterval(async () => { if (document.hidden || pk) return; doc = await net.get().catch(() => doc) || doc; P0 = await open(key, doc).catch(() => P0); load(); notes(); }, 30000); // 다른 선생님이 바꾼 것·의견을 30초마다
   } catch (e) { $("err").textContent = "열지 못했어요. 인터넷 연결을 확인해 주세요."; }
 };
-$("nf").onsubmit = async e => { e.preventDefault(); const who = $("who").value.trim(), text = $("text").value.trim(); if (!who || !text) return;
-  localStorage.setItem("cls-who", who); const b = e.submitter; b.disabled = true;
+$("who").oninput = () => { $("who").classList.remove("bad"); $("whoerr").textContent = ""; };
+$("rf").onclick = async () => { doc = await net.get().catch(() => doc) || doc; P0 = await open(key, doc).catch(() => P0); load(); notes(); };
+$("nf").onsubmit = async e => { e.preventDefault(); const text = $("text").value.trim(); if (!text) return; const who = whoOk(); if (!who) return; const b = e.submitter; b.disabled = true;
   try { await net.add({ at: Date.now(), ...await seal(key, { who, text }) }); $("text").value = ""; notes(); } catch (err) { alert("올리지 못했어요. 확정됐거나 인터넷 연결이 안 돼요."); }
   b.disabled = false; };
 </script>
