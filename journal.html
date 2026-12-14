@@ -2379,6 +2379,15 @@ async function clsMove(a, c, b) { // a를 c반으로 (b가 있으면 b와 맞바
   clsFl = new Set([...ma, ...mb].map(k => k.id)); clsSave(); clsDraw(); clsFl = new Set();
   document.querySelectorAll("#cls-cols .ck.moved").forEach(x => x.scrollIntoView({ block: "nearest", inline: "nearest" }));
 }
+const clsBirth = v => { // 생년월일을 어떤 꼴로 적어도 "2016.9.2." (20160902 · 160902 · 16.9.2. · 2016-09-02 · 9/2/16(엑셀 미국식) · 엑셀 날짜 번호)
+  const s = String(v ?? "").trim(); let y, m, d, x;
+  if (/^\d{5}$/.test(s) && +s > 20000) { const t = new Date(Date.UTC(1899, 11, 30) + s * 864e5); [y, m, d] = [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; }
+  else if (x = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/)) [m, d, y] = x.slice(1);
+  else if (x = s.match(/^(\d{4}|\d{2})\D+(\d{1,2})\D+(\d{1,2})\D*$/) || s.match(/^(\d{4}|\d{2})(\d{2})(\d{2})$/)) [y, m, d] = x.slice(1);
+  else return s;
+  y = +y; if (y < 100) y += y > new Date().getFullYear() % 100 ? 1900 : 2000;
+  return +m >= 1 && +m <= 12 && +d >= 1 && +d <= 31 ? `${y}.${+m}.${+d}.` : s; };
+console.assert(["20160902", "160902", "16.9.2.", "16.09.02.", "2016-09-02", "2016.9.2", "9/2/16", "2016년 9월 2일", "42615"].every(v => clsBirth(v) === "2016.9.2."), "clsBirth");
 const clsMiss = L => { const m = L.filter(k => !k.from || !k.no || !k.birth || !k.sex || !/^[상중하]$/.test(k.lv)); return m.length ? `\n\n필수 칸(반·번호·생년월일·성별·학습)이 비었거나 맞지 않는 학생 ${m.length}명: ${m.slice(0, 8).map(k => k.name).join(", ")}${m.length > 8 ? " 외" : ""}\n엑셀을 고쳐 다시 넣거나, 그대로 두면 그 칸은 빼고 나눠요.` : ""; };
 const clsOverMsg = (gi, len, n) => `분리 묶음 ${gi + 1}에 ${len}명이 있는데 새 반은 ${n}개예요.\n${n}명까지만 서로 다른 반으로 보낼 수 있어서, 나누면 누군가는 같은 반이 돼요.\n묶음을 둘로 나누거나 새 반 개수를 늘려 주세요.`;
 function clsGrp(g) { // 분리·고정 칸: 묶음마다 학생 이름표 + 찾기 칸 (맨 아래 찾기 칸 = 새 묶음)
@@ -2441,7 +2450,7 @@ $("cls-back").onclick = async ev => { const S = clsS(); if (!await ask("손으�
 $("cls-out").onclick = async () => {
   const S = clsS(), n = +S.n, L = S.kids.filter(k => k.to > 0 && k.to <= n); if (!L.length) return ask("먼저 '나누기'를 해 주세요.", "확인", null);
   try { const X = await xlsxLib(), wb = X.utils.book_new(), head = ["새 반", "새 번호", "이름", "생년월일", "성별", "지금 반", "지금 번호", "학습", "다문화", "특수", "VIP", "VVIP(학부모)", "유니콘", "쌍둥이", "비고"];
-    const rows = c => L.filter(k => k.to === c).sort((a, b) => a.name.localeCompare(b.name, "ko")).map((k, i) => [c, i + 1, k.name, k.birth, k.sex, k.from, k.no, k.lv, k.multi, k.spec, k.vip, k.pvip, k.uni, k.twin, k.memo]);
+    const rows = c => L.filter(k => k.to === c).sort((a, b) => a.name.localeCompare(b.name, "ko")).map((k, i) => [c, i + 1, k.name, clsBirth(k.birth), k.sex, k.from, k.no, k.lv, k.multi, k.spec, k.vip, k.pvip, k.uni, k.twin, k.memo]);
     X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([head, ...Array.from({ length: n }, (_, i) => rows(i + 1)).flat()]), "전체");
     for (let c = 1; c <= n; c++) X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([head, ...rows(c)]), c + "반");
     X.writeFile(wb, "반편성.xlsx"); } catch (e) { ask("엑셀을 만들지 못했어요. 인터넷 연결을 확인해 주세요.", "확인", null); }
