@@ -23,7 +23,7 @@
   aside input, aside textarea { width: 100%; margin-bottom: 6px; } .notes { max-height: 45vh; overflow: auto; } .cn { border-top: 1px solid var(--line); padding: 6px 0; white-space: pre-wrap; font-size: 14px; } .cn small { color: var(--muted); }
   .mine { margin-left: auto; font-size: 13px; color: var(--accent); white-space: nowrap; }
   .ck i { font-style: normal; color: var(--muted); font-size: 12px; min-width: 18px; }
-  .ckl { columns: 210px; column-gap: 0; } .ckl .ck { break-inside: avoid; } /* 반 칸이 넓으면 학생 줄을 여러 단으로 → 표가 한 화면에 */
+  .ckl .ck { padding-top: 1px; padding-bottom: 1px; line-height: 1.35; } .ckl .ck .t { line-height: 1.4; } /* 학생 줄 낮게 → 20명이 한 화면에 */
   .who { width: 100%; margin-bottom: 4px; } .whoerr { color: #e03131; font-size: 13px; min-height: 0; } .who.bad { border-color: #e03131; background: #fff5f5; animation: shake .4s; }
   @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
   .lgh { margin-top: 12px !important; display: flex; align-items: center; } .lgh .sm { margin-left: auto; font-size: 12px; padding: 2px 8px; }
