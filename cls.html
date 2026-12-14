@@ -60,7 +60,10 @@
 .gfold, .gtop { max-width: none; margin: 0 0 12px; } .gtop { margin: 0; } .gfold[open] { margin-bottom: 12px; }
 .cols { justify-content: flex-start; overflow-x: auto; } .bot { justify-content: flex-start; min-width: 0; } .bot .card { max-width: none; } .bot .stat { max-width: none; }
 .mid > .stat { margin-top: 12px; overflow: auto; width: max-content; max-width: 100%; box-sizing: border-box; }
-.mid.side { display: grid; grid-template-columns: auto minmax(360px, 1fr); grid-template-rows: auto 1fr; gap: 12px; align-items: start; } .mid.side > .cols { grid-area: 1 / 1; } .mid.side > .stat { grid-area: 2 / 1; margin: 0; } .mid.side > .bot { grid-area: 1 / 2 / 3 / 3; }
+main.side .gtop { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(360px, 1fr); gap: 12px; } main.side .gtop > .card { max-width: none; min-width: 0; }
+.mid.side .cols { width: 100%; } .mid.side .col { width: auto; flex: 1 1 0; max-width: none; } .mid.side > .stat { width: auto; }
+.cls-toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 200; width: min(440px, 92vw); max-height: 50vh; overflow: auto; background: #fff; border: 1.5px solid #ffd43b; border-radius: 14px; box-shadow: 0 10px 32px #0003; padding: 12px 16px; font-size: 14px; } .cls-toast > b { display: block; margin-bottom: 6px; } .cls-toast > div { padding: 4px 0; border-top: 1px solid #f1ece5; } .cls-toast > div small { color: #8a8077; margin-left: 4px; } .cls-toast > button { display: block; margin: 8px 0 0 auto; padding: 4px 14px; border-radius: 8px; border: 1px solid #ddd3c7; background: #fff; cursor: pointer; }
+.mid.side { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(360px, 1fr); grid-template-rows: auto 1fr; gap: 12px; align-items: start; } .mid.side > .cols { grid-area: 1 / 1; } .mid.side > .stat { grid-area: 2 / 1; margin: 0; } .mid.side > .bot { grid-area: 1 / 2 / 3 / 3; }
 .mid.side .bot { flex: none; flex-direction: column; margin-top: 0; min-width: 0; } .mid.side .card { flex: none; min-width: 0; }
 @media (max-width: 800px) { .cols { justify-content: flex-start; } .top .who { width: 150px; } .qp { right: -60px; width: min(340px, 90vw); } }
 </style>
@@ -104,11 +107,17 @@ const KF = v => Object.fromEntries(Object.entries(v || {}).filter(([n, x]) => ["
 const yes = v => !!v && !/^(x|n|no|-|0|아니|없)/i.test(String(v).trim()), sp = k => yes(k.spec) ? (/중/.test(k.spec) ? 2 : 1) : 0, ko = k => yes(k.multi) ? ({ 상: 1, 하: 3 }[String(k.multi).match(/[상중하]/)?.[0]] || 2) : 0, pt = k => yes(k.vip) + 2 * yes(k.pvip);
 let key = null, doc = null, P0 = null, V = null, pk = null, fl = new Set(); // P0: 담당이 올린 결과, V: 거기에 다른 선생님 수정을 더한 지금 모습, pk: 고른 학생
 const canEdit = () => doc.edit && !doc.final;
+const clsToast = L => { if (!L.length) return; let t = document.querySelector(".cls-toast"); // 다른 선생님이 바꾼 것 알림 (닫기를 눌러야 닫힘, 여러 개면 쌓임)
+  if (!t) { t = el("div", { class: "cls-toast", role: "status" }, el("b", {}, "🔔 다른 선생님이 바꿨어요"), el("button", { type: "button", onclick: () => t.remove() }, "닫기")); document.body.append(t); }
+  L.forEach(([who, text, at]) => t.lastChild.before(el("div", {}, el("b", {}, who), " ", text, el("small", {}, new Date(at).toLocaleTimeString("ko", { hour: "numeric", minute: "2-digit" }))))); };
+let seen = null; // 이미 본 수정 (처음 열 때는 알림 없음)
 async function load() { // 올린 결과 + 그 뒤 다른 선생님이 고친 것(담당이 아직 안 받은 것)을 차례로 → 지금 모습과 수정 기록
   const E = (await net.edits().catch(() => [])).filter(d => !(P0.done || []).includes(d.eid)).sort((a, b) => a.at - b.at);
   const kids = P0.kids.map(k => ({ ...k })), log = [...(P0.log || [])];
   for (const d of E) { const o = await open(key, d).catch(() => null); if (!o) continue; const ok = (o.moves || []).every(([i, f]) => kids.find(k => k.id === i)?.to === f);
     if (ok) (o.moves || []).forEach(([i, , t]) => kids.find(k => k.id === i).to = t); if (o.sets) tagSets(kids, o.sets); if (o.info) Object.assign(kids.find(k => k.id === o.info.id) || {}, KF(o.info.v)); log.push({ who: o.who, at: d.at, text: o.text + (ok ? "" : " (그사이 바뀌어서 반영 못 함)"), moves: ok ? o.moves : null, of: o.of }); }
+  const me = $("who").value.trim(), fresh = seen ? E.filter(d => !seen.has(d.at)) : []; seen = new Set(E.map(d => d.at));
+  clsToast(log.filter(o => fresh.some(d => d.at === o.at) && !(me && String(o.who).startsWith(me))).map(o => [o.who, o.text, o.at]));
   V = { ...P0, kids, log }; draw(V); grp(); midSide(); requestAnimationFrame(() => clsFit($("cols"), 1)); $("rst").hidden = !canEdit() || !P0.base;
   $("log").replaceChildren(...(log.length ? log.map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), log.some(x => x.of === o.at) ? el("span", { class: "undone" }, "되돌림") : canEdit() && !o.of && o.moves?.length && o.moves.every(([i, , t]) => kids.find(k => k.id === i)?.to === t) ? el("button", { type: "button", class: "undo", onclick: () => undo(o) }, "↶ 되돌리기") : null, el("div", {}, o.text))) : [el("p", { class: "tip" }, canEdit() ? "아직 바꾼 것이 없어요." : "바꾼 것이 없어요.")]));
 }
@@ -137,7 +146,7 @@ const clsFit = (C, top) => { // 반 칸 학생 줄 높이를 화면에 맞춤 �
   const n = Math.max(1, ...L.map(l => l.children.length)), h4 = Math.max(0, ...[...C.querySelectorAll("h4")].map(h => h.offsetHeight));
   const room = ((top ? innerHeight - C.getBoundingClientRect().top - scrollY - 14 : C.clientHeight - 6) - (rows - 1) * 10) / rows - h4;
   C.style.setProperty("--rh", Math.max(13, Math.min(26, Math.floor(room / n))) + "px"); };
-const midSide = () => $("mid").classList.toggle("side", $("cols").children.length <= 3 && innerWidth >= 1150); // 반이 적으면 의견·기록을 옆에 → 한 화면에
+const midSide = () => { const s = $("cols").children.length <= 3 && innerWidth >= 1150; $("mid").classList.toggle("side", s); document.querySelector("main").classList.toggle("side", s); }; // 반이 적으면 의견·기록을 옆에 → 한 화면에
 addEventListener("resize", () => { midSide(); clsFit($("cols"), 1); });
 let stOpen = true;
 const stat = P => { const cnt = (L, f) => L.filter(f).length; // 반별 통계: 반 표 아래(의견 위) 한 표로
