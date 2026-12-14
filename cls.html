@@ -13,31 +13,45 @@
   button, input, textarea { font: inherit; } button { border: 1.5px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 14px; cursor: pointer; } button.main { background: var(--accent); border-color: var(--accent); color: #fff; }
   input, textarea { border: 1.5px solid var(--line); border-radius: 8px; padding: 6px 10px; background: #fff; }
   .lock { max-width: 380px; margin: 12vh auto; background: #fff; border-radius: 14px; padding: 24px; text-align: center; box-shadow: 0 4px 20px #0001; } .lock input { width: 100%; margin: 12px 0; font-size: 17px; text-align: center; } .lock .err { color: #e03131; min-height: 1.5em; }
-  main { display: flex; gap: 12px; padding: 0 16px 16px; align-items: flex-start; }
-  .cols { flex: 1; display: flex; gap: 8px; overflow: auto; align-items: flex-start; min-width: 0; }
-  .col { flex: 1 0 190px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
-  .col h4 { margin: 0; padding: 6px 8px; font-size: 14px; background: #faf8f5; border-radius: 10px 10px 0 0; } .col h4 small { display: flex; flex-wrap: wrap; row-gap: 3px; margin: 3px 0 0 -9px; clip-path: inset(0 0 0 9px); font-weight: normal; color: var(--muted); font-size: 12px; } .col h4 small span { white-space: nowrap; padding: 0 7px; margin-left: 0; border-left: 1.5px solid #cfc5b8; line-height: 1.25; } /* 한 줄에 이어 쓰고 칸마다 세로줄 */
+  .top { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; margin: 12px 16px 10px; padding: 10px 16px; background: #fff; border-radius: 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .05); }
+  .top h1 { margin: 0; font-size: 18px; } .top .sp { flex: 1; } .top .who { width: 190px; margin: 0; } .top label { display: inline-flex; gap: 6px; align-items: center; font-size: 13.5px; color: var(--muted); }
+  .nav { display: flex; gap: 2px; } .nav a { padding: 5px 10px; border-radius: 8px; color: #4a413a; text-decoration: none; font-size: 13.5px; } .nav a:hover { background: #f1ece5; }
+  .q { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; color: var(--muted); cursor: help; } .q:hover, .q:focus { background: #edf3fa; color: var(--ink); outline: 0; }
+  .qp { display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; width: 360px; padding: 10px 14px 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px #0002; color: var(--ink); font-size: 12.5px; line-height: 1.5; cursor: default; } .q:hover .qp, .q:focus .qp, .q:focus-within .qp { display: block; }
+  .qp b, .howp b { display: block; margin: 8px 0 2px; font-size: 13px; } .qp b:first-child, .howp b:first-child { margin-top: 0; } .qp span, .howp span { display: block; padding-left: 10px; position: relative; color: var(--muted); } .qp span::before, .howp span::before { content: "·"; position: absolute; left: 2px; }
+  .mode { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: #f1ece5; color: #4a413a; white-space: nowrap; } .mode.all { background: #edf3fa; color: #2f5d8f; } .mode.fin { background: #d3f9d8; color: #2b8a3e; }
+  .wl { position: relative; } .wl .whoerr { position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; background: #fff5f5; border: 1px solid #ffc9c9; border-radius: 8px; padding: 2px 8px; white-space: nowrap; }
+  .whoerr { color: #e03131; font-size: 12.5px; } .whoerr:empty { display: none; }
+  main { padding: 0 16px 16px; }
+  .cols { display: flex; gap: 10px; overflow: auto; align-items: flex-start; justify-content: safe center; } /* 반 칸은 너무 넓지 않게, 가운데로 */
+  .col { flex: 0 1 340px; min-width: 240px; border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: clip; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .04); }
+  .bot { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 14px; } .card { flex: 1 1 340px; max-width: 560px; background: #fff; border-radius: 16px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .05); } .card h3 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; }
+  .card textarea { width: 100%; margin-bottom: 6px; }
+  .howw { position: fixed; inset: 0; background: #0004; display: flex; align-items: center; justify-content: center; z-index: 100; } .howp { background: #fff; border-radius: 16px; padding: 20px 22px; width: min(440px, 92vw); box-shadow: 0 12px 40px #0003; font-size: 14px; line-height: 1.6; } .howp h2 { margin: 0 0 12px; font-size: 18px; } .howp span { font-size: 13.5px; } .howp .ok { margin-top: 16px; width: 100%; }
+  .col h4 { margin: 0; padding: 6px 10px; font-size: 14px; background: #faf8f5; border-bottom: 1px solid var(--line); } .col h4 small { display: flex; flex-wrap: wrap; row-gap: 3px; margin: 3px 0 0 -9px; clip-path: inset(0 0 0 9px); font-weight: normal; color: var(--muted); font-size: 12px; } .col h4 small span { white-space: nowrap; padding: 0 7px; margin-left: 0; border-left: 1.5px solid #cfc5b8; line-height: 1.25; } /* 한 줄에 이어 쓰고 칸마다 세로줄 */
   .ck { display: flex; gap: 4px; align-items: center; padding: 3px 8px; border-top: 1px solid #f1ece5; font-size: 13.5px; cursor: pointer; } .ck:hover { background: #fff9db; } .ck b { font-weight: 600; flex: 1; white-space: nowrap; } .ck small { color: var(--muted); font-size: 11.5px; }
   .ck.b b { color: #1c7ed6; } .ck.g b { color: #d6336c; } .t { font-size: 11px; padding: 0 4px; border-radius: 4px; background: #f1ece5; } .t.m { background: #d3f9d8; } .t.p { background: #ffec99; } .t.w { background: #e5dbff; } .t.v { background: #ffc9c9; } .t.q { background: #ffd8a8; } .t.u { background: #f3d9fa; } .t.rs { background: #ffc9c9; color: #c92a2a; } .t.rt { background: #a5d8ff; color: #1864ab; }
-  aside { width: 300px; flex: none; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px; position: sticky; top: 10px; } aside h3 { margin: 0 0 6px; font-size: 15px; }
-  aside input, aside textarea { width: 100%; margin-bottom: 6px; } .notes { max-height: 45vh; overflow: auto; } .cn { border-top: 1px solid var(--line); padding: 6px 0; white-space: pre-wrap; font-size: 14px; } .cn small { color: var(--muted); }
-  .mine { margin-left: auto; font-size: 13px; color: var(--accent); white-space: nowrap; }
+  .notes { max-height: 45vh; overflow: auto; } .cn { border-top: 1px solid var(--line); padding: 6px 0; white-space: pre-wrap; font-size: 14px; } .cn small { color: var(--muted); }
   .ck i { font-style: normal; color: var(--muted); font-size: 12px; min-width: 18px; }
   .ckl .ck { padding-top: 1px; padding-bottom: 1px; line-height: 1.35; } .ckl .ck .t { line-height: 1.4; } /* 학생 줄 낮게 → 20명이 한 화면에 */
-  .who { width: 100%; margin-bottom: 4px; } .whoerr { color: #e03131; font-size: 13px; min-height: 0; } .who.bad { border-color: #e03131; background: #fff5f5; animation: shake .4s; }
+   .who.bad { border-color: #e03131; background: #fff5f5; animation: shake .4s; }
   @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
-  .lgh { margin-top: 12px !important; display: flex; align-items: center; } .lgh .sm { margin-left: auto; font-size: 12px; padding: 2px 8px; }
+  .card h3 .sm { margin-left: auto; font-size: 12px; padding: 2px 8px; }
   .ck.sel { outline: 2px solid #f59f00; background: #fff3bf; } .ck.moved { background: #fff3bf; } .col h4.go { cursor: pointer; background: #fff3bf; }
-  @media (max-width: 800px) { main { flex-direction: column; } aside { width: 100%; position: static; } }
+  @media (max-width: 800px) { .cols { justify-content: flex-start; } .top .who { width: 150px; } .qp { right: -60px; width: min(340px, 90vw); } }
 </style>
 </head>
 <body>
 <div class="lock" id="lock"><h2>반편성 보기</h2><p class="tip">담당 선생님께 받은 공유 암호를 넣어 주세요.</p>
   <form id="lf"><input id="pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="공유 암호" required><div class="err" id="err"></div><button class="main">보기</button></form></div>
 <div id="app" hidden>
-  <header><h1>반편성</h1><span id="fin"></span><span class="tip" id="at"></span><span class="tip">학생 표시: 특경·특중 특수, VIP 학생 지도 어려움, VV 학부모 대응 어려움, 다상·다중·다하 다문화(한국어), 🦄 말 잘 듣는 학생, 분·고 분리·고정 묶음. <span id="how"></span></span><a class="mine" href="journal.html?ban&j" title="담당 선생님은 로그인한 내 반편성에서 고치고 '다시 올리기'">담당 선생님이면 내 반편성에서 고치기 →</a></header>
+  <div class="top"><h1>반편성</h1><span class="tip" id="at"></span><span class="sp"></span><span class="mode" id="mode"></span>
+    <label class="wl">내 이름 <input id="who" class="who" placeholder="반·이름 (예: 4-2 김선생)" maxlength="30"><span class="whoerr" id="whoerr"></span></label>
+    <nav class="nav"><a href="journal.html">교사일지</a><a href="./">우리반 보드</a><a href="journal.html?ban&j" title="이 반편성을 공유한 선생님은 로그인해서 원래 화면에서 고쳐요. 내 반편성을 새로 만들 때도 여기로">내 반편성 ↗</a></nav>
+    <span class="q" tabindex="0" aria-label="도움말">ⓘ<span class="qp" role="tooltip" id="qp"></span></span></div>
   <main><div class="cols" id="cols"></div>
-    <aside><input id="who" class="who" placeholder="반·이름 (예: 4-2 김선생)" maxlength="30"><div class="whoerr" id="whoerr"></div><h3>의견</h3><form id="nf"><textarea id="text" rows="4" maxlength="1000" placeholder="예) 홍길동(2반)이랑 김철수(2반)는 같은 반이면 안 돼요" required></textarea><button class="main">의견 올리기</button></form><div class="notes" id="notes"></div><h3 class="lgh">수정 기록 <button type="button" id="rf" class="sm">새로 고침</button></h3><div class="notes" id="log"></div></aside></main>
+    <div class="bot"><section class="card"><h3>선생님들 의견</h3><form id="nf"><textarea id="text" rows="3" maxlength="1000" placeholder="예) 홍길동(가반)이랑 김철수(가반)는 같은 반이면 안 돼요" required></textarea><button class="main">의견 올리기</button></form><div class="notes" id="notes"></div></section>
+      <section class="card"><h3>수정 기록 <button type="button" id="rf" class="sm">새로 고침</button></h3><div class="notes" id="log"></div></section></div></main>
 </div>
 <script type="module">
 // 반편성 공유 보기: journal.html의 담당 선생님이 공유 암호로 잠가 올린 결과(clsShare/{id})를 로그인 없이 보고 의견만 남김. 의견도 같은 암호로 잠가서 올림
@@ -83,8 +97,9 @@ async function move(a, c, b) { // a를 c반으로 (b가 있으면 맞바꿈) →
   catch (e) { alert("바꾸지 못했어요. 담당 선생님이 수정을 껐거나, 확정됐거나, 인터넷 연결이 안 돼요."); doc = await net.get().catch(() => doc); load(); }
 }
 function draw(P) {
-  $("fin").replaceChildren(doc.final ? el("span", { class: "fin" }, "확정됐어요") : ""); $("at").textContent = "올린 때 " + new Date(doc.at).toLocaleString("ko");
-  $("nf").hidden = !!doc.final; $("how").textContent = canEdit() ? "학생을 누르고 다른 학생을 누르면 맞바꿔요 (반 제목을 누르면 그 반으로). 바꾼 것은 이름과 함께 기록에 남아요." : "보기만 할 수 있어요. 학생을 누르면 의견 칸에 이름이 들어가요.";
+  const md = doc.final ? ["fin", "✓ 확정됨 · 보기만 가능"] : canEdit() ? ["all", "🌐 링크가 있는 모든 선생님이 수정 가능"] : ["one", "🔒 보기만 가능 · 의견은 남길 수 있어요"];
+  $("mode").className = "mode " + md[0]; $("mode").textContent = md[1]; $("at").textContent = "올린 때 " + new Date(doc.at).toLocaleString("ko"); // 지금 공유 상태 (담당이 바꾸면 30초 안에 따라 바뀜) $("at").textContent = "올린 때 " + new Date(doc.at).toLocaleString("ko");
+  $("nf").hidden = !!doc.final; $("qp").innerHTML = HELP();
   const cnt = (L, f) => L.filter(f).length;
   $("cols").replaceChildren(...Array.from({ length: P.n }, (_, i) => i + 1).map(c => { const L = P.kids.filter(k => k.to === c).sort((a, b) => a.name.localeCompare(b.name, "ko")); // 가나다 = 출석번호
     return el("div", { class: "col" }, el("h4", { class: pk && P.kids.find(k => k.id === pk)?.to !== c ? "go" : "", onclick: () => pk && move(pk, c) }, `${clsBN(c)} ${L.length}명`, el("small", {}, [`남 ${cnt(L, k => k.sex === "남")} 여 ${cnt(L, k => k.sex === "여")}`, `상 ${cnt(L, k => k.lv === "상")} 중 ${cnt(L, k => k.lv === "중")} 하 ${cnt(L, k => k.lv === "하")}`, `다문화 ${cnt(L, k => yes(k.multi))} (한국어 하 ${cnt(L, k => ko(k) === 3)}) 특수 ${cnt(L, k => yes(k.spec))} (중증 ${cnt(L, k => sp(k) === 2)})`, `VIP ${cnt(L, k => yes(k.vip))} VV ${cnt(L, k => yes(k.pvip))} (점수 ${L.reduce((s, k) => s + pt(k), 0)}점)`, `🦄 ${cnt(L, k => yes(k.uni))}`].map(t => el("span", {}, t)))),
@@ -93,13 +108,20 @@ function draw(P) {
         yes(k.spec) ? el("span", { class: "t p" }, sp(k) > 1 ? "특중" : "특경") : null, yes(k.pvip) ? el("span", { class: "t q", title: "학부모 대응이 어려움" + (/^o$/i.test(k.pvip) ? "" : " · " + k.pvip) }, "VV") : null,
         yes(k.vip) ? el("span", { class: "t v", title: "학생 지도가 어려움" + (/^o$/i.test(k.vip) ? "" : " · " + k.vip) }, "VIP") : null, yes(k.multi) ? el("span", { class: "t m" }, "다" + "상중하"[ko(k) - 1]) : null, yes(k.uni) ? el("span", { class: "t u" }, "🦄") : null, k.lv ? el("span", { class: "t" }, k.lv) : null, k.twin ? el("span", { class: "t w" }, "쌍") : null)))); }));
 }
+const HELP = () => (doc.final ? "<b>확정됐어요</b><span>보기만 할 수 있어요</span>" : canEdit()
+  ? "<b>반 바꾸기</b><span>위에 내 이름(예: 4-2 김선생)을 먼저 적어요</span><span>학생을 누르고 다른 학생을 누르면 맞바꿔요</span><span>학생을 누르고 반 제목을 누르면 그 반으로 옮겨요</span><span>바꾼 것은 이름과 함께 아래 '수정 기록'에 남아요</span>"
+  : "<b>보기 · 의견</b><span>이 반편성은 공유한 선생님만 바꿀 수 있어요</span><span>학생을 누르면 아래 의견 칸에 이름이 들어가요</span><span>내 이름을 적고 의견을 올려요</span>")
+  + "<b>학생 표시</b><span>특경·특중: 특수 (경증·중증)</span><span>VIP: 학생 지도가 어려움 · VV: 학부모 대응이 어려움</span><span>다상·다중·다하: 다문화 (한국어 상·중·하)</span><span>🦄 말 잘 듣는 학생 · 쌍: 쌍둥이</span><span>분·고: 분리·고정 묶음</span><span>이름 앞 숫자는 새 반 출석번호, 뒤 1-6은 원래 반-번호</span>";
+const howPop = () => { if (localStorage.getItem("cls-how")) return; localStorage.setItem("cls-how", "1"); // 처음 한 번만 쓰는 법
+  const w = el("div", { class: "howw", onclick: e => e.target === w && w.remove() }), p = el("div", { class: "howp" }); p.innerHTML = "<h2>반편성 보는 법</h2>" + HELP().split("<b>학생 표시</b>")[0] + "<b>다시 보려면</b><span>오른쪽 위 ⓘ에 마우스를 올려요</span>";
+  p.append(el("button", { class: "main ok", onclick: () => w.remove() }, "알겠어요")); w.append(p); document.body.append(w); };
 async function notes() { try { const N = await Promise.all((await net.notes()).map(async d => ({ at: d.at, ...await open(key, d).catch(() => ({ who: "?", text: "(읽을 수 없는 의견)" })) })));
-  $("notes").replaceChildren(...(N.length ? N.sort((a, b) => b.at - a.at).map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), el("div", {}, o.text))) : [el("p", { class: "tip" }, "아직 의견이 없어요.")]));
+  $("notes").replaceChildren(...(N.length ? N.sort((a, b) => a.at - b.at).map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), el("div", {}, o.text))) : [el("p", { class: "tip" }, "아직 의견이 없어요.")]));
 } catch (e) { $("notes").textContent = "의견을 불러오지 못했어요."; } }
 $("lf").onsubmit = async e => { e.preventDefault(); $("err").textContent = "여는 중…";
   try { doc = await net.get(); if (!doc) return $("err").textContent = "공유가 끝났거나 주소가 맞지 않아요.";
     key = await keyOf($("pw").value.trim().normalize("NFC"), doc.salt); const P = await open(key, doc).catch(() => null); if (!P) return $("err").textContent = "공유 암호가 맞지 않아요. (한/영, 띄어쓰기를 확인해 주세요)";
-    $("lock").hidden = true; $("app").hidden = false; $("who").value = localStorage.getItem("cls-who") || ""; P0 = P; await load(); notes();
+    $("lock").hidden = true; $("app").hidden = false; $("who").value = localStorage.getItem("cls-who") || ""; P0 = P; await load(); notes(); howPop();
     setInterval(async () => { if (document.hidden || pk) return; doc = await net.get().catch(() => doc) || doc; P0 = await open(key, doc).catch(() => P0); load(); notes(); }, 30000); // 다른 선생님이 바꾼 것·의견을 30초마다
   } catch (e) { $("err").textContent = "열지 못했어요. 인터넷 연결을 확인해 주세요."; }
 };
