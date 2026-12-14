@@ -2485,7 +2485,7 @@ $("cls-share").onclick = ev => { const S = clsS(), a = ev.currentTarget;
   if (!clsDemo && !jUser) return ask("동학년 공유는 구글 로그인을 해야 할 수 있어요.\n로그인하면 지금 명단을 그 계정으로 옮겨요.", "로그인", "취소", a).then(y => y && jLogin());
   const pw = el("input", { type: "text", minlength: 4, required: "", placeholder: "4글자 이상", autocomplete: "off" });
   pop(a, "동학년 선생님과 공유", "link", [el("p", { class: "tip" }, "지금 화면의 결과를 공유 암호로 잠가 올려요. 나누는 중에 바꾼 것은 '다시 올리기'를 눌러야 보여요.", el("br"), "다른 선생님은 링크를 열고 이 암호를 넣으면 볼 수 있어요 (로그인 없이, 보기·의견만). 메모·생년월일은 올리지 않아요."),
-    el("label", { class: "cls-pw" }, "공유 암호 ", pw)], () => { clsUp(a, pw.value.trim()); }, { save: "공유 시작" });
+    el("label", { class: "cls-pw" }, "공유 암호 ", pw)], () => { clsUp(a, pw.value.trim().normalize("NFC")); }, { save: "공유 시작" });
 };
 $("cls-login").onclick = () => jLogin();
 $("cls-clear").onclick = async ev => { if (await ask("반편성 명단과 결과, 분리·고정을 모두 지울까요?", "지우기", "취소", ev.currentTarget)) { Object.assign(clsS(), { kids: [], sep: [], tog: [], base: null }); clsGuest() ? localStorage.removeItem("ban-guest") : clsSave(); clsDraw(); } };

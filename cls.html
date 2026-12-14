@@ -26,7 +26,7 @@
 </head>
 <body>
 <div class="lock" id="lock"><h2>반편성 보기</h2><p class="tip">담당 선생님께 받은 공유 암호를 넣어 주세요.</p>
-  <form id="lf"><input id="pw" type="password" autocomplete="off" placeholder="공유 암호" required><div class="err" id="err"></div><button class="main">보기</button></form></div>
+  <form id="lf"><input id="pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="공유 암호" required><div class="err" id="err"></div><button class="main">보기</button></form></div>
 <div id="app" hidden>
   <header><h1>반편성</h1><span id="fin"></span><span class="tip" id="at"></span><span class="tip">학생 표시: 특경·특중 특수, VIP 학생 지도 어려움, VV 학부모 대응 어려움, 다상·다중·다하 다문화(한국어), 🦄 말 잘 듣는 학생, 분·고 분리·고정 묶음. 보기만 할 수 있어요. 학생을 누르면 의견 칸에 이름이 들어가요.</span></header>
   <main><div class="cols" id="cols"></div>
@@ -69,7 +69,7 @@ async function notes() { try { const N = await Promise.all((await net.notes()).m
 } catch (e) { $("notes").textContent = "의견을 불러오지 못했어요."; } }
 $("lf").onsubmit = async e => { e.preventDefault(); $("err").textContent = "여는 중…";
   try { doc = await net.get(); if (!doc) return $("err").textContent = "공유가 끝났거나 주소가 맞지 않아요.";
-    key = await keyOf($("pw").value, doc.salt); const P = await open(key, doc).catch(() => null); if (!P) return $("err").textContent = "공유 암호가 맞지 않아요.";
+    key = await keyOf($("pw").value.trim().normalize("NFC"), doc.salt); const P = await open(key, doc).catch(() => null); if (!P) return $("err").textContent = "공유 암호가 맞지 않아요. (한/영, 띄어쓰기를 확인해 주세요)";
     $("lock").hidden = true; $("app").hidden = false; $("who").value = localStorage.getItem("cls-who") || ""; draw(P); notes();
   } catch (e) { $("err").textContent = "열지 못했어요. 인터넷 연결을 확인해 주세요."; }
 };
