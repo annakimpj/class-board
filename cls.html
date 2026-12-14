@@ -88,7 +88,8 @@ button, input, textarea { border-width: 1px; } button.main { background: var(--a
 /* 학생 줄 강약: 이름·이전반·성적은 차분하게, 꼭 봐야 할 꼬리표만 진한 색 */
 .ck.b b, .ck.g b { color: var(--ink); } .ck.b b::before { background: #5B7FB5; } .ck.g b::before { background: #D0708F; }
 .ckl .ck > small, .ckl .ck > .t.lv { color: #A49D95; background: none; font-weight: 400; } .ckl .ck > .t.lv { width: 1.3em; margin: 0 2px 0 0; }
-.ck .t:not(.lv) { color: #fff; font-weight: 600; } .ck .t.rs { background: #E03131; } .ck .t.rt { background: #1C7ED6; } .ck .t.v { background: #E8590C; } .ck .t.q, .ck .t.q:hover { background: #343A40; color: #fff; } .ck .t.u { background: #9C36B5; } .ck .t.m { background: #2F9E44; } .ck .t.p { background: #F59F00; } .ck .t.w { background: #0C8599; }
+:is(.ck, .lg) .t:not(.lv) { color: #fff; font-weight: 600; } :is(.ck, .lg) .t.rs { background: #E03131; } :is(.ck, .lg) .t.rt { background: #1C7ED6; } :is(.ck, .lg) .t.v { background: #E8590C; } :is(.ck, .lg) .t.q, :is(.ck, .lg) .t.q:hover { background: #343A40; color: #fff; } :is(.ck, .lg) .t.u { background: #9C36B5; } :is(.ck, .lg) .t.m { background: #2F9E44; } :is(.ck, .lg) .t.p { background: #F59F00; } :is(.ck, .lg) .t.w { background: #0C8599; }
+.lg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 8px; font-size: 12.5px; color: #8A837B; } .lg .how b { color: #2E2A26; font-weight: 600; } .lg .keys { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-left: auto; } .lg .t { font-size: 11px; padding: 0 5px; border-radius: 4px; } /* 늘 보이는 안내: 바꾸는 법 + 꼬리표 뜻 */
 .cls-stt th, .cls-stt td { border-color: #ECE8E2; } .cls-stt thead th, .cls-stt tbody th { background: #F4F1EC; }
 </style>
 </head>
@@ -101,7 +102,7 @@ button, input, textarea { border-width: 1px; } button.main { background: var(--a
     <label class="wl">내 이름 <input id="who" class="who" placeholder="반·이름 (예: 4-2 김선생)" maxlength="30"><span class="whoerr" id="whoerr"></span></label>
     <span class="q" tabindex="0" aria-label="도움말">ⓘ<span class="qp" role="tooltip" id="qp"></span></span></div>
   <div class="sub"><span class="tip" id="at"></span><span class="here" id="here" hidden></span><span class="sp"></span><a class="mine" href="journal.html?ban&j" title="이 반편성을 공유한 선생님은 여기서(로그인) 원래 반편성을 고쳐요. 내 반편성을 새로 만들 때도 여기로">내 반편성 열기 ↗</a><button type="button" id="rst" class="rst" hidden title="바꾼 것을 모두 버리고 처음 나눈 결과로 (공유 암호를 한 번 더)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>처음으로 되돌리기</button></div>
-  <main><details class="gfold" id="gd"><summary id="gsum">분리 · 고정 묶음</summary><div class="gtop" id="gc"></div></details><div class="mid" id="mid"><div class="cols" id="cols"></div><section class="card stat" id="stc" hidden><div id="st"></div></section>
+  <main><details class="gfold" id="gd"><summary id="gsum">분리 · 고정 묶음</summary><div class="gtop" id="gc"></div></details><div class="lg" id="lg"></div><div class="mid" id="mid"><div class="cols" id="cols"></div><section class="card stat" id="stc" hidden><div id="st"></div></section>
     <div class="bot"><section class="card"><h3>선생님들 의견</h3><form id="nf"><textarea id="text" rows="3" maxlength="1000" placeholder="예) 홍길동(가반)이랑 김철수(가반)는 같은 반이면 안 돼요" required></textarea><button class="main">의견 올리기</button></form><div class="notes" id="notes"></div></section>
       <section class="card"><h3>수정 기록 <button type="button" id="rf" class="sm">새로 고침</button></h3><div class="notes" id="log"></div></section></div></div></main>
 </div>
@@ -185,6 +186,7 @@ function draw(P) { stat(P);
   $("mode").className = "mode " + md[0]; $("mode").textContent = md[1]; $("at").textContent = (P0.by ? "올린 선생님 " + P0.by + " · " : "올린 때 ") + new Date(doc.at).toLocaleString("ko"); // 지금 공유 상태 (올린 선생님이 바꾸면 30초 안에 따라 바뀜)
   $("nf").hidden = !!doc.final; $("qp").innerHTML = HELP();
   const cnt = (L, f) => L.filter(f).length;
+  $("lg").replaceChildren(el("span", { class: "how" }, ...(doc.final ? ["확정된 반편성이에요"] : canEdit() ? [el("b", {}, "학생"), " 누르고 → ", el("b", {}, "다른 학생"), " 맞바꾸기 · ", el("b", {}, "반 제목"), " 옮기기"] : [el("b", {}, "학생"), "을 누르면 의견 칸에 이름이 들어가요"])), el("span", { class: "keys" }, ...LG));
   $("cols").replaceChildren(...Array.from({ length: P.n }, (_, i) => i + 1).map(c => { const L = P.kids.filter(k => k.to === c).sort((a, b) => a.name.localeCompare(b.name, "ko")); // 가나다 = 출석번호
     return el("div", { class: "col" }, el("h4", { class: pk && P.kids.find(k => k.id === pk)?.to !== c ? "go" : "", onclick: () => pk && move(pk, c) }, `${clsBN(c)} ${L.length}명`, null),
       el("div", { class: "ckl" }, ...L.map((k, i) => el("div", { class: "ck " + ({ 남: "b", 여: "g" }[k.sex] || "") + (k.g.some(g => P.kids.some(o => o !== k && o.g.includes(g) && (o.to === k.to) !== (g[0] === "고") && o.to && k.to)) ? " bad" : "") + (pk === k.id ? " sel" : "") + (fl.has(k.id) ? " moved" : ""), oncontextmenu: e => { if (!canEdit()) return; e.preventDefault(); if (whoOk()) kidEdit(k); }, onclick: () => { if (canEdit()) { if (!whoOk()) return; if (!pk || pk === k.id) { pk = pk === k.id ? null : k.id; return draw(P); } return move(pk, c, k.id); } if (!doc.final) { const t = $("text"); t.value += (t.value && !/\s$/.test(t.value) ? " " : "") + `${k.name}(${c}반) `; t.focus(); } } },
@@ -204,6 +206,7 @@ function kidEdit(k) { // 학생 우클릭: 성별·학습·다문화·특수·VI
     ["vip", "pvip", "uni"].forEach(n => { const x = f.elements[n].checked; if (x !== yes(k[n])) { v[n] = x ? "O" : ""; ch.push(`${nm[n]} ${x ? "켬" : "끔"}`); } });
     w.remove(); if (ch.length) send([], `${k.name} 정보: ${ch.join(", ")}`, undefined, undefined, { id: k.id, v }); };
   document.body.append(w); }
+const LG = [["v", "V", "학생 지도"], ["q", "VV", "학부모 대응"], ["u", "U", "유니콘"], ["m", "다", "다문화"], ["p", "특", "특수"], ["w", "쌍", "쌍둥이"], ["rs", "분", "분리 묶음"], ["rt", "고", "고정 묶음"]].map(([c, t, d]) => el("span", {}, el("span", { class: "t " + c }, t), " " + d));
 // 분리·고정 묶음: 학생 표시(분1·고2)가 곧 묶음. 분리는 숫자가 순위 (분리 1부터 지킴)
 const setsOf = kids => { const G = { sep: [], tog: [] }; kids.forEach(k => k.g.forEach(g => (G[g[0] === "분" ? "sep" : "tog"][+g.slice(1) - 1] ||= []).push(k.id))); return { sep: G.sep.filter(Boolean), tog: G.tog.filter(Boolean) }; };
 const tagSets = (kids, S) => { kids.forEach(k => k.g = []); [["sep", "분"], ["tog", "고"]].forEach(([g, w]) => (S[g] || []).forEach((ids, gi) => ids.forEach(id => kids.find(k => k.id === id)?.g.push(w + (gi + 1))))); };
