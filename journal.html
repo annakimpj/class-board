@@ -2576,7 +2576,7 @@ async function clsSharePop(a) {
   const S = clsS(), sh = S.share, url = new URL("cls.html?s=" + sh.id + (clsDemo ? "&demo" : ""), location.href).href;
   const B = (t, f, c) => el("button", { type: "button", class: c || "", onclick: f }, t);
   pop(a, "반편성 공유" + (sh.final ? " · 확정됨" : ""), "link", [
-    el("p", { class: "tip" }, "링크와 공유 암호를 선생님들께 알려 주세요 (암호는 링크와 따로 알려 주면 더 안전해요). 다른 선생님은 로그인 없이 열어요. 여기서 반을 바꾸면 선생님들 화면도 저절로 바뀌어요."),
+    el("p", { class: "tip" }, "링크와 공유 암호를 선생님들께 알려 주세요 (암호는 링크와 따로 알려 주면 더 안전해요. 선생님들이 암호를 잊으면 여기 적힌 암호를 다시 알려 주세요). 다른 선생님은 로그인 없이 열어요. 여기서 반을 바꾸면 선생님들 화면도 저절로 바뀌어요."),
     clsModeDD(!!sh.edit, v => { sh.edit = v; clsSave(); }), el("label", { class: "cls-pw" }, "내 이름 ", el("input", { type: "text", maxlength: 30, placeholder: "예: 4-2 김선생", value: sh.who || "", onchange: e => { sh.who = e.target.value.trim(); try { localStorage.setItem("cls-who", sh.who); } catch (x) {} clsSave(); } })),
     el("div", { class: "cls-link" }, el("input", { value: url, readonly: "", onfocus: e => e.target.select() }), B("복사", e => navigator.clipboard.writeText(url).then(() => e.target.textContent = "복사됨 ✓")), el("a", { href: url, target: "_blank" }, "열어 보기")),
     el("p", {}, "공유 암호 ", el("b", {}, sh.pw), el("span", { class: "tip" }, " · 올린 때 " + new Date(sh.at).toLocaleString("ko"))),
@@ -2630,11 +2630,12 @@ $("cls-share").onclick = ev => { const S = clsS(), a = ev.currentTarget;
   if (!S.kids.some(k => k.to)) return ask("먼저 '나누기'를 해 주세요.", "확인", null, a);
   if (S.share) return clsSharePop(a);
   if (!clsDemo && !jUser) return ask("동학년 공유는 구글 로그인을 해야 할 수 있어요.\n로그인하면 지금 명단을 그 계정으로 옮겨요.", "로그인", "취소", a).then(y => y && jLogin());
-  const pw = el("input", { type: "text", minlength: 4, required: "", placeholder: "4글자 이상", autocomplete: "off" }); let edit = false;
+  const pw = el("input", { type: "text", minlength: 4, required: "", placeholder: "4글자 이상", autocomplete: "off" }), pw2 = el("input", { type: "text", required: "", placeholder: "같은 암호를 한 번 더", autocomplete: "off" }), pm = el("p", { class: "tip", style: "color:#e03131" }); let edit = false;
   const who = el("input", { type: "text", required: "", maxlength: 30, placeholder: "예: 4-2 김선생", value: localStorage.getItem("cls-who") || "" });
   pop(a, "동학년 선생님과 공유", "link", [clsModeDD(false, v => edit = v),
-    el("label", { class: "cls-pw" }, "내 이름 ", who), el("label", { class: "cls-pw" }, "공유 암호 ", pw),
-    el("p", { class: "tip" }, "지금 결과를 공유 암호로 잠가 올려요. 다른 선생님은 링크를 열고 암호를 넣으면 로그인 없이 볼 수 있어요. 공유한 뒤 여기서 바꾸는 것도 저절로 올라가요. 메모·생년월일은 올리지 않아요.")], () => { clsUp(a, pw.value.trim().normalize("NFC"), edit, who.value.trim()); }, { save: "공유하기" });
+    el("label", { class: "cls-pw" }, "내 이름 ", who), el("label", { class: "cls-pw" }, "공유 암호 ", pw), el("label", { class: "cls-pw" }, "암호 확인 ", pw2), pm,
+    el("p", { class: "tip" }, "지금 결과를 공유 암호로 잠가 올려요. 다른 선생님은 링크를 열고 암호를 넣으면 로그인 없이 볼 수 있어요. 공유한 뒤 여기서 바꾸는 것도 저절로 올라가요. 메모·생년월일은 올리지 않아요."),
+    el("p", { class: "tip", style: "color:#e8590c" }, "🔑 암호는 따로 적어 두세요. 잊어도 이 공유 창(공유 단추)에서 다시 볼 수 있어요. 다른 선생님이 잊으면 여기서 보고 다시 알려 주세요.")], () => { if (pw2.value.trim().normalize("NFC") !== pw.value.trim().normalize("NFC")) { pm.textContent = "두 암호가 달라요. 다시 확인해 주세요."; pw2.focus(); return false; } clsUp(a, pw.value.trim().normalize("NFC"), edit, who.value.trim()); }, { save: "공유하기" });
 };
 $("cls-login").onclick = () => jLogin();
 $("cls-clear").onclick = async ev => { if (await ask("반편성 명단과 결과, 분리·고정을 모두 지울까요?", "지우기", "취소", ev.currentTarget)) { Object.assign(clsS(), { kids: [], sep: [], tog: [], base: null }); clsGuest() ? localStorage.removeItem("ban-guest") : clsSave(); clsDraw(); } };

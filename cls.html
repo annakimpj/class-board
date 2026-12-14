@@ -26,6 +26,8 @@
   .cols { display: flex; gap: 10px; overflow: auto; align-items: flex-start; justify-content: safe center; } /* 반 칸은 너무 넓지 않게, 가운데로 */
   .col { flex: 1 1 0; min-width: 0; max-width: 340px; border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: clip; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .04); }
   .bot { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 14px; } .card { flex: 1 1 340px; max-width: 560px; background: #fff; border-radius: 16px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .05); } .card h3 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; }
+  .mid.side { display: flex; gap: 14px; align-items: flex-start; justify-content: center; } .mid.side .cols { flex: 0 1 auto; min-width: 0; } .mid.side .col { width: 300px; flex: 0 1 300px; }
+  .mid.side .bot { flex: 0 0 360px; flex-direction: column; flex-wrap: nowrap; margin-top: 0; } .mid.side .card { flex: none; max-width: none; } .mid.side .notes { max-height: 26vh; }
   .card textarea { width: 100%; margin-bottom: 6px; }
   .howw { position: fixed; inset: 0; background: #0004; display: flex; align-items: center; justify-content: center; z-index: 100; } .howp { background: #fff; border-radius: 16px; padding: 20px 22px; width: min(440px, 92vw); box-shadow: 0 12px 40px #0003; font-size: 14px; line-height: 1.6; } .howp h2 { margin: 0 0 12px; font-size: 18px; } .howp span { font-size: 13.5px; } .howp .ok { margin-top: 16px; width: 100%; }
   .col h4 { margin: 0; padding: 6px 10px; font-size: 14px; background: #faf8f5; border-bottom: 1px solid var(--line); } .col h4 small { display: flex; flex-wrap: wrap; row-gap: 3px; margin: 3px 0 0 -9px; clip-path: inset(0 0 0 9px); font-weight: normal; color: var(--muted); font-size: 12px; } .col h4 small span { white-space: nowrap; padding: 0 7px; margin-left: 0; border-left: 1.5px solid #cfc5b8; line-height: 1.25; } /* 한 줄에 이어 쓰고 칸마다 세로줄 */
@@ -53,7 +55,7 @@
 </style>
 </head>
 <body>
-<div class="lock" id="lock"><h2>반편성 보기</h2><p class="tip">공유한 선생님께 받은 공유 암호를 넣어 주세요.</p>
+<div class="lock" id="lock"><h2>반편성 보기</h2><p class="tip">공유한 선생님께 받은 공유 암호를 넣어 주세요.<br>암호를 잊었으면 공유한 선생님께 다시 물어보세요.</p>
   <form id="lf"><input id="pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="공유 암호" required><div class="err" id="err"></div><button class="main">보기</button></form></div>
 <div id="app" hidden>
   <div class="top"><h1>반편성</h1><span class="mode" id="mode"></span><span class="sp"></span>
@@ -61,9 +63,9 @@
     <label class="wl">내 이름 <input id="who" class="who" placeholder="반·이름 (예: 4-2 김선생)" maxlength="30"><span class="whoerr" id="whoerr"></span></label>
     <span class="q" tabindex="0" aria-label="도움말">ⓘ<span class="qp" role="tooltip" id="qp"></span></span></div>
   <div class="sub"><span class="tip" id="at"></span><span class="here" id="here" hidden></span><span class="sp"></span><a class="mine" href="journal.html?ban&j" title="이 반편성을 공유한 선생님은 여기서(로그인) 원래 반편성을 고쳐요. 내 반편성을 새로 만들 때도 여기로">내 반편성 열기 ↗</a><button type="button" id="rst" class="rst" hidden title="바꾼 것을 모두 버리고 처음 나눈 결과로 (공유 암호를 한 번 더)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>처음으로 되돌리기</button></div>
-  <main><div class="gtop" id="gc"></div><div class="cols" id="cols"></div>
+  <main><div class="gtop" id="gc"></div><div class="mid" id="mid"><div class="cols" id="cols"></div>
     <div class="bot"><section class="card"><h3>선생님들 의견</h3><form id="nf"><textarea id="text" rows="3" maxlength="1000" placeholder="예) 홍길동(가반)이랑 김철수(가반)는 같은 반이면 안 돼요" required></textarea><button class="main">의견 올리기</button></form><div class="notes" id="notes"></div></section>
-      <section class="card"><h3>수정 기록 <button type="button" id="rf" class="sm">새로 고침</button></h3><div class="notes" id="log"></div></section></div></main>
+      <section class="card"><h3>수정 기록 <button type="button" id="rf" class="sm">새로 고침</button></h3><div class="notes" id="log"></div></section></div></div></main>
 </div>
 <script type="module">
 // 반편성 공유 보기: journal.html의 담당 선생님이 공유 암호로 잠가 올린 결과(clsShare/{id})를 로그인 없이 보고 의견만 남김. 의견도 같은 암호로 잠가서 올림
@@ -96,7 +98,7 @@ async function load() { // 올린 결과 + 그 뒤 다른 선생님이 고친 �
   const kids = P0.kids.map(k => ({ ...k })), log = [...(P0.log || [])];
   for (const d of E) { const o = await open(key, d).catch(() => null); if (!o) continue; const ok = (o.moves || []).every(([i, f]) => kids.find(k => k.id === i)?.to === f);
     if (ok) (o.moves || []).forEach(([i, , t]) => kids.find(k => k.id === i).to = t); if (o.sets) tagSets(kids, o.sets); if (o.info) Object.assign(kids.find(k => k.id === o.info.id) || {}, KF(o.info.v)); log.push({ who: o.who, at: d.at, text: o.text + (ok ? "" : " (그사이 바뀌어서 반영 못 함)"), moves: ok ? o.moves : null, of: o.of }); }
-  V = { ...P0, kids, log }; draw(V); grp(); requestAnimationFrame(() => clsFit($("cols"), 1)); $("rst").hidden = !canEdit() || !P0.base;
+  V = { ...P0, kids, log }; draw(V); grp(); midSide(); requestAnimationFrame(() => clsFit($("cols"), 1)); $("rst").hidden = !canEdit() || !P0.base;
   $("log").replaceChildren(...(log.length ? log.map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), log.some(x => x.of === o.at) ? el("span", { class: "undone" }, "되돌림") : canEdit() && !o.of && o.moves?.length && o.moves.every(([i, , t]) => kids.find(k => k.id === i)?.to === t) ? el("button", { type: "button", class: "undo", onclick: () => undo(o) }, "↶ 되돌리기") : null, el("div", {}, o.text))) : [el("p", { class: "tip" }, canEdit() ? "아직 바꾼 것이 없어요." : "바꾼 것이 없어요.")]));
 }
 const whoOk = () => { const w = $("who"), v = w.value.trim(); if (v) { localStorage.setItem("cls-who", v); return v; }
@@ -122,7 +124,8 @@ const clsFit = (C, top) => { // 반 칸 학생 줄 높이를 화면에 맞춤 �
   const n = Math.max(1, ...L.map(l => l.children.length)), h4 = Math.max(0, ...[...C.querySelectorAll("h4")].map(h => h.offsetHeight));
   const room = (top ? innerHeight - C.getBoundingClientRect().top - scrollY - 14 : C.clientHeight - 6) - h4;
   C.style.setProperty("--rh", Math.max(13, Math.min(26, Math.floor(room / n))) + "px"); };
-addEventListener("resize", () => clsFit($("cols"), 1));
+const midSide = () => $("mid").classList.toggle("side", $("cols").children.length <= 3 && innerWidth >= 1150); // 반이 적으면 의견·기록을 옆에 → 한 화면에
+addEventListener("resize", () => { midSide(); clsFit($("cols"), 1); });
 function draw(P) {
   const md = doc.final ? ["fin", "✓ 확정됨 · 보기만 가능"] : canEdit() ? ["all", "🌐 링크가 있는 모든 선생님이 수정 가능"] : ["one", "🔒 보기만 가능 · 의견은 남길 수 있어요"];
   $("mode").className = "mode " + md[0]; $("mode").textContent = md[1]; $("at").textContent = (P0.by ? "올린 선생님 " + P0.by + " · " : "올린 때 ") + new Date(doc.at).toLocaleString("ko"); // 지금 공유 상태 (올린 선생님이 바꾸면 30초 안에 따라 바뀜)
@@ -177,7 +180,7 @@ async function notes() { try { const N = await Promise.all((await net.notes()).m
 } catch (e) { $("notes").textContent = "의견을 불러오지 못했어요."; } }
 $("lf").onsubmit = async e => { e.preventDefault(); $("err").textContent = "여는 중…";
   try { doc = await net.get(); if (!doc) return $("err").textContent = "공유가 끝났거나 주소가 맞지 않아요.";
-    key = await keyOf($("pw").value.trim().normalize("NFC"), doc.salt); const P = await open(key, doc).catch(() => null); if (!P) return $("err").textContent = "공유 암호가 맞지 않아요. (한/영, 띄어쓰기를 확인해 주세요)";
+    key = await keyOf($("pw").value.trim().normalize("NFC"), doc.salt); const P = await open(key, doc).catch(() => null); if (!P) return $("err").textContent = "공유 암호가 맞지 않아요. (한/영, 띄어쓰기를 확인해 주세요. 잊었으면 공유한 선생님께 물어보세요)";
     $("lock").hidden = true; $("app").hidden = false; $("who").value = localStorage.getItem("cls-who") || ""; P0 = P; await load(); notes(); howPop(); here();
     setInterval(async () => { if (document.hidden || pk) return; doc = await net.get().catch(() => doc) || doc; P0 = await open(key, doc).catch(() => P0); load(); notes(); }, 30000); // 다른 선생님이 바꾼 것·의견을 30초마다
   } catch (e) { $("err").textContent = "열지 못했어요. 인터넷 연결을 확인해 주세요."; }
