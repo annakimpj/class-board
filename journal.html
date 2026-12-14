@@ -213,7 +213,7 @@
   #p-gm .gm-ghost { position: absolute; inset: 0; border: 1.5px solid transparent; padding: 10px 12px; font: 15px/1.75 "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; white-space: pre; overflow: hidden; color: transparent; pointer-events: none; tab-size: 4; } #p-gm .gm-ghost i { font-style: normal; color: #b9aea2; } /* 다음 번호를 흐리게 */
   #p-cls { grid-template-columns: minmax(0, 1fr); } .cls-top { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 8px; } .cls-top .tip { flex: 1 1 100%; margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
   #cls-n, #cls-cut { width: 48px; } .cls-grp { flex: 1 1 280px; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 8px; max-height: 170px; overflow: auto; } .cls-grp h5 { margin: 0 0 2px; font-size: 13px; } .cls-grp h5 small { font-weight: normal; color: var(--muted); }
-  #cls-sep h5 { color: #e03131; } #cls-tog h5 { color: #1c7ed6; } .cls-grp .gr { border: 1.5px solid; border-radius: 8px; margin: 5px 0; padding: 4px 6px; } #cls-sep .gr { background: #fff5f5; border-color: #ffc9c9; } #cls-tog .gr { background: #e7f5ff; border-color: #a5d8ff; } .cls-grp .gr.new { background: none; border: 1.5px dashed var(--line); } .cls-grp .gn { font-size: 12.5px; margin-right: 2px; } #cls-sep .gn { color: #c92a2a; } #cls-tog .gn { color: #1971c2; }
+  #cls-sep h5 { color: #e03131; } #cls-tog h5 { color: #1c7ed6; } .cls-grp .gr { border: 1.5px solid; border-radius: 8px; margin: 5px 0; padding: 4px 6px; } #cls-sep .gr { background: #fff5f5; border-color: #ffc9c9; } #cls-tog .gr { background: #e7f5ff; border-color: #a5d8ff; } .cls-grp .gr.over { border-color: #e03131; border-width: 2px; } .cls-grp .gr.new { background: none; border: 1.5px dashed var(--line); } .cls-grp .gn { font-size: 12.5px; margin-right: 2px; } #cls-sep .gn { color: #c92a2a; } #cls-tog .gn { color: #1971c2; }
   .cls-grp .gr { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .cls-grp .gr button { font-size: 12.5px; padding: 2px 8px; } .cls-grp .gr .on { background: var(--soft); border-color: var(--accent); } .cls-grp .gr .x { margin-left: auto; } .cls-grp input { width: 140px; font-size: 13px; } .cls-grp .hits { display: contents; }
   .cls-cols { flex: 1; min-height: 240px; overflow: auto; display: flex; gap: 8px; align-items: flex-start; }
   .cls-col { flex: 1 0 200px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; min-height: 80px; } .cls-col.over { border-color: var(--accent); } .cls-col.bad { border-color: #e03131; }
@@ -2337,15 +2337,16 @@ async function clsMove(a, c, b) { // a를 c반으로 (b가 있으면 b와 맞바
   clsFl = new Set([...ma, ...mb].map(k => k.id)); store(); clsDraw(); clsFl = new Set();
   document.querySelectorAll("#cls-cols .ck.moved").forEach(x => x.scrollIntoView({ block: "nearest", inline: "nearest" }));
 }
+const clsOverMsg = (gi, len, n) => `분리 묶음 ${gi + 1}에 ${len}명이 있는데 새 반은 ${n}개예요.\n${n}명까지만 서로 다른 반으로 보낼 수 있어서, 나누면 누군가는 같은 반이 돼요.\n묶음을 둘로 나누거나 새 반 개수를 늘려 주세요.`;
 function clsGrp(g) { // 분리·고정 칸: 묶음마다 학생 이름표 + 찾기 칸 (맨 아래 찾기 칸 = 새 묶음)
   const S = clsS(), K = S.kids, G = S[g] ||= [], tag = k => `${k.name}(${k.from}-${k.no})`, box = $("cls-" + g);
   const find = gi => { const hits = el("span", { class: "hits" }), q = el("input", { type: "search", "data-g": gi, placeholder: gi < G.length ? "+ 학생 더하기" : "학생 찾기 → 새 묶음",
       oninput: () => { const v = q.value.trim(), L = v ? K.filter(k => k.name.includes(v) && !(G[gi] || []).includes(k.id)).slice(0, 10) : [];
-        hits.replaceChildren(...L.map(k => el("button", { type: "button", onclick: () => { (G[gi] ||= []).push(k.id); store(); clsDraw(); box.querySelector(`[data-g="${gi}"]`)?.focus(); } }, tag(k))), ...(v && !L.length ? [el("small", { class: "tip" }, "명단에 없어요")] : [])); },
+        hits.replaceChildren(...L.map(k => el("button", { type: "button", onclick: () => { (G[gi] ||= []).push(k.id); store(); clsDraw(); if (g === "sep" && G[gi].length === +S.n + 1) ask(clsOverMsg(gi, G[gi].length, +S.n), "확인", null); box.querySelector(`[data-g="${gi}"]`)?.focus(); } }, tag(k))), ...(v && !L.length ? [el("small", { class: "tip" }, "명단에 없어요")] : [])); },
       onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); hits.querySelector("button")?.click(); } } }); return [q, hits]; };
   G.forEach((ids, gi) => ids.splice(0, ids.length, ...ids.filter(id => K.some(k => k.id === id)))); for (let i = G.length - 1; i >= 0; i--) if (!G[i].length) G.splice(i, 1); // 명단에서 빠진 학생은 묶음에서도
   box.replaceChildren(el("h5", {}, g === "sep" ? "분리 " : "고정 ", el("small", {}, g === "sep" ? "묶음 안 학생끼리 모두 다른 반" : "묶음 안 학생끼리 같은 반")),
-    ...G.map((ids, gi) => el("div", { class: "gr" }, el("b", { class: "gn" }, `묶음 ${gi + 1}`), ...ids.map(id => K.find(k => k.id === id)).map(k => el("button", { type: "button", class: "on", title: "빼기", onclick: () => { ids.splice(ids.indexOf(k.id), 1); store(); clsDraw(); } }, tag(k), " ✕")),
+    ...G.map((ids, gi) => el("div", { class: "gr" + (g === "sep" && ids.length > +S.n ? " over" : ""), title: g === "sep" && ids.length > +S.n ? `새 반(${S.n}개)보다 많아요` : "" }, el("b", { class: "gn" }, `묶음 ${gi + 1}`), ...ids.map(id => K.find(k => k.id === id)).map(k => el("button", { type: "button", class: "on", title: "빼기", onclick: () => { ids.splice(ids.indexOf(k.id), 1); store(); clsDraw(); } }, tag(k), " ✕")),
       ...find(gi), ids.length < 2 ? el("small", { class: "tip" }, "한 명 더") : null, el("button", { type: "button", class: "x", title: "묶음 지우기", onclick: () => { G.splice(gi, 1); store(); clsDraw(); } }, "✕"))),
     el("div", { class: "gr new" }, ...find(G.length)));
 }
@@ -2363,11 +2364,13 @@ $("cls-form").onclick = async () => { try { const X = await xlsxLib(), wb = X.ut
   X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([["칸", "적는 법 (‘예)’로 시작하는 줄은 읽지 않아요)"], ["반 · 번호", "지금 반과 번호 (숫자)"], ["성별", "남 또는 여"], ["학습", "상 · 중 · 하"], ["다문화", "다문화 학생이면 한국어 능력 — 하: 인사말 정도 · 중: 일상 의사소통 가능 · 상: 수업 참여 가능 (모르면 O = 중). 한국어가 어려울수록 무겁게 세어 반마다 고르게"], ["특수", "경증이면 경, 중증이면 중 (모르면 O = 경증). 중증은 경증 두 명처럼 세고, 감산도 두 배"],
     ["VIP(학생)", "학생 본인의 생활지도가 특히 어려우면 O (1점) · O 대신 특성(예: 다혈질, 예민, 충동성)을 적어도 VIP로 세고, 화면에서 마우스를 올리면 보여요"], ["VVIP(학부모)", "학부모 대응(민원 등)이 특히 어려우면 O (2점) · O 대신 특성(예: 잦은 민원)을 적어도 돼요 · 화면에는 VV로 보여요"], ["", "학생과 학부모 둘 다면 둘 다 O (3점). 반마다 점수 합이 고르게 나뉘어요"], ["유니콘", "정말 말 잘 듣는 학생이면 O · 반마다 고르게 나뉘어요"],
     ["쌍둥이", "쌍둥이끼리 서로의 이름(또는 쌍마다 다른 같은 글자, 예: A)"], ["비고", "자유롭게 (나누기에는 안 쓰임)"]]), "안내"); X.writeFile(wb, "반편성 명단 양식.xlsx"); } catch (e) { ask("엑셀 양식을 만들지 못했어요. 인터넷 연결을 확인해 주세요.", "확인", null); } };
-$("cls-n").onchange = () => { clsS().n = Math.max(2, Math.min(20, parseInt($("cls-n").value, 10) || 4)); store(); clsDraw(); };
+$("cls-n").onchange = () => { const S = clsS(); S.n = Math.max(2, Math.min(20, parseInt($("cls-n").value, 10) || 4)); const ov = (S.sep || []).findIndex(ids => ids.length > S.n); if (ov >= 0) ask(clsOverMsg(ov, S.sep[ov].length, S.n), "확인", null); store(); clsDraw(); };
 $("cls-cut").onchange = () => { clsS().cut = Math.max(0, Math.min(10, parseInt($("cls-cut").value, 10) || 0)); store(); clsDraw(); };
 $("cls-twin").onchange = () => { clsS().twin = $("cls-twin").value; store(); clsDraw(); };
 $("cls-go").onclick = async ev => {
   const S = clsS(), K = S.kids; if (!K.length) return ask("먼저 명단을 넣어 주세요.", "확인", null);
+  const ov = (S.sep || []).map((ids, gi) => [gi, ids.length]).filter(([, l]) => l > +S.n); // 반 개수보다 많은 분리 묶음
+  if (ov.length && !await ask(ov.map(([gi, l]) => clsOverMsg(gi, l, +S.n).split("\n")[0]).join("\n") + `\n${S.n}명까지만 서로 다른 반으로 보낼 수 있어서, 나누면 누군가는 같은 반이 돼요.\n그래도 나눌까요?`, "그래도 나누기", "취소", ev.currentTarget)) return;
   if (K.some(k => k.to) && !await ask("다시 나눌까요? 손으로 옮긴 것도 새로 정해져요.", "다시 나누기", "취소", ev.currentTarget)) return;
   const R = clsRules(K, S), to = clsSplit(K, +S.n, R, +S.cut || 0); K.forEach(k => k.to = to[k.id]); S.base = to; store(); clsDraw(); // base: 처음 결과 (되돌리기용)
   const b = Object.keys(clsBad(K, R)).length; if (b) ask(`조건을 다 지킬 수 없어 ${b}명이 빨갛게 표시됐어요. 끌어서 옮겨 주세요.`, "확인", null);
