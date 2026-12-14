@@ -221,7 +221,7 @@
   .ck { display: flex; gap: 4px; align-items: center; padding: 3px 8px; border-top: 1px solid #f1ece5; font-size: 13.5px; cursor: grab; } .ck i { font-style: normal; color: var(--muted); font-size: 12px; min-width: 18px; } .ck b { font-weight: 600; flex: 1; white-space: nowrap; } .ck small { color: var(--muted); font-size: 11.5px; }
   .ck.b b { color: #1c7ed6; } .ck.g b { color: #d6336c; } .ck .t { font-size: 11px; padding: 0 4px; border-radius: 4px; background: #f1ece5; } .ck .t.m { background: #d3f9d8; } .ck .t.p { background: #ffec99; } .ck .t.w { background: #e5dbff; } .ck .t.v { background: #ffc9c9; } .ck .t.q { background: #ffd8a8; } .ck .t.u { background: #f3d9fa; } .ck.bad { background: #fff0f0; box-shadow: inset 3px 0 #e03131; } @keyframes clsfl { 0%, 40% { background: #ffe066; } 100% { background: transparent; } } .ck.moved { animation: clsfl 2s ease-out; } .ck.sel { background: #fff3bf; outline: 2px solid #fab005; outline-offset: -2px; } .ck .t.rs { background: #ffc9c9; color: #c92a2a; } .ck .t.rt { background: #a5d8ff; color: #1864ab; } .cls-col h4.go { cursor: pointer; background: #fff3bf; }
   .cls-link { display: flex; gap: 6px; align-items: center; } .pop.cls-sh { width: min(600px, 94vw); max-width: none; } .cls-link input { flex: 1; min-width: 0; font-size: 13px; } .cls-link a { white-space: nowrap; } .cls-notes { max-height: 260px; overflow: auto; } .cls-sh h4 { margin: 10px 0 2px; } .cls-notes .cn { border-top: 1px solid var(--line); padding: 6px 0; white-space: pre-wrap; } .cls-notes small { color: var(--muted); } .cls-foot { display: contents; } .cls-pw input { width: 160px; }
-  .ban header, .ban #subnav { display: none !important; } .cls-guest { color: #c2410c; } .cls-guest .lk { border: 0; background: none; padding: 0; color: var(--accent, #3a6ea5); text-decoration: underline; cursor: pointer; font: inherit; }
+  .ban header, .ban #subnav { display: none !important; } .cls-guest { color: #c2410c; } .cls-go-to { display: inline-flex; gap: 6px; } .cls-go-to[hidden] { display: none; } .cls-go-to a { font-size: 13px; padding: 3px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; color: inherit; text-decoration: none; } .cls-go-to a:hover { background: #faf8f5; } .cls-guest .lk { border: 0; background: none; padding: 0; color: var(--accent, #3a6ea5); text-decoration: underline; cursor: pointer; font: inherit; }
   .cls-start { margin: 30px auto; max-width: 900px; text-align: center; } .cls-start ol { text-align: left; line-height: 2; margin: 14px auto 20px; display: inline-block; } .cls-start .big { display: flex; gap: 12px; justify-content: center; } .cls-start .big button { font-size: 17px; padding: 14px 26px; border-radius: 12px; } .cls-start .tip { margin-top: 16px; font-size: 12.5px; color: var(--muted); }
   #p-gm textarea:focus { outline: none; border-color: var(--accent); } #p-gm .tip { font-size: 12.5px; color: var(--muted); } #p-gm .gm-rules { margin: 8px 0 0; line-height: 1.6; } #p-gm label.tip { display: inline-flex; align-items: center; gap: 4px; }
   .notehead { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; } .notehead b { font-size: 18px; flex: 1; }
@@ -521,7 +521,7 @@
     </div>
   </section>
   <section class="pane" id="p-cls" hidden>
-    <div class="box"><div class="bar"><b>반편성</b><span class="tip" id="cls-sum"></span><span class="tip cls-guest" id="cls-guest" hidden>로그인 안 함 · 이 브라우저에만 저장돼요 (공용 PC면 다 쓴 뒤 '지우기') <button type="button" class="lk" id="cls-login">로그인</button></span><span class="sp"></span>
+    <div class="box"><div class="bar"><b>반편성</b><span class="cls-go-to" id="cls-go-to" hidden><a href="journal.html">교사일지</a><a href="./">우리반 보드</a></span><span class="tip" id="cls-sum"></span><span class="tip cls-guest" id="cls-guest" hidden>로그인 안 함 · 이 브라우저에만 저장돼요 (공용 PC면 다 쓴 뒤 '지우기') <button type="button" class="lk" id="cls-login">로그인</button></span><span class="sp"></span>
         <button id="cls-form" title="반·번호·이름·생년월일·성별·학습·다문화·특수·VIP(학생)·VVIP(학부모)·유니콘·쌍둥이·비고 칸이 있는 빈 양식 (적는 법 안내 시트 포함)">엑셀 양식</button><button id="cls-up" title="반마다 명단 엑셀을 여러 개 한꺼번에 골라도 돼요">엑셀 넣기</button><input type="file" id="cls-file" accept=".xlsx,.xls,.csv" multiple hidden><button id="cls-paste">붙여 넣기</button>
         <label class="tip">새 반 <input type="number" id="cls-n" min="2" max="20"> 개</label><label class="tip" title="특수아동 1명이 있는 반은 이만큼 인원을 적게 받아요 (중증은 두 배)">특수 감산 <input type="number" id="cls-cut" min="0" max="10"> 명</label><button class="main" id="cls-go">나누기</button><button id="cls-back" title="손으로 바꾼 것을 모두 버리고 나누기 바로 뒤로" hidden>↺ 처음 결과로</button><button id="cls-out">엑셀로 내보내기</button><button id="cls-pdf" title="반마다 한 쪽씩 이름·성별·지금 반만 (VIP·특수 같은 표시는 빼요). 인쇄 창에서 'PDF로 저장'을 고르면 PDF가 돼요">명단 PDF</button><button id="cls-share" title="동학년 선생님께 지금 결과를 보여 주고 의견을 받아요 (다른 선생님은 로그인 없이 링크+공유 암호로 보기만)">공유</button><button id="cls-clear">비우기</button></div>
       <div class="cls-top" id="cls-top"><div class="cls-grp" id="cls-sep"></div><div class="cls-grp" id="cls-tog"></div>
@@ -645,11 +645,12 @@ const names = ps => ps.map(nameOf).join(", ");
 // ── 탭
 const BAN = new URLSearchParams(location.search).has("ban"); // ban.html(= journal.html?ban): 반편성만, 로그인 없이도
 if (BAN) { document.documentElement.classList.add("ban"); document.title = "반편성"; }
+const BAN_LINK = BAN && !new URLSearchParams(location.search).has("j"); // 링크(ban.html)로 바로 들어옴 → 교사일지·우리반 보드로 가는 단추
 const TABS = ["cal", "rec", "cs", "note", "info", "att", "gm", "box", ...(BAN ? ["cls"] : [])];
 let tab = localStorage.getItem("journal-tab") || "cal";
 // 위 탭 3개(달력·학생·보관함), 그 안의 작은 탭. 위 탭을 누르면 그 안에서 마지막에 보던 칸
 const GROUPS = { cal: [["cal", "달력"], ["note", "일지"]], stu: [["rec", "학생 기록"], ["cs", "상담 일지"], ["info", "학생 정보"], ["att", "출결"]], box: [["box", "보관함"], ["gm", "공문 다듬기"], ...(BAN ? [["cls", "반편성"]] : [])] };
-const LINKS = { box: [["생기부 도우미", "https://report-aqt.pages.dev/"], ["반편성", "ban.html"]] }; // 탭 줄 끝의 바깥 링크
+const LINKS = { box: [["생기부 도우미", "https://report-aqt.pages.dev/"], ["반편성", "journal.html?ban&j"]] }; // 탭 줄 끝의 바깥 링크
 const groupOf = t => Object.keys(GROUPS).find(g => GROUPS[g].some(([k]) => k === t));
 let subLast = {}; try { subLast = JSON.parse(localStorage.getItem("journal-sub")) || {}; } catch (e) {}
 function subCenter() { // 작은 탭 줄의 가운데 = 고른 위 탭의 가운데 (화면 밖으로는 안 나가게)
@@ -2321,7 +2322,7 @@ function clsDraw() {
   $("cls-n").value = n; $("cls-cut").value = +S.cut || 0; $("cls-twin").value = S.twin;
   $("p-cls").querySelectorAll(".bar > button, .bar > label").forEach(b => b.style.display = K.length ? "" : "none"); // 첫 화면에는 큰 단추만
   $("cls-top").hidden = !K.length; $("cls-back").hidden = !S.base || K.every(k => (S.base[k.id] || undefined) === k.to); clsGrp("sep"); clsGrp("tog");
-  $("cls-guest").hidden = !clsGuest() || clsDemo;
+  $("cls-guest").hidden = !clsGuest() || clsDemo; $("cls-go-to").hidden = !BAN_LINK;
   $("cls-sum").textContent = K.length ? `${K.length}명 · 남 ${K.filter(k => k.sex === "남").length} 여 ${K.filter(k => k.sex === "여").length}` + (Object.keys(bad).length ? ` · 조건 어긴 학생 ${Object.keys(bad).length}명` : "") + (K.some(k => k.to) ? " · 학생을 누르고 다른 학생을 누르면 맞바꿔요 (반 제목을 누르면 그 반으로)" : "") : "";
   if (!K.length) return $("cls-cols").replaceChildren(el("div", { class: "cls-start" }, el("h3", {}, "반편성 이렇게 해요"),
     el("ol", {}, el("li", {}, "엑셀 양식을 받아 반마다 학생을 채워요 (성별·학습·다문화·특수·VIP·VVIP·유니콘·쌍둥이)", " ", el("small", { class: "tip" }, "VIP = 학생이 생활지도가 특히 어려운 경우, VV(VVIP) = 학부모 대응(민원 등)이 특히 어려운 경우예요. VIP 1점, VV 2점, 둘 다면 3점으로 세어 반마다 점수 합이 고르게 나눠요. 유니콘(🦄) = 정말 말 잘 듣는 학생, 반마다 고르게 나눠요. 다문화는 한국어 능력(하: 인사말 정도 · 중: 일상 의사소통 · 상: 수업 참여), 특수는 경·중(경증·중증)으로 적으면 더 고르게 나눠요.")), el("li", {}, "엑셀 넣기를 눌러 명단 파일을 골라요. 반마다 따로 만든 파일 여러 개를 한꺼번에 골라도 되고, 한 파일 안에 반마다 시트를 나눠 담아도 돼요"),
@@ -2510,7 +2511,7 @@ function seTip() { // 생기부 도우미 + 반편성 안내 (PC에서 한 번�
   setTimeout(() => { if (!$("gate").hidden || document.querySelector(".ring") || localStorage.getItem("journal-tip-cls")) return;
     try { localStorage.setItem("journal-tip-cls", "1"); } catch (er) {}
     const [n] = LINKS.box[0];
-    ask("✨ 보관함에 새 기능이 생겼어요\n\n📝 생기부 도우미\n교과 · 창체 · 행발을 한 번에 써 줘요.\n보관함 탭 줄 끝의 '" + n + " ↗'에서 열어요.\n\n🏫 반편성\n반마다 명단 엑셀을 넣으면 새 반을 고르게 나눠 줘요.\n남녀 · 학습 · 다문화 · 특수 · VIP를 고르게, 분리 · 고정할 학생도 지켜요.\n동학년 선생님과 공유해 의견을 받고, 확정 명단을 PDF로 뽑아요.\n보관함 탭 줄 끝의 '반편성 ↗'에서 열어요.", "반편성 보기", "닫기").then(y => y && open("ban.html", "_blank")); }, 2500);
+    ask("✨ 보관함에 새 기능이 생겼어요\n\n📝 생기부 도우미\n교과 · 창체 · 행발을 한 번에 써 줘요.\n보관함 탭 줄 끝의 '" + n + " ↗'에서 열어요.\n\n🏫 반편성\n반마다 명단 엑셀을 넣으면 새 반을 고르게 나눠 줘요.\n남녀 · 학습 · 다문화 · 특수 · VIP를 고르게, 분리 · 고정할 학생도 지켜요.\n동학년 선생님과 공유해 의견을 받고, 확정 명단을 PDF로 뽑아요.\n보관함 탭 줄 끝의 '반편성 ↗'에서 열어요.", "반편성 보기", "닫기").then(y => y && open("journal.html?ban&j", "_blank")); }, 2500);
 }
 function gate(kind, msg) { // 로그인 / 동기화 비밀번호 / 안내 화면 (이게 떠 있으면 일지를 못 씀)
   const g = $("gate"); g.hidden = !kind; if (!kind) return newTip();
