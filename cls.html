@@ -40,6 +40,10 @@
   .cn .undo { float: right; font-size: 12px; padding: 1px 8px; border-radius: 6px; }
   .card h3 .sm { margin-left: auto; font-size: 12px; padding: 2px 8px; }
   .ck.sel { outline: 2px solid #f59f00; background: #fff3bf; } .ck.moved { background: #fff3bf; } .col h4.go { cursor: pointer; background: #fff3bf; }
+  .gt { margin: 8px 0 2px; font-size: 13px; } .gt.gs { color: #c92a2a; } .gt.gg { color: #1864ab; } .gt small { font-weight: normal; color: var(--muted); }
+  .gr { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; border: 1.5px solid #ffc9c9; background: #fff5f5; border-radius: 8px; padding: 4px 6px; margin: 4px 0; } .gr.gg { border-color: #a5d8ff; background: #e7f5ff; }
+  .gr b { font-size: 12.5px; margin-right: 2px; } .gr button, .gadd button { font-size: 12.5px; padding: 1px 8px; } .gr .x { margin-left: auto; } .gr .mv button { padding: 0 5px; font-size: 10px; } .gr .mv button:disabled { opacity: .3; }
+  .gr input, .gadd input { width: 130px; font-size: 13px; padding: 2px 8px; } .gadd { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .ck.bad b { text-decoration: underline wavy #e03131; }
   @media (max-width: 800px) { .cols { justify-content: flex-start; } .top .who { width: 150px; } .qp { right: -60px; width: min(340px, 90vw); } }
 </style>
 </head>
@@ -52,7 +56,7 @@
     <nav class="nav"><a href="journal.html">교사일지</a><a href="./">우리반 보드</a><a href="journal.html?ban&j" title="이 반편성을 공유한 선생님은 로그인해서 원래 화면에서 고쳐요. 내 반편성을 새로 만들 때도 여기로">내 반편성 ↗</a></nav>
     <span class="q" tabindex="0" aria-label="도움말">ⓘ<span class="qp" role="tooltip" id="qp"></span></span></div>
   <main><div class="cols" id="cols"></div>
-    <div class="bot"><section class="card"><h3>선생님들 의견</h3><form id="nf"><textarea id="text" rows="3" maxlength="1000" placeholder="예) 홍길동(가반)이랑 김철수(가반)는 같은 반이면 안 돼요" required></textarea><button class="main">의견 올리기</button></form><div class="notes" id="notes"></div></section>
+    <div class="bot"><section class="card" id="gc"></section><section class="card"><h3>선생님들 의견</h3><form id="nf"><textarea id="text" rows="3" maxlength="1000" placeholder="예) 홍길동(가반)이랑 김철수(가반)는 같은 반이면 안 돼요" required></textarea><button class="main">의견 올리기</button></form><div class="notes" id="notes"></div></section>
       <section class="card"><h3>수정 기록 <button type="button" id="rf" class="sm">새로 고침</button></h3><div class="notes" id="log"></div></section></div></main>
 </div>
 <script type="module">
@@ -82,17 +86,19 @@ async function load() { // 올린 결과 + 그 뒤 다른 선생님이 고친 �
   const E = (await net.edits().catch(() => [])).filter(d => !(P0.done || []).includes(d.eid)).sort((a, b) => a.at - b.at);
   const kids = P0.kids.map(k => ({ ...k })), log = [...(P0.log || [])];
   for (const d of E) { const o = await open(key, d).catch(() => null); if (!o) continue; const ok = (o.moves || []).every(([i, f]) => kids.find(k => k.id === i)?.to === f);
-    if (ok) o.moves.forEach(([i, , t]) => kids.find(k => k.id === i).to = t); log.push({ who: o.who, at: d.at, text: o.text + (ok ? "" : " (그사이 바뀌어서 반영 못 함)"), moves: ok ? o.moves : null, of: o.of }); }
-  V = { ...P0, kids, log }; draw(V);
+    if (ok) (o.moves || []).forEach(([i, , t]) => kids.find(k => k.id === i).to = t); if (o.sets) tagSets(kids, o.sets); log.push({ who: o.who, at: d.at, text: o.text + (ok ? "" : " (그사이 바뀌어서 반영 못 함)"), moves: ok ? o.moves : null, of: o.of }); }
+  V = { ...P0, kids, log }; draw(V); grp();
   $("log").replaceChildren(...(log.length ? log.map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), log.some(x => x.of === o.at) ? el("span", { class: "undone" }, "되돌림") : canEdit() && !o.of && o.moves?.length && o.moves.every(([i, , t]) => kids.find(k => k.id === i)?.to === t) ? el("button", { type: "button", class: "undo", onclick: () => undo(o) }, "↶ 되돌리기") : null, el("div", {}, o.text))) : [el("p", { class: "tip" }, canEdit() ? "아직 바꾼 것이 없어요." : "바꾼 것이 없어요.")]));
 }
 const whoOk = () => { const w = $("who"), v = w.value.trim(); if (v) { localStorage.setItem("cls-who", v); return v; }
   w.classList.remove("bad"); void w.offsetWidth; w.classList.add("bad"); $("whoerr").textContent = "이름을 먼저 입력해 주세요"; w.focus(); return ""; };
-async function send(moves, text, of) { // 바꾼 것을 기록으로 올림 (분리·고정을 어기면 막음)
+async function send(moves, text, of, sets) { // 바꾼 것을 기록으로 올림. 고정을 어기면 막고, 분리를 새로 어기면 물어봄. sets: 바꾼 분리·고정 묶음
   const who = whoOk(); if (!who) return draw(V); const after = new Map(V.kids.map(k => [k.id, k.to])); moves.forEach(([i, , t]) => after.set(i, t));
-  const tags = new Set(moves.flatMap(([i]) => V.kids.find(k => k.id === i).g)), broke = [...tags].some(g => { const L = V.kids.filter(k => k.g.includes(g)).map(k => after.get(k.id)); return g[0] === "분" ? new Set(L).size < L.length : new Set(L).size > 1; });
-  if (broke) { draw(V); return alert("그렇게 바꾸면 분리·고정 묶음 조건에 어긋나요."); }
-  try { await net.addEdit({ at: Date.now(), ...await seal(key, { who: P0.by && who === P0.by ? who + " (올린 선생님)" : who, text, moves, of }) }); fl = new Set(moves.map(m => m[0])); await load(); fl = new Set(); }
+  const tags = [...new Set(moves.flatMap(([i]) => V.kids.find(k => k.id === i).g))], brk = (g, m) => { const L = V.kids.filter(k => k.g.includes(g)).map(k => m.get(k.id)).filter(Boolean); return g[0] === "분" ? new Set(L).size < L.length : new Set(L).size > 1; };
+  const before = new Map(V.kids.map(k => [k.id, k.to])), nw = tags.filter(g => brk(g, after) && !brk(g, before)).sort((a, b) => a.slice(1) - b.slice(1));
+  if (nw.some(g => g[0] === "고")) { draw(V); return alert("그렇게 바꾸면 고정 묶음 조건에 어긋나요."); }
+  if (nw.length && !confirm(nw.map(g => "분리" + g.slice(1)).join(", ") + "가 지켜지지 않습니다. 바꾸시겠습니까?")) return draw(V);
+  try { await net.addEdit({ at: Date.now(), ...await seal(key, { who: P0.by && who === P0.by ? who + " (올린 선생님)" : who, text, moves, of, ...(sets && { sets }) }) }); fl = new Set(moves.map(m => m[0])); await load(); fl = new Set(); }
   catch (e) { alert("바꾸지 못했어요. 공유한 선생님이 수정을 껐거나, 확정됐거나, 인터넷 연결이 안 돼요."); doc = await net.get().catch(() => doc); load(); }
 }
 const undo = o => { const nm = id => V.kids.find(k => k.id === id).name; return send(o.moves.map(([i, f, t]) => [i, t, f]), "되돌림: " + o.moves.map(([i, f, t]) => `${nm(i)}(${clsBN(t)}→${clsBN(f)})`).join(", "), o.at); }; // 되돌림 기록은 다시 되돌리지 않음 (끝없이 되풀이 막기)
@@ -109,13 +115,31 @@ function draw(P) {
   const cnt = (L, f) => L.filter(f).length;
   $("cols").replaceChildren(...Array.from({ length: P.n }, (_, i) => i + 1).map(c => { const L = P.kids.filter(k => k.to === c).sort((a, b) => a.name.localeCompare(b.name, "ko")); // 가나다 = 출석번호
     return el("div", { class: "col" }, el("h4", { class: pk && P.kids.find(k => k.id === pk)?.to !== c ? "go" : "", onclick: () => pk && move(pk, c) }, `${clsBN(c)} ${L.length}명`, el("small", {}, [`남 ${cnt(L, k => k.sex === "남")} 여 ${cnt(L, k => k.sex === "여")}`, `상 ${cnt(L, k => k.lv === "상")} 중 ${cnt(L, k => k.lv === "중")} 하 ${cnt(L, k => k.lv === "하")}`, `다문화 ${cnt(L, k => yes(k.multi))} (한국어 하 ${cnt(L, k => ko(k) === 3)}) 특수 ${cnt(L, k => yes(k.spec))} (중증 ${cnt(L, k => sp(k) === 2)})`, `VIP ${cnt(L, k => yes(k.vip))} VV ${cnt(L, k => yes(k.pvip))} (점수 ${L.reduce((s, k) => s + pt(k), 0)}점)`, `🦄 ${cnt(L, k => yes(k.uni))}`].map(t => el("span", {}, t)))),
-      el("div", { class: "ckl" }, ...L.map((k, i) => el("div", { class: "ck " + ({ 남: "b", 여: "g" }[k.sex] || "") + (pk === k.id ? " sel" : "") + (fl.has(k.id) ? " moved" : ""), onclick: () => { if (canEdit()) { if (!whoOk()) return; if (!pk || pk === k.id) { pk = pk === k.id ? null : k.id; return draw(P); } return move(pk, c, k.id); } if (!doc.final) { const t = $("text"); t.value += (t.value && !/\s$/.test(t.value) ? " " : "") + `${k.name}(${c}반) `; t.focus(); } } },
+      el("div", { class: "ckl" }, ...L.map((k, i) => el("div", { class: "ck " + ({ 남: "b", 여: "g" }[k.sex] || "") + (k.g.some(g => P.kids.some(o => o !== k && o.g.includes(g) && (o.to === k.to) !== (g[0] === "고") && o.to && k.to)) ? " bad" : "") + (pk === k.id ? " sel" : "") + (fl.has(k.id) ? " moved" : ""), onclick: () => { if (canEdit()) { if (!whoOk()) return; if (!pk || pk === k.id) { pk = pk === k.id ? null : k.id; return draw(P); } return move(pk, c, k.id); } if (!doc.final) { const t = $("text"); t.value += (t.value && !/\s$/.test(t.value) ? " " : "") + `${k.name}(${c}반) `; t.focus(); } } },
         el("i", { title: "새 반 출석번호" }, i + 1), el("b", {}, k.name), el("small", {}, `${k.from}-${k.no}`), k.g.map(g => el("span", { class: "t " + (g[0] === "분" ? "rs" : "rt"), title: (g[0] === "분" ? "분리" : "고정") + " 묶음 " + g.slice(1) }, g)),
         yes(k.spec) ? el("span", { class: "t p" }, sp(k) > 1 ? "특중" : "특경") : null, yes(k.pvip) ? el("span", { class: "t q", title: "학부모 대응이 어려움" + (/^o$/i.test(k.pvip) ? "" : " · " + k.pvip) }, "VV") : null,
         yes(k.vip) ? el("span", { class: "t v", title: "학생 지도가 어려움" + (/^o$/i.test(k.vip) ? "" : " · " + k.vip) }, "VIP") : null, yes(k.multi) ? el("span", { class: "t m" }, "다" + "상중하"[ko(k) - 1]) : null, yes(k.uni) ? el("span", { class: "t u" }, "🦄") : null, k.lv ? el("span", { class: "t" }, k.lv) : null, k.twin ? el("span", { class: "t w" }, "쌍") : null)))); }));
 }
+// 분리·고정 묶음: 학생 표시(분1·고2)가 곧 묶음. 분리는 숫자가 순위 (분리 1부터 지킴)
+const setsOf = kids => { const G = { sep: [], tog: [] }; kids.forEach(k => k.g.forEach(g => (G[g[0] === "분" ? "sep" : "tog"][+g.slice(1) - 1] ||= []).push(k.id))); return { sep: G.sep.filter(Boolean), tog: G.tog.filter(Boolean) }; };
+const tagSets = (kids, S) => { kids.forEach(k => k.g = []); [["sep", "분"], ["tog", "고"]].forEach(([g, w]) => (S[g] || []).forEach((ids, gi) => ids.forEach(id => kids.find(k => k.id === id)?.g.push(w + (gi + 1))))); };
+function grp() { // 분리·고정 칸: 수정 가능이면 학생 더하기·빼기·순위 바꾸기도 (바꾼 것은 수정 기록으로)
+  const S = setsOf(V.kids), ed = canEdit(), nm = id => V.kids.find(k => k.id === id), tag = id => `${nm(id).name}(${nm(id).from}-${nm(id).no})`;
+  const put = (text) => send([], text, undefined, S), lb = (g, gi) => `${g === "sep" ? "분리" : "고정"} ${gi + 1}`;
+  const find = (ph, skip, pick) => { const hits = el("span", { class: "gadd" }), q = el("input", { type: "search", placeholder: ph,
+    oninput: () => { const v = q.value.trim(); hits.replaceChildren(...(v ? V.kids.filter(k => k.name.includes(v) && !skip.includes(k.id)).slice(0, 8).map(k => el("button", { type: "button", onclick: () => pick(k.id) }, tag(k.id))) : [])); },
+    onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); hits.querySelector("button")?.click(); } } }); return [q, hits]; };
+  $("gc").replaceChildren(el("h3", {}, "분리 · 고정"), ...[["sep", "gs", "분리", "묶음 안 학생끼리 모두 다른 반 · 다 못 지키면 분리 1부터"], ["tog", "gg", "고정", "묶음 안 학생끼리 같은 반"]].flatMap(([g, c, t, d]) => [
+    el("div", { class: "gt " + c }, el("b", {}, t), el("small", {}, " " + d)),
+    ...S[g].map((ids, gi) => el("div", { class: "gr " + c }, el("b", {}, lb(g, gi)),
+      ed && g === "sep" && S[g].length > 1 ? el("span", { class: "mv" }, ...[[-1, "▲", "순위 올리기"], [1, "▼", "순위 내리기"]].map(([dd, x, ti]) => el("button", { type: "button", title: ti, "aria-label": ti, ...(S[g][gi + dd] ? {} : { disabled: "" }), onclick: () => { [S[g][gi], S[g][gi + dd]] = [S[g][gi + dd], S[g][gi]]; put(`${lb(g, gi)} 순위 ${dd < 0 ? "올림" : "내림"}`); } }, x))) : null,
+      ...ids.map(id => ed ? el("button", { type: "button", title: "빼기", onclick: () => { ids.splice(ids.indexOf(id), 1); if (!ids.length) S[g].splice(gi, 1); put(`${lb(g, gi)}에서 뺌: ${nm(id).name}`); } }, tag(id), " ✕") : el("span", { class: "t " + (c === "gs" ? "rs" : "rt") }, tag(id))),
+      ...(ed ? find("+ 학생 더하기", ids, id => { ids.push(id); put(`${lb(g, gi)}에 넣음: ${nm(id).name}`); }) : []), ids.length < 2 ? el("small", { class: "tip" }, "한 명 더") : null,
+      ed ? el("button", { type: "button", class: "x", title: "묶음 지우기", onclick: () => { S[g].splice(gi, 1); put(`${lb(g, gi)} 지움`); } }, "✕") : null)),
+    ...(ed ? [el("div", { class: "gadd" }, ...find(`+ 새 ${t} 묶음`, [], id => { S[g].push([id]); put(`${lb(g, S[g].length - 1)} 만듦: ${nm(id).name}`); }))] : S[g].length ? [] : [el("p", { class: "tip" }, "없어요")])]));
+}
 const HELP = () => (doc.final ? "<b>확정됐어요</b><span>보기만 할 수 있어요</span>" : canEdit()
-  ? "<b>반 바꾸기</b><span>위에 내 이름(예: 4-2 김선생)을 먼저 적어요</span><span>학생을 누르고 다른 학생을 누르면 맞바꿔요</span><span>학생을 누르고 반 제목을 누르면 그 반으로 옮겨요</span><span>바꾼 것은 이름과 함께 아래 '수정 기록'에 남아요</span>"
+  ? "<b>반 바꾸기</b><span>위에 내 이름(예: 4-2 김선생)을 먼저 적어요</span><span>학생을 누르고 다른 학생을 누르면 맞바꿔요</span><span>학생을 누르고 반 제목을 누르면 그 반으로 옮겨요</span><span>바꾼 것은 이름과 함께 아래 '수정 기록'에 남아요</span><b>분리 · 고정</b><span>아래 '분리 · 고정' 칸에서 묶음을 만들고 학생을 더하거나 빼요</span><span>분리 숫자가 순위예요. 다 못 지키면 분리 1부터 지켜요 (▲▼로 바꿔요)</span>"
   : "<b>보기 · 의견</b><span>이 반편성은 공유한 선생님만 바꿀 수 있어요</span><span>학생을 누르면 아래 의견 칸에 이름이 들어가요</span><span>내 이름을 적고 의견을 올려요</span>")
   + "<b>학생 표시</b><span>특경·특중: 특수 (경증·중증)</span><span>VIP: 학생 지도가 어려움 · VV: 학부모 대응이 어려움</span><span>다상·다중·다하: 다문화 (한국어 상·중·하)</span><span>🦄 말 잘 듣는 학생 · 쌍: 쌍둥이</span><span>분·고: 분리·고정 묶음</span><span>이름 앞 숫자는 새 반 출석번호, 뒤 1-6은 원래 반-번호</span>";
 const howPop = () => { if (localStorage.getItem("cls-how")) return; localStorage.setItem("cls-how", "1"); // 처음 한 번만 쓰는 법
