@@ -3621,7 +3621,7 @@ function pickInfo() {
   pickLeft.textContent = pk.mode === "team" && all.length ? (pk.tres ? `${pk.tres.length}모둠 · ${all.length}명 · '처음부터'를 누르면 다시 골라요` : `${all.length}명 → ${teamN(all)}모둠 · 카드를 눌러 빼거나 넣어요`) : pkOrdSel && pk.mode === "order" ? `${all.length}명 골랐어요 · 카드를 눌러 빼거나 넣고 '✓ 완료'` : !all.length ? empty[pk.mode] : pk.mode !== "order" ? `남은 ${left.length} / ${all.length}`
     : pk.order ? "빠진 순서예요" : `${all.length}명 · '뽑기'를 누르면 구슬이 떨어져요`;
   document.querySelectorAll(".modes [data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === pk.mode));
-  editBtn.hidden = ["group", "select", "team"].includes(pk.mode); document.getElementById("pick-clear").hidden = !["direct", "select", "order", "ladder", "team"].includes(pk.mode); document.getElementById("team-teach").hidden = pk.mode !== "team"; teamMark(); pickFilter.hidden = !pkChoosing() || !people().length; if (!pickFilter.hidden) pickFilters(); groupsRow.hidden = !["group", "team"].includes(pk.mode); document.getElementById("pick-hist").hidden = !["order", "ladder"].includes(pk.mode);
+  editBtn.hidden = ["group", "select", "team"].includes(pk.mode); document.getElementById("pick-clear").hidden = !["direct", "select", "order", "ladder", "team"].includes(pk.mode); document.getElementById("team-teach").hidden = !["team", "order"].includes(pk.mode); teamMark(); pickFilter.hidden = !pkChoosing() || !people().length; if (!pickFilter.hidden) pickFilters(); groupsRow.hidden = !["group", "team"].includes(pk.mode); document.getElementById("pick-hist").hidden = !["order", "ladder"].includes(pk.mode);
   editBtn.textContent = pickEdit.hidden && !(pk.mode === "order" && pkOrdSel) ? EDIT_LABEL[pk.mode] : "✓ 완료";
   if (pickGo.disabled) return left; // 뽑는 중에는 카드를 다시 그리지 않음
   if (pk.mode === "ladder") { // 사다리: 카드 대신 사다리 그림 (탄 뒤에는 결과 그대로)
@@ -3660,7 +3660,7 @@ const pkShow = c => pickName.scrollTop += c.getBoundingClientRect().top - pickNa
 function setMode(mode) {
   if (pickGo.disabled) return; // 뽑는 중에는 방법을 못 바꿈
   if (!pickEdit.hidden || pkOrdSel) toggleEdit(false);
-  pk.mode = mode; pkWin = null; pkSave(); pickInfo();
+  pk.mode = mode; pkWin = null; pkSave(); pickInfo(); teamSync();
   if (mode === "direct" && !candidates().length) toggleEdit(true); // 직접 입력: 아직 없으면 첫 화면이 쓰는 칸
 }
 // 초기화: 카드까지 새로 (직접 입력은 쓴 글, 선택·순서는 고른 학생). 처음부터는 뽑힌 기록만
@@ -3786,7 +3786,9 @@ function teamPlay(all) {
   };
   step();
 }
-const teamMark = () => { const all = candidates("team"); document.getElementById("team-teach").classList.toggle("set", !!all.length && (teamDraftOk(all) || teamApart(all).length > 0 || !!pk.teven)); };
+const ordApart = () => { const all = candidates("order"); return (pk.oapart || []).map(set => set.filter(p => all.includes(p))).filter(set => set.length > 1); };
+const ordClash = (a, b) => !!a && ordApart().some(set => set.includes(a) && set.includes(b)); // 순서 뽑기 분리: 같은 묶음끼리 앞뒤로 붙지 않게
+const teamMark = () => { const all = candidates("team"); document.getElementById("team-teach").classList.toggle("set", pk.mode === "order" ? ordApart().length > 0 : !!all.length && (teamDraftOk(all) || teamApart(all).length > 0 || !!pk.teven)); };
 let teamWin = null, teamTab = "apart";
 async function teamTeach() { // 선생님 모드: 학생이 보는 보드 말고 늘 따로 창으로
   if (teamWin && !teamWin.closed) return teamWin.focus();
@@ -3803,6 +3805,15 @@ let tmPick = [], tmSwap = null; // 선생님 창: 떨어뜨릴 학생으로 고�
 function teamSync() { // 선생님 창 다시 그리기
   const box = teamWin && !teamWin.closed && teamWin.document.getElementById("tm-teach"); if (!box) return;
   teamMark();
+  if (pk.mode === "order") { // 순서 뽑기 선생님 모드: 분리 묶음 (pk.oapart)
+    const all = candidates("order"), re = () => { pkSave(); teamSync(); }, name = p => `${seNum(p) ? seNum(p) + " " : ""}${seName(p)}`;
+    tmPick = tmPick.filter(p => all.includes(p));
+    return box.replaceChildren(h("h2", {}, "★ 순서 뽑기 · 선생님 모드"), h("p", { class: "tm-sub" }, "이 창은 학생들에게 보이지 않아요. 여기서 묶은 학생은 순서에서 바로 앞뒤로 붙지 않아요."),
+      h("section", {}, h("h3", {}, "분리: 앞뒤로 붙으면 안 되는 학생"), h("p", { class: "tm-sub" }, "학생을 둘 이상 고르고 '분리하기'를 눌러요."),
+        h("div", { class: "tm-chips" }, ...all.map(p => h("button", { class: `tm-chip${tmPick.includes(p) ? " on" : ""}`, onclick: () => { tmPick = tmPick.includes(p) ? tmPick.filter(x => x !== p) : [...tmPick, p]; teamSync(); } }, name(p)))),
+        h("div", { class: "tm-row" }, h("button", { class: "main", ...(tmPick.length < 2 ? { disabled: "" } : {}), onclick: () => { (pk.oapart ||= []).push(tmPick); tmPick = []; re(); } }, `분리하기${tmPick.length ? ` (${tmPick.length}명)` : ""}`)),
+        ...(pk.oapart || []).map((set, i) => h("div", { class: "tm-set" }, h("span", {}, set.map(name).join(" · ")), h("button", { class: "x", title: "지우기", "aria-label": "지우기", onclick: () => { pk.oapart.splice(i, 1); re(); } }, "✕")))));
+  }
   const all = candidates("team"), n = teamN(all), re = () => { pkSave(); teamSync(); };
   tmPick = tmPick.filter(p => all.includes(p));
   const name = p => `${seNum(p) ? seNum(p) + " " : ""}${seName(p)}`;
@@ -3916,7 +3927,10 @@ function pickRace(all) {
       }
       // 끼어서 안 움직이면 살짝 흔들어 줌
       if (Math.hypot(b.vx, b.vy) < R * 2) { if ((b.still += dt) > 1.2) { b.vx += (b.x < W / 2 ? 1 : -1) * rnd(.2, .5) * H; b.vy -= H * .3; b.still = 0; } } else b.still = 0; // 가운데 쪽으로
-      if (b.y > WORLD + R) { b.out = true; finish(b); }
+      if (b.y > WORLD + R) {
+        if (ordClash(order[order.length - 1], b.p) && balls.some(o => !o.out && o !== b && !ordClash(order[order.length - 1], o.p))) { b.y = WORLD - R * 4; b.vy = -R * 30; b.vx = rnd(-1, 1) * R * 15; } // 분리: 바로 앞 학생과 같은 묶음이면 구멍에서 튕겨 나옴
+        else { b.out = true; finish(b); }
+      }
     }
     // 구슬끼리 부딪힘
     for (let a = 0; a < balls.length; a++) for (let c = a + 1; c < balls.length; c++) {
@@ -4090,7 +4104,7 @@ function pickRace(all) {
     }
     draw();
     if (order.length < balls.length && elapsed < 120) { requestAnimationFrame(frame); return; }
-    balls.filter(b => !b.out).sort((a, b) => b.y - a.y).forEach(b => { b.out = true; finish(b); }); // 2분이 지나도 안 나온 구슬은 더 내려간 순서로
+    for (let L = balls.filter(b => !b.out).sort((a, b) => b.y - a.y); L.length;) { const b = L.find(x => !ordClash(order[order.length - 1], x.p)) || L[0]; L.splice(L.indexOf(b), 1); b.out = true; finish(b); } // 2분이 지나도 안 나온 구슬은 더 내려간 순서로
     banner = { txt: "FINISH!", until: performance.now() + 1500, blink: true }; burst(W / 2, camY + VH * .45, 24, ["#ffd43b", "#fff6c8", "#7c5cff", "#8ea2ff"]);
     const outro = setInterval(draw, 50); // 끝 글자 깜빡임만 그림 (구슬은 이미 다 들어옴)
     setTimeout(() => { clearInterval(outro); if (run !== pkRun) return; pk.order = order; pk.hist = [{ at: Date.now(), order: order.slice() }, ...(pk.hist || [])].slice(0, 30); pkSave(); pickGo.disabled = false; pickInfo(); melody([523, 659, 784, 1047], .1, "triangle", .3); }, 1500);
