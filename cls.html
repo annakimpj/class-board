@@ -28,7 +28,8 @@
   .bot { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 14px; } .card { flex: 1 1 340px; max-width: 560px; background: #fff; border-radius: 16px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .05); } .card h3 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; }
   .mid.side { display: flex; gap: 14px; align-items: flex-start; justify-content: center; } .mid.side .cols { flex: 0 1 auto; min-width: 0; } .mid.side .col { width: 300px; flex: 0 1 300px; }
   .mid.side .bot { flex: 0 0 360px; flex-direction: column; flex-wrap: nowrap; margin-top: 0; } .mid.side .card { flex: none; max-width: none; } .mid.side .notes { max-height: 26vh; }
-  .bot .stat { flex: 1 1 100%; max-width: 1100px; overflow: auto; } .mid.side .bot .stat { order: 0; } .cls-stt { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; margin: 0 auto; } .cls-stt th, .cls-stt td { border: 1px solid #eee6dc; padding: 3px 7px; text-align: center; } .cls-stt thead th { background: #faf8f5; font-weight: 600; color: #6b6158; } .cls-stt tbody th { background: #faf8f5; } .cls-stt .o { color: #9a8f84; }
+  .stat summary { cursor: pointer; } .stat summary h3 { display: inline; } .bot .stat { flex: 1 1 100%; max-width: 1100px; overflow: auto; } .mid.side .bot .stat { order: 0; } .cls-stt { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; margin: 0 auto; } .cls-stt th, .cls-stt td { border: 1px solid #eee6dc; padding: 3px 7px; text-align: center; } .cls-stt thead th { background: #faf8f5; font-weight: 600; color: #6b6158; } .cls-stt tbody th { background: #faf8f5; } .cls-stt .o { color: #9a8f84; }
+  .gfold { max-width: 1100px; margin: 0 auto 10px; } .gfold > summary { cursor: pointer; width: max-content; padding: 5px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 13.5px; font-weight: 600; color: #4a413a; margin-bottom: 8px; } .gfold > summary:hover { background: #f1ece5; }
   .card textarea { width: 100%; margin-bottom: 6px; }
   .howw { position: fixed; inset: 0; background: #0004; display: flex; align-items: center; justify-content: center; z-index: 100; } .howp { background: #fff; border-radius: 16px; padding: 20px 22px; width: min(440px, 92vw); box-shadow: 0 12px 40px #0003; font-size: 14px; line-height: 1.6; } .howp h2 { margin: 0 0 12px; font-size: 18px; } .howp span { font-size: 13.5px; } .howp .ok { margin-top: 16px; width: 100%; }
   .col h4 { margin: 0; padding: 6px 10px; font-size: 14px; background: #faf8f5; border-bottom: 1px solid var(--line); } .col h4 small { display: flex; flex-wrap: wrap; row-gap: 3px; margin: 3px 0 0 -9px; clip-path: inset(0 0 0 9px); font-weight: normal; color: var(--muted); font-size: 12px; } .col h4 small span { white-space: nowrap; padding: 0 7px; margin-left: 0; border-left: 1.5px solid #cfc5b8; line-height: 1.25; } /* 한 줄에 이어 쓰고 칸마다 세로줄 */
@@ -65,8 +66,8 @@
     <label class="wl">내 이름 <input id="who" class="who" placeholder="반·이름 (예: 4-2 김선생)" maxlength="30"><span class="whoerr" id="whoerr"></span></label>
     <span class="q" tabindex="0" aria-label="도움말">ⓘ<span class="qp" role="tooltip" id="qp"></span></span></div>
   <div class="sub"><span class="tip" id="at"></span><span class="here" id="here" hidden></span><span class="sp"></span><a class="mine" href="journal.html?ban&j" title="이 반편성을 공유한 선생님은 여기서(로그인) 원래 반편성을 고쳐요. 내 반편성을 새로 만들 때도 여기로">내 반편성 열기 ↗</a><button type="button" id="rst" class="rst" hidden title="바꾼 것을 모두 버리고 처음 나눈 결과로 (공유 암호를 한 번 더)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>처음으로 되돌리기</button></div>
-  <main><div class="gtop" id="gc"></div><div class="mid" id="mid"><div class="cols" id="cols"></div>
-    <div class="bot"><section class="card stat" id="stc" hidden><h3>반별 통계</h3><div id="st"></div></section><section class="card"><h3>선생님들 의견</h3><form id="nf"><textarea id="text" rows="3" maxlength="1000" placeholder="예) 홍길동(가반)이랑 김철수(가반)는 같은 반이면 안 돼요" required></textarea><button class="main">의견 올리기</button></form><div class="notes" id="notes"></div></section>
+  <main><details class="gfold" id="gd"><summary id="gsum">분리 · 고정 묶음</summary><div class="gtop" id="gc"></div></details><div class="mid" id="mid"><div class="cols" id="cols"></div>
+    <div class="bot"><section class="card stat" id="stc" hidden><details open><summary><h3>반별 통계</h3></summary><div id="st"></div></details></section><section class="card"><h3>선생님들 의견</h3><form id="nf"><textarea id="text" rows="3" maxlength="1000" placeholder="예) 홍길동(가반)이랑 김철수(가반)는 같은 반이면 안 돼요" required></textarea><button class="main">의견 올리기</button></form><div class="notes" id="notes"></div></section>
       <section class="card"><h3>수정 기록 <button type="button" id="rf" class="sm">새로 고침</button></h3><div class="notes" id="log"></div></section></div></div></main>
 </div>
 <script type="module">
@@ -164,8 +165,10 @@ function kidEdit(k) { // 학생 우클릭: 성별·학습·다문화·특수·VI
 // 분리·고정 묶음: 학생 표시(분1·고2)가 곧 묶음. 분리는 숫자가 순위 (분리 1부터 지킴)
 const setsOf = kids => { const G = { sep: [], tog: [] }; kids.forEach(k => k.g.forEach(g => (G[g[0] === "분" ? "sep" : "tog"][+g.slice(1) - 1] ||= []).push(k.id))); return { sep: G.sep.filter(Boolean), tog: G.tog.filter(Boolean) }; };
 const tagSets = (kids, S) => { kids.forEach(k => k.g = []); [["sep", "분"], ["tog", "고"]].forEach(([g, w]) => (S[g] || []).forEach((ids, gi) => ids.forEach(id => kids.find(k => k.id === id)?.g.push(w + (gi + 1))))); };
+let gOnce = 0; $("gd").ontoggle = () => clsFit($("cols"), 1); // 접으면 학생 줄이 커짐
 function grp() { // 분리·고정 칸: 수정 가능이면 학생 더하기·빼기·순위 바꾸기도 (바꾼 것은 수정 기록으로)
   const S = setsOf(V.kids), ed = canEdit(), nm = id => V.kids.find(k => k.id === id), tag = id => `${nm(id).name}(${nm(id).from}-${nm(id).no})`;
+  $("gsum").textContent = `분리 · 고정 묶음 (분리 ${S.sep.length} · 고정 ${S.tog.length})`; if (!gOnce++) $("gd").open = S.sep.length + S.tog.length > 0; // 처음엔 묶음이 있을 때만 펼침
   const put = (text) => send([], text, undefined, S), lb = (g, gi) => `${g === "sep" ? "분리" : "고정"} ${gi + 1}`;
   const find = (ph, skip, pick) => { const hits = el("span", { class: "gadd" }), q = el("input", { type: "search", placeholder: ph,
     oninput: () => { const v = q.value.trim(); hits.replaceChildren(...(v ? V.kids.filter(k => k.name.includes(v) && !skip.includes(k.id)).slice(0, 8).map(k => el("button", { type: "button", onclick: () => pick(k.id) }, tag(k.id))) : [])); },
@@ -184,8 +187,8 @@ const HELP = () => (doc.final ? "<b>확정됐어요</b><span>보기만 할 수 �
   : "<b>보기 · 의견</b><span>이 반편성은 공유한 선생님만 바꿀 수 있어요</span><span>학생을 누르면 아래 의견 칸에 이름이 들어가요</span><span>내 이름을 적고 의견을 올려요</span>")
   + "<b>학생 표시</b><span>특·특중: 특수 (경증·중증)</span><span>V(VIP): 학생 지도가 어려움 · VV(VVIP): 학부모 대응이 어려움</span><span>다상·다중·다하: 다문화 (한국어 상·중·하)</span><span>U(유니콘): 말 잘 듣는 학생 · 쌍: 쌍둥이</span><span>분·고: 분리·고정 묶음</span><span>이름 앞 숫자는 새 반 출석번호, 뒤 1-6은 원래 반-번호</span>";
 const howPop = () => { if (localStorage.getItem("cls-how2")) return; localStorage.setItem("cls-how2", "1"); // 처음 한 번만 쓰는 법
-  const w = el("div", { class: "howw", onclick: e => e.target === w && w.remove() }), p = el("div", { class: "howp" }); p.innerHTML = "<h2>반편성 보는 법</h2>" + HELP().split("<b>학생 표시</b>")[0] + "<b>다시 보려면</b><span>오른쪽 위 ⓘ에 마우스를 올려요</span>";
-  p.append(el("button", { class: "main ok", onclick: () => w.remove() }, "알겠어요")); w.append(p); document.body.append(w); };
+  const w = el("div", { class: "howw" }), p = el("div", { class: "howp" }); p.innerHTML = "<h2>반편성 보는 법</h2>" + HELP().split("<b>학생 표시</b>")[0] + "<b>다시 보려면</b><span>오른쪽 위 ⓘ에 마우스를 올려요</span>";
+  p.append(el("button", { class: "main ok", onclick: () => w.remove() }, "닫기")); w.append(p); document.body.append(w); };
 async function notes() { try { const N = await Promise.all((await net.notes()).map(async d => ({ at: d.at, ...await open(key, d).catch(() => ({ who: "?", text: "(읽을 수 없는 의견)" })) })));
   $("notes").replaceChildren(...(N.length ? N.sort((a, b) => a.at - b.at).map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), el("div", {}, o.text))) : [el("p", { class: "tip" }, "아직 의견이 없어요.")]));
 } catch (e) { $("notes").textContent = "의견을 불러오지 못했어요."; } }
