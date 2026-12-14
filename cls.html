@@ -36,6 +36,7 @@
   .ckl .ck { padding-top: 1px; padding-bottom: 1px; line-height: 1.35; } .ckl .ck .t { line-height: 1.4; } /* 학생 줄 낮게 → 20명이 한 화면에 */
    .who.bad { border-color: #e03131; background: #fff5f5; animation: shake .4s; }
   @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  .cn .undone { float: right; font-size: 12px; color: var(--muted); } .cn:has(.undone) > div { text-decoration: line-through; color: var(--muted); }
   .cn .undo { float: right; font-size: 12px; padding: 1px 8px; border-radius: 6px; }
   .card h3 .sm { margin-left: auto; font-size: 12px; padding: 2px 8px; }
   .ck.sel { outline: 2px solid #f59f00; background: #fff3bf; } .ck.moved { background: #fff3bf; } .col h4.go { cursor: pointer; background: #fff3bf; }
@@ -81,20 +82,20 @@ async function load() { // 올린 결과 + 그 뒤 다른 선생님이 고친 �
   const E = (await net.edits().catch(() => [])).filter(d => !(P0.done || []).includes(d.eid)).sort((a, b) => a.at - b.at);
   const kids = P0.kids.map(k => ({ ...k })), log = [...(P0.log || [])];
   for (const d of E) { const o = await open(key, d).catch(() => null); if (!o) continue; const ok = (o.moves || []).every(([i, f]) => kids.find(k => k.id === i)?.to === f);
-    if (ok) o.moves.forEach(([i, , t]) => kids.find(k => k.id === i).to = t); log.push({ who: o.who, at: d.at, text: o.text + (ok ? "" : " (그사이 바뀌어서 반영 못 함)"), moves: ok ? o.moves : null }); }
+    if (ok) o.moves.forEach(([i, , t]) => kids.find(k => k.id === i).to = t); log.push({ who: o.who, at: d.at, text: o.text + (ok ? "" : " (그사이 바뀌어서 반영 못 함)"), moves: ok ? o.moves : null, of: o.of }); }
   V = { ...P0, kids, log }; draw(V);
-  $("log").replaceChildren(...(log.length ? log.map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), canEdit() && o.moves?.length && o.moves.every(([i, , t]) => kids.find(k => k.id === i)?.to === t) ? el("button", { type: "button", class: "undo", onclick: () => undo(o) }, "↶ 되돌리기") : null, el("div", {}, o.text))) : [el("p", { class: "tip" }, canEdit() ? "아직 바꾼 것이 없어요." : "바꾼 것이 없어요.")]));
+  $("log").replaceChildren(...(log.length ? log.map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), log.some(x => x.of === o.at) ? el("span", { class: "undone" }, "되돌림") : canEdit() && !o.of && o.moves?.length && o.moves.every(([i, , t]) => kids.find(k => k.id === i)?.to === t) ? el("button", { type: "button", class: "undo", onclick: () => undo(o) }, "↶ 되돌리기") : null, el("div", {}, o.text))) : [el("p", { class: "tip" }, canEdit() ? "아직 바꾼 것이 없어요." : "바꾼 것이 없어요.")]));
 }
 const whoOk = () => { const w = $("who"), v = w.value.trim(); if (v) { localStorage.setItem("cls-who", v); return v; }
   w.classList.remove("bad"); void w.offsetWidth; w.classList.add("bad"); $("whoerr").textContent = "이름을 먼저 입력해 주세요"; w.focus(); return ""; };
-async function send(moves, text) { // 바꾼 것을 기록으로 올림 (분리·고정을 어기면 막음)
+async function send(moves, text, of) { // 바꾼 것을 기록으로 올림 (분리·고정을 어기면 막음)
   const who = whoOk(); if (!who) return draw(V); const after = new Map(V.kids.map(k => [k.id, k.to])); moves.forEach(([i, , t]) => after.set(i, t));
   const tags = new Set(moves.flatMap(([i]) => V.kids.find(k => k.id === i).g)), broke = [...tags].some(g => { const L = V.kids.filter(k => k.g.includes(g)).map(k => after.get(k.id)); return g[0] === "분" ? new Set(L).size < L.length : new Set(L).size > 1; });
   if (broke) { draw(V); return alert("그렇게 바꾸면 분리·고정 묶음 조건에 어긋나요."); }
-  try { await net.addEdit({ at: Date.now(), ...await seal(key, { who, text, moves }) }); fl = new Set(moves.map(m => m[0])); await load(); fl = new Set(); }
+  try { await net.addEdit({ at: Date.now(), ...await seal(key, { who: P0.by && who === P0.by ? who + " (올린 선생님)" : who, text, moves, of }) }); fl = new Set(moves.map(m => m[0])); await load(); fl = new Set(); }
   catch (e) { alert("바꾸지 못했어요. 공유한 선생님이 수정을 껐거나, 확정됐거나, 인터넷 연결이 안 돼요."); doc = await net.get().catch(() => doc); load(); }
 }
-const undo = o => { const nm = id => V.kids.find(k => k.id === id).name; return send(o.moves.map(([i, f, t]) => [i, t, f]), "되돌림: " + o.moves.map(([i, f, t]) => `${nm(i)}(${clsBN(t)}→${clsBN(f)})`).join(", ")); };
+const undo = o => { const nm = id => V.kids.find(k => k.id === id).name; return send(o.moves.map(([i, f, t]) => [i, t, f]), "되돌림: " + o.moves.map(([i, f, t]) => `${nm(i)}(${clsBN(t)}→${clsBN(f)})`).join(", "), o.at); }; // 되돌림 기록은 다시 되돌리지 않음 (끝없이 되풀이 막기)
 async function move(a, c, b) { // a를 c반으로 (b가 있으면 맞바꿈) → 기록으로 올림
   pk = null; if (!whoOk()) return draw(V);
   const A = V.kids.find(k => k.id === a), B = b && V.kids.find(k => k.id === b); if (!A || A.to === c) return draw(V);
@@ -103,7 +104,7 @@ async function move(a, c, b) { // a를 c반으로 (b가 있으면 맞바꿈) →
 }
 function draw(P) {
   const md = doc.final ? ["fin", "✓ 확정됨 · 보기만 가능"] : canEdit() ? ["all", "🌐 링크가 있는 모든 선생님이 수정 가능"] : ["one", "🔒 보기만 가능 · 의견은 남길 수 있어요"];
-  $("mode").className = "mode " + md[0]; $("mode").textContent = md[1]; $("at").textContent = "올린 때 " + new Date(doc.at).toLocaleString("ko"); // 지금 공유 상태 (담당이 바꾸면 30초 안에 따라 바뀜) $("at").textContent = "올린 때 " + new Date(doc.at).toLocaleString("ko");
+  $("mode").className = "mode " + md[0]; $("mode").textContent = md[1]; $("at").textContent = (P0.by ? "올린 선생님 " + P0.by + " · " : "올린 때 ") + new Date(doc.at).toLocaleString("ko"); // 지금 공유 상태 (올린 선생님이 바꾸면 30초 안에 따라 바뀜)
   $("nf").hidden = !!doc.final; $("qp").innerHTML = HELP();
   const cnt = (L, f) => L.filter(f).length;
   $("cols").replaceChildren(...Array.from({ length: P.n }, (_, i) => i + 1).map(c => { const L = P.kids.filter(k => k.to === c).sort((a, b) => a.name.localeCompare(b.name, "ko")); // 가나다 = 출석번호
