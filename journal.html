@@ -2259,11 +2259,14 @@ function clsRules(K, S) { // 분리·고정 묶음(S.sep, S.tog: [[학생 id]]) 
   Object.values(Object.groupBy(K, k => k.name)).forEach(L => L.length > 1 && R.push({ tog: false, hom: true, ids: L.map(k => k.id) }));
   return R;
 }
-function clsSplit(K, n, R, cut = 0) { // → { id: 새 반(1~n) }. 같이 = 한 덩어리, 분리는 꼭, 그다음 인원·남녀·학습·다문화·특수·원래 반이 고르게 (반마다 수의 제곱 합이 작게)
+function clsSplit(K, n, R, cut = 0) { // 여러 번 나눠 보고 가장 고른 것 (조건 어김이 적은 것 먼저)
+  let best = null; for (let t = 0; t < 8; t++) { const r = clsTry(K, n, R, cut); if (!best || r.score < best.score) best = r; } return best.to;
+}
+function clsTry(K, n, R, cut) { // → { id: 새 반(1~n) }. 같이 = 한 덩어리, 분리는 꼭, 그다음 인원·남녀·학습·다문화·특수·원래 반이 고르게 (반마다 수의 제곱 합이 작게)
   const par = {}, f = x => par[x] && par[x] !== x ? (par[x] = f(par[x])) : x, sep = {}, at = {};
   R.filter(r => r.tog).forEach(r => r.ids.forEach(i => par[f(i)] = f(r.ids[0])));
   R.filter(r => !r.tog).forEach(r => r.ids.forEach(a => r.ids.forEach(b => a !== b && (sep[a] ||= new Set).add(b))));
-  const w = k => 1 + cut * clsSp(k), feats = k => [...Array(w(k)).fill("*"), "s" + k.sex, "l" + k.lv, clsYes(k.multi) && "m", ...Array(clsKo(k)).fill("M"), clsYes(k.spec) && "p", ...Array(clsSp(k)).fill("P"), ...Array(clsPt(k)).fill("v"), clsYes(k.pvip) && "q", clsYes(k.uni) && "u", "f" + k.from].filter(Boolean), wt = { "*": 4, s: 3, l: 2, m: 4, M: 3, p: 8, P: 6, v: 6, q: 4, u: 5, f: 1 };
+  const w = k => 1 + cut * clsSp(k), feats = k => [...Array(w(k)).fill("*"), "s" + k.sex, "l" + k.lv, clsYes(k.multi) && "m", ...Array(clsKo(k)).fill("M"), clsKo(k) === 3 && "K", clsYes(k.spec) && "p", ...Array(clsSp(k)).fill("P"), ...Array(clsPt(k)).fill("v"), clsYes(k.pvip) && "q", clsYes(k.uni) && "u", "f" + k.from].filter(Boolean), wt = { "*": 4, s: 3, l: 2, m: 4, M: 3, K: 20, p: 8, P: 6, v: 6, q: 4, u: 5, f: 1 };
   const C = Array.from({ length: n }, () => ({ size: 0, c: {} })), all = C.map((_, i) => i), cap = Math.ceil(K.reduce((s, k) => s + w(k), 0) / n), uw = u => u.reduce((s, k) => s + w(k), 0);
   const add = (u, i, d = 1) => u.forEach(k => { C[i].size += d * w(k); at[k.id] = d > 0 ? i : undefined; feats(k).forEach(t => C[i].c[t] = (C[i].c[t] || 0) + d); });
   const cost = (u, i) => { const c = { ...C[i].c }; let s = 0; u.forEach(k => feats(k).forEach(t => { s += wt[t[0]] * (2 * (c[t] || 0) + 1); c[t] = (c[t] || 0) + 1; })); return s; };
@@ -2280,7 +2283,8 @@ function clsSplit(K, n, R, cut = 0) { // → { id: 새 반(1~n) }. 같이 = 한 
     const keep = !bad([b], A) && !bad([a], B) && cost([b], A) + cost([a], B) < cost([a], A) + cost([b], B);
     add([a], keep ? B : A); add([b], keep ? A : B);
   }
-  return Object.fromEntries(K.map(k => [k.id, at[k.id] + 1]));
+  const nBad = K.filter(k => bad([k], at[k.id])).length, score = nBad * 1e9 + C.reduce((s, x) => s + Object.entries(x.c).reduce((a, [t, v]) => a + wt[t[0]] * v * v, 0), 0);
+  return { score, to: Object.fromEntries(K.map(k => [k.id, at[k.id] + 1])) };
 }
 function clsBad(K, R) { // 학생 id → 어긴 까닭들 (새 반이 정해진 학생끼리만)
   const by = Object.fromEntries(K.map(k => [k.id, k])), out = {};
