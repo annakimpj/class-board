@@ -521,7 +521,7 @@
   <section class="pane" id="p-cls" hidden>
     <div class="box"><div class="bar"><b>반편성</b><span class="tip" id="cls-sum"></span><span class="sp"></span>
         <button id="cls-form" title="반·번호·이름·성별·학습·다문화·특수·VIP(학생)·VVIP(학부모)·쌍둥이·비고 칸이 있는 빈 양식 (적는 법 안내 시트 포함)">엑셀 양식</button><button id="cls-up" title="반마다 명단 엑셀을 여러 개 한꺼번에 골라도 돼요">엑셀 넣기</button><input type="file" id="cls-file" accept=".xlsx,.xls,.csv" multiple hidden><button id="cls-paste">붙여 넣기</button>
-        <label class="tip">새 반 <input type="number" id="cls-n" min="2" max="20"> 개</label><label class="tip" title="특수아동 1명이 있는 반은 이만큼 인원을 적게 받아요">특수 감산 <input type="number" id="cls-cut" min="0" max="10"> 명</label><button class="main" id="cls-go">나누기</button><button id="cls-out">엑셀로 내보내기</button><button id="cls-clear">비우기</button></div>
+        <label class="tip">새 반 <input type="number" id="cls-n" min="2" max="20"> 개</label><label class="tip" title="특수아동 1명이 있는 반은 이만큼 인원을 적게 받아요">특수 감산 <input type="number" id="cls-cut" min="0" max="10"> 명</label><button class="main" id="cls-go">나누기</button><button id="cls-back" title="손으로 바꾼 것을 모두 버리고 나누기 바로 뒤로" hidden>↺ 처음 결과로</button><button id="cls-out">엑셀로 내보내기</button><button id="cls-clear">비우기</button></div>
       <div class="cls-top" id="cls-top"><div class="cls-grp" id="cls-sep"></div><div class="cls-grp" id="cls-tog"></div>
         <p class="tip">쌍둥이(엑셀 '쌍둥이' 칸에 서로의 이름이나 같은 글자) <select id="cls-twin"><option>분리</option><option>같이</option></select><br>같은 이름은 다른 반으로 · 인원·남녀·학습·다문화·특수·원래 반을 고르게 · <b>VIP</b>(학생 지도가 어려움) 1점, <b>VV</b>(학부모 대응이 어려움) 2점, 둘 다 3점으로 반마다 점수 합을 고르게 · 학생을 끌어 다른 반으로 옮겨요</p></div>
       <div class="cls-cols" id="cls-cols"></div></div>
@@ -2239,7 +2239,7 @@ function boxForm(type, x, anchor) {
 $("box-q").oninput = boxDraw;
 
 // ── 반편성: 여러 반 명단(엑셀)을 한 목록으로 모아 새 반으로 나눔. 학생 정보라 J 안에 두어 다른 일지처럼 잠가서 올라감
-//   J.cls = { kids: [{ id, from(지금 반), no, name, sex, lv(학습), multi, spec, vip(관심 학생), pvip(VVIP: 학부모), twin, memo, to(새 반) }], sep: [[id]], tog: [[id]], n, cut(특수 감산), twin("분리"|"같이") }
+//   J.cls = { kids: [{ id, from(지금 반), no, name, sex, lv(학습), multi, spec, vip(관심 학생), pvip(VVIP: 학부모), twin, memo, to(새 반) }], sep: [[id]], tog: [[id]], n, cut(특수 감산), twin("분리"|"같이"), base({ id: 반 } 나누기 바로 뒤) }
 const CLS_XL = [["반", "from"], ["번호", "no"], ["이름", "name"], ["성별", "sex"], ["학습", "lv"], ["다문화", "multi"], ["특수", "spec"], ["VIP", "vip"], ["학부모", "pvip"], ["쌍둥이", "twin"], ["비고", "memo"]];
 const clsPt = k => clsYes(k.vip) + 2 * clsYes(k.pvip); // 부담 점수: VIP 1, VVIP(학부모) 2, 둘 다 3
 const clsYes = v => !!v && !/^(x|n|no|-|0|아니|없)/i.test(String(v).trim());
@@ -2299,7 +2299,7 @@ let clsPk = null; // 결과에서 눌러 고른 학생 id (다른 학생을 누�
 function clsDraw() {
   const S = clsS(), K = S.kids, n = +S.n, R = clsRules(K, S), bad = clsBad(K, R);
   $("cls-n").value = n; $("cls-cut").value = +S.cut || 0; $("cls-twin").value = S.twin;
-  $("cls-top").hidden = !K.length; clsGrp("sep"); clsGrp("tog");
+  $("cls-top").hidden = !K.length; $("cls-back").hidden = !S.base || K.every(k => (S.base[k.id] || undefined) === k.to); clsGrp("sep"); clsGrp("tog");
   $("cls-sum").textContent = K.length ? `${K.length}명 · 남 ${K.filter(k => k.sex === "남").length} 여 ${K.filter(k => k.sex === "여").length}` + (Object.keys(bad).length ? ` · 조건 어긴 학생 ${Object.keys(bad).length}명` : "") + (K.some(k => k.to) ? " · 학생을 누르고 다른 학생을 누르면 맞바꿔요 (반 제목을 누르면 그 반으로)" : "") : "";
   if (!K.length) return $("cls-cols").replaceChildren(el("div", { class: "cls-start" }, el("h3", {}, "반편성 이렇게 해요"),
     el("ol", {}, el("li", {}, "엑셀 양식을 받아 반마다 학생을 채워요 (성별·학습·다문화·특수·VIP·VVIP·쌍둥이)", el("br"), el("small", { class: "tip" }, "VIP = 학생이 생활지도가 특히 어려운 경우, VV(VVIP) = 학부모 대응(민원 등)이 특히 어려운 경우예요. VIP 1점, VV 2점, 둘 다면 3점으로 세어 반마다 점수 합이 고르게 나눠요.")), el("li", {}, "엑셀 넣기로 반마다 만든 파일을 한꺼번에 골라요 (한 파일에 반마다 시트여도 돼요)"),
@@ -2363,9 +2363,10 @@ $("cls-twin").onchange = () => { clsS().twin = $("cls-twin").value; store(); cls
 $("cls-go").onclick = async ev => {
   const S = clsS(), K = S.kids; if (!K.length) return ask("먼저 명단을 넣어 주세요.", "확인", null);
   if (K.some(k => k.to) && !await ask("다시 나눌까요? 손으로 옮긴 것도 새로 정해져요.", "다시 나누기", "취소", ev.currentTarget)) return;
-  const R = clsRules(K, S), to = clsSplit(K, +S.n, R, +S.cut || 0); K.forEach(k => k.to = to[k.id]); store(); clsDraw();
+  const R = clsRules(K, S), to = clsSplit(K, +S.n, R, +S.cut || 0); K.forEach(k => k.to = to[k.id]); S.base = to; store(); clsDraw(); // base: 처음 결과 (되돌리기용)
   const b = Object.keys(clsBad(K, R)).length; if (b) ask(`조건을 다 지킬 수 없어 ${b}명이 빨갛게 표시됐어요. 끌어서 옮겨 주세요.`, "확인", null);
 };
+$("cls-back").onclick = async ev => { const S = clsS(); if (!await ask("손으로 바꾼 것을 모두 버리고 나누기 바로 뒤 결과로 돌아갈까요?", "되돌리기", "취소", ev.currentTarget)) return; S.kids.forEach(k => k.to = S.base[k.id]); store(); clsDraw(); };
 $("cls-out").onclick = async () => {
   const S = clsS(), n = +S.n, L = S.kids.filter(k => k.to > 0 && k.to <= n); if (!L.length) return ask("먼저 '나누기'를 해 주세요.", "확인", null);
   try { const X = await xlsxLib(), wb = X.utils.book_new(), head = ["새 반", "새 번호", "이름", "성별", "지금 반", "지금 번호", "학습", "다문화", "특수", "VIP", "VVIP(학부모)", "쌍둥이", "비고"];
@@ -2374,7 +2375,7 @@ $("cls-out").onclick = async () => {
     for (let c = 1; c <= n; c++) X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([head, ...rows(c)]), c + "반");
     X.writeFile(wb, "반편성.xlsx"); } catch (e) { ask("엑셀을 만들지 못했어요. 인터넷 연결을 확인해 주세요.", "확인", null); }
 };
-$("cls-clear").onclick = async ev => { if (await ask("반편성 명단과 결과, 분리·고정을 모두 지울까요?", "지우기", "취소", ev.currentTarget)) { Object.assign(clsS(), { kids: [], sep: [], tog: [] }); store(); clsDraw(); } };
+$("cls-clear").onclick = async ev => { if (await ask("반편성 명단과 결과, 분리·고정을 모두 지울까요?", "지우기", "취소", ev.currentTarget)) { Object.assign(clsS(), { kids: [], sep: [], tog: [], base: null }); store(); clsDraw(); } };
 
 // 다른 창(보드)에서 바뀌면 다시 그림: 명단·점수·로그인해서 받은 일지
 addEventListener("storage", e => { if (["journal", "roster", "reward", null].includes(e.key)) { load(); if (!document.querySelector(".pop-wrap")) draw(); } });
