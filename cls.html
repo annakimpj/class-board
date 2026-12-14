@@ -24,7 +24,7 @@
   .whoerr { color: #e03131; font-size: 12.5px; } .whoerr:empty { display: none; }
   main { padding: 0 16px 16px; }
   .cols { display: flex; gap: 10px; overflow: auto; align-items: flex-start; justify-content: safe center; } /* 반 칸은 너무 넓지 않게, 가운데로 */
-  .col { flex: 0 1 340px; min-width: 240px; border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: clip; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .04); }
+  .col { flex: 1 1 0; min-width: 0; max-width: 340px; border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: clip; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .04); }
   .bot { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 14px; } .card { flex: 1 1 340px; max-width: 560px; background: #fff; border-radius: 16px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .05); } .card h3 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; }
   .card textarea { width: 100%; margin-bottom: 6px; }
   .howw { position: fixed; inset: 0; background: #0004; display: flex; align-items: center; justify-content: center; z-index: 100; } .howp { background: #fff; border-radius: 16px; padding: 20px 22px; width: min(440px, 92vw); box-shadow: 0 12px 40px #0003; font-size: 14px; line-height: 1.6; } .howp h2 { margin: 0 0 12px; font-size: 18px; } .howp span { font-size: 13.5px; } .howp .ok { margin-top: 16px; width: 100%; }
@@ -33,7 +33,7 @@
   .ck.b b { color: #1c7ed6; } .ck.g b { color: #d6336c; } .t { font-size: 11px; padding: 0 4px; border-radius: 4px; background: #f1ece5; } .t.m { background: #d3f9d8; } .t.p { background: #ffec99; } .t.w { background: #e5dbff; } .t.v { background: #ffc9c9; } .t.q { background: #ffd8a8; } .t.u { background: #f3d9fa; } .t.rs { background: #ffc9c9; color: #c92a2a; } .t.rt { background: #a5d8ff; color: #1864ab; }
   .notes { max-height: 45vh; overflow: auto; } .cn { border-top: 1px solid var(--line); padding: 6px 0; white-space: pre-wrap; font-size: 14px; } .cn small { color: var(--muted); }
   .ck i { font-style: normal; color: var(--muted); font-size: 12px; min-width: 18px; }
-  .ckl .ck { padding-top: 1px; padding-bottom: 1px; line-height: 1.35; } .ckl .ck .t { line-height: 1.4; } /* 학생 줄 낮게 → 20명이 한 화면에 */
+  .ckl .ck { padding-top: 1px; padding-bottom: 1px; line-height: 1.35; } .ckl .ck { height: var(--rh, auto); box-sizing: border-box; overflow: hidden; font-size: min(13.5px, calc(var(--rh, 22px) * .6)); } .ckl .ck .t { font-size: min(11px, calc(var(--rh, 22px) * .5)); line-height: 1.2; } .ckl .ck small, .ckl .ck i { font-size: min(11.5px, calc(var(--rh, 22px) * .5)); } .ck b { overflow: hidden; text-overflow: ellipsis; min-width: 0; } .ckl .ck .t { line-height: 1.4; } /* 학생 줄 낮게 → 20명이 한 화면에 */
    .who.bad { border-color: #e03131; background: #fff5f5; animation: shake .4s; }
   @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
   .cn .undone { float: right; font-size: 12px; color: var(--muted); } .cn:has(.undone) > div { text-decoration: line-through; color: var(--muted); }
@@ -93,7 +93,7 @@ async function load() { // 올린 결과 + 그 뒤 다른 선생님이 고친 �
   const kids = P0.kids.map(k => ({ ...k })), log = [...(P0.log || [])];
   for (const d of E) { const o = await open(key, d).catch(() => null); if (!o) continue; const ok = (o.moves || []).every(([i, f]) => kids.find(k => k.id === i)?.to === f);
     if (ok) (o.moves || []).forEach(([i, , t]) => kids.find(k => k.id === i).to = t); if (o.sets) tagSets(kids, o.sets); if (o.info) Object.assign(kids.find(k => k.id === o.info.id) || {}, KF(o.info.v)); log.push({ who: o.who, at: d.at, text: o.text + (ok ? "" : " (그사이 바뀌어서 반영 못 함)"), moves: ok ? o.moves : null, of: o.of }); }
-  V = { ...P0, kids, log }; draw(V); grp(); $("rst").hidden = !canEdit() || !P0.base;
+  V = { ...P0, kids, log }; draw(V); grp(); requestAnimationFrame(() => clsFit($("cols"), 1)); $("rst").hidden = !canEdit() || !P0.base;
   $("log").replaceChildren(...(log.length ? log.map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), log.some(x => x.of === o.at) ? el("span", { class: "undone" }, "되돌림") : canEdit() && !o.of && o.moves?.length && o.moves.every(([i, , t]) => kids.find(k => k.id === i)?.to === t) ? el("button", { type: "button", class: "undo", onclick: () => undo(o) }, "↶ 되돌리기") : null, el("div", {}, o.text))) : [el("p", { class: "tip" }, canEdit() ? "아직 바꾼 것이 없어요." : "바꾼 것이 없어요.")]));
 }
 const whoOk = () => { const w = $("who"), v = w.value.trim(); if (v) { localStorage.setItem("cls-who", v); return v; }
@@ -114,6 +114,12 @@ async function move(a, c, b) { // a를 c반으로 (b가 있으면 맞바꿈) →
   const moves = [[A.id, A.to, c], ...(B ? [[B.id, B.to, A.to]] : [])];
   return send(moves, moves.map(([i, f, t]) => `${V.kids.find(k => k.id === i).name}(${clsBN(f)}→${clsBN(t)})`).join(B ? " ↔ " : ""));
 }
+const clsFit = (C, top) => { // 반 칸 학생 줄 높이를 화면에 맞춤 → 반 안에서 스크롤 없이 한 화면에 다 보임 (가장 많은 반 기준, 13~26px)
+  if (!C?.offsetParent) return; const L = [...C.querySelectorAll(".ckl")]; if (!L.length) return;
+  const n = Math.max(1, ...L.map(l => l.children.length)), h4 = Math.max(0, ...[...C.querySelectorAll("h4")].map(h => h.offsetHeight));
+  const room = (top ? innerHeight - C.getBoundingClientRect().top - scrollY - 14 : C.clientHeight - 6) - h4;
+  C.style.setProperty("--rh", Math.max(13, Math.min(26, Math.floor(room / n))) + "px"); };
+addEventListener("resize", () => clsFit($("cols"), 1));
 function draw(P) {
   const md = doc.final ? ["fin", "✓ 확정됨 · 보기만 가능"] : canEdit() ? ["all", "🌐 링크가 있는 모든 선생님이 수정 가능"] : ["one", "🔒 보기만 가능 · 의견은 남길 수 있어요"];
   $("mode").className = "mode " + md[0]; $("mode").textContent = md[1]; $("at").textContent = (P0.by ? "올린 선생님 " + P0.by + " · " : "올린 때 ") + new Date(doc.at).toLocaleString("ko"); // 지금 공유 상태 (올린 선생님이 바꾸면 30초 안에 따라 바뀜)
@@ -157,10 +163,10 @@ function grp() { // 분리·고정 칸: 수정 가능이면 학생 더하기·�
     ...(ed ? [el("div", { class: "gadd" }, ...find(`+ 새 ${t} 묶음`, [], id => { S[g].push([id]); put(`${lb(g, S[g].length - 1)} 만듦: ${nm(id).name}`); }))] : S[g].length ? [] : [el("p", { class: "tip" }, "없어요")]))));
 }
 const HELP = () => (doc.final ? "<b>확정됐어요</b><span>보기만 할 수 있어요</span>" : canEdit()
-  ? "<b>반 바꾸기</b><span>위에 내 이름(예: 4-2 김선생)을 먼저 적어요</span><span>학생을 누르고 다른 학생을 누르면 맞바꿔요</span><span>학생을 누르고 반 제목을 누르면 그 반으로 옮겨요</span><span>바꾼 것은 이름과 함께 아래 '수정 기록'에 남아요</span><b>분리 · 고정</b><span>아래 '분리 · 고정' 칸에서 묶음을 만들고 학생을 더하거나 빼요</span><span>분리 숫자가 순위예요. 다 못 지키면 분리 1부터 지켜요 (▲▼로 바꿔요)</span>"
+  ? "<b>반 바꾸기</b><span>위에 내 이름(예: 4-2 김선생)을 먼저 적어요</span><span>학생을 누르고 다른 학생을 누르면 맞바꿔요</span><span>학생을 누르고 반 제목을 누르면 그 반으로 옮겨요</span><span>학생을 오른쪽 버튼으로 누르면 성별·학습·다문화·특수·VIP·VVIP·유니콘을 고쳐요</span><span>바꾼 것은 이름과 함께 아래 '수정 기록'에 남아요</span><b>분리 · 고정</b><span>아래 '분리 · 고정' 칸에서 묶음을 만들고 학생을 더하거나 빼요</span><span>분리 숫자가 순위예요. 다 못 지키면 분리 1부터 지켜요 (▲▼로 바꿔요)</span>"
   : "<b>보기 · 의견</b><span>이 반편성은 공유한 선생님만 바꿀 수 있어요</span><span>학생을 누르면 아래 의견 칸에 이름이 들어가요</span><span>내 이름을 적고 의견을 올려요</span>")
   + "<b>학생 표시</b><span>특경·특중: 특수 (경증·중증)</span><span>VIP: 학생 지도가 어려움 · VV: 학부모 대응이 어려움</span><span>다상·다중·다하: 다문화 (한국어 상·중·하)</span><span>🦄 말 잘 듣는 학생 · 쌍: 쌍둥이</span><span>분·고: 분리·고정 묶음</span><span>이름 앞 숫자는 새 반 출석번호, 뒤 1-6은 원래 반-번호</span>";
-const howPop = () => { if (localStorage.getItem("cls-how")) return; localStorage.setItem("cls-how", "1"); // 처음 한 번만 쓰는 법
+const howPop = () => { if (localStorage.getItem("cls-how2")) return; localStorage.setItem("cls-how2", "1"); // 처음 한 번만 쓰는 법
   const w = el("div", { class: "howw", onclick: e => e.target === w && w.remove() }), p = el("div", { class: "howp" }); p.innerHTML = "<h2>반편성 보는 법</h2>" + HELP().split("<b>학생 표시</b>")[0] + "<b>다시 보려면</b><span>오른쪽 위 ⓘ에 마우스를 올려요</span>";
   p.append(el("button", { class: "main ok", onclick: () => w.remove() }, "알겠어요")); w.append(p); document.body.append(w); };
 async function notes() { try { const N = await Promise.all((await net.notes()).map(async d => ({ at: d.at, ...await open(key, d).catch(() => ({ who: "?", text: "(읽을 수 없는 의견)" })) })));
