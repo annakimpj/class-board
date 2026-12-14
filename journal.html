@@ -2573,7 +2573,7 @@ async function clsSharePop(a) {
     el("div", { class: "cls-link" }, el("input", { value: url, readonly: "", onfocus: e => e.target.select() }), B("복사", e => navigator.clipboard.writeText(url).then(() => e.target.textContent = "복사됨 ✓")), el("a", { href: url, target: "_blank" }, "열어 보기")),
     el("p", {}, "공유 암호 ", el("b", {}, sh.pw), el("span", { class: "tip" }, " · 올린 때 " + new Date(sh.at).toLocaleString("ko"))),
     el("p", { class: "tip" }, "선생님들 의견은 반편성 표 아래에 모여요.")], () => false, { cls: "cls-sh", noSave: true, foot: el("span", { class: "cls-foot" },
-      B("공유 끝내기", async () => { if (await ask("공유를 끝낼까요? 링크가 더 열리지 않고 의견도 지워져요.", "끝내기", "취소")) { clearTimeout(clsUT); try { await clsNet.del(sh.id); } catch (e) {} delete S.share; clsSave(); clsSt(""); document.querySelector(".pop-wrap")?.remove(); clsDraw(); } }),
+      B("공유 끝내기", async () => { if (await ask("공유를 끝낼까요? 링크가 더 열리지 않고 의견과 수정 기록도 지워져요. 다시 공유하면 처음부터 시작해요.", "끝내기", "취소")) { clearTimeout(clsUT); try { await clsNet.del(sh.id); } catch (e) {} delete S.share; delete S.log; clsSave(); /* 새로 공유하면 수정 기록·의견 없이 처음부터 (의견은 서버에서 지움, 새 공유는 새 주소) */ clsSt(""); document.querySelector(".pop-wrap")?.remove(); clsDraw(); } }),
       B(sh.final ? "확정 풀기" : "확정", async () => { if (sh.final || await ask("이 결과로 확정할까요? 선생님들 화면에 '확정'이 뜨고 의견을 더 달 수 없어요. 지금 화면의 반이 그대로 올라가요.", "확정", "취소")) { sh.final = !sh.final; document.querySelector(".pop-wrap")?.remove(); clsSave(); clsSharePop(a); } })) });
   clsNotes(true);
 }
