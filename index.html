@@ -7267,8 +7267,12 @@ try { mealSchool = JSON.parse(localStorage.getItem("meal-school")); } catch (e) 
 const mealYmd = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 const mealKey = () => { try { return localStorage.getItem("meal-key") || ""; } catch (e) { return ""; } };
 const mealSchoolDay = (d, step = 1) => { d = new Date(d.getFullYear(), d.getMonth(), d.getDate()); while (d.getDay() % 6 === 0) d.setDate(d.getDate() + step); return d; }; // 주말은 건너뜀
-async function neis(svc, q) {
-  const k = mealKey(), u = "https://open.neis.go.kr/hub/" + svc + "?" + new URLSearchParams({ Type: "json", pIndex: 1, pSize: k ? 100 : 5, ...(k ? { KEY: k } : {}), ...q }); // 키가 없으면 한 번에 5개까지
+async function neis(svc, q, k = mealKey()) {
+  if (k) try { return await neisGet(svc, q, k); } catch (e) {} // 키가 안 맞거나 막혀도 키 없이 한 번 더
+  return neisGet(svc, q, "");
+}
+async function neisGet(svc, q, k) {
+  const u = "https://open.neis.go.kr/hub/" + svc + "?" + new URLSearchParams({ Type: "json", pIndex: 1, pSize: k ? 100 : 5, ...(k ? { KEY: k } : {}), ...q }); // 키가 없으면 한 번에 5개까지
   const j = await (await fetch(u)).json(), b = j[svc];
   if (b) return b[1]?.row || [];
   if (j.RESULT?.CODE === "INFO-200") return []; // 해당 자료 없음
@@ -7292,7 +7296,7 @@ async function mealLoad() {
       for (let x = new Date(mon); x <= fri; x.setDate(x.getDate() + 1)) mealCache[mealYmd(x)] = [];
       for (const r of rows) (mealCache[r.MLSV_YMD] ||= []).push({ t: r.MMEAL_SC_NM, d: mealDishes(r.DDISH_NM) });
     } catch (e) {
-      if (mealYmd(mealDay) === key) list.replaceChildren(mh("span", { class: "none" }, "불러오지 못했어요. 인터넷 연결이나 인증키를 확인해 주세요."));
+      if (mealYmd(mealDay) === key) list.replaceChildren(mh("span", { class: "none" }, `불러오지 못했어요. 인터넷 연결을 확인해 주세요. (${e.message})`));
       return;
     }
     if (mealYmd(mealDay) !== key) return; // 기다리는 동안 다른 날로 넘김
