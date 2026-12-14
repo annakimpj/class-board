@@ -521,7 +521,7 @@
   <section class="pane" id="p-cls" hidden>
     <div class="box"><div class="bar"><b>반편성</b><span class="tip" id="cls-sum"></span><span class="sp"></span>
         <button id="cls-form" title="반·번호·이름·성별·학습·다문화·특수·VIP(학생)·VVIP(학부모)·유니콘·쌍둥이·비고 칸이 있는 빈 양식 (적는 법 안내 시트 포함)">엑셀 양식</button><button id="cls-up" title="반마다 명단 엑셀을 여러 개 한꺼번에 골라도 돼요">엑셀 넣기</button><input type="file" id="cls-file" accept=".xlsx,.xls,.csv" multiple hidden><button id="cls-paste">붙여 넣기</button>
-        <label class="tip">새 반 <input type="number" id="cls-n" min="2" max="20"> 개</label><label class="tip" title="특수아동 1명이 있는 반은 이만큼 인원을 적게 받아요 (중증은 두 배)">특수 감산 <input type="number" id="cls-cut" min="0" max="10"> 명</label><button class="main" id="cls-go">나누기</button><button id="cls-back" title="손으로 바꾼 것을 모두 버리고 나누기 바로 뒤로" hidden>↺ 처음 결과로</button><button id="cls-out">엑셀로 내보내기</button><button id="cls-clear">비우기</button></div>
+        <label class="tip">새 반 <input type="number" id="cls-n" min="2" max="20"> 개</label><label class="tip" title="특수아동 1명이 있는 반은 이만큼 인원을 적게 받아요 (중증은 두 배)">특수 감산 <input type="number" id="cls-cut" min="0" max="10"> 명</label><button class="main" id="cls-go">나누기</button><button id="cls-back" title="손으로 바꾼 것을 모두 버리고 나누기 바로 뒤로" hidden>↺ 처음 결과로</button><button id="cls-out">엑셀로 내보내기</button><button id="cls-pdf" title="반마다 한 쪽씩 이름·성별·지금 반만 (VIP·특수 같은 표시는 빼요). 인쇄 창에서 'PDF로 저장'을 고르면 PDF가 돼요">명단 PDF</button><button id="cls-clear">비우기</button></div>
       <div class="cls-top" id="cls-top"><div class="cls-grp" id="cls-sep"></div><div class="cls-grp" id="cls-tog"></div>
         <p class="tip">쌍둥이(엑셀 '쌍둥이' 칸에 서로의 이름이나 같은 글자) <select id="cls-twin"><option>분리</option><option>같이</option></select> · 같은 이름은 다른 반으로 · 인원·남녀·학습·원래 반을 고르게 · <b>다문화</b>는 한국어(하 인사말 · 중 의사소통 · 상 수업 참여) 하일수록, <b>특수</b>는 중증일수록 무겁게 세어 고르게 · <b>VIP</b>(학생 지도가 어려움) 1점, <b>VV</b>(학부모 대응이 어려움) 2점, 둘 다 3점으로 반마다 점수 합을 고르게 · <b>🦄 유니콘</b>(말 잘 듣는 학생)도 고르게 · 학생을 끌어 다른 반으로 옮겨요</p></div>
       <div class="cls-cols" id="cls-cols"></div></div>
@@ -2384,6 +2384,16 @@ $("cls-out").onclick = async () => {
     X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([head, ...Array.from({ length: n }, (_, i) => rows(i + 1)).flat()]), "전체");
     for (let c = 1; c <= n; c++) X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([head, ...rows(c)]), c + "반");
     X.writeFile(wb, "반편성.xlsx"); } catch (e) { ask("엑셀을 만들지 못했어요. 인터넷 연결을 확인해 주세요.", "확인", null); }
+};
+$("cls-pdf").onclick = async () => { // 확정 명단: 민감한 표시(VIP·특수·다문화 등)는 넣지 않음
+  const S = clsS(), n = +S.n, L = S.kids.filter(k => k.to > 0 && k.to <= n); if (!L.length) return ask("먼저 '나누기'를 해 주세요.", "확인", null);
+  const E = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const pg = c => { const K = L.filter(k => k.to === c).sort((a, b) => a.name.localeCompare(b.name, "ko")), m = K.filter(k => k.sex === "남").length;
+    return `<section><h1>${c}반 <small>${K.length}명 (남 ${m} · 여 ${K.length - m})</small></h1><table><tr><th>번호</th><th>이름</th><th>성별</th><th>지금 반-번호</th></tr>${K.map((k, i) => `<tr><td>${i + 1}</td><td>${E(k.name)}</td><td>${E(k.sex)}</td><td>${E(k.from)}-${E(k.no)}</td></tr>`).join("")}</table></section>`; };
+  const html = `<!doctype html><meta charset=utf-8><title>반편성 명단</title><style>body{font-family:sans-serif;margin:0}section{break-after:page;padding:8mm}section:last-child{break-after:auto}h1{font-size:20px}small{font-size:14px;font-weight:normal;color:#555}table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #999;padding:4px 8px;text-align:center}th{background:#eee}</style>${Array.from({ length: n }, (_, i) => pg(i + 1)).join("")}`;
+  const fr = el("iframe", { style: "position:fixed;width:0;height:0;border:0;right:0;bottom:0" }); document.body.append(fr);
+  fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close();
+  await new Promise(r => setTimeout(r, 400)); fr.contentWindow.focus(); fr.contentWindow.print(); await new Promise(r => setTimeout(r, 300)); fr.remove();
 };
 $("cls-clear").onclick = async ev => { if (await ask("반편성 명단과 결과, 분리·고정을 모두 지울까요?", "지우기", "취소", ev.currentTarget)) { Object.assign(clsS(), { kids: [], sep: [], tog: [], base: null }); store(); clsDraw(); } };
 
