@@ -22,6 +22,8 @@
   aside { width: 300px; flex: none; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px; position: sticky; top: 10px; } aside h3 { margin: 0 0 6px; font-size: 15px; }
   aside input, aside textarea { width: 100%; margin-bottom: 6px; } .notes { max-height: 45vh; overflow: auto; } .cn { border-top: 1px solid var(--line); padding: 6px 0; white-space: pre-wrap; font-size: 14px; } .cn small { color: var(--muted); }
   .mine { margin-left: auto; font-size: 13px; color: var(--accent); white-space: nowrap; }
+  .ck i { font-style: normal; color: var(--muted); font-size: 12px; min-width: 18px; }
+  .ckl { columns: 210px; column-gap: 0; } .ckl .ck { break-inside: avoid; } /* 반 칸이 넓으면 학생 줄을 여러 단으로 → 표가 한 화면에 */
   .who { width: 100%; margin-bottom: 4px; } .whoerr { color: #e03131; font-size: 13px; min-height: 0; } .who.bad { border-color: #e03131; background: #fff5f5; animation: shake .4s; }
   @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
   .lgh { margin-top: 12px !important; display: flex; align-items: center; } .lgh .sm { margin-left: auto; font-size: 12px; padding: 2px 8px; }
@@ -82,15 +84,13 @@ async function move(a, c, b) { // a를 c반으로 (b가 있으면 맞바꿈) →
 function draw(P) {
   $("fin").replaceChildren(doc.final ? el("span", { class: "fin" }, "확정됐어요") : ""); $("at").textContent = "올린 때 " + new Date(doc.at).toLocaleString("ko");
   $("nf").hidden = !!doc.final; $("how").textContent = canEdit() ? "학생을 누르고 다른 학생을 누르면 맞바꿔요 (반 제목을 누르면 그 반으로). 바꾼 것은 이름과 함께 기록에 남아요." : "보기만 할 수 있어요. 학생을 누르면 의견 칸에 이름이 들어가요.";
-  const ord = k => [k.g.length ? 0 : 1, 2 - sp(k), yes(k.pvip) ? 0 : 1, yes(k.vip) ? 0 : 1, 3 - ko(k), yes(k.uni) ? 0 : 1, ("상중하".indexOf(k.lv) + 4) % 4];
-  const cmp = (a, b) => { const x = ord(a), y = ord(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return a.name.localeCompare(b.name, "ko"); };
   const cnt = (L, f) => L.filter(f).length;
-  $("cols").replaceChildren(...Array.from({ length: P.n }, (_, i) => i + 1).map(c => { const L = P.kids.filter(k => k.to === c).sort(cmp);
+  $("cols").replaceChildren(...Array.from({ length: P.n }, (_, i) => i + 1).map(c => { const L = P.kids.filter(k => k.to === c).sort((a, b) => a.name.localeCompare(b.name, "ko")); // 가나다 = 출석번호
     return el("div", { class: "col" }, el("h4", { class: pk && P.kids.find(k => k.id === pk)?.to !== c ? "go" : "", onclick: () => pk && move(pk, c) }, `${c}반 ${L.length}명`, el("small", {}, [`남 ${cnt(L, k => k.sex === "남")} 여 ${cnt(L, k => k.sex === "여")}`, `상 ${cnt(L, k => k.lv === "상")} 중 ${cnt(L, k => k.lv === "중")} 하 ${cnt(L, k => k.lv === "하")}`, `다문화 ${cnt(L, k => yes(k.multi))} (한국어 하 ${cnt(L, k => ko(k) === 3)}) 특수 ${cnt(L, k => yes(k.spec))} (중증 ${cnt(L, k => sp(k) === 2)})`, `VIP ${cnt(L, k => yes(k.vip))} VV ${cnt(L, k => yes(k.pvip))} (점수 ${L.reduce((s, k) => s + pt(k), 0)}점)`, `🦄 ${cnt(L, k => yes(k.uni))}`].map(t => el("span", {}, t)))),
-      ...L.map(k => el("div", { class: "ck " + ({ 남: "b", 여: "g" }[k.sex] || "") + (pk === k.id ? " sel" : "") + (fl.has(k.id) ? " moved" : ""), onclick: () => { if (canEdit()) { if (!whoOk()) return; if (!pk || pk === k.id) { pk = pk === k.id ? null : k.id; return draw(P); } return move(pk, c, k.id); } if (!doc.final) { const t = $("text"); t.value += (t.value && !/\s$/.test(t.value) ? " " : "") + `${k.name}(${c}반) `; t.focus(); } } },
-        el("b", {}, k.name), el("small", {}, `${k.from}-${k.no}`), k.g.map(g => el("span", { class: "t " + (g[0] === "분" ? "rs" : "rt"), title: (g[0] === "분" ? "분리" : "고정") + " 묶음 " + g.slice(1) }, g)),
+      el("div", { class: "ckl" }, ...L.map((k, i) => el("div", { class: "ck " + ({ 남: "b", 여: "g" }[k.sex] || "") + (pk === k.id ? " sel" : "") + (fl.has(k.id) ? " moved" : ""), onclick: () => { if (canEdit()) { if (!whoOk()) return; if (!pk || pk === k.id) { pk = pk === k.id ? null : k.id; return draw(P); } return move(pk, c, k.id); } if (!doc.final) { const t = $("text"); t.value += (t.value && !/\s$/.test(t.value) ? " " : "") + `${k.name}(${c}반) `; t.focus(); } } },
+        el("i", { title: "새 반 출석번호" }, i + 1), el("b", {}, k.name), el("small", {}, `${k.from}-${k.no}`), k.g.map(g => el("span", { class: "t " + (g[0] === "분" ? "rs" : "rt"), title: (g[0] === "분" ? "분리" : "고정") + " 묶음 " + g.slice(1) }, g)),
         yes(k.spec) ? el("span", { class: "t p" }, sp(k) > 1 ? "특중" : "특경") : null, yes(k.pvip) ? el("span", { class: "t q", title: "학부모 대응이 어려움" + (/^o$/i.test(k.pvip) ? "" : " · " + k.pvip) }, "VV") : null,
-        yes(k.vip) ? el("span", { class: "t v", title: "학생 지도가 어려움" + (/^o$/i.test(k.vip) ? "" : " · " + k.vip) }, "VIP") : null, yes(k.multi) ? el("span", { class: "t m" }, "다" + "상중하"[ko(k) - 1]) : null, yes(k.uni) ? el("span", { class: "t u" }, "🦄") : null, k.lv ? el("span", { class: "t" }, k.lv) : null, k.twin ? el("span", { class: "t w" }, "쌍") : null))); }));
+        yes(k.vip) ? el("span", { class: "t v", title: "학생 지도가 어려움" + (/^o$/i.test(k.vip) ? "" : " · " + k.vip) }, "VIP") : null, yes(k.multi) ? el("span", { class: "t m" }, "다" + "상중하"[ko(k) - 1]) : null, yes(k.uni) ? el("span", { class: "t u" }, "🦄") : null, k.lv ? el("span", { class: "t" }, k.lv) : null, k.twin ? el("span", { class: "t w" }, "쌍") : null)))); }));
 }
 async function notes() { try { const N = await Promise.all((await net.notes()).map(async d => ({ at: d.at, ...await open(key, d).catch(() => ({ who: "?", text: "(읽을 수 없는 의견)" })) })));
   $("notes").replaceChildren(...(N.length ? N.sort((a, b) => b.at - a.at).map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), el("div", {}, o.text))) : [el("p", { class: "tip" }, "아직 의견이 없어요.")]));
