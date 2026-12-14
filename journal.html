@@ -219,7 +219,7 @@
   .cls-col { flex: 1 0 200px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; min-height: 80px; } .cls-col.over { border-color: var(--accent); } .cls-col.bad { border-color: #e03131; }
   .cls-col h4 { margin: 0; padding: 6px 8px; font-size: 14px; background: #faf8f5; border-radius: 10px 10px 0 0; position: sticky; top: 0; z-index: 1; } .cls-col h4 small { display: block; font-weight: normal; color: var(--muted); font-size: 12px; }
   .ck { display: flex; gap: 4px; align-items: center; padding: 3px 8px; border-top: 1px solid #f1ece5; font-size: 13.5px; cursor: grab; } .ck i { font-style: normal; color: var(--muted); font-size: 12px; min-width: 18px; } .ck b { font-weight: 600; flex: 1; white-space: nowrap; } .ck small { color: var(--muted); font-size: 11.5px; }
-  .ck.b b { color: #1c7ed6; } .ck.g b { color: #d6336c; } .ck .t { font-size: 11px; padding: 0 4px; border-radius: 4px; background: #f1ece5; } .ck .t.m { background: #d3f9d8; } .ck .t.p { background: #ffec99; } .ck .t.w { background: #e5dbff; } .ck .t.v { background: #ffc9c9; } .ck .t.q { background: #ffd8a8; } .ck.bad { background: #fff0f0; box-shadow: inset 3px 0 #e03131; } .ck.sel { background: #fff3bf; outline: 2px solid #fab005; outline-offset: -2px; } .ck .t.rs { background: #ffc9c9; color: #c92a2a; } .ck .t.rt { background: #a5d8ff; color: #1864ab; } .cls-col h4.go { cursor: pointer; background: #fff3bf; }
+  .ck.b b { color: #1c7ed6; } .ck.g b { color: #d6336c; } .ck .t { font-size: 11px; padding: 0 4px; border-radius: 4px; background: #f1ece5; } .ck .t.m { background: #d3f9d8; } .ck .t.p { background: #ffec99; } .ck .t.w { background: #e5dbff; } .ck .t.v { background: #ffc9c9; } .ck .t.q { background: #ffd8a8; } .ck.bad { background: #fff0f0; box-shadow: inset 3px 0 #e03131; } @keyframes clsfl { 0%, 40% { background: #ffe066; } 100% { background: transparent; } } .ck.moved { animation: clsfl 2s ease-out; } .ck.sel { background: #fff3bf; outline: 2px solid #fab005; outline-offset: -2px; } .ck .t.rs { background: #ffc9c9; color: #c92a2a; } .ck .t.rt { background: #a5d8ff; color: #1864ab; } .cls-col h4.go { cursor: pointer; background: #fff3bf; }
   .cls-start { margin: 30px auto; max-width: 620px; text-align: center; } .cls-start ol { text-align: left; line-height: 2; margin: 14px auto 20px; display: inline-block; } .cls-start .big { display: flex; gap: 12px; justify-content: center; } .cls-start .big button { font-size: 17px; padding: 14px 26px; border-radius: 12px; } .cls-start .tip { margin-top: 16px; font-size: 12.5px; color: var(--muted); }
   #p-gm textarea:focus { outline: none; border-color: var(--accent); } #p-gm .tip { font-size: 12.5px; color: var(--muted); } #p-gm .gm-rules { margin: 8px 0 0; line-height: 1.6; } #p-gm label.tip { display: inline-flex; align-items: center; gap: 4px; }
   .notehead { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; } .notehead b { font-size: 18px; flex: 1; }
@@ -2294,6 +2294,7 @@ if (/[?&]test\b/.test(location.search)) { // 자체 점검: 분리 조건·같�
   console.log("반편성 점검", sz);
 }
 const clsS = () => J.cls ||= { kids: [], sep: [], tog: [], n: 4, twin: "분리" };
+let clsFl = new Set(); // 방금 옮긴 학생 (잠깐 반짝임)
 let clsPk = null; // 결과에서 눌러 고른 학생 id (다른 학생을 누르면 맞바꿈, 반 제목을 누르면 그 반으로)
 function clsDraw() {
   const S = clsS(), K = S.kids, n = +S.n, R = clsRules(K, S), bad = clsBad(K, R);
@@ -2313,7 +2314,7 @@ function clsDraw() {
     const L = K.filter(k => (k.to > 0 && k.to <= n ? k.to : 0) === c).sort(cmp);
     return el("div", { class: "cls-col" + (L.some(k => bad[k.id]) ? " bad" : ""), ondragover: e => { e.preventDefault(); e.currentTarget.classList.add("over"); }, ondragleave: e => e.currentTarget.classList.remove("over"), ondrop: e => drop(e, c) },
       el("h4", { class: clsPk && K.find(k => k.id === clsPk)?.to !== (c || undefined) ? "go" : "", onclick: () => clsPk && clsMove(clsPk, c) }, c ? c + "반" : "안 나눈 학생", " ", L.length + "명", +S.cut && cnt(L, k => clsYes(k.spec)) && c ? ` (감산 반영 ${L.length + S.cut * cnt(L, k => clsYes(k.spec))}명)` : "", el("small", {}, `남 ${cnt(L, k => k.sex === "남")} 여 ${cnt(L, k => k.sex === "여")} · 상 ${cnt(L, k => k.lv === "상")} 중 ${cnt(L, k => k.lv === "중")} 하 ${cnt(L, k => k.lv === "하")} · 다문화 ${cnt(L, k => clsYes(k.multi))} 특수 ${cnt(L, k => clsYes(k.spec))} VIP ${cnt(L, k => clsYes(k.vip))} VV ${cnt(L, k => clsYes(k.pvip))} (점수 ${L.reduce((s, k) => s + clsPt(k), 0)}점)`)),
-      ...L.map(k => el("div", { class: "ck " + ({ 남: "b", 여: "g" }[k.sex] || "") + (bad[k.id] ? " bad" : "") + (clsPk === k.id ? " sel" : ""), draggable: "true", ondragstart: e => e.dataTransfer.setData("text/plain", k.id), ondragover: e => e.preventDefault(), ondrop: e => drop(e, c, k),
+      ...L.map(k => el("div", { class: "ck " + ({ 남: "b", 여: "g" }[k.sex] || "") + (bad[k.id] ? " bad" : "") + (clsPk === k.id ? " sel" : "") + (clsFl.has(k.id) ? " moved" : ""), "data-id": k.id, draggable: "true", ondragstart: e => e.dataTransfer.setData("text/plain", k.id), ondragover: e => e.preventDefault(), ondrop: e => drop(e, c, k),
           onclick: () => { if (!clsPk || clsPk === k.id) { clsPk = clsPk ? null : k.id; clsDraw(); } else clsMove(clsPk, c, k); }, title: [...(bad[k.id] || []), k.memo].filter(Boolean).join("\n") },
         el("b", {}, k.name), el("small", {}, `${k.from}-${k.no}`), ...(rt[k.id] || []), clsYes(k.spec) ? el("span", { class: "t p" }, "특") : null, clsYes(k.pvip) ? el("span", { class: "t q", title: "VV(VVIP): 학부모 대응이 어려움 (2점)" }, "VV") : null,
         clsYes(k.vip) ? el("span", { class: "t v", title: "VIP: 학생 지도가 어려움 (1점)" }, "VIP") : null, clsYes(k.multi) ? el("span", { class: "t m" }, "다") : null, k.lv ? el("span", { class: "t" }, k.lv) : null, k.twin ? el("span", { class: "t w" }, "쌍") : null)));
@@ -2327,7 +2328,8 @@ async function clsMove(a, c, b) { // a를 c반으로 (b가 있으면 b와 맞바
   ma.forEach(k => k.to = c || undefined); mb.forEach(k => k.to = from);
   const bad = clsBad(K, R);
   if (Object.keys(bad).length > n0) { K.forEach(k => k.to = old.get(k.id)); clsDraw(); return ask(`그렇게 바꾸면 조건을 어겨요.\n${[...new Set([...ma, ...mb].flatMap(k => [...(bad[k.id] || [])].map(w => k.name + " → " + w)))].join("\n")}`, "확인", null); }
-  store(); clsDraw();
+  clsFl = new Set([...ma, ...mb].map(k => k.id)); store(); clsDraw(); clsFl = new Set();
+  document.querySelectorAll("#cls-cols .ck.moved").forEach(x => x.scrollIntoView({ block: "nearest", inline: "nearest" }));
 }
 function clsGrp(g) { // 분리·고정 칸: 묶음마다 학생 이름표 + 찾기 칸 (맨 아래 찾기 칸 = 새 묶음)
   const S = clsS(), K = S.kids, G = S[g] ||= [], tag = k => `${k.name}(${k.from}-${k.no})`, box = $("cls-" + g);
