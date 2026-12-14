@@ -213,12 +213,14 @@
   #p-gm .gm-ghost { position: absolute; inset: 0; border: 1.5px solid transparent; padding: 10px 12px; font: 15px/1.75 "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; white-space: pre; overflow: hidden; color: transparent; pointer-events: none; tab-size: 4; } #p-gm .gm-ghost i { font-style: normal; color: #b9aea2; } /* 다음 번호를 흐리게 */
   #p-cls { grid-template-columns: minmax(0, 1fr); } .cls-top { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 8px; } .cls-top .tip { flex: 0 1 340px; margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
   #cls-n, #cls-cut { width: 48px; } .cls-grp { flex: 1 1 280px; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 8px; max-height: 170px; overflow: auto; } .cls-grp h5 { margin: 0 0 2px; font-size: 13px; } .cls-grp h5 small { font-weight: normal; color: var(--muted); }
-  #cls-sep h5 { color: #e03131; } #cls-tog h5 { color: #1c7ed6; } .cls-grp .gr { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 4px 0; border-top: 1px solid #f1ece5; } .cls-grp .gr button { font-size: 12.5px; padding: 2px 8px; } .cls-grp .gr .on { background: var(--soft); border-color: var(--accent); } .cls-grp .gr .x { margin-left: auto; } .cls-grp input { width: 140px; font-size: 13px; } .cls-grp .hits { display: contents; }
+  #cls-sep h5 { color: #e03131; } #cls-tog h5 { color: #1c7ed6; } .cls-grp .gr { border: 1.5px solid; border-radius: 8px; margin: 5px 0; padding: 4px 6px; } #cls-sep .gr { background: #fff5f5; border-color: #ffc9c9; } #cls-tog .gr { background: #e7f5ff; border-color: #a5d8ff; } .cls-grp .gr.new { background: none; border: 1.5px dashed var(--line); } .cls-grp .gn { font-size: 12.5px; margin-right: 2px; } #cls-sep .gn { color: #c92a2a; } #cls-tog .gn { color: #1971c2; }
+  .cls-grp .gr { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .cls-grp .gr button { font-size: 12.5px; padding: 2px 8px; } .cls-grp .gr .on { background: var(--soft); border-color: var(--accent); } .cls-grp .gr .x { margin-left: auto; } .cls-grp input { width: 140px; font-size: 13px; } .cls-grp .hits { display: contents; }
   .cls-cols { flex: 1; min-height: 240px; overflow: auto; display: flex; gap: 8px; align-items: flex-start; }
-  .cls-col { flex: 1 0 170px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; min-height: 80px; } .cls-col.over { border-color: var(--accent); } .cls-col.bad { border-color: #e03131; }
+  .cls-col { flex: 1 0 200px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; min-height: 80px; } .cls-col.over { border-color: var(--accent); } .cls-col.bad { border-color: #e03131; }
   .cls-col h4 { margin: 0; padding: 6px 8px; font-size: 14px; background: #faf8f5; border-radius: 10px 10px 0 0; position: sticky; top: 0; z-index: 1; } .cls-col h4 small { display: block; font-weight: normal; color: var(--muted); font-size: 12px; }
   .ck { display: flex; gap: 4px; align-items: center; padding: 3px 8px; border-top: 1px solid #f1ece5; font-size: 13.5px; cursor: grab; } .ck i { font-style: normal; color: var(--muted); font-size: 12px; min-width: 18px; } .ck b { font-weight: 600; flex: 1; white-space: nowrap; } .ck small { color: var(--muted); font-size: 11.5px; }
-  .ck.b b { color: #1c7ed6; } .ck.g b { color: #d6336c; } .ck .t { font-size: 11px; padding: 0 4px; border-radius: 4px; background: #f1ece5; } .ck .t.m { background: #d3f9d8; } .ck .t.p { background: #ffec99; } .ck .t.w { background: #e5dbff; } .ck .t.v { background: #ffc9c9; } .ck .t.q { background: #ffd8a8; } .ck.bad { background: #fff0f0; box-shadow: inset 3px 0 #e03131; }
+  .ck.b b { color: #1c7ed6; } .ck.g b { color: #d6336c; } .ck .t { font-size: 11px; padding: 0 4px; border-radius: 4px; background: #f1ece5; } .ck .t.m { background: #d3f9d8; } .ck .t.p { background: #ffec99; } .ck .t.w { background: #e5dbff; } .ck .t.v { background: #ffc9c9; } .ck .t.q { background: #ffd8a8; } .ck.bad { background: #fff0f0; box-shadow: inset 3px 0 #e03131; } .ck.sel { background: #fff3bf; outline: 2px solid #fab005; outline-offset: -2px; } .ck .t.rs { background: #ffc9c9; color: #c92a2a; } .ck .t.rt { background: #a5d8ff; color: #1864ab; } .cls-col h4.go { cursor: pointer; background: #fff3bf; }
+  .cls-start { margin: 30px auto; max-width: 620px; text-align: center; } .cls-start ol { text-align: left; line-height: 2; margin: 14px auto 20px; display: inline-block; } .cls-start .big { display: flex; gap: 12px; justify-content: center; } .cls-start .big button { font-size: 17px; padding: 14px 26px; border-radius: 12px; } .cls-start .tip { margin-top: 16px; font-size: 12.5px; color: var(--muted); }
   #p-gm textarea:focus { outline: none; border-color: var(--accent); } #p-gm .tip { font-size: 12.5px; color: var(--muted); } #p-gm .gm-rules { margin: 8px 0 0; line-height: 1.6; } #p-gm label.tip { display: inline-flex; align-items: center; gap: 4px; }
   .notehead { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; } .notehead b { font-size: 18px; flex: 1; }
   #note { flex: 1; min-height: 0; resize: none; font-size: 17px; line-height: 1.7; padding: 12px 14px; }
@@ -520,8 +522,8 @@
     <div class="box"><div class="bar"><b>반편성</b><span class="tip" id="cls-sum"></span><span class="sp"></span>
         <button id="cls-form" title="반·번호·이름·성별·학습·다문화·특수·VIP(관심)·VVIP(학부모)·쌍둥이·비고 칸이 있는 빈 양식">엑셀 양식</button><button id="cls-up" title="반마다 명단 엑셀을 여러 개 한꺼번에 골라도 돼요">엑셀 넣기</button><input type="file" id="cls-file" accept=".xlsx,.xls,.csv" multiple hidden><button id="cls-paste">붙여 넣기</button>
         <label class="tip">새 반 <input type="number" id="cls-n" min="2" max="20"> 개</label><label class="tip" title="특수아동 1명이 있는 반은 이만큼 인원을 적게 받아요">특수 감산 <input type="number" id="cls-cut" min="0" max="10"> 명</label><button class="main" id="cls-go">나누기</button><button id="cls-out">엑셀로 내보내기</button><button id="cls-clear">비우기</button></div>
-      <div class="cls-top"><div class="cls-grp" id="cls-sep"></div><div class="cls-grp" id="cls-tog"></div>
-        <p class="tip">쌍둥이(엑셀 '쌍둥이' 칸에 서로의 이름이나 같은 글자) <select id="cls-twin"><option>분리</option><option>같이</option></select><br>같은 이름은 다른 반으로 · 인원·남녀·학습·다문화·특수·VIP·VVIP(학부모)·원래 반을 고르게 · 학생을 끌어 다른 반으로 옮겨요</p></div>
+      <div class="cls-top" id="cls-top"><div class="cls-grp" id="cls-sep"></div><div class="cls-grp" id="cls-tog"></div>
+        <p class="tip">쌍둥이(엑셀 '쌍둥이' 칸에 서로의 이름이나 같은 글자) <select id="cls-twin"><option>분리</option><option>같이</option></select><br>같은 이름은 다른 반으로 · 인원·남녀·학습·다문화·특수·원래 반을 고르게 · VIP 1점, VVIP 2점(둘 다면 3점)으로 반마다 부담 점수를 고르게 · 학생을 끌어 다른 반으로 옮겨요</p></div>
       <div class="cls-cols" id="cls-cols"></div></div>
   </section>
 </main>
@@ -2239,6 +2241,7 @@ $("box-q").oninput = boxDraw;
 // ── 반편성: 여러 반 명단(엑셀)을 한 목록으로 모아 새 반으로 나눔. 학생 정보라 J 안에 두어 다른 일지처럼 잠가서 올라감
 //   J.cls = { kids: [{ id, from(지금 반), no, name, sex, lv(학습), multi, spec, vip(관심 학생), pvip(VVIP: 학부모), twin, memo, to(새 반) }], sep: [[id]], tog: [[id]], n, cut(특수 감산), twin("분리"|"같이") }
 const CLS_XL = [["반", "from"], ["번호", "no"], ["이름", "name"], ["성별", "sex"], ["학습", "lv"], ["다문화", "multi"], ["특수", "spec"], ["VIP", "vip"], ["학부모", "pvip"], ["쌍둥이", "twin"], ["비고", "memo"]];
+const clsPt = k => clsYes(k.vip) + 2 * clsYes(k.pvip); // 부담 점수: VIP 1, VVIP(학부모) 2, 둘 다 3
 const clsYes = v => !!v && !/^(x|n|no|-|0|아니|없)/i.test(String(v).trim());
 function clsRows(rows, from0) { // 표(줄×칸) → 학생들. 머리줄 = '이름'이 있는 줄
   const hi = rows.findIndex(r => r.some(c => String(c).trim() === "이름")); if (hi < 0) return [];
@@ -2258,12 +2261,12 @@ function clsSplit(K, n, R, cut = 0) { // → { id: 새 반(1~n) }. 같이 = 한 
   const par = {}, f = x => par[x] && par[x] !== x ? (par[x] = f(par[x])) : x, sep = {}, at = {};
   R.filter(r => r.tog).forEach(r => r.ids.forEach(i => par[f(i)] = f(r.ids[0])));
   R.filter(r => !r.tog).forEach(r => r.ids.forEach(a => r.ids.forEach(b => a !== b && (sep[a] ||= new Set).add(b))));
-  const w = k => 1 + (clsYes(k.spec) ? cut : 0), feats = k => [...Array(w(k)).fill("*"), "s" + k.sex, "l" + k.lv, clsYes(k.multi) && "m", clsYes(k.spec) && "p", clsYes(k.vip) && "v", clsYes(k.pvip) && "q", "f" + k.from].filter(Boolean), wt = { "*": 4, s: 3, l: 2, m: 6, p: 10, v: 8, q: 8, f: 1 };
+  const w = k => 1 + (clsYes(k.spec) ? cut : 0), feats = k => [...Array(w(k)).fill("*"), "s" + k.sex, "l" + k.lv, clsYes(k.multi) && "m", clsYes(k.spec) && "p", ...Array(clsPt(k)).fill("v"), clsYes(k.pvip) && "q", "f" + k.from].filter(Boolean), wt = { "*": 4, s: 3, l: 2, m: 6, p: 10, v: 6, q: 4, f: 1 };
   const C = Array.from({ length: n }, () => ({ size: 0, c: {} })), all = C.map((_, i) => i), cap = Math.ceil(K.reduce((s, k) => s + w(k), 0) / n), uw = u => u.reduce((s, k) => s + w(k), 0);
   const add = (u, i, d = 1) => u.forEach(k => { C[i].size += d * w(k); at[k.id] = d > 0 ? i : undefined; feats(k).forEach(t => C[i].c[t] = (C[i].c[t] || 0) + d); });
   const cost = (u, i) => { const c = { ...C[i].c }; let s = 0; u.forEach(k => feats(k).forEach(t => { s += wt[t[0]] * (2 * (c[t] || 0) + 1); c[t] = (c[t] || 0) + 1; })); return s; };
   const bad = (u, i) => u.some(k => [...(sep[k.id] || [])].some(o => at[o] === i));
-  const units = Object.values(Object.groupBy(K, k => f(k.id))), hard = u => u.length * 9 + u.reduce((s, k) => s + (sep[k.id]?.size || 0) * 3 + clsYes(k.spec) * 4 + clsYes(k.vip) * 3 + clsYes(k.pvip) * 3 + clsYes(k.multi) * 2, 0) + Math.random();
+  const units = Object.values(Object.groupBy(K, k => f(k.id))), hard = u => u.length * 9 + u.reduce((s, k) => s + (sep[k.id]?.size || 0) * 3 + clsYes(k.spec) * 4 + clsPt(k) * 3 + clsYes(k.multi) * 2, 0) + Math.random();
   units.map(u => [hard(u), u]).sort((a, b) => b[0] - a[0]).forEach(([, u]) => { // 어려운 학생부터 자리 잡기
     const ok = all.filter(i => !bad(u, i)), roomy = ok.filter(i => C[i].size + uw(u) <= cap), L = roomy.length ? roomy : ok.length ? ok : all;
     add(u, L.reduce((b, i) => cost(u, i) < cost(u, b) ? i : b));
@@ -2291,22 +2294,40 @@ if (/[?&]test\b/.test(location.search)) { // 자체 점검: 분리 조건·같�
   console.log("반편성 점검", sz);
 }
 const clsS = () => J.cls ||= { kids: [], sep: [], tog: [], n: 4, twin: "분리" };
+let clsPk = null; // 결과에서 눌러 고른 학생 id (다른 학생을 누르면 맞바꿈, 반 제목을 누르면 그 반으로)
 function clsDraw() {
   const S = clsS(), K = S.kids, n = +S.n, R = clsRules(K, S), bad = clsBad(K, R);
   $("cls-n").value = n; $("cls-cut").value = +S.cut || 0; $("cls-twin").value = S.twin;
-  clsGrp("sep"); clsGrp("tog");
-  $("cls-sum").textContent = K.length ? `${K.length}명 · 남 ${K.filter(k => k.sex === "남").length} 여 ${K.filter(k => k.sex === "여").length}` + (Object.keys(bad).length ? ` · 조건 어긴 학생 ${Object.keys(bad).length}명` : "") : "";
+  $("cls-top").hidden = !K.length; clsGrp("sep"); clsGrp("tog");
+  $("cls-sum").textContent = K.length ? `${K.length}명 · 남 ${K.filter(k => k.sex === "남").length} 여 ${K.filter(k => k.sex === "여").length}` + (Object.keys(bad).length ? ` · 조건 어긴 학생 ${Object.keys(bad).length}명` : "") + (K.some(k => k.to) ? " · 학생을 누르고 다른 학생을 누르면 맞바꿔요 (반 제목을 누르면 그 반으로)" : "") : "";
+  if (!K.length) return $("cls-cols").replaceChildren(el("div", { class: "cls-start" }, el("h3", {}, "반편성 이렇게 해요"),
+    el("ol", {}, el("li", {}, "엑셀 양식을 받아 반마다 학생을 채워요 (성별·학습·다문화·특수·VIP·VVIP·쌍둥이)"), el("li", {}, "엑셀 넣기로 반마다 만든 파일을 한꺼번에 골라요 (한 파일에 반마다 시트여도 돼요)"),
+      el("li", {}, "분리·고정할 학생을 찾아 묶고, 새 반 개수와 특수 감산을 정해요"), el("li", {}, "나누기 → 결과에서 학생을 눌러 맞바꾸고 → 엑셀로 내보내기")),
+    el("div", { class: "big" }, el("button", { type: "button", onclick: () => $("cls-form").click() }, "① 엑셀 양식 받기"), el("button", { type: "button", class: "main", onclick: () => $("cls-file").click() }, "② 엑셀 넣기")),
+    el("p", { class: "tip" }, "엑셀에서 표를 머리줄까지 복사해 '붙여 넣기'로 넣어도 돼요. 파일은 이 컴퓨터 안에서만 읽고, 로그인하면 다른 일지처럼 잠가서 서버에 저장돼요.")));
+  const rt = {}; [["sep", "분", "rs"], ["tog", "고", "rt"]].forEach(([g, w, c]) => (S[g] || []).forEach((ids, gi) => ids.forEach(id => (rt[id] ||= []).push(el("span", { class: "t " + c, title: (g === "sep" ? "분리" : "고정") + ` 묶음 ${gi + 1}` }, w + (gi + 1))))));
+  const ord = k => [rt[k.id] ? 0 : 1, clsYes(k.spec) ? 0 : 1, clsYes(k.pvip) ? 0 : 1, clsYes(k.vip) ? 0 : 1, clsYes(k.multi) ? 0 : 1, (("상중하".indexOf(k.lv) + 4) % 4)]; // 분리·고정 → 특수 → VVIP → VIP → 다문화 → 학습(상중하) → 이름
+  const cmp = (a, b) => { const x = ord(a), y = ord(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return a.name.localeCompare(b.name, "ko"); };
+  const drop = (e, c, k) => { e.preventDefault(); e.stopPropagation(); e.currentTarget.classList.remove("over"); clsMove(e.dataTransfer.getData("text/plain"), c, k); };
   const cnt = (L, f) => L.filter(f).length, col = c => {
-    const L = K.filter(k => (k.to > 0 && k.to <= n ? k.to : 0) === c).sort((a, b) => a.name.localeCompare(b.name, "ko"));
-    return el("div", { class: "cls-col" + (L.some(k => bad[k.id]) ? " bad" : ""), ondragover: e => { e.preventDefault(); e.currentTarget.classList.add("over"); }, ondragleave: e => e.currentTarget.classList.remove("over"),
-      ondrop: e => { e.preventDefault(); const k = K.find(x => x.id === e.dataTransfer.getData("text/plain")); if (k) { k.to = c || undefined; store(); clsDraw(); } } },
-      el("h4", {}, c ? c + "반" : K.length ? "안 나눈 학생" : "명단", " ", L.length + "명", +S.cut && cnt(L, k => clsYes(k.spec)) && c ? ` (감산 반영 ${L.length + S.cut * cnt(L, k => clsYes(k.spec))}명)` : "", el("small", {}, `남 ${cnt(L, k => k.sex === "남")} 여 ${cnt(L, k => k.sex === "여")} · 상 ${cnt(L, k => k.lv === "상")} 중 ${cnt(L, k => k.lv === "중")} 하 ${cnt(L, k => k.lv === "하")} · 다문화 ${cnt(L, k => clsYes(k.multi))} 특수 ${cnt(L, k => clsYes(k.spec))} VIP ${cnt(L, k => clsYes(k.vip))} VVIP ${cnt(L, k => clsYes(k.pvip))}`)),
-      ...(L.length || K.length ? [] : [el("p", { class: "empty" }, "'엑셀 넣기'로 반마다 명단을 넣거나, 엑셀에서 복사해 '붙여 넣기' 해 주세요.")]),
-      ...L.map((k, i) => el("div", { class: "ck " + ({ 남: "b", 여: "g" }[k.sex] || "") + (bad[k.id] ? " bad" : ""), draggable: "true", ondragstart: e => e.dataTransfer.setData("text/plain", k.id), title: [...(bad[k.id] || []), k.memo].filter(Boolean).join("\n") },
-        el("i", {}, c ? String(i + 1) : ""), el("b", {}, k.name), el("small", {}, `${k.from}-${k.no}`), k.lv ? el("span", { class: "t" }, k.lv) : null,
-        clsYes(k.multi) ? el("span", { class: "t m" }, "다") : null, clsYes(k.spec) ? el("span", { class: "t p" }, "특") : null, clsYes(k.vip) ? el("span", { class: "t v" }, "V") : null, clsYes(k.pvip) ? el("span", { class: "t q", title: "VVIP (학부모)" }, "VVIP") : null, k.twin ? el("span", { class: "t w" }, "쌍") : null)));
+    const L = K.filter(k => (k.to > 0 && k.to <= n ? k.to : 0) === c).sort(cmp);
+    return el("div", { class: "cls-col" + (L.some(k => bad[k.id]) ? " bad" : ""), ondragover: e => { e.preventDefault(); e.currentTarget.classList.add("over"); }, ondragleave: e => e.currentTarget.classList.remove("over"), ondrop: e => drop(e, c) },
+      el("h4", { class: clsPk && K.find(k => k.id === clsPk)?.to !== (c || undefined) ? "go" : "", onclick: () => clsPk && clsMove(clsPk, c) }, c ? c + "반" : "안 나눈 학생", " ", L.length + "명", +S.cut && cnt(L, k => clsYes(k.spec)) && c ? ` (감산 반영 ${L.length + S.cut * cnt(L, k => clsYes(k.spec))}명)` : "", el("small", {}, `남 ${cnt(L, k => k.sex === "남")} 여 ${cnt(L, k => k.sex === "여")} · 상 ${cnt(L, k => k.lv === "상")} 중 ${cnt(L, k => k.lv === "중")} 하 ${cnt(L, k => k.lv === "하")} · 다문화 ${cnt(L, k => clsYes(k.multi))} 특수 ${cnt(L, k => clsYes(k.spec))} VIP ${cnt(L, k => clsYes(k.vip))} VVIP ${cnt(L, k => clsYes(k.pvip))} (부담 ${L.reduce((s, k) => s + clsPt(k), 0)}점)`)),
+      ...L.map(k => el("div", { class: "ck " + ({ 남: "b", 여: "g" }[k.sex] || "") + (bad[k.id] ? " bad" : "") + (clsPk === k.id ? " sel" : ""), draggable: "true", ondragstart: e => e.dataTransfer.setData("text/plain", k.id), ondragover: e => e.preventDefault(), ondrop: e => drop(e, c, k),
+          onclick: () => { if (!clsPk || clsPk === k.id) { clsPk = clsPk ? null : k.id; clsDraw(); } else clsMove(clsPk, c, k); }, title: [...(bad[k.id] || []), k.memo].filter(Boolean).join("\n") },
+        el("b", {}, k.name), el("small", {}, `${k.from}-${k.no}`), ...(rt[k.id] || []), clsYes(k.spec) ? el("span", { class: "t p" }, "특") : null, clsYes(k.pvip) ? el("span", { class: "t q", title: "VVIP (학부모)" }, "VVIP") : null,
+        clsYes(k.vip) ? el("span", { class: "t v" }, "V") : null, clsYes(k.multi) ? el("span", { class: "t m" }, "다") : null, k.lv ? el("span", { class: "t" }, k.lv) : null, k.twin ? el("span", { class: "t w" }, "쌍") : null)));
   };
-  $("cls-cols").replaceChildren(...(K.some(k => !(k.to > 0 && k.to <= n)) || !K.length ? [col(0)] : []), ...(K.some(k => k.to) ? Array.from({ length: n }, (_, i) => col(i + 1)) : []));
+  $("cls-cols").replaceChildren(...(K.some(k => !(k.to > 0 && k.to <= n)) ? [col(0)] : []), ...(K.some(k => k.to) ? Array.from({ length: n }, (_, i) => col(i + 1)) : []));
+}
+async function clsMove(a, c, b) { // a를 c반으로 (b가 있으면 b와 맞바꿈). 고정 짝은 같이 움직이고, 분리·고정·같은 이름을 새로 어기게 되면 되돌림
+  const S = clsS(), K = S.kids, R = clsRules(K, S), by = id => K.find(k => k.id === id), A = by(a); clsPk = null; if (!A || (b && b.to === A.to)) return clsDraw();
+  const mates = k => { const s = new Set([k.id]); for (let more = true; more;) { more = false; R.forEach(r => r.tog && r.ids.some(i => s.has(i)) && r.ids.forEach(i => { if (!s.has(i)) { s.add(i); more = true; } })); } return [...s].map(by); };
+  const ma = mates(A), mb = b ? mates(b) : [], from = A.to, old = new Map(K.map(k => [k.id, k.to])), n0 = Object.keys(clsBad(K, R)).length;
+  ma.forEach(k => k.to = c || undefined); mb.forEach(k => k.to = from);
+  const bad = clsBad(K, R);
+  if (Object.keys(bad).length > n0) { K.forEach(k => k.to = old.get(k.id)); clsDraw(); return ask(`그렇게 바꾸면 조건을 어겨요.\n${[...new Set([...ma, ...mb].flatMap(k => [...(bad[k.id] || [])].map(w => k.name + " → " + w)))].join("\n")}`, "확인", null); }
+  store(); clsDraw();
 }
 function clsGrp(g) { // 분리·고정 칸: 묶음마다 학생 이름표 + 찾기 칸 (맨 아래 찾기 칸 = 새 묶음)
   const S = clsS(), K = S.kids, G = S[g] ||= [], tag = k => `${k.name}(${k.from}-${k.no})`, box = $("cls-" + g);
@@ -2316,9 +2337,9 @@ function clsGrp(g) { // 분리·고정 칸: 묶음마다 학생 이름표 + 찾�
       onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); hits.querySelector("button")?.click(); } } }); return [q, hits]; };
   G.forEach((ids, gi) => ids.splice(0, ids.length, ...ids.filter(id => K.some(k => k.id === id)))); for (let i = G.length - 1; i >= 0; i--) if (!G[i].length) G.splice(i, 1); // 명단에서 빠진 학생은 묶음에서도
   box.replaceChildren(el("h5", {}, g === "sep" ? "분리 " : "고정 ", el("small", {}, g === "sep" ? "묶음 안 학생끼리 모두 다른 반" : "묶음 안 학생끼리 같은 반")),
-    ...G.map((ids, gi) => el("div", { class: "gr" }, ...ids.map(id => K.find(k => k.id === id)).map(k => el("button", { type: "button", class: "on", title: "빼기", onclick: () => { ids.splice(ids.indexOf(k.id), 1); store(); clsDraw(); } }, tag(k), " ✕")),
+    ...G.map((ids, gi) => el("div", { class: "gr" }, el("b", { class: "gn" }, `묶음 ${gi + 1}`), ...ids.map(id => K.find(k => k.id === id)).map(k => el("button", { type: "button", class: "on", title: "빼기", onclick: () => { ids.splice(ids.indexOf(k.id), 1); store(); clsDraw(); } }, tag(k), " ✕")),
       ...find(gi), ids.length < 2 ? el("small", { class: "tip" }, "한 명 더") : null, el("button", { type: "button", class: "x", title: "묶음 지우기", onclick: () => { G.splice(gi, 1); store(); clsDraw(); } }, "✕"))),
-    el("div", { class: "gr" }, ...find(G.length)));
+    el("div", { class: "gr new" }, ...find(G.length)));
 }
 function clsAdd(L) { const K = clsS().kids, key = k => k.from + "|" + k.no + "|" + k.name, has = new Set(K.map(key)), nw = L.filter(k => !has.has(key(k))); K.push(...nw); store(); clsDraw(); return nw.length; }
 $("cls-up").onclick = () => $("cls-file").click();
