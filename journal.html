@@ -223,7 +223,13 @@
   .ck { display: flex; gap: 4px; align-items: center; padding: 3px 8px; border-top: 1px solid #f1ece5; font-size: 13.5px; cursor: grab; } .ck i { font-style: normal; color: var(--muted); font-size: 12px; min-width: 18px; } .ck b { font-weight: 600; flex: 1; white-space: nowrap; } .ck small { color: var(--muted); font-size: 11.5px; }
   .ck.b b { color: #1c7ed6; } .ck.g b { color: #d6336c; } .ck .t { font-size: 11px; padding: 0 4px; border-radius: 4px; background: #f1ece5; } .ck .t.m { background: #d3f9d8; } .ck .t.p { background: #ffec99; } .ck .t.w { background: #e5dbff; } .ck .t.v { background: #ffc9c9; } .ck .t.q { background: #ffd8a8; } .ck .t.u { background: #f3d9fa; } .ck.bad { background: #fff0f0; box-shadow: inset 3px 0 #e03131; } @keyframes clsfl { 0%, 40% { background: #ffe066; } 100% { background: transparent; } } .ck.moved { animation: clsfl 2s ease-out; } .ck.sel { background: #fff3bf; outline: 2px solid #fab005; outline-offset: -2px; } .ck .t.rs { background: #ffc9c9; color: #c92a2a; } .ck .t.rt { background: #a5d8ff; color: #1864ab; } .cls-col h4.go { cursor: pointer; background: #fff3bf; }
   .cls-link { display: flex; gap: 6px; align-items: center; } .pop.cls-sh { width: min(600px, 94vw); max-width: none; } .cls-link input { flex: 1; min-width: 0; font-size: 13px; } .cls-link a { white-space: nowrap; } .cls-notes { max-height: 260px; overflow: auto; } .cls-sh h4 { margin: 10px 0 2px; } .cls-notes .cn { border-top: 1px solid var(--line); padding: 6px 0; white-space: pre-wrap; } .cls-notes small { color: var(--muted); } .cls-foot { display: contents; } .cls-pw input { width: 160px; }
-  .ban header, .ban #subnav { display: none !important; } .cls-guest { color: #c2410c; } .cls-nb { margin-top: 10px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; padding: 8px 12px; } .cls-nh { display: flex; gap: 8px; align-items: center; } .cls-nh button { margin-left: auto; font-size: 12.5px; padding: 2px 10px; } .cls-nb .cls-notes { max-height: 30vh; overflow: auto; } .cls-nb .cls-nh + .cls-notes + .cls-nh { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; } .cls-go-to { display: inline-flex; gap: 6px; } .cls-go-to[hidden] { display: none; } .cls-go-to a { font-size: 13px; padding: 3px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; color: inherit; text-decoration: none; } .cls-go-to a:hover { background: #faf8f5; } .cls-guest .lk { border: 0; background: none; padding: 0; color: var(--accent, #3a6ea5); text-decoration: underline; cursor: pointer; font: inherit; }
+  .ban header, .ban #subnav { display: none !important; } .cls-guest { color: #c2410c; } .cls-st { color: #2b8a3e; } .cls-st.bad { color: #e03131; }
+  .cls-dd { position: relative; margin: 0 0 12px; } .cls-ddh { display: block; font-size: 13px; margin-bottom: 4px; }
+  .cls-ddb { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #f6f4f1; font: inherit; cursor: pointer; text-align: left; }
+  .cls-ddb .cv { margin-left: auto; color: var(--muted); } .cls-dd .ic { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; flex: none; } .cls-dd .ic .i { width: 16px; height: 16px; margin: 0; }
+  .cls-ddl { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; background: #fff; border-radius: 12px; box-shadow: 0 8px 28px #0003; padding: 6px; display: grid; gap: 2px; } .cls-ddl[hidden] { display: none; }
+  .cls-ddo { display: flex; align-items: center; gap: 10px; padding: 10px; border: 0; border-radius: 8px; background: none; font: inherit; text-align: left; cursor: pointer; } .cls-ddo:hover, .cls-ddo.on { background: #f1efec; }
+  .cls-ddo b { display: block; font-size: 14px; } .cls-ddo small { display: block; color: var(--muted); font-size: 12.5px; } .cls-ddo .ok { margin-left: auto; font-size: 16px; } .cls-nb { margin-top: 10px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; padding: 8px 12px; } .cls-nh { display: flex; gap: 8px; align-items: center; } .cls-nh button { margin-left: auto; font-size: 12.5px; padding: 2px 10px; } .cls-nb .cls-notes { max-height: 30vh; overflow: auto; } .cls-nb .cls-nh + .cls-notes + .cls-nh { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; } .cls-go-to { display: inline-flex; gap: 6px; } .cls-go-to[hidden] { display: none; } .cls-go-to a { font-size: 13px; padding: 3px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; color: inherit; text-decoration: none; } .cls-go-to a:hover { background: #faf8f5; } .cls-guest .lk { border: 0; background: none; padding: 0; color: var(--accent, #3a6ea5); text-decoration: underline; cursor: pointer; font: inherit; }
   .cls-start .cls-gif { display: block; width: min(760px, 100%); margin: 10px auto 4px; border-radius: 10px; box-shadow: 0 4px 18px #0002; }
   .cls-start .cls-how { display: block; max-width: min(560px, 100%); margin: 6px 0 14px; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 2px 8px #0001; }
   .cls-start { margin: 30px auto; max-width: 900px; text-align: center; } .cls-start ol { text-align: left; line-height: 2; margin: 14px auto 20px; display: inline-block; } .cls-start .big { display: flex; gap: 12px; justify-content: center; } .cls-start .big button { font-size: 17px; padding: 14px 26px; border-radius: 12px; } .cls-start .tip { margin-top: 16px; font-size: 12.5px; color: var(--muted); }
@@ -525,7 +531,7 @@
     </div>
   </section>
   <section class="pane" id="p-cls" hidden>
-    <div class="box"><div class="bar"><b>반편성</b><span class="cls-go-to" id="cls-go-to" hidden><a href="journal.html">교사일지</a><a href="./">우리반 보드</a></span><span class="tip" id="cls-sum"></span><span class="tip cls-guest" id="cls-guest" hidden>로그인 안 함 · 이 브라우저에만 저장돼요 (공용 PC면 다 쓴 뒤 '지우기') <button type="button" class="lk" id="cls-login">로그인</button></span><span class="sp"></span>
+    <div class="box"><div class="bar"><b>반편성</b><span class="cls-go-to" id="cls-go-to" hidden><a href="journal.html">교사일지</a><a href="./">우리반 보드</a></span><span class="tip" id="cls-sum"></span><span class="tip cls-st" id="cls-st" hidden></span><span class="tip cls-guest" id="cls-guest" hidden>로그인 안 함 · 이 브라우저에만 저장돼요 (공용 PC면 다 쓴 뒤 '지우기') <button type="button" class="lk" id="cls-login">로그인</button></span><span class="sp"></span>
         <button id="cls-form" title="반·번호·이름·생년월일·성별·학습·다문화·특수·VIP(학생)·VVIP(학부모)·유니콘·쌍둥이·비고 칸이 있는 빈 양식 (적는 법 안내 시트 포함)">엑셀 양식</button><button id="cls-up" title="반마다 명단 엑셀을 여러 개 한꺼번에 골라도 돼요">엑셀 넣기</button><input type="file" id="cls-file" accept=".xlsx,.xls,.csv" multiple hidden><button id="cls-paste">붙여 넣기</button>
         <label class="tip">새 반 <input type="number" id="cls-n" min="2" max="20"> 개</label><label class="tip" title="특수아동 1명이 있는 반은 이만큼 인원을 적게 받아요 (중증은 두 배)">특수 감산 <input type="number" id="cls-cut" min="0" max="10"> 명</label><button class="main" id="cls-go">나누기</button><button id="cls-back" title="손으로 바꾼 것을 모두 버리고 나누기 바로 뒤로" hidden>↺ 처음 결과로</button><button id="cls-out">엑셀로 내보내기</button><button id="cls-pdf" title="반마다 한 쪽씩 이름·성별·지금 반만 (VIP·특수 같은 표시는 빼요). 인쇄 창에서 'PDF로 저장'을 고르면 PDF가 돼요">명단 PDF</button><button id="cls-share" title="동학년 선생님께 지금 결과를 보여 주고 의견을 받아요 (다른 선생님은 로그인 없이 링크+공유 암호로. 반 바꾸기는 나만 또는 모두)">공유</button><button id="cls-clear">비우기</button></div>
       <div class="cls-top" id="cls-top"><div class="cls-grp" id="cls-sep"></div><div class="cls-grp" id="cls-tog"></div>
@@ -543,7 +549,7 @@
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) k.startsWith("on") ? e[k] = v : e.setAttribute(k, v); e.append(...kids.flat().filter(x => x != null && x !== false)); return e; };
 // 선 아이콘 (보드 아이콘과 같은 모양)
-const IC = { print: '<path d="M7 8V3h10v5M7 17H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3"/><path d="M7 14h10v7H7z"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>', spoon: '<ellipse cx="8" cy="6.5" rx="2.6" ry="3.6"/><path d="M8 10.1V21M15 3l1 18M19.5 3 18 21"/>', copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>', reset: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M18.5 2.5 19 7l-4.5.5"/>', bulb: '<path d="M9 18v-1.5c0-1.3-.6-2.2-1.5-3.2A6 6 0 1 1 16.5 13.3c-.9 1-1.5 1.9-1.5 3.2V18M9.5 21h5"/><path d="M10 9.5l1.6 1.6 2.6-2.8M12 1v1.5M4.2 4.2l1 1M19.8 4.2l-1 1M1.5 10H3M21 10h1.5"/>', gear: '<path d="M10.3 4.3c.4-1.8 2.9-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.5 1.8 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.8 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-2.9 1.8-3.3 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.8-2.4-2.4a1.7 1.7 0 0 0-1-2.6c-1.8-.4-1.8-2.9 0-3.4a1.7 1.7 0 0 0 1-2.5c-.9-1.6.8-3.3 2.4-2.4 1 .6 2.3.1 2.5-1.1z"/><circle cx="12" cy="12" r="3"/>', span: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>', rep: '<path d="M12 12c-2-3-3.5-4-5.5-4a4 4 0 0 0 0 8c2 0 3.5-1 5.5-4s3.5-4 5.5-4a4 4 0 0 1 0 8c-2 0-3.5-1-5.5-4z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+const IC = { lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', print: '<path d="M7 8V3h10v5M7 17H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3"/><path d="M7 14h10v7H7z"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>', spoon: '<ellipse cx="8" cy="6.5" rx="2.6" ry="3.6"/><path d="M8 10.1V21M15 3l1 18M19.5 3 18 21"/>', copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>', reset: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M18.5 2.5 19 7l-4.5.5"/>', bulb: '<path d="M9 18v-1.5c0-1.3-.6-2.2-1.5-3.2A6 6 0 1 1 16.5 13.3c-.9 1-1.5 1.9-1.5 3.2V18M9.5 21h5"/><path d="M10 9.5l1.6 1.6 2.6-2.8M12 1v1.5M4.2 4.2l1 1M19.8 4.2l-1 1M1.5 10H3M21 10h1.5"/>', gear: '<path d="M10.3 4.3c.4-1.8 2.9-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.5 1.8 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.8 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-2.9 1.8-3.3 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.8-2.4-2.4a1.7 1.7 0 0 0-1-2.6c-1.8-.4-1.8-2.9 0-3.4a1.7 1.7 0 0 0 1-2.5c-.9-1.6.8-3.3 2.4-2.4 1 .6 2.3.1 2.5-1.1z"/><circle cx="12" cy="12" r="3"/>', span: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>', rep: '<path d="M12 12c-2-3-3.5-4-5.5-4a4 4 0 0 0 0 8c2 0 3.5-1 5.5-4s3.5-4 5.5-4a4 4 0 0 1 0 8c-2 0-3.5-1-5.5-4z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
   chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', note: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>',
   book: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7h6"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -2319,7 +2325,8 @@ const clsS = () => {
   if (g) { try { const G = JSON.parse(g); if (!J.cls?.kids?.length && G.kids?.length) { J.cls = G; store(); } if (J.cls === G || !G.kids?.length) localStorage.removeItem("ban-guest"); } catch (e) {} }
   return J.cls ||= clsNew();
 };
-const clsSave = () => { if (!clsGuest()) return store(); try { localStorage.setItem("ban-guest", JSON.stringify(clsG)); } catch (e) { ask("저장하지 못했어요.", "확인", null); } };
+const clsSave = () => { if (!clsGuest()) store(); else try { localStorage.setItem("ban-guest", JSON.stringify(clsG)); } catch (e) { ask("저장하지 못했어요.", "확인", null); }
+  if (clsS().share && !clsPutting) clsAuto(); }; // 공유 중이면 저절로 올림
 let clsFl = new Set(); // 방금 옮긴 학생 (잠깐 반짝임)
 let clsPk = null; // 결과에서 눌러 고른 학생 id (다른 학생을 누르면 맞바꿈, 반 제목을 누르면 그 반으로)
 function clsDraw() {
@@ -2452,25 +2459,40 @@ const clsNet = {
 };
 const clsPack = S => { const rt = {}; [["sep", "분"], ["tog", "고"]].forEach(([g, w]) => (S[g] || []).forEach((ids, gi) => ids.forEach(id => (rt[id] ||= []).push(w + (gi + 1)))));
   return { n: +S.n, kids: S.kids.map(k => ({ name: k.name, from: k.from, no: k.no, sex: k.sex, lv: k.lv, multi: k.multi, spec: k.spec, vip: k.vip, pvip: k.pvip, uni: k.uni, twin: k.twin ? 1 : 0, g: rt[k.id] || [], id: k.id, to: k.to > 0 && k.to <= +S.n ? k.to : 0 })), log: S.log || [], done: S.share?.done || [] }; }; // log: 수정 기록, done: 이미 반영한 다른 선생님 수정(eid)
-async function clsUp(a, pw, edit) { // 지금 결과를 올림 (처음이면 공유 시작). edit: 다른 선생님도 반을 고칠 수 있게
-  const S = clsS(), sh = S.share || { id: jb64(crypto.getRandomValues(new Uint8Array(15))).replace(/[+/]/g, c => c === "+" ? "-" : "_"), salt: jb64(crypto.getRandomValues(new Uint8Array(16))), pw, edit: !!edit, done: [] };
-  if (S.share) await clsEdits(); // 올리기 전에 그사이 다른 선생님이 고친 것부터 받음
-  try { await clsNet.put(sh.id, { owner: clsDemo ? "demo" : jUser.uid, salt: sh.salt, final: !!sh.final, edit: !!sh.edit, at: Date.now(), ...await clsSeal(await clsKey(sh.pw, sh.salt), clsPack(S)) });
-    S.share = { ...sh, at: Date.now() }; clsSave(); clsSharePop(a);
-  } catch (e) { ask("올리지 못했어요. 인터넷 연결을 확인해 주세요. (" + (e.code || e.message) + ")", "확인", null); }
+let clsPutting = false, clsUT = 0; // 공유 중이면 바꿀 때마다 잠깐 뒤 저절로 올림
+const clsAuto = () => { clearTimeout(clsUT); clsSt("올리는 중…"); clsUT = setTimeout(() => clsPut().catch(() => {}), 1500); };
+const clsSt = t => { const e = $("cls-st"); if (e) { e.textContent = t; e.hidden = !t; e.classList.toggle("bad", /⚠/.test(t)); } };
+async function clsPut() { // 지금 결과를 공유 화면으로 (그사이 다른 선생님이 고친 것부터 받고)
+  const S = clsS(), sh = S.share; if (!sh) return; clsPutting = true;
+  try { if (await clsEdits()) { clsDraw(); clsFl = new Set(); }
+    await clsNet.put(sh.id, { owner: clsDemo ? "demo" : jUser.uid, salt: sh.salt, final: !!sh.final, edit: !!sh.edit, at: Date.now(), ...await clsSeal(await clsKey(sh.pw, sh.salt), clsPack(S)) });
+    sh.at = Date.now(); clsSave(); clsSt("공유 화면에 저장됨 " + new Date(sh.at).toLocaleTimeString("ko", { hour: "numeric", minute: "2-digit" }));
+  } catch (e) { clsSt("⚠ 공유 화면에 올리지 못했어요 (인터넷 확인)"); throw e; } finally { clsPutting = false; }
+}
+async function clsUp(a, pw, edit) { // 공유 시작
+  const S = clsS(); S.share = { id: jb64(crypto.getRandomValues(new Uint8Array(15))).replace(/[+/]/g, c => c === "+" ? "-" : "_"), salt: jb64(crypto.getRandomValues(new Uint8Array(16))), pw, edit: !!edit, done: [] };
+  try { await clsPut(); clsSharePop(a); } catch (e) { delete S.share; clsSave(); clsSt(""); ask("올리지 못했어요. 인터넷 연결을 확인해 주세요. (" + (e.code || e.message) + ")", "확인", null); }
+}
+function clsModeDD(cur, pick) { // 수정 권한 고르기 (나만 / 링크가 있는 모든 선생님)
+  const O = [[false, "lock", "나만 수정 가능", "다른 선생님은 링크로 보고 의견만 달 수 있어요."], [true, "globe", "링크가 있는 모든 선생님이 수정 가능", "반을 바꾸면 누가 무엇을 바꿨는지 기록이 남아요."]];
+  const list = el("div", { class: "cls-ddl", hidden: "" }), btn = el("button", { type: "button", class: "cls-ddb", onclick: () => list.hidden = !list.hidden }), w = el("div", { class: "cls-dd" }, el("b", { class: "cls-ddh" }, "수정 권한"), btn, list);
+  const draw = () => { const o = O.find(x => x[0] === cur); btn.replaceChildren(el("span", { class: "ic" }, ico(o[1])), el("span", {}, o[2]), el("span", { class: "cv" }, "▾"));
+    list.replaceChildren(...O.map(x => el("button", { type: "button", class: "cls-ddo" + (x[0] === cur ? " on" : ""), onclick: () => { list.hidden = true; if (cur !== x[0]) { cur = x[0]; draw(); pick(cur); } } },
+      el("span", { class: "ic" }, ico(x[1])), el("span", {}, el("b", {}, x[2]), el("small", {}, x[3])), el("span", { class: "ok" }, x[0] === cur ? "✓" : "")))); };
+  const out = e => { if (!w.isConnected) return document.removeEventListener("pointerdown", out, true); if (!w.contains(e.target)) list.hidden = true; }; document.addEventListener("pointerdown", out, true);
+  draw(); return w;
 }
 async function clsSharePop(a) {
   const S = clsS(), sh = S.share, url = new URL("cls.html?s=" + sh.id + (clsDemo ? "&demo" : ""), location.href).href;
   const B = (t, f, c) => el("button", { type: "button", class: c || "", onclick: f }, t);
   pop(a, "반편성 공유" + (sh.final ? " · 확정됨" : ""), "link", [
-    el("p", { class: "tip" }, "링크와 공유 암호를 선생님들께 알려 주세요 (암호는 링크와 따로 알려 주면 더 안전해요). 다른 선생님은 로그인 없이 보기만 하고 의견을 달 수 있어요. 여기서 반을 바꿔도 '다시 올리기'를 눌러야 선생님들 화면이 바뀌어요."),
+    el("p", { class: "tip" }, "링크와 공유 암호를 선생님들께 알려 주세요 (암호는 링크와 따로 알려 주면 더 안전해요). 다른 선생님은 로그인 없이 열어요. 여기서 반을 바꾸면 선생님들 화면도 저절로 바뀌어요."),
+    clsModeDD(!!sh.edit, v => { sh.edit = v; clsSave(); }),
     el("div", { class: "cls-link" }, el("input", { value: url, readonly: "", onfocus: e => e.target.select() }), B("복사", e => navigator.clipboard.writeText(url).then(() => e.target.textContent = "복사됨 ✓")), el("a", { href: url, target: "_blank" }, "열어 보기")),
     el("p", {}, "공유 암호 ", el("b", {}, sh.pw), el("span", { class: "tip" }, " · 올린 때 " + new Date(sh.at).toLocaleString("ko"))),
-    el("label", { class: "cls-on" }, el("input", { type: "checkbox", ...(sh.edit ? { checked: "" } : {}), onchange: e => { sh.edit = e.target.checked; clsUp(a); } }), " 다른 선생님도 반을 바꿀 수 있게 (누가 무엇을 바꿨는지 기록이 남아요)"),
     el("p", { class: "tip" }, "선생님들 의견은 반편성 표 아래에 모여요.")], () => false, { cls: "cls-sh", noSave: true, foot: el("span", { class: "cls-foot" },
-      B("공유 끝내기", async () => { if (await ask("공유를 끝낼까요? 링크가 더 열리지 않고 의견도 지워져요.", "끝내기", "취소")) { try { await clsNet.del(sh.id); } catch (e) {} delete S.share; clsSave(); document.querySelector(".pop-wrap")?.remove(); clsDraw(); } }),
-      B(sh.final ? "확정 풀기" : "확정", async () => { if (sh.final || await ask("이 결과로 확정할까요? 선생님들 화면에 '확정'이 뜨고 의견을 더 달 수 없어요. 지금 화면의 반이 그대로 올라가요.", "확정", "취소")) { S.share.final = !sh.final; clsUp(a); } }),
-      sh.final ? null : B("지금 결과로 다시 올리기", () => clsUp(a), "main")) });
+      B("공유 끝내기", async () => { if (await ask("공유를 끝낼까요? 링크가 더 열리지 않고 의견도 지워져요.", "끝내기", "취소")) { clearTimeout(clsUT); try { await clsNet.del(sh.id); } catch (e) {} delete S.share; clsSave(); clsSt(""); document.querySelector(".pop-wrap")?.remove(); clsDraw(); } }),
+      B(sh.final ? "확정 풀기" : "확정", async () => { if (sh.final || await ask("이 결과로 확정할까요? 선생님들 화면에 '확정'이 뜨고 의견을 더 달 수 없어요. 지금 화면의 반이 그대로 올라가요.", "확정", "취소")) { sh.final = !sh.final; document.querySelector(".pop-wrap")?.remove(); clsSave(); clsSharePop(a); } })) });
   clsNotes(true);
 }
 let clsNAt = 0; // 의견 불러온 때 (표를 다시 그릴 때마다 서버에 묻지 않게 1분에 한 번, '새로 고침'은 바로)
@@ -2501,9 +2523,10 @@ $("cls-share").onclick = ev => { const S = clsS(), a = ev.currentTarget;
   if (!S.kids.some(k => k.to)) return ask("먼저 '나누기'를 해 주세요.", "확인", null, a);
   if (S.share) return clsSharePop(a);
   if (!clsDemo && !jUser) return ask("동학년 공유는 구글 로그인을 해야 할 수 있어요.\n로그인하면 지금 명단을 그 계정으로 옮겨요.", "로그인", "취소", a).then(y => y && jLogin());
-  const pw = el("input", { type: "text", minlength: 4, required: "", placeholder: "4글자 이상", autocomplete: "off" }), ed = el("input", { type: "checkbox" });
-  pop(a, "동학년 선생님과 공유", "link", [el("p", { class: "tip" }, "지금 화면의 결과를 공유 암호로 잠가 올려요. 나누는 중에 바꾼 것은 '다시 올리기'를 눌러야 보여요.", el("br"), "다른 선생님은 링크를 열고 이 암호를 넣으면 볼 수 있어요 (로그인 없이, 보기·의견만). 메모·생년월일은 올리지 않아요."),
-    el("label", { class: "cls-pw" }, "공유 암호 ", pw), el("label", { class: "cls-on" }, ed, " 다른 선생님도 반을 바꿀 수 있게 (끄면 나만 바꾸고 다른 선생님은 보기·의견만)")], () => { clsUp(a, pw.value.trim().normalize("NFC"), ed.checked); }, { save: "공유 시작" });
+  const pw = el("input", { type: "text", minlength: 4, required: "", placeholder: "4글자 이상", autocomplete: "off" }); let edit = false;
+  pop(a, "동학년 선생님과 공유", "link", [clsModeDD(false, v => edit = v),
+    el("label", { class: "cls-pw" }, "공유 암호 ", pw),
+    el("p", { class: "tip" }, "지금 결과를 공유 암호로 잠가 올려요. 다른 선생님은 링크를 열고 암호를 넣으면 로그인 없이 볼 수 있어요. 공유한 뒤 여기서 바꾸는 것도 저절로 올라가요. 메모·생년월일은 올리지 않아요.")], () => { clsUp(a, pw.value.trim().normalize("NFC"), edit); }, { save: "공유하기" });
 };
 $("cls-login").onclick = () => jLogin();
 $("cls-clear").onclick = async ev => { if (await ask("반편성 명단과 결과, 분리·고정을 모두 지울까요?", "지우기", "취소", ev.currentTarget)) { Object.assign(clsS(), { kids: [], sep: [], tog: [], base: null }); clsGuest() ? localStorage.removeItem("ban-guest") : clsSave(); clsDraw(); } };
