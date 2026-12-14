@@ -7342,7 +7342,7 @@ async function mealSearch() {
       try { localStorage.setItem("meal-school", JSON.stringify(mealSchool)); } catch (e) {}
       mealCache = {}; box.replaceChildren(); mealToggleSet(false); mealLoad();
     } }, `${r.SCHUL_NM} (${r.ATPT_OFCDC_SC_NM}${r.ORG_RDNMA ? " · " + r.ORG_RDNMA.split(" ").slice(0, 2).join(" ") : ""})`)));
-  } catch (e) { box.textContent = "찾지 못했어요. 인터넷 연결이나 인증키를 확인해 주세요."; }
+  } catch (e) { box.textContent = `찾지 못했어요. 인터넷 연결을 확인해 주세요. (${e.message})`; }
 }
 document.getElementById("meal-q").addEventListener("keydown", e => { if (e.key === "Enter") mealSearch(); });
 document.getElementById("meal-key").addEventListener("change", e => { try { localStorage.setItem("meal-key", e.target.value.trim()); } catch (x) {} mealCache = {}; });
