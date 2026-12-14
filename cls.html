@@ -66,6 +66,26 @@ main.side .gtop { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(
 .mid.side { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(360px, 1fr); grid-template-rows: auto 1fr; gap: 12px; align-items: start; } .mid.side > .cols { grid-area: 1 / 1; } .mid.side > .stat { grid-area: 2 / 1; margin: 0; } .mid.side > .bot { grid-area: 1 / 2 / 3 / 3; }
 .mid.side .bot { flex: none; flex-direction: column; margin-top: 0; min-width: 0; } .mid.side .card { flex: none; min-width: 0; }
 @media (max-width: 800px) { .cols { justify-content: flex-start; } .top .who { width: 150px; } .qp { right: -60px; width: min(340px, 90vw); } }
+/* 차분한 톤으로 통일: 그림자 없이 1px 선·12px 모서리. 반 명단만 흰색, 보조 패널은 미색 */
+:root { --bg: #F3F1ED; --line: #E5E2DC; --ink: #2E2A26; --muted: #8A837B; --accent: #3B4656; --soft: #FAF8F5; }
+.top, .col, .card, .lock { box-shadow: none; border: 1px solid var(--line); border-radius: 12px; }
+.top { background: var(--soft); } .col { background: #fff; } .card, .gtop > .card, .mid.side .card { background: var(--soft); } .col h4 { background: #fff; }
+button, input, textarea { border-width: 1px; } button.main { background: var(--accent); border-color: var(--accent); } button.main:hover { background: #2B3442; }
+.top .mode, .here, .promo a, .rst, .mine, .top .who, .card h3 .sm { height: 30px; border-radius: 8px; padding: 0 10px; display: inline-flex; align-items: center; font-size: 13px; box-shadow: none; transform: none; } /* 위 줄: 선 단추 / 옅은 배지 두 모양, 같은 높이·모서리 */
+.promo a, .rst, .card h3 .sm { background: #fff; border: 1px solid var(--line); color: #4A443E; font-weight: 500; } .promo a:hover, .rst:hover, .card h3 .sm:hover { background: #F1EEE9; border-color: #D6D1C9; }
+.top .mode, .top .mode.all, .here { background: #EEEBE5; color: #5A544D; } .top .mode.fin { background: #E6F0E8; color: #3D6B4A; } .here { color: #3D6B4A; background: #E9F1EA; } .here::before { background: #6BA37A; }
+.rst { color: var(--muted); } .rst:hover { color: #A94442; border-color: #E8C8C5; } .mine { padding: 0 4px; }
+.gfold { margin-bottom: 10px; } .gfold > summary { list-style: none; width: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-height: 34px; padding: 5px 12px; margin: 0; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); font-weight: 500; font-size: 13.5px; color: #5A544D; } .gfold > summary::-webkit-details-marker { display: none; } .gfold > summary:hover { background: #F1EEE9; }
+.gfold .ar { font-size: 10px; color: var(--muted); transition: transform .15s; } .gfold[open] .ar { transform: rotate(90deg); } .gfold[open] > summary { margin-bottom: 8px; }
+.gfold .warn { white-space: nowrap; height: 22px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 6px; background: #FFF3C4; border: 1px solid #F0D98A; color: #7A5B00; font-size: 12px; font-weight: 600; }
+.gtop .gs-c h3, .gt.gs { color: #A94442; } .gtop .gg-c h3, .gt.gg { color: #3D6690; }
+.gr { border: 1px solid #EBD3D0; background: #FBF4F3; } .gr.gg { border-color: #CFDDEA; background: #F2F6FA; }
+.ck { border-top-color: #F1EEE9; } .ck:hover { background: #F7F5F1; } .ck.sel { outline: 1.5px solid #D9B44A; background: #FFF7DB; } .ck.moved { background: #FFF7DB; } .col h4.go { background: #FFF7DB; }
+.ck.b b { color: #33507A; } .ck.g b { color: #9A4B63; } .ck b::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: 2px; background: #CFC9C1; } .ck.b b::before { background: #8EA6C8; } .ck.g b::before { background: #D9A3B4; }
+.ck.bad b { text-decoration-color: #D08A2E; }
+.t { font-weight: 400; color: #6B645C; background: #F1EEE9; } .t.m { background: #E6F1EA; color: #3F6B50; } .t.p { background: #F5EFD9; color: #7A6320; } .t.w { background: #EEEAF6; color: #5B4E86; } .t.v { background: #F6E8E8; color: #9A4B4B; } .t.q { background: #F6ECE2; color: #94603A; } .t.u { background: #F2E9F4; color: #7E4E8A; } .t.q, .t.q:hover { display: inline; position: static; width: auto; height: auto; border-radius: 4px; cursor: inherit; background: #F6ECE2; color: #94603A; } /* VV 꼬리표가 도움말 ⓘ(.q) 모양을 물려받던 것 */ .t.rs { background: #F8E6E5; color: #A94442; } .t.rt { background: #E6EEF7; color: #3D6690; }
+.ckl .ck > .t.lv { flex: none; width: 1.7em; text-align: center; margin-left: 2px; } .t.lv:empty { visibility: hidden; } .ckl .ck > small { margin-right: 2px; }
+.cls-stt th, .cls-stt td { border-color: #ECE8E2; } .cls-stt thead th, .cls-stt tbody th { background: #F4F1EC; }
 </style>
 </head>
 <body>
@@ -166,7 +186,7 @@ function draw(P) { stat(P);
       el("div", { class: "ckl" }, ...L.map((k, i) => el("div", { class: "ck " + ({ 남: "b", 여: "g" }[k.sex] || "") + (k.g.some(g => P.kids.some(o => o !== k && o.g.includes(g) && (o.to === k.to) !== (g[0] === "고") && o.to && k.to)) ? " bad" : "") + (pk === k.id ? " sel" : "") + (fl.has(k.id) ? " moved" : ""), oncontextmenu: e => { if (!canEdit()) return; e.preventDefault(); if (whoOk()) kidEdit(k); }, onclick: () => { if (canEdit()) { if (!whoOk()) return; if (!pk || pk === k.id) { pk = pk === k.id ? null : k.id; return draw(P); } return move(pk, c, k.id); } if (!doc.final) { const t = $("text"); t.value += (t.value && !/\s$/.test(t.value) ? " " : "") + `${k.name}(${c}반) `; t.focus(); } } },
         el("i", { title: "새 반 출석번호" }, i + 1), el("b", {}, k.name), el("small", {}, `${k.from}-${k.no}`), k.g.map(g => el("span", { class: "t " + (g[0] === "분" ? "rs" : "rt"), title: (g[0] === "분" ? "분리" : "고정") + " 묶음 " + g.slice(1) }, g)),
         yes(k.spec) ? el("span", { class: "t p", title: sp(k) > 1 ? "특수 중증" : "특수 경증" }, sp(k) > 1 ? "특중" : "특") : null, yes(k.pvip) ? el("span", { class: "t q", title: "학부모 대응이 어려움" + (/^o$/i.test(k.pvip) ? "" : " · " + k.pvip) }, "VV") : null,
-        yes(k.vip) ? el("span", { class: "t v", title: "학생 지도가 어려움" + (/^o$/i.test(k.vip) ? "" : " · " + k.vip) }, "V") : null, yes(k.multi) ? el("span", { class: "t m" }, "다" + "상중하"[ko(k) - 1]) : null, yes(k.uni) ? el("span", { class: "t u", title: "유니콘: 정말 말 잘 듣는 학생" }, "U") : null, k.lv ? el("span", { class: "t" }, k.lv) : null, k.twin ? el("span", { class: "t w" }, "쌍") : null)))); }));
+        yes(k.vip) ? el("span", { class: "t v", title: "학생 지도가 어려움" + (/^o$/i.test(k.vip) ? "" : " · " + k.vip) }, "V") : null, yes(k.multi) ? el("span", { class: "t m" }, "다" + "상중하"[ko(k) - 1]) : null, yes(k.uni) ? el("span", { class: "t u", title: "유니콘: 정말 말 잘 듣는 학생" }, "U") : null, k.twin ? el("span", { class: "t w" }, "쌍") : null, el("span", { class: "t lv", title: "성적" }, k.lv || ""))))); }));
 }
 function kidEdit(k) { // 학생 우클릭: 성별·학습·다문화·특수·VIP·VVIP·유니콘 고치기 → 수정 기록으로 (담당 화면이 받아 반영)
   const sel = (n, o, d = "") => { const s = el("select", { name: n }, ...o.map(([v, t]) => el("option", { value: v }, t))); s.value = o.some(([v]) => v === (k[n] || "")) ? k[n] || "" : yes(k[n]) ? o.find(([v]) => v && String(k[n]).includes(v))?.[0] ?? d : ""; return s; };
@@ -186,7 +206,8 @@ const tagSets = (kids, S) => { kids.forEach(k => k.g = []); [["sep", "분"], ["t
 let gOnce = 0; $("gd").ontoggle = () => clsFit($("cols"), 1); // 접으면 학생 줄이 커짐
 function grp() { // 분리·고정 칸: 수정 가능이면 학생 더하기·빼기·순위 바꾸기도 (바꾼 것은 수정 기록으로)
   const S = setsOf(V.kids), ed = canEdit(), nm = id => V.kids.find(k => k.id === id), tag = id => `${nm(id).name}(${nm(id).from}-${nm(id).no})`;
-  $("gsum").textContent = `분리 · 고정 묶음 (분리 ${S.sep.length} · 고정 ${S.tog.length})`; if (!gOnce++) $("gd").open = S.sep.length + S.tog.length > 0; // 처음엔 묶음이 있을 때만 펼침
+  const brk = (ids, sep) => { const L = ids.map(id => nm(id).to).filter(Boolean); return sep ? new Set(L).size < L.length : new Set(L).size > 1; }, bs = S.sep.filter(x => brk(x, 1)).length, bt = S.tog.filter(x => brk(x, 0)).length; gOnce++; // 기본은 접힘 → 명단이 위로
+  $("gsum").replaceChildren(...[el("span", { class: "ar" }, "▶"), `분리·고정 묶음 · 분리 ${S.sep.length} · 고정 ${S.tog.length}`, bs ? el("span", { class: "warn" }, `⚠️ 분리 ${bs} 위반`) : null, bt ? el("span", { class: "warn" }, `⚠️ 고정 ${bt} 위반`) : null].filter(Boolean));
   const put = (text) => send([], text, undefined, S), lb = (g, gi) => `${g === "sep" ? "분리" : "고정"} ${gi + 1}`;
   const find = (ph, skip, pick) => { const hits = el("span", { class: "gadd" }), q = el("input", { type: "search", placeholder: ph,
     oninput: () => { const v = q.value.trim(); hits.replaceChildren(...(v ? V.kids.filter(k => k.name.includes(v) && !skip.includes(k.id)).slice(0, 8).map(k => el("button", { type: "button", onclick: () => pick(k.id) }, tag(k.id))) : [])); },
