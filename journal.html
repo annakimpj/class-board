@@ -244,6 +244,7 @@
   .cls-start .cls-how { display: block; max-width: min(560px, 100%); margin: 6px 0 14px; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 2px 8px #0001; }
   .cls-grp { max-height: 120px; padding: 4px 8px; } .cls-grp .gr { margin: 3px 0; padding: 2px 6px; } .cls-grp input { padding-top: 2px; padding-bottom: 2px; } .cls-top { margin-bottom: 4px; } .cls-col h4 { padding: 4px 8px; }
   .ckl .ck { padding-top: 1px; padding-bottom: 1px; line-height: 1.35; } .ckl .ck .t { line-height: 1.4; } /* 학생 줄 낮게 → 20명이 한 화면에 */
+  #cls-back { color: #e03131; border-color: #ffc9c9; } #cls-back .i { color: inherit; width: 15px; height: 15px; vertical-align: -2px; margin-right: 3px; }
   .cls-start { margin: 30px auto; max-width: 900px; text-align: center; } .cls-start ol { text-align: left; line-height: 2; margin: 14px auto 20px; display: inline-block; } .cls-start .big { display: flex; gap: 12px; justify-content: center; } .cls-start .big button { font-size: 17px; padding: 14px 26px; border-radius: 12px; } .cls-start .tip { margin-top: 16px; font-size: 12.5px; color: var(--muted); }
   #p-gm textarea:focus { outline: none; border-color: var(--accent); } #p-gm .tip { font-size: 12.5px; color: var(--muted); } #p-gm .gm-rules { margin: 8px 0 0; line-height: 1.6; } #p-gm label.tip { display: inline-flex; align-items: center; gap: 4px; }
   .notehead { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; } .notehead b { font-size: 18px; flex: 1; }
@@ -545,7 +546,7 @@
   <section class="pane" id="p-cls" hidden>
     <div class="box"><div class="bar"><b>반편성</b><span class="cls-go-to" id="cls-go-to" hidden><a href="journal.html">교사일지</a><a href="./">우리반 보드</a></span><span class="tip" id="cls-sum"></span><span class="tip cls-st" id="cls-st" hidden></span><span class="cls-here" id="cls-here" hidden></span><span class="tip cls-guest" id="cls-guest" hidden>로그인 안 함 · 이 브라우저에만 저장돼요 (공용 PC면 다 쓴 뒤 🗑로 비우기) <button type="button" class="lk" id="cls-login">로그인</button></span><span class="sp"></span>
         <button id="cls-form" title="반·번호·이름·생년월일·성별·학습·다문화·특수·VIP(학생)·VVIP(학부모)·유니콘·쌍둥이·비고 칸이 있는 빈 양식 (적는 법 안내 시트 포함)">엑셀 양식</button><button id="cls-up" title="반마다 명단 엑셀을 여러 개 한꺼번에 골라도 돼요">엑셀 넣기</button><input type="file" id="cls-file" accept=".xlsx,.xls,.csv" multiple hidden><button id="cls-paste">붙여 넣기</button>
-        <label class="tip">새 반 <input type="number" id="cls-n" min="2" max="20"> 개</label><label class="tip" title="특수아동 1명이 있는 반은 이만큼 인원을 적게 받아요 (중증은 두 배)">특수 감산 <input type="number" id="cls-cut" min="0" max="10"> 명</label><button class="main" id="cls-go">나누기</button><button id="cls-back" title="손으로 바꾼 것을 모두 버리고 나누기 바로 뒤로" hidden>↺ 처음 결과로</button><button id="cls-out">엑셀로 내보내기</button><button id="cls-pdf" title="반마다 한 쪽씩 이름·성별·지금 반만 (VIP·특수 같은 표시는 빼요). 인쇄 창에서 'PDF로 저장'을 고르면 PDF가 돼요">명단 PDF</button><button id="cls-share" title="동학년 선생님께 지금 결과를 보여 주고 의견을 받아요 (다른 선생님은 로그인 없이 링크+공유 암호로. 반 바꾸기는 나만 또는 모두)">공유</button><button id="cls-clear" class="cls-del" title="비우기 (명단·묶음·결과를 모두 지워요)" aria-label="비우기"></button><span class="cls-q" tabindex="0" aria-label="반편성 도움말">ⓘ<span class="cls-qp" role="tooltip">
+        <label class="tip">새 반 <input type="number" id="cls-n" min="2" max="20"> 개</label><label class="tip" title="특수아동 1명이 있는 반은 이만큼 인원을 적게 받아요 (중증은 두 배)">특수 감산 <input type="number" id="cls-cut" min="0" max="10"> 명</label><button class="main" id="cls-go">나누기</button><button id="cls-back" title="손으로 바꾼 것을 모두 버리고 나누기 바로 뒤로 (공유 중이면 공유 암호를 한 번 더)" hidden></button><button id="cls-out">엑셀로 내보내기</button><button id="cls-pdf" title="반마다 한 쪽씩 이름·성별·지금 반만 (VIP·특수 같은 표시는 빼요). 인쇄 창에서 'PDF로 저장'을 고르면 PDF가 돼요">명단 PDF</button><button id="cls-share" title="동학년 선생님께 지금 결과를 보여 주고 의견을 받아요 (다른 선생님은 로그인 없이 링크+공유 암호로. 반 바꾸기는 나만 또는 모두)">공유</button><button id="cls-clear" class="cls-del" title="비우기 (명단·묶음·결과를 모두 지워요)" aria-label="비우기"></button><span class="cls-q" tabindex="0" aria-label="반편성 도움말">ⓘ<span class="cls-qp" role="tooltip">
 <b>반 바꾸기</b><span>학생을 누르고 다른 학생을 누르면 맞바꿔요</span><span>반 제목을 누르면 그 반으로 옮겨요 · 끌어서 옮겨도 돼요</span>
 <b>분리 · 고정</b><span><em class="r">분리</em> 묶음 안 학생끼리 모두 다른 반</span><span><em class="b">고정</em> 묶음 안 학생끼리 같은 반</span>
 <b>쌍둥이 · 동명이인</b><span>쌍둥이(엑셀 '쌍둥이' 칸에 서로의 이름이나 같은 글자)는 분리 칸에 저절로 들어가요</span><span>쌍마다 '⇄ 고정'을 누르면 같은 반</span><span>동명이인은 분리</span>
@@ -2384,7 +2385,7 @@ function clsDraw() {
   const S = clsS(), K = S.kids, n = +S.n, R = clsRules(K, S), bad = clsBad(K, R);
   $("cls-n").value = n; $("cls-cut").value = +S.cut || 0;
   $("p-cls").querySelectorAll(".bar > button, .bar > label").forEach(b => b.style.display = K.length ? "" : "none"); // 첫 화면에는 큰 단추만
-  $("cls-top").hidden = !K.length; $("cls-back").hidden = !S.base || K.every(k => (S.base[k.id] || undefined) === k.to); clsGrp("sep"); clsGrp("tog");
+  $("cls-top").hidden = !K.length; $("cls-back").hidden = !S.base || S.share?.final || K.every(k => (S.base[k.id] || undefined) === k.to); clsGrp("sep"); clsGrp("tog");
   $("cls-guest").hidden = !clsGuest() || clsDemo; $("cls-go-to").hidden = !BAN_LINK;
   $("cls-sum").textContent = K.length ? `${K.length}명 · 남 ${K.filter(k => k.sex === "남").length} 여 ${K.filter(k => k.sex === "여").length}` + (K.some(k => !k.sex) ? ` · 성별 빈칸 ${K.filter(k => !k.sex).length}명 (엑셀을 고쳐 다시 넣으면 채워져요)` : "") + (Object.keys(bad).length ? ` · 조건 어긴 학생 ${Object.keys(bad).length}명` : "") : "";
   if (!K.length) return $("cls-cols").replaceChildren(el("div", { class: "cls-start" }, el("h3", {}, "반편성 이렇게 해요"), el("img", { class: "cls-gif", src: "ban-how.gif", alt: "반편성 하는 순서: 엑셀 넣기 → 묶음 → 나누기 → 맞바꾸기 → 공유 → 의견" }),
@@ -2489,7 +2490,14 @@ $("cls-go").onclick = async ev => {
   const R = clsRules(K, S), to = clsSplit(K, +S.n, R, +S.cut || 0); K.forEach(k => k.to = to[k.id]); S.base = to; clsSave(); clsDraw(); // base: 처음 결과 (되돌리기용)
   const b = Object.keys(clsBad(K, R)).length; if (b) ask(`조건을 다 지킬 수 없어 ${b}명이 빨갛게 표시됐어요. 끌어서 옮겨 주세요.`, "확인", null);
 };
-$("cls-back").onclick = async ev => { const S = clsS(); if (!await ask("손으로 바꾼 것을 모두 버리고 나누기 바로 뒤 결과로 돌아갈까요?", "되돌리기", "취소", ev.currentTarget)) return; S.kids.forEach(k => k.to = S.base[k.id]); clsSave(); clsDraw(); };
+$("cls-back").replaceChildren(ico("trash"), "처음으로 되돌리기");
+const clsBack = () => { const S = clsS(), mv = S.kids.filter(k => (S.base[k.id] || undefined) !== k.to).map(k => [k.id, k.to, S.base[k.id]]);
+  S.kids.forEach(k => k.to = S.base[k.id]); if (mv.length) clsLogAdd(`처음 결과로 되돌림 (${mv.length}명)`, mv); clsSave(); clsDraw(); };
+$("cls-back").onclick = async ev => { const S = clsS(), sh = S.share, a = ev.currentTarget; // 공유 중이면 공유 암호를 한 번 더 (실수로 누른 것 막기)
+  if (!sh) return await ask("손으로 바꾼 것을 모두 버리고 나누기 바로 뒤 결과로 돌아갈까요?", "되돌리기", "취소", a) && clsBack();
+  const pw = el("input", { type: "text", required: "", autocomplete: "off", placeholder: "공유 암호" }), m = el("p", { class: "tip", style: "color:#e03131" });
+  pop(a, "처음으로 되돌리기", "trash", [el("p", {}, "손으로 바꾼 것을 모두 버리고 나누기 바로 뒤 결과로 돌아가요. 공유 중이라 선생님들 화면도 바뀌어요."), el("label", {}, "공유 암호 한 번 더 ", pw), m],
+    () => { if (pw.value.trim().normalize("NFC") !== String(sh.pw).normalize("NFC")) { m.textContent = "공유 암호가 맞지 않아요."; return false; } clsBack(); }, { save: "되돌리기" }); };
 $("cls-out").onclick = async () => {
   const S = clsS(), n = +S.n, L = S.kids.filter(k => k.to > 0 && k.to <= n); if (!L.length) return ask("먼저 '나누기'를 해 주세요.", "확인", null);
   try { const X = await xlsxLib(), wb = X.utils.book_new(), head = ["새 반", "새 번호", "이름", "생년월일", "성별", "지금 반", "지금 번호", "학습", "다문화", "특수", "VIP", "VVIP(학부모)", "유니콘", "쌍둥이", "비고"];
@@ -2524,7 +2532,7 @@ const clsNet = {
     for (const c of ["notes", "edits", "here"]) for (const d of (await jfb.getDocs(jfb.collection(jfb.db, "clsShare", id, c))).docs) await jfb.deleteDoc(d.ref); await jfb.deleteDoc(jfb.doc(jfb.db, "clsShare", id)); }
 };
 const clsPack = S => { const rt = {}; [["sep", "분"], ["tog", "고"]].forEach(([g, w]) => (S[g] || []).forEach((ids, gi) => ids.forEach(id => (rt[id] ||= []).push(w + (gi + 1)))));
-  return { n: +S.n, kids: S.kids.map(k => ({ name: k.name, from: k.from, no: k.no, sex: k.sex, lv: k.lv, multi: k.multi, spec: k.spec, vip: k.vip, pvip: k.pvip, uni: k.uni, twin: k.twin ? 1 : 0, g: rt[k.id] || [], id: k.id, to: k.to > 0 && k.to <= +S.n ? k.to : 0 })), log: S.log || [], done: S.share?.done || [], by: S.share?.who || "" }; }; // log: 수정 기록, done: 이미 반영한 다른 선생님 수정(eid)
+  return { n: +S.n, kids: S.kids.map(k => ({ name: k.name, from: k.from, no: k.no, sex: k.sex, lv: k.lv, multi: k.multi, spec: k.spec, vip: k.vip, pvip: k.pvip, uni: k.uni, twin: k.twin ? 1 : 0, g: rt[k.id] || [], id: k.id, to: k.to > 0 && k.to <= +S.n ? k.to : 0 })), base: S.base || null, log: S.log || [], done: S.share?.done || [], by: S.share?.who || "" }; }; // log: 수정 기록, done: 이미 반영한 다른 선생님 수정(eid)
 let clsPutting = false, clsUT = 0; // 공유 중이면 바꿀 때마다 잠깐 뒤 저절로 올림
 const clsAuto = () => { clearTimeout(clsUT); clsSt("올리는 중…"); clsUT = setTimeout(() => clsPut().catch(() => {}), 1500); };
 const clsSt = t => { const e = $("cls-st"); if (e) { e.textContent = t; e.hidden = !t; e.classList.toggle("bad", /⚠/.test(t)); } };
