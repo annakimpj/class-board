@@ -2401,7 +2401,9 @@ const clsFit = (C, top) => { // 반 칸 학생 줄 높이를 화면에 맞춤 �
   C.classList.toggle("rows", rows > 1); C.style.setProperty("--per", per);
   const n = Math.max(1, ...L.map(l => l.children.length)), h4 = Math.max(0, ...[...C.querySelectorAll("h4")].map(h => h.offsetHeight));
   const room = ((top ? innerHeight - C.getBoundingClientRect().top - scrollY - 14 : C.clientHeight - 6) - (rows - 1) * 10) / rows - h4;
-  C.style.setProperty("--rh", Math.max(13, Math.min(26, Math.floor(room / n))) + "px"); };
+  C.style.setProperty("--rh", Math.max(13, Math.min(26, Math.floor(room / n))) + "px");
+  if (!top) { const r = C.getBoundingClientRect(), used = Math.max(...[...C.children].map(x => x.getBoundingClientRect().bottom)) - r.top + C.scrollTop; // 학생이 적어 줄이 다 커져도 남으면 칸을 줄여 통계가 바로 밑에
+    if (used + 4 < C.clientHeight) C.style.height = Math.ceil(used + 4) + "px"; } };
 addEventListener("resize", () => clsFit($("cls-cols")));
 function clsDraw() {
   if (BAN && !jAuthed) return $("cls-cols").replaceChildren(el("p", { class: "tip", style: "margin:40px auto" }, "불러오는 중…"));
