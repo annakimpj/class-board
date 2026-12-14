@@ -2510,7 +2510,7 @@ function clsMenu(label, icon, items) { // 단추 하나 → 누르면 고르는 
   document.addEventListener("pointerdown", e => { if (!w.contains(e.target)) list.hidden = true; }, true); return w;
 }
 $("cls-form").before(clsMenu("명단 넣기", "download", [["cls-form", "download", "엑셀 양식 받기", "반·번호·이름·성별·학습… 칸이 있는 빈 양식 (적는 법 안내 시트 포함)"], ["cls-up", "sheet", "엑셀 넣기", "반마다 명단 엑셀을 여러 개 한꺼번에 골라도 돼요"], ["cls-paste", "copy", "붙여 넣기", "엑셀·구글 시트에서 표를 복사해 바로 붙여 넣어요"]]));
-$("cls-out").before(clsMenu("파일 추출", "fileout", [["cls-out", "sheet", "엑셀", "전체 시트 + 반마다 시트 (가나다순 번호, 모든 칸)"], ["cls-pdf", "print", "명단 PDF", "반마다 한 쪽씩 이름·성별·지금 반만 (VIP·특수 같은 표시는 빼요). 인쇄 창에서 'PDF로 저장'"]]));
+$("cls-share").after(clsMenu("파일 추출", "fileout", [["cls-out", "sheet", "엑셀", "전체 시트 + 반마다 시트 (가나다순 번호, 모든 칸)"], ["cls-pdf", "print", "명단 PDF", "반마다 한 쪽씩 이름·성별·지금 반만 (VIP·특수 같은 표시는 빼요). 인쇄 창에서 'PDF로 저장'"]]));
 $("cls-clear").append(ico("trash")); $("cls-share").prepend(ico("share"));
 function clsModeDD(cur, pick) { // 수정 권한 고르기 (나만 / 링크가 있는 모든 선생님)
   const O = [[false, "lock", "나만 수정 가능", "다른 선생님은 링크로 보고 의견만 달 수 있어요."], [true, "globe", "링크가 있는 모든 선생님이 수정 가능", "반을 바꾸면 누가 무엇을 바꿨는지 기록이 남아요."]];
