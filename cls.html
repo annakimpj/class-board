@@ -44,6 +44,7 @@
 const id = new URLSearchParams(location.search).get("s") || "", demo = /demo/.test(location.search); // ?demo: 서버 대신 이 브라우저(localStorage) — 미리보기 시뮬레이션
 const $ = i => document.getElementById(i), TE = new TextEncoder(), TD = new TextDecoder();
 const el = (t, a = {}, ...c) => { const e = document.createElement(t); for (const k in a) k.startsWith("on") ? e[k] = a[k] : e.setAttribute(k, a[k]); e.append(...c.flat().filter(x => x != null && x !== false)); return e; };
+const clsBN = c => c > 0 ? ("가나다라마바사아자차카타파하"[c - 1] || c) + "반" : "?반"; // 새 반 이름: 가반·나반…
 const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 const keyOf = async (pw, salt) => crypto.subtle.deriveKey({ name: "PBKDF2", salt: unb64(salt), iterations: 200000, hash: "SHA-256" }, await crypto.subtle.importKey("raw", TE.encode(pw), "PBKDF2", false, ["deriveKey"]), { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 const seal = async (key, o) => { const iv = crypto.getRandomValues(new Uint8Array(12)); return { iv: b64(iv), box: b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, TE.encode(JSON.stringify(o)))) }; };
@@ -77,7 +78,7 @@ async function move(a, c, b) { // a를 c반으로 (b가 있으면 맞바꿈) →
   const moves = [[A.id, A.to, c], ...(B ? [[B.id, B.to, A.to]] : [])], after = new Map(V.kids.map(k => [k.id, k.to])); moves.forEach(([i, , t]) => after.set(i, t));
   const tags = new Set(moves.flatMap(([i]) => V.kids.find(k => k.id === i).g)), broke = [...tags].some(g => { const L = V.kids.filter(k => k.g.includes(g)).map(k => after.get(k.id)); return g[0] === "분" ? new Set(L).size < L.length : new Set(L).size > 1; });
   if (broke) { draw(V); return alert("그렇게 바꾸면 분리·고정 묶음 조건에 어긋나요."); }
-  const text = moves.map(([i, f, t]) => `${V.kids.find(k => k.id === i).name}(${f}반→${t}반)`).join(B ? " ↔ " : "");
+  const text = moves.map(([i, f, t]) => `${V.kids.find(k => k.id === i).name}(${clsBN(f)}→${clsBN(t)})`).join(B ? " ↔ " : "");
   try { await net.addEdit({ at: Date.now(), ...await seal(key, { who, text, moves }) }); fl = new Set(moves.map(m => m[0])); await load(); fl = new Set(); }
   catch (e) { alert("바꾸지 못했어요. 담당 선생님이 수정을 껐거나, 확정됐거나, 인터넷 연결이 안 돼요."); doc = await net.get().catch(() => doc); load(); }
 }
@@ -86,7 +87,7 @@ function draw(P) {
   $("nf").hidden = !!doc.final; $("how").textContent = canEdit() ? "학생을 누르고 다른 학생을 누르면 맞바꿔요 (반 제목을 누르면 그 반으로). 바꾼 것은 이름과 함께 기록에 남아요." : "보기만 할 수 있어요. 학생을 누르면 의견 칸에 이름이 들어가요.";
   const cnt = (L, f) => L.filter(f).length;
   $("cols").replaceChildren(...Array.from({ length: P.n }, (_, i) => i + 1).map(c => { const L = P.kids.filter(k => k.to === c).sort((a, b) => a.name.localeCompare(b.name, "ko")); // 가나다 = 출석번호
-    return el("div", { class: "col" }, el("h4", { class: pk && P.kids.find(k => k.id === pk)?.to !== c ? "go" : "", onclick: () => pk && move(pk, c) }, `${c}반 ${L.length}명`, el("small", {}, [`남 ${cnt(L, k => k.sex === "남")} 여 ${cnt(L, k => k.sex === "여")}`, `상 ${cnt(L, k => k.lv === "상")} 중 ${cnt(L, k => k.lv === "중")} 하 ${cnt(L, k => k.lv === "하")}`, `다문화 ${cnt(L, k => yes(k.multi))} (한국어 하 ${cnt(L, k => ko(k) === 3)}) 특수 ${cnt(L, k => yes(k.spec))} (중증 ${cnt(L, k => sp(k) === 2)})`, `VIP ${cnt(L, k => yes(k.vip))} VV ${cnt(L, k => yes(k.pvip))} (점수 ${L.reduce((s, k) => s + pt(k), 0)}점)`, `🦄 ${cnt(L, k => yes(k.uni))}`].map(t => el("span", {}, t)))),
+    return el("div", { class: "col" }, el("h4", { class: pk && P.kids.find(k => k.id === pk)?.to !== c ? "go" : "", onclick: () => pk && move(pk, c) }, `${clsBN(c)} ${L.length}명`, el("small", {}, [`남 ${cnt(L, k => k.sex === "남")} 여 ${cnt(L, k => k.sex === "여")}`, `상 ${cnt(L, k => k.lv === "상")} 중 ${cnt(L, k => k.lv === "중")} 하 ${cnt(L, k => k.lv === "하")}`, `다문화 ${cnt(L, k => yes(k.multi))} (한국어 하 ${cnt(L, k => ko(k) === 3)}) 특수 ${cnt(L, k => yes(k.spec))} (중증 ${cnt(L, k => sp(k) === 2)})`, `VIP ${cnt(L, k => yes(k.vip))} VV ${cnt(L, k => yes(k.pvip))} (점수 ${L.reduce((s, k) => s + pt(k), 0)}점)`, `🦄 ${cnt(L, k => yes(k.uni))}`].map(t => el("span", {}, t)))),
       el("div", { class: "ckl" }, ...L.map((k, i) => el("div", { class: "ck " + ({ 남: "b", 여: "g" }[k.sex] || "") + (pk === k.id ? " sel" : "") + (fl.has(k.id) ? " moved" : ""), onclick: () => { if (canEdit()) { if (!whoOk()) return; if (!pk || pk === k.id) { pk = pk === k.id ? null : k.id; return draw(P); } return move(pk, c, k.id); } if (!doc.final) { const t = $("text"); t.value += (t.value && !/\s$/.test(t.value) ? " " : "") + `${k.name}(${c}반) `; t.focus(); } } },
         el("i", { title: "새 반 출석번호" }, i + 1), el("b", {}, k.name), el("small", {}, `${k.from}-${k.no}`), k.g.map(g => el("span", { class: "t " + (g[0] === "분" ? "rs" : "rt"), title: (g[0] === "분" ? "분리" : "고정") + " 묶음 " + g.slice(1) }, g)),
         yes(k.spec) ? el("span", { class: "t p" }, sp(k) > 1 ? "특중" : "특경") : null, yes(k.pvip) ? el("span", { class: "t q", title: "학부모 대응이 어려움" + (/^o$/i.test(k.pvip) ? "" : " · " + k.pvip) }, "VV") : null,

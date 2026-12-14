@@ -2369,7 +2369,7 @@ function clsDraw() {
   const cnt = (L, f) => L.filter(f).length, col = c => {
     const L = K.filter(k => (k.to > 0 && k.to <= n ? k.to : 0) === c).sort(c ? (a, b) => a.name.localeCompare(b.name, "ko") : cmp); // 새 반: 가나다 = 출석번호
     return el("div", { class: "cls-col" + (L.some(k => bad[k.id]) ? " bad" : ""), ondragover: e => { e.preventDefault(); e.currentTarget.classList.add("over"); }, ondragleave: e => e.currentTarget.classList.remove("over"), ondrop: e => drop(e, c) },
-      el("h4", { class: clsPk && K.find(k => k.id === clsPk)?.to !== (c || undefined) ? "go" : "", onclick: () => clsPk && clsMove(clsPk, c) }, c ? c + "반" : "안 나눈 학생", " ", L.length + "명", +S.cut && cnt(L, k => clsYes(k.spec)) && c ? ` (감산 반영 ${L.length + S.cut * L.reduce((s, k) => s + clsSp(k), 0)}명)` : "", el("small", {}, ...[`남 ${cnt(L, k => k.sex === "남")} 여 ${cnt(L, k => k.sex === "여")}` + (cnt(L, k => !k.sex) ? ` · 성별 빈칸 ${cnt(L, k => !k.sex)}` : ""), `상 ${cnt(L, k => k.lv === "상")} 중 ${cnt(L, k => k.lv === "중")} 하 ${cnt(L, k => k.lv === "하")}`, ...(c ? ["원래 반 " + [...new Set(K.map(k => k.from))].sort((a, b) => a.localeCompare(b, "ko", { numeric: true })).map(f => `${f}반 ${cnt(L, k => k.from === f)}`).join(" · ")] : []), `다문화 ${cnt(L, k => clsYes(k.multi))} (한국어 하 ${cnt(L, k => clsKo(k) === 3)}) 특수 ${cnt(L, k => clsYes(k.spec))} (중증 ${cnt(L, k => clsSp(k) === 2)})`, `VIP ${cnt(L, k => clsYes(k.vip))} VV ${cnt(L, k => clsYes(k.pvip))} (점수 ${L.reduce((s, k) => s + clsPt(k), 0)}점)`, `🦄 ${cnt(L, k => clsYes(k.uni))}`].map(t => el("span", {}, t)))),
+      el("h4", { class: clsPk && K.find(k => k.id === clsPk)?.to !== (c || undefined) ? "go" : "", onclick: () => clsPk && clsMove(clsPk, c) }, c ? clsBN(c) : "안 나눈 학생", " ", L.length + "명", +S.cut && cnt(L, k => clsYes(k.spec)) && c ? ` (감산 반영 ${L.length + S.cut * L.reduce((s, k) => s + clsSp(k), 0)}명)` : "", el("small", {}, ...[`남 ${cnt(L, k => k.sex === "남")} 여 ${cnt(L, k => k.sex === "여")}` + (cnt(L, k => !k.sex) ? ` · 성별 빈칸 ${cnt(L, k => !k.sex)}` : ""), `상 ${cnt(L, k => k.lv === "상")} 중 ${cnt(L, k => k.lv === "중")} 하 ${cnt(L, k => k.lv === "하")}`, ...(c ? ["원래 반 " + [...new Set(K.map(k => k.from))].sort((a, b) => a.localeCompare(b, "ko", { numeric: true })).map(f => `${f}반 ${cnt(L, k => k.from === f)}`).join(" · ")] : []), `다문화 ${cnt(L, k => clsYes(k.multi))} (한국어 하 ${cnt(L, k => clsKo(k) === 3)}) 특수 ${cnt(L, k => clsYes(k.spec))} (중증 ${cnt(L, k => clsSp(k) === 2)})`, `VIP ${cnt(L, k => clsYes(k.vip))} VV ${cnt(L, k => clsYes(k.pvip))} (점수 ${L.reduce((s, k) => s + clsPt(k), 0)}점)`, `🦄 ${cnt(L, k => clsYes(k.uni))}`].map(t => el("span", {}, t)))),
       el("div", { class: "ckl" }, ...L.map((k, i) => el("div", { class: "ck " + ({ 남: "b", 여: "g" }[k.sex] || "") + (bad[k.id] ? " bad" : "") + (clsPk === k.id ? " sel" : "") + (clsFl.has(k.id) ? " moved" : ""), "data-id": k.id, draggable: "true", ondragstart: e => e.dataTransfer.setData("text/plain", k.id), ondragover: e => e.preventDefault(), ondrop: e => drop(e, c, k),
           onclick: () => { if (!clsPk || clsPk === k.id) { clsPk = clsPk ? null : k.id; clsDraw(); } else clsMove(clsPk, c, k); }, title: [...(bad[k.id] || []), k.memo].filter(Boolean).join("\n") },
         c ? el("i", { title: "새 반 출석번호" }, i + 1) : null, el("b", {}, k.name), el("small", {}, `${k.from}-${k.no}`), ...(rt[k.id] || []), clsYes(k.spec) ? el("span", { class: "t p", title: clsSp(k) > 1 ? "특수 중증" : "특수 경증" }, clsSp(k) > 1 ? "특중" : "특경") : null, clsYes(k.pvip) ? el("span", { class: "t q", title: "VV(VVIP): 학부모 대응이 어려움 (2점)" + (/^o$/i.test(k.pvip.trim()) ? "" : " · " + k.pvip) }, "VV") : null,
@@ -2384,10 +2384,11 @@ async function clsMove(a, c, b) { // a를 c반으로 (b가 있으면 b와 맞바
   ma.forEach(k => k.to = c || undefined); mb.forEach(k => k.to = from);
   const bad = clsBad(K, R);
   if (Object.keys(bad).length > n0) { K.forEach(k => k.to = old.get(k.id)); clsDraw(); return ask(`그렇게 바꾸면 조건을 어겨요.\n${[...new Set([...ma, ...mb].flatMap(k => [...(bad[k.id] || [])].map(w => k.name + " → " + w)))].join("\n")}`, "확인", null); }
-  const nm = k => `${k.name}(${old.get(k.id) || "?"}반→${k.to || "?"}반)`; clsLogAdd([...ma, ...mb].map(nm).join(", ")); // 공유 중이면 수정 기록에
+  const nm = k => `${k.name}(${clsBN(old.get(k.id))}→${clsBN(k.to)})`; clsLogAdd([...ma, ...mb].map(nm).join(", ")); // 공유 중이면 수정 기록에
   clsFl = new Set([...ma, ...mb].map(k => k.id)); clsSave(); clsDraw(); clsFl = new Set();
   document.querySelectorAll("#cls-cols .ck.moved").forEach(x => x.scrollIntoView({ block: "nearest", inline: "nearest" }));
 }
+const clsBN = c => c > 0 ? ("가나다라마바사아자차카타파하"[c - 1] || c) + "반" : "?반"; // 새 반 이름: 가반·나반… (원래 반은 숫자 그대로)
 const clsBirth = v => { // 생년월일을 어떤 꼴로 적어도 "2016.9.2." (20160902 · 160902 · 16.9.2. · 2016-09-02 · 9/2/16(엑셀 미국식) · 엑셀 날짜 번호)
   const s = String(v ?? "").trim(); let y, m, d, x;
   if (/^\d{5}$/.test(s) && +s > 20000) { const t = new Date(Date.UTC(1899, 11, 30) + s * 864e5); [y, m, d] = [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; }
@@ -2459,16 +2460,16 @@ $("cls-back").onclick = async ev => { const S = clsS(); if (!await ask("손으�
 $("cls-out").onclick = async () => {
   const S = clsS(), n = +S.n, L = S.kids.filter(k => k.to > 0 && k.to <= n); if (!L.length) return ask("먼저 '나누기'를 해 주세요.", "확인", null);
   try { const X = await xlsxLib(), wb = X.utils.book_new(), head = ["새 반", "새 번호", "이름", "생년월일", "성별", "지금 반", "지금 번호", "학습", "다문화", "특수", "VIP", "VVIP(학부모)", "유니콘", "쌍둥이", "비고"];
-    const rows = c => L.filter(k => k.to === c).sort((a, b) => a.name.localeCompare(b.name, "ko")).map((k, i) => [c, i + 1, k.name, clsBirth(k.birth), k.sex, k.from, k.no, k.lv, k.multi, k.spec, k.vip, k.pvip, k.uni, k.twin, k.memo]);
+    const rows = c => L.filter(k => k.to === c).sort((a, b) => a.name.localeCompare(b.name, "ko")).map((k, i) => [clsBN(c), i + 1, k.name, clsBirth(k.birth), k.sex, k.from, k.no, k.lv, k.multi, k.spec, k.vip, k.pvip, k.uni, k.twin, k.memo]);
     X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([head, ...Array.from({ length: n }, (_, i) => rows(i + 1)).flat()]), "전체");
-    for (let c = 1; c <= n; c++) X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([head, ...rows(c)]), c + "반");
+    for (let c = 1; c <= n; c++) X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([head, ...rows(c)]), clsBN(c));
     X.writeFile(wb, "반편성.xlsx"); } catch (e) { ask("엑셀을 만들지 못했어요. 인터넷 연결을 확인해 주세요.", "확인", null); }
 };
 $("cls-pdf").onclick = async () => { // 확정 명단: 민감한 표시(VIP·특수·다문화 등)는 넣지 않음
   const S = clsS(), n = +S.n, L = S.kids.filter(k => k.to > 0 && k.to <= n); if (!L.length) return ask("먼저 '나누기'를 해 주세요.", "확인", null);
   const E = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const pg = c => { const K = L.filter(k => k.to === c).sort((a, b) => a.name.localeCompare(b.name, "ko")), m = K.filter(k => k.sex === "남").length;
-    return `<section><h1>${c}반 <small>${K.length}명 (남 ${m} · 여 ${K.filter(k => k.sex === "여").length})</small></h1><table><tr><th>번호</th><th>이름</th><th>성별</th><th>지금 반-번호</th></tr>${K.map((k, i) => `<tr><td>${i + 1}</td><td>${E(k.name)}</td><td>${E(k.sex)}</td><td>${E(k.from)}-${E(k.no)}</td></tr>`).join("")}</table></section>`; };
+    return `<section><h1>${clsBN(c)} <small>${K.length}명 (남 ${m} · 여 ${K.filter(k => k.sex === "여").length})</small></h1><table><tr><th>번호</th><th>이름</th><th>성별</th><th>지금 반-번호</th></tr>${K.map((k, i) => `<tr><td>${i + 1}</td><td>${E(k.name)}</td><td>${E(k.sex)}</td><td>${E(k.from)}-${E(k.no)}</td></tr>`).join("")}</table></section>`; };
   const html = `<!doctype html><meta charset=utf-8><title>반편성 명단</title><style>body{font-family:sans-serif;margin:0}section{break-after:page;padding:8mm}section:last-child{break-after:auto}h1{font-size:20px}small{font-size:14px;font-weight:normal;color:#555}table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #999;padding:4px 8px;text-align:center}th{background:#eee}</style>${Array.from({ length: n }, (_, i) => pg(i + 1)).join("")}`;
   const fr = el("iframe", { style: "position:fixed;width:0;height:0;border:0;right:0;bottom:0" }); document.body.append(fr);
   fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close();
