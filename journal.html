@@ -2383,7 +2383,9 @@ async function clsMove(a, c, b) { // a를 c반으로 (b가 있으면 b와 맞바
   const ma = mates(A), mb = b ? mates(b) : [], from = A.to, old = new Map(K.map(k => [k.id, k.to])), n0 = Object.keys(clsBad(K, R)).length;
   ma.forEach(k => k.to = c || undefined); mb.forEach(k => k.to = from);
   const bad = clsBad(K, R);
-  if (Object.keys(bad).length > n0) { K.forEach(k => k.to = old.get(k.id)); clsDraw(); return ask(`그렇게 바꾸면 조건을 어겨요.\n${[...new Set([...ma, ...mb].flatMap(k => [...(bad[k.id] || [])].map(w => k.name + " → " + w)))].join("\n")}`, "확인", null); }
+  const brk = (S.sep || []).map((ids, gi) => { const t = ids.map(id => by(id)?.to).filter(Boolean), t0 = ids.map(id => old.get(id)).filter(Boolean); return new Set(t).size < t.length && new Set(t0).size === t0.length ? gi + 1 : 0; }).filter(Boolean); // 새로 어기는 분리 묶음
+  if (brk.length && !(await ask(brk.map(g => `분리${g}`).join(", ") + "가 지켜지지 않습니다. 바꾸시겠습니까?", "바꾸기", "취소"))) { K.forEach(k => k.to = old.get(k.id)); return clsDraw(); }
+  if (!brk.length && Object.keys(bad).length > n0) { K.forEach(k => k.to = old.get(k.id)); clsDraw(); return ask(`그렇게 바꾸면 조건을 어겨요.\n${[...new Set([...ma, ...mb].flatMap(k => [...(bad[k.id] || [])].map(w => k.name + " → " + w)))].join("\n")}`, "확인", null); }
   const nm = k => `${k.name}(${clsBN(old.get(k.id))}→${clsBN(k.to)})`; clsLogAdd([...ma, ...mb].map(nm).join(", "), [...ma, ...mb].map(k => [k.id, old.get(k.id), k.to])); // 공유 중이면 수정 기록에
   clsFl = new Set([...ma, ...mb].map(k => k.id)); clsSave(); clsDraw(); clsFl = new Set();
   document.querySelectorAll("#cls-cols .ck.moved").forEach(x => x.scrollIntoView({ block: "nearest", inline: "nearest" }));
