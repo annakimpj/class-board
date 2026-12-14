@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>반편성 보기</title>
+<style>
+  :root { --bg: #f6f3ee; --line: #e7e0d6; --ink: #2b2420; --muted: #8d8279; --accent: #3a6ea5; }
+  * { box-sizing: border-box; } body { margin: 0; font: 15px/1.5 system-ui, "Malgun Gothic", sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; padding: 12px 16px; } header h1 { margin: 0; font-size: 20px; } .tip { color: var(--muted); font-size: 13px; }
+  .fin { background: #d3f9d8; color: #2b8a3e; border-radius: 6px; padding: 2px 8px; font-weight: 600; }
+  button, input, textarea { font: inherit; } button { border: 1.5px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 14px; cursor: pointer; } button.main { background: var(--accent); border-color: var(--accent); color: #fff; }
+  input, textarea { border: 1.5px solid var(--line); border-radius: 8px; padding: 6px 10px; background: #fff; }
+  .lock { max-width: 380px; margin: 12vh auto; background: #fff; border-radius: 14px; padding: 24px; text-align: center; box-shadow: 0 4px 20px #0001; } .lock input { width: 100%; margin: 12px 0; font-size: 17px; text-align: center; } .lock .err { color: #e03131; min-height: 1.5em; }
+  main { display: flex; gap: 12px; padding: 0 16px 16px; align-items: flex-start; }
+  .cols { flex: 1; display: flex; gap: 8px; overflow: auto; align-items: flex-start; min-width: 0; }
+  .col { flex: 1 0 190px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
+  .col h4 { margin: 0; padding: 6px 8px; font-size: 14px; background: #faf8f5; border-radius: 10px 10px 0 0; } .col h4 small { display: block; font-weight: normal; color: var(--muted); font-size: 12px; } .col h4 small span { display: block; white-space: nowrap; }
+  .ck { display: flex; gap: 4px; align-items: center; padding: 3px 8px; border-top: 1px solid #f1ece5; font-size: 13.5px; cursor: pointer; } .ck:hover { background: #fff9db; } .ck b { font-weight: 600; flex: 1; white-space: nowrap; } .ck small { color: var(--muted); font-size: 11.5px; }
+  .ck.b b { color: #1c7ed6; } .ck.g b { color: #d6336c; } .t { font-size: 11px; padding: 0 4px; border-radius: 4px; background: #f1ece5; } .t.m { background: #d3f9d8; } .t.p { background: #ffec99; } .t.w { background: #e5dbff; } .t.v { background: #ffc9c9; } .t.q { background: #ffd8a8; } .t.u { background: #f3d9fa; } .t.rs { background: #ffc9c9; color: #c92a2a; } .t.rt { background: #a5d8ff; color: #1864ab; }
+  aside { width: 300px; flex: none; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px; position: sticky; top: 10px; } aside h3 { margin: 0 0 6px; font-size: 15px; }
+  aside input, aside textarea { width: 100%; margin-bottom: 6px; } .notes { max-height: 45vh; overflow: auto; } .cn { border-top: 1px solid var(--line); padding: 6px 0; white-space: pre-wrap; font-size: 14px; } .cn small { color: var(--muted); }
+  @media (max-width: 800px) { main { flex-direction: column; } aside { width: 100%; position: static; } }
+</style>
+</head>
+<body>
+<div class="lock" id="lock"><h2>반편성 보기</h2><p class="tip">담당 선생님께 받은 공유 암호를 넣어 주세요.</p>
+  <form id="lf"><input id="pw" type="password" autocomplete="off" placeholder="공유 암호" required><div class="err" id="err"></div><button class="main">보기</button></form></div>
+<div id="app" hidden>
+  <header><h1>반편성</h1><span id="fin"></span><span class="tip" id="at"></span><span class="tip">학생 표시: 특경·특중 특수, VIP 학생 지도 어려움, VV 학부모 대응 어려움, 다상·다중·다하 다문화(한국어), 🦄 말 잘 듣는 학생, 분·고 분리·고정 묶음. 보기만 할 수 있어요. 학생을 누르면 의견 칸에 이름이 들어가요.</span></header>
+  <main><div class="cols" id="cols"></div>
+    <aside><h3>의견</h3><form id="nf"><input id="who" placeholder="이름 (예: 3반 김선생)" maxlength="30" required><textarea id="text" rows="4" maxlength="1000" placeholder="예) 홍길동(2반)이랑 김철수(2반)는 같은 반이면 안 돼요" required></textarea><button class="main">의견 올리기</button></form><div class="notes" id="notes"></div></aside></main>
+</div>
+<script type="module">
+// 반편성 공유 보기: journal.html의 담당 선생님이 공유 암호로 잠가 올린 결과(clsShare/{id})를 로그인 없이 보고 의견만 남김. 의견도 같은 암호로 잠가서 올림
+const id = new URLSearchParams(location.search).get("s") || "", demo = /demo/.test(location.search); // ?demo: 서버 대신 이 브라우저(localStorage) — 미리보기 시뮬레이션
+const $ = i => document.getElementById(i), TE = new TextEncoder(), TD = new TextDecoder();
+const el = (t, a = {}, ...c) => { const e = document.createElement(t); for (const k in a) k.startsWith("on") ? e[k] = a[k] : e.setAttribute(k, a[k]); e.append(...c.flat().filter(x => x != null && x !== false)); return e; };
+const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const keyOf = async (pw, salt) => crypto.subtle.deriveKey({ name: "PBKDF2", salt: unb64(salt), iterations: 200000, hash: "SHA-256" }, await crypto.subtle.importKey("raw", TE.encode(pw), "PBKDF2", false, ["deriveKey"]), { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+const seal = async (key, o) => { const iv = crypto.getRandomValues(new Uint8Array(12)); return { iv: b64(iv), box: b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, TE.encode(JSON.stringify(o)))) }; };
+const open = async (key, d) => JSON.parse(TD.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(d.iv) }, key, unb64(d.box))));
+const LS = k => JSON.parse(localStorage.getItem(k) || "null");
+let fs = null; const db = async () => { if (!fs) { const FB = "https://www.gstatic.com/firebasejs/10.14.1/", [app, f] = await Promise.all([import(FB + "firebase-app.js"), import(FB + "firebase-firestore.js")]);
+  fs = { ...f, db: f.getFirestore(app.initializeApp({ apiKey: "AIzaSyCEsOWNlfwrGdTKfbgL-C6JTPlc7Z3pUmo", authDomain: "class-board-aeed0.firebaseapp.com", projectId: "class-board-aeed0", appId: "1:826892766619:web:67ca38017c7d580801a53e" })) }; } return fs; };
+const net = {
+  get: async () => demo ? LS("cls-share:" + id) : (await (await db()).getDoc(fs.doc(fs.db, "clsShare", id))).data() || null,
+  notes: async () => demo ? LS("cls-notes:" + id) || [] : (await (await db()).getDocs(fs.collection(fs.db, "clsShare", id, "notes"))).docs.map(d => d.data()),
+  add: async n => { if (demo) return localStorage.setItem("cls-notes:" + id, JSON.stringify([...(LS("cls-notes:" + id) || []), n])); await (await db()).addDoc(fs.collection(fs.db, "clsShare", id, "notes"), n); }
+};
+const yes = v => !!v && !/^(x|n|no|-|0|아니|없)/i.test(String(v).trim()), sp = k => yes(k.spec) ? (/중/.test(k.spec) ? 2 : 1) : 0, ko = k => yes(k.multi) ? ({ 상: 1, 하: 3 }[String(k.multi).match(/[상중하]/)?.[0]] || 2) : 0, pt = k => yes(k.vip) + 2 * yes(k.pvip);
+let key = null, doc = null;
+function draw(P) {
+  $("fin").replaceChildren(doc.final ? el("span", { class: "fin" }, "확정됐어요") : ""); $("at").textContent = "올린 때 " + new Date(doc.at).toLocaleString("ko");
+  $("nf").hidden = !!doc.final;
+  const ord = k => [k.g.length ? 0 : 1, 2 - sp(k), yes(k.pvip) ? 0 : 1, yes(k.vip) ? 0 : 1, 3 - ko(k), yes(k.uni) ? 0 : 1, ("상중하".indexOf(k.lv) + 4) % 4];
+  const cmp = (a, b) => { const x = ord(a), y = ord(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return a.name.localeCompare(b.name, "ko"); };
+  const cnt = (L, f) => L.filter(f).length;
+  $("cols").replaceChildren(...Array.from({ length: P.n }, (_, i) => i + 1).map(c => { const L = P.kids.filter(k => k.to === c).sort(cmp);
+    return el("div", { class: "col" }, el("h4", {}, `${c}반 ${L.length}명`, el("small", {}, [`남 ${cnt(L, k => k.sex === "남")} 여 ${cnt(L, k => k.sex === "여")}`, `상 ${cnt(L, k => k.lv === "상")} 중 ${cnt(L, k => k.lv === "중")} 하 ${cnt(L, k => k.lv === "하")}`, `다문화 ${cnt(L, k => yes(k.multi))} (한국어 하 ${cnt(L, k => ko(k) === 3)}) 특수 ${cnt(L, k => yes(k.spec))} (중증 ${cnt(L, k => sp(k) === 2)})`, `VIP ${cnt(L, k => yes(k.vip))} VV ${cnt(L, k => yes(k.pvip))} (점수 ${L.reduce((s, k) => s + pt(k), 0)}점)`, `🦄 ${cnt(L, k => yes(k.uni))}`].map(t => el("span", {}, t)))),
+      ...L.map(k => el("div", { class: "ck " + ({ 남: "b", 여: "g" }[k.sex] || ""), onclick: () => { if (!doc.final) { const t = $("text"); t.value += (t.value && !/\s$/.test(t.value) ? " " : "") + `${k.name}(${c}반) `; t.focus(); } } },
+        el("b", {}, k.name), el("small", {}, `${k.from}-${k.no}`), k.g.map(g => el("span", { class: "t " + (g[0] === "분" ? "rs" : "rt"), title: (g[0] === "분" ? "분리" : "고정") + " 묶음 " + g.slice(1) }, g)),
+        yes(k.spec) ? el("span", { class: "t p" }, sp(k) > 1 ? "특중" : "특경") : null, yes(k.pvip) ? el("span", { class: "t q", title: "학부모 대응이 어려움" + (/^o$/i.test(k.pvip) ? "" : " · " + k.pvip) }, "VV") : null,
+        yes(k.vip) ? el("span", { class: "t v", title: "학생 지도가 어려움" + (/^o$/i.test(k.vip) ? "" : " · " + k.vip) }, "VIP") : null, yes(k.multi) ? el("span", { class: "t m" }, "다" + "상중하"[ko(k) - 1]) : null, yes(k.uni) ? el("span", { class: "t u" }, "🦄") : null, k.lv ? el("span", { class: "t" }, k.lv) : null, k.twin ? el("span", { class: "t w" }, "쌍") : null))); }));
+}
+async function notes() { try { const N = await Promise.all((await net.notes()).map(async d => ({ at: d.at, ...await open(key, d).catch(() => ({ who: "?", text: "(읽을 수 없는 의견)" })) })));
+  $("notes").replaceChildren(...(N.length ? N.sort((a, b) => b.at - a.at).map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), el("div", {}, o.text))) : [el("p", { class: "tip" }, "아직 의견이 없어요.")]));
+} catch (e) { $("notes").textContent = "의견을 불러오지 못했어요."; } }
+$("lf").onsubmit = async e => { e.preventDefault(); $("err").textContent = "여는 중…";
+  try { doc = await net.get(); if (!doc) return $("err").textContent = "공유가 끝났거나 주소가 맞지 않아요.";
+    key = await keyOf($("pw").value, doc.salt); const P = await open(key, doc).catch(() => null); if (!P) return $("err").textContent = "공유 암호가 맞지 않아요.";
+    $("lock").hidden = true; $("app").hidden = false; $("who").value = localStorage.getItem("cls-who") || ""; draw(P); notes();
+  } catch (e) { $("err").textContent = "열지 못했어요. 인터넷 연결을 확인해 주세요."; }
+};
+$("nf").onsubmit = async e => { e.preventDefault(); const who = $("who").value.trim(), text = $("text").value.trim(); if (!who || !text) return;
+  localStorage.setItem("cls-who", who); const b = e.submitter; b.disabled = true;
+  try { await net.add({ at: Date.now(), ...await seal(key, { who, text }) }); $("text").value = ""; notes(); } catch (err) { alert("올리지 못했어요. 확정됐거나 인터넷 연결이 안 돼요."); }
+  b.disabled = false; };
+</script>
+</body>
+</html>

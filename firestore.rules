@@ -6,6 +6,19 @@ service cloud.firestore {
     match /boards/{uid}/{rest=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+    // 반편성 공유(cls.html): 담당 선생님이 공유 암호로 잠가 올린 결과. 주소(id)를 아는 사람은 읽기(암호 모르면 못 풂), 담당만 씀
+    match /clsShare/{id} {
+      allow get: if true;
+      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid;
+      allow update, delete: if request.auth != null && resource.data.owner == request.auth.uid;
+      // 의견: 로그인 없이 달 수 있음 (잠근 글 하나, 크기 제한). 확정되면 못 담. 지우기는 담당만
+      match /notes/{n} {
+        allow read: if true;
+        allow create: if get(/databases/$(database)/documents/clsShare/$(id)).data.final == false
+          && request.resource.data.keys().hasOnly(["at", "iv", "box"]) && request.resource.data.box is string && request.resource.data.box.size() < 4000;
+        allow delete: if request.auth != null && get(/databases/$(database)/documents/clsShare/$(id)).data.owner == request.auth.uid;
+      }
+    }
     // 교사일지 휴대폰 알림: 알람 시각·일정 글(잠그지 않음)과 알림 받을 휴대폰 주소. 본인만 (보내는 Apps Script는 서비스 계정이라 규칙과 상관없음)
     match /push/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
