@@ -35,7 +35,8 @@
   .ck.b b { color: #1c7ed6; } .ck.g b { color: #d6336c; } .t { font-size: 11px; padding: 0 4px; border-radius: 4px; background: #f1ece5; } .t.m { background: #d3f9d8; } .t.p { background: #ffec99; } .t.w { background: #e5dbff; } .t.v { background: #ffc9c9; } .t.q { background: #ffd8a8; } .t.u { background: #f3d9fa; } .t.rs { background: #ffc9c9; color: #c92a2a; } .t.rt { background: #a5d8ff; color: #1864ab; }
   .notes { max-height: 45vh; overflow: auto; } .cn { border-top: 1px solid var(--line); padding: 6px 0; white-space: pre-wrap; font-size: 14px; } .cn small { color: var(--muted); }
   .ck i { font-style: normal; color: var(--muted); font-size: 12px; min-width: 18px; }
-  .ckl .ck { padding-top: 1px; padding-bottom: 1px; line-height: 1.35; } .ckl .ck { height: var(--rh, auto); box-sizing: border-box; overflow: hidden; font-size: min(13.5px, calc(var(--rh, 22px) * .6)); } .ckl .ck .t { font-size: min(11px, calc(var(--rh, 22px) * .5)); line-height: 1.2; } .ckl .ck small, .ckl .ck i { font-size: min(11.5px, calc(var(--rh, 22px) * .5)); } .ck b { overflow: hidden; text-overflow: ellipsis; min-width: 0; } .ckl .ck .t { line-height: 1.4; } /* 학생 줄 낮게 → 20명이 한 화면에 */
+  .ckl .ck { padding-top: 1px; padding-bottom: 1px; line-height: 1.35; } .ckl .ck { height: var(--rh, auto); box-sizing: border-box; overflow: hidden; font-size: min(13.5px, calc(var(--rh, 22px) * .6)); } .ckl .ck .t { font-size: min(11px, calc(var(--rh, 22px) * .5)); line-height: 1.2; } .ckl .ck small, .ckl .ck i { font-size: min(11.5px, calc(var(--rh, 22px) * .5)); } .ck b { flex: 0 0 auto; } .ckl .ck > small, .ckl .ck > .t { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; } .ckl .ck > b + small { margin-left: auto; } /* 이름은 절대 안 잘림, 좁으면 꼬리표가 줄어듦 */
+.cols.rows { flex-wrap: wrap; row-gap: 10px; } .cols.rows > .col { flex: 0 1 calc((100% - (var(--per) - 1) * 10px) / var(--per)); } .ckl .ck .t { line-height: 1.4; } /* 학생 줄 낮게 → 20명이 한 화면에 */
    .who.bad { border-color: #e03131; background: #fff5f5; animation: shake .4s; }
   @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
   .cn .undone { float: right; font-size: 12px; color: var(--muted); } .cn:has(.undone) > div { text-decoration: line-through; color: var(--muted); }
@@ -121,8 +122,10 @@ async function move(a, c, b) { // a를 c반으로 (b가 있으면 맞바꿈) →
 }
 const clsFit = (C, top) => { // 반 칸 학생 줄 높이를 화면에 맞춤 → 반 안에서 스크롤 없이 한 화면에 다 보임 (가장 많은 반 기준, 13~26px)
   if (!C?.offsetParent) return; const L = [...C.querySelectorAll(".ckl")]; if (!L.length) return;
+  const c = C.children.length, rows = Math.ceil(c / 6), per = Math.ceil(c / rows); // 한 줄에 6반까지, 7반부터 고르게 두 줄 (10반 → 5+5)
+  C.classList.toggle("rows", rows > 1); C.style.setProperty("--per", per);
   const n = Math.max(1, ...L.map(l => l.children.length)), h4 = Math.max(0, ...[...C.querySelectorAll("h4")].map(h => h.offsetHeight));
-  const room = (top ? innerHeight - C.getBoundingClientRect().top - scrollY - 14 : C.clientHeight - 6) - h4;
+  const room = ((top ? innerHeight - C.getBoundingClientRect().top - scrollY - 14 : C.clientHeight - 6) - (rows - 1) * 10) / rows - h4;
   C.style.setProperty("--rh", Math.max(13, Math.min(26, Math.floor(room / n))) + "px"); };
 const midSide = () => $("mid").classList.toggle("side", $("cols").children.length <= 3 && innerWidth >= 1150); // 반이 적으면 의견·기록을 옆에 → 한 화면에
 addEventListener("resize", () => { midSide(); clsFit($("cols"), 1); });
@@ -135,8 +138,8 @@ function draw(P) {
     return el("div", { class: "col" }, el("h4", { class: pk && P.kids.find(k => k.id === pk)?.to !== c ? "go" : "", onclick: () => pk && move(pk, c) }, `${clsBN(c)} ${L.length}명`, el("small", {}, [`남 ${cnt(L, k => k.sex === "남")} 여 ${cnt(L, k => k.sex === "여")}`, `상 ${cnt(L, k => k.lv === "상")} 중 ${cnt(L, k => k.lv === "중")} 하 ${cnt(L, k => k.lv === "하")}`, `다문화 ${cnt(L, k => yes(k.multi))} (한국어 하 ${cnt(L, k => ko(k) === 3)}) 특수 ${cnt(L, k => yes(k.spec))} (중증 ${cnt(L, k => sp(k) === 2)})`, `VIP ${cnt(L, k => yes(k.vip))} VV ${cnt(L, k => yes(k.pvip))} (점수 ${L.reduce((s, k) => s + pt(k), 0)}점)`, `🦄 ${cnt(L, k => yes(k.uni))}`].map(t => el("span", {}, t)))),
       el("div", { class: "ckl" }, ...L.map((k, i) => el("div", { class: "ck " + ({ 남: "b", 여: "g" }[k.sex] || "") + (k.g.some(g => P.kids.some(o => o !== k && o.g.includes(g) && (o.to === k.to) !== (g[0] === "고") && o.to && k.to)) ? " bad" : "") + (pk === k.id ? " sel" : "") + (fl.has(k.id) ? " moved" : ""), oncontextmenu: e => { if (!canEdit()) return; e.preventDefault(); if (whoOk()) kidEdit(k); }, onclick: () => { if (canEdit()) { if (!whoOk()) return; if (!pk || pk === k.id) { pk = pk === k.id ? null : k.id; return draw(P); } return move(pk, c, k.id); } if (!doc.final) { const t = $("text"); t.value += (t.value && !/\s$/.test(t.value) ? " " : "") + `${k.name}(${c}반) `; t.focus(); } } },
         el("i", { title: "새 반 출석번호" }, i + 1), el("b", {}, k.name), el("small", {}, `${k.from}-${k.no}`), k.g.map(g => el("span", { class: "t " + (g[0] === "분" ? "rs" : "rt"), title: (g[0] === "분" ? "분리" : "고정") + " 묶음 " + g.slice(1) }, g)),
-        yes(k.spec) ? el("span", { class: "t p" }, sp(k) > 1 ? "특중" : "특경") : null, yes(k.pvip) ? el("span", { class: "t q", title: "학부모 대응이 어려움" + (/^o$/i.test(k.pvip) ? "" : " · " + k.pvip) }, "VV") : null,
-        yes(k.vip) ? el("span", { class: "t v", title: "학생 지도가 어려움" + (/^o$/i.test(k.vip) ? "" : " · " + k.vip) }, "VIP") : null, yes(k.multi) ? el("span", { class: "t m" }, "다" + "상중하"[ko(k) - 1]) : null, yes(k.uni) ? el("span", { class: "t u" }, "🦄") : null, k.lv ? el("span", { class: "t" }, k.lv) : null, k.twin ? el("span", { class: "t w" }, "쌍") : null)))); }));
+        yes(k.spec) ? el("span", { class: "t p", title: sp(k) > 1 ? "특수 중증" : "특수 경증" }, sp(k) > 1 ? "특중" : "특") : null, yes(k.pvip) ? el("span", { class: "t q", title: "학부모 대응이 어려움" + (/^o$/i.test(k.pvip) ? "" : " · " + k.pvip) }, "VV") : null,
+        yes(k.vip) ? el("span", { class: "t v", title: "학생 지도가 어려움" + (/^o$/i.test(k.vip) ? "" : " · " + k.vip) }, "V") : null, yes(k.multi) ? el("span", { class: "t m" }, "다" + "상중하"[ko(k) - 1]) : null, yes(k.uni) ? el("span", { class: "t u", title: "유니콘: 정말 말 잘 듣는 학생" }, "U") : null, k.lv ? el("span", { class: "t" }, k.lv) : null, k.twin ? el("span", { class: "t w" }, "쌍") : null)))); }));
 }
 function kidEdit(k) { // 학생 우클릭: 성별·학습·다문화·특수·VIP·VVIP·유니콘 고치기 → 수정 기록으로 (담당 화면이 받아 반영)
   const sel = (n, o, d = "") => { const s = el("select", { name: n }, ...o.map(([v, t]) => el("option", { value: v }, t))); s.value = o.some(([v]) => v === (k[n] || "")) ? k[n] || "" : yes(k[n]) ? o.find(([v]) => v && String(k[n]).includes(v))?.[0] ?? d : ""; return s; };
@@ -171,7 +174,7 @@ function grp() { // 분리·고정 칸: 수정 가능이면 학생 더하기·�
 const HELP = () => (doc.final ? "<b>확정됐어요</b><span>보기만 할 수 있어요</span>" : canEdit()
   ? "<b>반 바꾸기</b><span>위에 내 이름(예: 4-2 김선생)을 먼저 적어요</span><span>학생을 누르고 다른 학생을 누르면 맞바꿔요</span><span>학생을 누르고 반 제목을 누르면 그 반으로 옮겨요</span><span>학생을 오른쪽 버튼으로 누르면 성별·학습·다문화·특수·VIP·VVIP·유니콘을 고쳐요</span><span>바꾼 것은 이름과 함께 아래 '수정 기록'에 남아요</span><b>분리 · 고정</b><span>아래 '분리 · 고정' 칸에서 묶음을 만들고 학생을 더하거나 빼요</span><span>분리 숫자가 순위예요. 다 못 지키면 분리 1부터 지켜요 (▲▼로 바꿔요)</span>"
   : "<b>보기 · 의견</b><span>이 반편성은 공유한 선생님만 바꿀 수 있어요</span><span>학생을 누르면 아래 의견 칸에 이름이 들어가요</span><span>내 이름을 적고 의견을 올려요</span>")
-  + "<b>학생 표시</b><span>특경·특중: 특수 (경증·중증)</span><span>VIP: 학생 지도가 어려움 · VV: 학부모 대응이 어려움</span><span>다상·다중·다하: 다문화 (한국어 상·중·하)</span><span>🦄 말 잘 듣는 학생 · 쌍: 쌍둥이</span><span>분·고: 분리·고정 묶음</span><span>이름 앞 숫자는 새 반 출석번호, 뒤 1-6은 원래 반-번호</span>";
+  + "<b>학생 표시</b><span>특·특중: 특수 (경증·중증)</span><span>V(VIP): 학생 지도가 어려움 · VV(VVIP): 학부모 대응이 어려움</span><span>다상·다중·다하: 다문화 (한국어 상·중·하)</span><span>U(유니콘): 말 잘 듣는 학생 · 쌍: 쌍둥이</span><span>분·고: 분리·고정 묶음</span><span>이름 앞 숫자는 새 반 출석번호, 뒤 1-6은 원래 반-번호</span>";
 const howPop = () => { if (localStorage.getItem("cls-how2")) return; localStorage.setItem("cls-how2", "1"); // 처음 한 번만 쓰는 법
   const w = el("div", { class: "howw", onclick: e => e.target === w && w.remove() }), p = el("div", { class: "howp" }); p.innerHTML = "<h2>반편성 보는 법</h2>" + HELP().split("<b>학생 표시</b>")[0] + "<b>다시 보려면</b><span>오른쪽 위 ⓘ에 마우스를 올려요</span>";
   p.append(el("button", { class: "main ok", onclick: () => w.remove() }, "알겠어요")); w.append(p); document.body.append(w); };
