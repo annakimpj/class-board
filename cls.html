@@ -208,6 +208,7 @@ function kidEdit(k) { // 학생 우클릭: 성별·학습·다문화·특수·VI
     w.remove(); if (ch.length) send([], `${k.name} 정보: ${ch.join(", ")}`, undefined, undefined, { id: k.id, v }); };
   document.body.append(w); }
 const LG = [["v", "V", "학생 지도"], ["q", "VV", "학부모 대응"], ["u", "U", "유니콘"], ["m", "다", "다문화"], ["p", "특", "특수"], ["w", "쌍", "쌍둥이"], ["rs", "분", "분리 묶음"], ["rt", "고", "고정 묶음"]].map(([c, t, d]) => el("span", {}, el("span", { class: "t " + c }, t), " " + d));
+const given = n => { n = String(n || "").replace(/\s/g, ""); return /^[가-힣]{2,5}$/.test(n) ? n.slice(n.length >= 4 && /^(남궁|황보|제갈|선우|독고|사공|서문|동방)/.test(n) ? 2 : 1) : n; }; // 성 뺀 이름: 성이 달라도 이름이 같으면 동명이인으로
 // 분리·고정 묶음: 학생 표시(분1·고2)가 곧 묶음. 분리는 숫자가 순위 (분리 1부터 지킴)
 const setsOf = kids => { const G = { sep: [], tog: [] }; kids.forEach(k => k.g.forEach(g => (G[g[0] === "분" ? "sep" : "tog"][+g.slice(1) - 1] ||= []).push(k.id))); return { sep: G.sep.filter(Boolean), tog: G.tog.filter(Boolean) }; };
 const tagSets = (kids, S) => { kids.forEach(k => k.g = []); [["sep", "분"], ["tog", "고"]].forEach(([g, w]) => (S[g] || []).forEach((ids, gi) => ids.forEach(id => kids.find(k => k.id === id)?.g.push(w + (gi + 1))))); };
@@ -222,7 +223,7 @@ function grp() { // 분리·고정 칸: 수정 가능이면 학생 더하기·�
     onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); hits.querySelector("button")?.click(); } } }); return [q, hits]; };
   $("gc").replaceChildren(...[["sep", "gs", "분리", "묶음 안 학생끼리 모두 다른 반 · 다 못 지키면 분리 1부터"], ["tog", "gg", "고정", "묶음 안 학생끼리 같은 반"]].map(([g, c, t, d]) => el("section", { class: "card " + c + "-c" }, // 내 반편성처럼 분리(왼쪽)·고정(오른쪽) 두 상자
     el("h3", {}, t, el("small", { class: "tip" }, " " + d)),
-    ...S[g].map((ids, gi) => el("div", { class: "gr " + c }, el("b", {}, lb(g, gi), ids.length > 1 && ids.every(id => nm(id).name === nm(ids[0]).name) ? el("small", { class: "tip" }, " 같은 이름") : null),
+    ...S[g].map((ids, gi) => el("div", { class: "gr " + c }, el("b", {}, lb(g, gi), ids.length > 1 && ids.every(id => given(nm(id).name) === given(nm(ids[0]).name)) ? el("small", { class: "tip" }, " 같은 이름") : null),
       ed && g === "sep" && S[g].length > 1 ? el("span", { class: "mv" }, ...[[-1, "▲", "순위 올리기"], [1, "▼", "순위 내리기"]].map(([dd, x, ti]) => el("button", { type: "button", title: ti, "aria-label": ti, ...(S[g][gi + dd] ? {} : { disabled: "" }), onclick: () => { [S[g][gi], S[g][gi + dd]] = [S[g][gi + dd], S[g][gi]]; put(`${lb(g, gi)} 순위 ${dd < 0 ? "올림" : "내림"}`); } }, x))) : null,
       ...ids.map(id => ed ? el("button", { type: "button", title: "빼기", onclick: () => { ids.splice(ids.indexOf(id), 1); if (!ids.length) S[g].splice(gi, 1); put(`${lb(g, gi)}에서 뺌: ${nm(id).name}`); } }, tag(id), " ✕") : el("span", { class: "t " + (c === "gs" ? "rs" : "rt") }, tag(id))),
       ...(ed ? find("+ 학생 더하기", ids, id => { ids.push(id); put(`${lb(g, gi)}에 넣음: ${nm(id).name}`); }) : []), ids.length < 2 ? el("small", { class: "tip" }, "한 명 더") : null,

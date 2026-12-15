@@ -563,7 +563,7 @@
 <b>반 바꾸기</b><span>학생을 누르고 다른 학생을 누르면 맞바꿔요</span><span>반 제목을 누르면 그 반으로 옮겨요 · 끌어서 옮겨도 돼요</span><span>학생을 <em>오른쪽 버튼</em>으로 누르면 성별·학습·다문화·특수·VIP·VVIP·유니콘·쌍둥이·메모를 고쳐요</span>
 <b>꼬리표</b><span>V = VIP · VV = VVIP · U = 유니콘 · 특 = 특수(특중 = 중증) · 다상/다중/다하 = 다문화(한국어) · 쌍 = 쌍둥이 · 분1/고1 = 분리·고정 묶음</span>
 <b>분리 · 고정</b><span><em class="r">분리</em> 묶음 안 학생끼리 모두 다른 반</span><span><em class="b">고정</em> 묶음 안 학생끼리 같은 반</span>
-<b>쌍둥이 · 동명이인</b><span>쌍둥이(엑셀 '쌍둥이' 칸에 서로의 이름이나 같은 글자)는 분리 칸에 저절로 들어가요</span><span>쌍마다 '⇄ 고정'을 누르면 같은 반</span><span>동명이인은 분리</span>
+<b>쌍둥이 · 동명이인</b><span>쌍둥이(엑셀 '쌍둥이' 칸에 서로의 이름이나 같은 글자)는 분리 칸에 저절로 들어가요</span><span>쌍마다 '⇄ 고정'을 누르면 같은 반</span><span>동명이인은 분리 (성이 달라도 이름이 같으면: 김하늘·이하늘)</span>
 <b>고르게 나누는 것</b><span>인원 · 남녀 · 학습 · 원래 반</span><span>다문화: 한국어 하(인사말) · 중(의사소통) · 상(수업 참여), 하일수록 무겁게</span><span>특수: 중증일수록 무겁게</span><span>VIP(학생 지도가 어려움) 1점 · VV(학부모 대응이 어려움) 2점 · 둘 다 3점, 반마다 점수 합</span><span>🦄 유니콘(말 잘 듣는 학생)</span>
 <b>공유</b><span>링크와 공유 암호를 아는 선생님은 로그인 없이 보고 의견을 달아요</span><span>공유한 뒤 여기서 바꾼 것도 저절로 올라가요 · 메모·생년월일은 올리지 않아요</span><span>암호를 잊으면 공유 단추를 눌러 다시 봐요</span><button type="button" class="cls-qx main" id="cls-qx">닫기</button></span></span></div>
       <div class="cls-top" id="cls-top"><div class="cls-grp" id="cls-sep"></div><div class="cls-grp" id="cls-tog"></div></div>
@@ -2322,7 +2322,7 @@ function clsRules(K, S) { // 분리·고정 묶음(S.sep, S.tog: [[학생 id]]) 
   const R = [], have = new Set(K.map(k => k.id));
   [["sep", false], ["tog", true]].forEach(([g, tog]) => (S[g] || []).forEach((ids, gi) => { ids = ids.filter(i => have.has(i)); if (ids.length > 1) R.push({ tog, ids, pri: gi }); })); // 분리 순위 = 칸 순서 (분리 1이 가장 먼저)
   clsTwins(K).forEach(ids => R.push({ tog: clsTwTog(S, ids), twin: true, ids, pri: 1e3 }));
-  Object.values(Object.groupBy(K, k => k.name)).forEach(L => L.length > 1 && !(S.homK || []).includes(clsHomKey(L)) && R.push({ tog: false, hom: true, ids: L.map(k => k.id), pri: 1e3 + 1 })); // 분리 칸으로 옮긴 같은 이름은 거기 순위대로
+  Object.values(Object.groupBy(K, k => clsGiven(k.name))).forEach(L => L.length > 1 && !(S.homK || []).includes(clsHomKey(L)) && R.push({ tog: false, hom: true, ids: L.map(k => k.id), pri: 1e3 + 1 })); // 분리 칸으로 옮긴 같은 이름은 거기 순위대로
   return R;
 }
 function clsSplit(K, n, R, cut = 0) { // 여러 번 나눠 보고 가장 고른 것 (조건 어김이 적은 것 먼저)
@@ -2395,13 +2395,14 @@ function clsKidEdit(a, k) { // 학생 우클릭: 엑셀 칸(성별·학습·다�
     clsSave(); clsDraw();
   }, { cls: "cls-kp" });
 }
+function clsGiven(n) { n = String(n || "").replace(/\s/g, ""); return /^[가-힣]{2,5}$/.test(n) ? n.slice(n.length >= 4 && /^(남궁|황보|제갈|선우|독고|사공|서문|동방)/.test(n) ? 2 : 1) : n; } // 성 뺀 이름: 성이 달라도 이름이 같으면 동명이인으로
 function clsHomKey(L) { return L.map(k => k.id).sort().join("|"); }
 function clsHomSync(S) { // 같은 이름 학생은 '분리' 칸에 묶음으로 넣어 순위를 옮길 수 있게 (한 번만: 지우면 다시 안 넣음)
   let ch = false; S.homK ||= []; S.sep ||= [];
-  Object.values(Object.groupBy(S.kids, k => k.name)).forEach(L => { const key = clsHomKey(L); if (L.length > 1 && !S.homK.includes(key)) { S.homK.push(key); S.sep.push(L.map(k => k.id)); ch = true; } });
+  Object.values(Object.groupBy(S.kids, k => clsGiven(k.name))).forEach(L => { const key = clsHomKey(L); if (L.length > 1 && !S.homK.includes(key)) { S.homK.push(key); S.sep.push(L.map(k => k.id)); ch = true; } });
   return ch;
 }
-const clsSameName = (K, ids) => ids.length > 1 && ids.every(id => K.find(k => k.id === id)?.name === K.find(k => k.id === ids[0])?.name);
+const clsSameName = (K, ids) => ids.length > 1 && ids.every(id => clsGiven(K.find(k => k.id === id)?.name) === clsGiven(K.find(k => k.id === ids[0])?.name));
 $("cls-qx").onclick = e => { e.stopPropagation(); e.currentTarget.closest(".cls-q").classList.remove("pin"); document.activeElement?.blur(); try { localStorage.setItem("cls-qpin", "1"); } catch (x) {} };
 let clsStOpen = true; // 반별 통계 접기·펼치기 (다시 그려도 그대로)
 const clsStat = (K, n) => { // 반별 통계: 반 칸 위가 아니라 반 표 아래에 한 표로
