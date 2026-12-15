@@ -911,7 +911,9 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
       });
       return false;
     }
-    J.events.push(clean({ id: uid(), date, time, text, done: false, alarm, ord: evOf(date).length, ...modeOf(date) })); store();
+    const n = clean({ id: uid(), date, time, text, done: false, alarm, ord: evOf(date).length, ...modeOf(date) });
+    if (J.evSort && J.evMan?.[date]) { const l = evOf(date), k = l.findIndex(x => !x.end && isSch(x) === isSch(n) && !isDone(x, date) && evCmp(n, x) < 0); if (k >= 0) { l.splice(k, 0, n); l.forEach((v, i) => v.ord = i); } } // 끌어서 바꾼 날에도 새 일정은 정렬(카테고리순 등) 자리에
+    J.events.push(n); store();
     x.value = ""; alarm = ""; bell.show(); upd(); setMode(""); redraw(); x.focus(); return false; // 닫지 않고 이어서 (종·연속·반복은 다시 꺼짐)
   };
   if (host) { host.dataset.date = date; host.replaceChildren(kindSeg, addRow, tbox, modeRow, spanRow, repRow); host.onsubmit = ev => { ev.preventDefault(); saveFn(); }; return; }
