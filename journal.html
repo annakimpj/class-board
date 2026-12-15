@@ -1013,7 +1013,7 @@ function evCmp(a, b) {
   }
   return 0;
 }
-const evOf = d => J.events.filter(e => occurs(e, d)).sort((a, b) => (b.end ? 1 : 0) - (a.end ? 1 : 0) || isSch(b) - isSch(a) || isDone(a, d) - isDone(b, d) || evCmp(a, b) || (a.ord ?? 1e9) - (b.ord ?? 1e9)); // 연속 일정 먼저, 다 한 일정은 아래로, 그다음 끌어서 정한 순서
+const evOf = d => J.events.filter(e => occurs(e, d)).sort((a, b) => (b.end ? 1 : 0) - (a.end ? 1 : 0) || isSch(b) - isSch(a) || isDone(a, d) - isDone(b, d) || (J.evMan?.[d] ? 0 : evCmp(a, b)) || (a.ord ?? 1e9) - (b.ord ?? 1e9)); // 연속 일정 먼저, 다 한 일정은 아래로, 그다음 정렬(카테고리순 등) → 끌어서 정한 순서. 끌어서 바꾼 날은 정렬 대신 끈 순서
 const recOf = d => J.recs.filter(r => r.date === d).sort((a, b) => (a.ord ?? 1e9) - (b.ord ?? 1e9) || (a.at || 0) - (b.at || 0)), csOf = d => J.counsels.filter(c => c.date === d);
 const toggle = (e, d) => { setDone(e, d); calDraw(); };
 function addMenu(btn, date) { // 칸의 +: 무엇을 쓸지
@@ -1082,7 +1082,8 @@ function dropPlace(e, { kind, before, rows }) { // 고른 자리로 순서(ord)�
   const g = rows.filter(r => r.classList.contains("sch") === kind), ids = rows.map(r => r.dataset.id).filter(id => id !== e.id);
   ids.splice(before ? ids.indexOf(before.dataset.id) : g.length ? ids.indexOf(g.at(-1).dataset.id) + 1 : kind ? 0 : ids.length, 0, e.id);
   ids.forEach((id, k) => { const v = J.events.find(q => q.id === id); if (v) v.ord = k; }); setSch(e, kind);
-  if (J.evSort) { const was = J.evSort === "cat" ? "카테고리순" : "가나다순"; delete J.evSort; evToast(`끌어서 정한 순서가 보이도록 일정 정렬을 '${was}'에서 '등록순'으로 바꿨어요 (설정 → 일정 정렬)`); } // 다른 정렬이면 끈 순서가 덮여서 안 바뀐 것처럼 보임
+  const day = rows[0]?.dataset.day || rows[0]?.dataset.s || rows[0]?.closest("[data-d]")?.dataset.d || e.date; // 끈 목록의 날짜 (되풀이 일정도 그날)
+  if (J.evSort && day) { if (!J.evMan?.[day]) evToast("이 날은 끌어서 정한 순서대로 보여요 (다른 날은 그대로 " + (J.evSort === "cat" ? "카테고리순" : "가나다순") + ")"); (J.evMan ||= {})[day] = 1; } // 정렬은 그대로 두고, 끌어서 바꾼 날만 예외
 }
 const ghostKind = (gh, k) => { if (!jset().one) gh.dataset.k = k ? "일정" : "할일"; };
 const evToast = t => { document.querySelector(".ev-toast")?.remove(); const n = el("div", { class: "ev-toast", role: "status" }, t); document.body.append(n); setTimeout(() => n.remove(), 5000); };
