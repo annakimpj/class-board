@@ -52,3 +52,4 @@
   .cls-rn { padding: 1px 4px; margin-left: 4px; vertical-align: -2px; } .cls-rn svg { width: 13px; height: 13px; color: var(--muted); }
   .cls-al > div { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line); } .cls-al b { min-width: 70px; } .cls-al span { flex: 1; font-size: 13px; color: var(--muted); } .cls-al span.ok { color: #2b8a3e; font-weight: 600; } .cls-al button { border: 1px solid var(--line); font-size: 13px; padding: 3px 10px; }
   .pop.cls-askp { inset: 0 !important; margin: auto; height: fit-content; } .cls-askp .cls-link button { border: 1px solid var(--line); } /* 목록이 늦게 와도 화면 밖으로 안 넘치게 가운데 */
+  .cls-asko { margin: 0 0 4px; padding-left: 20px; font-size: 13.5px; line-height: 1.7; } .cls-asko .pw { background: #fff3bf; padding: 0 6px; border-radius: 4px; } .cls-askp .btns .cls-foot button { order: 2; } .cls-askp summary { cursor: pointer; font-size: 13.5px; } .cls-al > div { flex-wrap: wrap; }
