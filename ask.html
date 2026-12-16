@@ -22,7 +22,7 @@
   .ring { position: fixed; inset: 0; background: rgba(30, 30, 40, .4); display: grid; place-items: center; z-index: 30; } .ring > div { background: #fff; border-radius: 20px; padding: 24px 36px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); }
   .ring p { font-size: 20px; margin: 6px 0 16px; white-space: pre-line; } .ring .btns { display: flex; gap: 8px; justify-content: center; }
   .ring.near { background: none; display: block; } .ring.near > div { position: fixed; max-width: 300px; padding: 12px 16px; border-radius: 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, .22); } .ring.near p { font-size: 15px; margin: 0 0 10px; }
-</style><link rel="stylesheet" href="cls.css?v=2">
+</style><link rel="stylesheet" href="cls.css?v=3">
 <style>
   html, body, main { height: auto; min-height: 100%; } main { max-width: 1320px; margin: 0 auto; } .box { display: block; }
   .lock { max-width: 360px; margin: 14vh auto; text-align: center; } .lock input { width: 100%; margin: 10px 0; text-align: center; } .lock .main { width: 100%; justify-content: center; } .err { color: #e03131; font-size: 13.5px; min-height: 20px; white-space: pre-line; }
@@ -33,7 +33,7 @@
   .cmp { overflow: auto; margin-top: 14px; } .cmp .me { background: #fff9db; }
 </style></head><body><main><div class="box" id="app"></div></main>
 <datalist id="l-sex"><option value="남"><option value="여"></datalist><datalist id="l-lv"><option value="상"><option value="중"><option value="하"></datalist><datalist id="l-spec"><option value="경"><option value="중"></datalist>
-<script src="cls.js?v=2"></script>
+<script src="cls.js?v=3"></script>
 <script>
 // 명단 걷기: 담임 선생님이 받은 링크(?c=걷기&s=반 칸)로 자기 반 표만 씀. 공유 암호로 잠가 저장, 로그인 없음. 링크를 만드는 곳은 cls.js clsAskPop
 let jfb = null, jUser = null; const Q = new URLSearchParams(location.search), cid = Q.get("c") || "", sid = Q.get("s") || "", app = $("app");

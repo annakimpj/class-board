@@ -29,12 +29,12 @@ try { const G = k => JSON.parse(localStorage.getItem(k) || "null"), q = location
   .ring { position: fixed; inset: 0; background: rgba(30, 30, 40, .4); display: grid; place-items: center; z-index: 30; } .ring > div { background: #fff; border-radius: 20px; padding: 24px 36px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); }
   .ring p { font-size: 20px; margin: 6px 0 16px; white-space: pre-line; } .ring .btns { display: flex; gap: 8px; justify-content: center; }
   .ring.near { background: none; display: block; } .ring.near > div { position: fixed; max-width: 300px; padding: 12px 16px; border-radius: 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, .22); } .ring.near p { font-size: 15px; margin: 0 0 10px; }
-</style><link rel="stylesheet" href="cls.css?v=2">
+</style><link rel="stylesheet" href="cls.css?v=3">
 <style> @media (max-width: 700px) { html, body, main, .pane { height: auto; min-height: 100%; } main { padding: 8px; } .box { padding: 10px 12px; } input, textarea, select { font-size: 16px; } .cls-cols > .cls-col, .cls-cols.rows > .cls-col { flex: 0 0 170px; } .cls-cols.rows { flex-wrap: nowrap; } .cls-q.pin .cls-qp { right: 8px; width: calc(100vw - 16px); } } </style>
 <script>window.goatcounter = { path: location.pathname };</script><script data-goatcounter="https://annakim.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head><body>
 <main><section class="pane" id="p-cls"></section></main>
-<script src="cls.js?v=2"></script>
+<script src="cls.js?v=3"></script>
 <script>
 // 반편성만 따로 쓰는 사이트: 교사일지와 상관없이 명단을 이 브라우저(localStorage "ban-guest")에만 저장. 구글 로그인은 동학년 공유를 올릴 때만 씀. 반편성 본체는 cls.js
 const BAN_LINK = true, draw = () => clsDraw(), clsGuest = () => true;
@@ -44,7 +44,7 @@ const clsS = () => { try { clsG ||= JSON.parse(localStorage.getItem("ban-guest")
 const clsSave = () => { try { localStorage.setItem("ban-guest", JSON.stringify(clsS())); } catch (e) { ask("저장하지 못했어요.", "확인", null); }
   if (clsS().share && !clsPutting) clsAuto(); }; // 공유 중이면 저절로 올림
 const CLS_LOGIN = "동학년 공유는 구글 로그인을 해야 할 수 있어요.\n명단은 이 브라우저에 그대로 있고, 공유본만 암호로 잠가 올려요.";
-const clsTip = () => ["엑셀에서 표를 머리줄까지 복사해 '붙여 넣기'로 넣어도 돼요. 파일은 이 컴퓨터 안에서만 읽고, 명단은 이 브라우저에만 저장돼요.", el("br"), "교사일지에 저장해 둔 반편성이 있으면 ", el("a", { href: "journal.html?ban&j" }, "여기서 열어요"), "."];
+const clsTip = () => ["엑셀 파일은 이 컴퓨터 안에서만 읽고, 명단은 이 브라우저에만 저장돼요.", el("br"), "교사일지에 저장해 둔 반편성이 있으면 ", el("a", { href: "journal.html?ban&j" }, "여기서 열어요"), "."];
 async function jLogin() {
   if (!jfb) return ask("인터넷에 연결하지 못했어요. 연결을 확인하고 새로 고침해 주세요.", "확인", null);
   try { await jfb.signInWithPopup(jfb.auth, new jfb.GoogleAuthProvider()); if (clsS().share) clsAuto(); } // 로그인 전에 바꾼 것을 공유 화면에

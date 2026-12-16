@@ -40,7 +40,7 @@ function pop(anchor, title, icon, body, onSave, o = {}) {
   f.onsubmit = e => { e.preventDefault(); if (onSave() !== false) close(); };
   f.addEventListener("keydown", e => { if (e.key === "Escape") close(); if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); f.requestSubmit(); } });
   document.body.append(wrap);
-  const r = anchor?.isConnected ? anchor.getBoundingClientRect() : null, fw = f.offsetWidth, fh = f.offsetHeight;
+  const r = anchor?.getClientRects().length ? anchor.getBoundingClientRect() : null, fw = f.offsetWidth, fh = f.offsetHeight;
   let x = r ? r.left : (innerWidth - fw) / 2, y = r ? r.bottom + 6 : (innerHeight - fh) / 2;
   if (r && y + fh > innerHeight - 8) y = r.top - fh - 6; // 아래에 자리가 없으면 위로
   if (r && x + fw > innerWidth - 8) x = r.right - fw;
@@ -197,16 +197,25 @@ function clsDraw() {
   clsNotes(); if (clsHomSync(clsS())) clsSave();
   const S = clsS(), K = S.kids, n = +S.n, R = clsRules(K, S), bad = clsBad(K, R);
   $("cls-n").value = n; $("cls-cut").value = +S.cut || 0;
-  $("p-cls").querySelectorAll(".bar > button, .bar > label").forEach(b => b.style.display = K.length ? "" : "none"); // 첫 화면에는 큰 단추만
+  $("p-cls").querySelectorAll(".bar > button, .bar > label, .bar > .cls-mn").forEach(b => b.style.display = K.length ? "" : "none"); // 첫 화면에는 큰 단추만
   $("cls-top").hidden = !K.length; $("cls-back").hidden = !S.base || S.share?.final || K.every(k => (S.base[k.id] || undefined) === k.to); clsGrp("sep"); clsGrp("tog");
   $("cls-guest").hidden = !clsGuest() || clsDemo; $("cls-go-to").hidden = !BAN_LINK;
   $("cls-sum").textContent = K.length ? `${K.length}명 · 남 ${K.filter(k => k.sex === "남").length} 여 ${K.filter(k => k.sex === "여").length}` + (K.some(k => !k.sex) ? ` · 성별 빈칸 ${K.filter(k => !k.sex).length}명 (엑셀을 고쳐 다시 넣으면 채워져요)` : "") + (Object.keys(bad).length ? ` · 조건 어긴 학생 ${Object.keys(bad).length}명` : "") : "";
   if (!K.length) { $("cls-stat").replaceChildren(); $("cls-lg").hidden = true; } // 비운 뒤 옛 통계·안내가 남지 않게
-  if (!K.length) return $("cls-cols").replaceChildren(el("div", { class: "cls-start" }, el("h3", {}, "반편성 이렇게 해요"), el("img", { class: "cls-gif", src: "ban-how.gif", alt: "반편성 하는 순서: 엑셀 넣기 → 묶음 → 나누기 → 맞바꾸기 → 공유 → 의견" }),
-    el("ol", {}, el("li", {}, "엑셀 양식을 받아 반마다 학생을 채워요 (성별·학습·다문화·특수·VIP·VVIP·유니콘·쌍둥이)", " ", el("small", { class: "tip" }, "VIP = 학생이 생활지도가 특히 어려운 경우, VV(VVIP) = 학부모 대응(민원 등)이 특히 어려운 경우예요. VIP 1점, VV 2점, 둘 다면 3점으로 세어 반마다 점수 합이 고르게 나눠요. 유니콘(🦄) = 정말 말 잘 듣는 학생, 반마다 고르게 나눠요. 다문화는 한국어 능력(하: 인사말 정도 · 중: 일상 의사소통 · 상: 수업 참여), 특수는 경·중(경증·중증)으로 적으면 더 고르게 나눠요."), el("img", { class: "cls-how", src: "ban-how0.jpg", alt: "엑셀 양식 예시", loading: "lazy" })), el("li", {}, "엑셀 넣기를 눌러 명단 파일을 골라요. 반마다 따로 만든 파일 여러 개를 한꺼번에 골라도 되고, 한 파일 안에 반마다 시트를 나눠 담아도 돼요"),
-      el("li", {}, "분리 묶음(서로 다른 반)·고정 묶음(같은 반)에 학생을 찾아 넣고, 새 반 개수와 특수 감산을 정해요"), el("li", {}, "나누기를 눌러요. 결과에서 학생을 누르고 다른 학생을 누르면 맞바꿔요 (분리·고정은 그대로 지켜요). 학생을 오른쪽 버튼으로 누르면 학습·다문화·VIP 같은 정보를 고쳐요. 되돌리려면 '처음으로 되돌리기'"), el("li", {}, "공유를 눌러 공유 암호를 정하면 링크가 생겨요. 동학년 선생님께 링크와 암호를 알려 주면, 로그인 없이 보고 의견을 달아요. 의견은 공유 창에 모여요"), el("li", {}, "고친 뒤 '지금 결과로 다시 올리기' → 다 정해지면 '확정' (의견 닫힘)"), el("li", {}, "엑셀로 내보내기 또는 명단 PDF (반마다 한 쪽, VIP·특수 같은 표시는 빠져요)")),
-    el("div", { class: "big" }, el("button", { type: "button", onclick: () => $("cls-form").click() }, "① 엑셀 양식 받기"), el("button", { type: "button", class: "main", onclick: () => $("cls-file").click() }, "② 엑셀 넣기")), el("p", {}, "또는 ", el("button", { type: "button", class: "cls-askb", onclick: e => clsAskPop(e.currentTarget) }, ico("link"), clsS().ask ? "명단 걷는 중 · 현황 보기" : "엑셀 없이 명단 걷기 (담임 선생님마다 링크)")),
-    el("p", { class: "tip" }, ...clsTip())));
+  if (!K.length) { // 첫 화면: 명단 넣는 두 길(엑셀·링크)을 크게, 자세한 설명은 접어 둠
+    const B = (t, f, c) => el("button", { type: "button", class: c || "", onclick: f }, t), li = (h, ...d) => el("li", {}, el("b", {}, h), " ", ...d);
+    const card = (ic, h, when, ...kids) => el("section", { class: "cls-way" }, el("span", { class: "wi" }, ico(ic)), el("h4", {}, h), el("p", {}, when), ...kids);
+    return $("cls-cols").replaceChildren(el("div", { class: "cls-start" }, el("h3", {}, "명단을 어떻게 넣을까요?"),
+      el("div", { class: "cls-ways" },
+        card("sheet", "엑셀로 넣기", "내가 명단 파일을 가지고 있을 때", B("엑셀 넣기", () => $("cls-file").click(), "main"), el("div", { class: "sub" }, B("빈 양식 받기", () => $("cls-form").click()), B("복사해서 붙여 넣기", () => $("cls-paste").click()))),
+        card("link", "링크로 걷기", "담임 선생님들이 각자 자기 반을 쓸 때", B(S.ask ? "걷는 중 · 현황 보기" : "링크 만들기", e => clsAskPop(e.currentTarget), "main"), el("div", { class: "sub" }, el("small", {}, "링크를 만드는 사람만 구글 로그인을 해요")))),
+      el("ol", { class: "cls-steps" }, ...["명단 넣기", "분리·고정 정하기", "나누기", "공유하고 확정"].map((t, i) => el("li", { class: i ? "" : "on" }, el("i", {}, i + 1), t))),
+      el("details", { class: "cls-more" }, el("summary", {}, "하는 방법 자세히 보기"), el("img", { class: "cls-gif", src: "ban-how.gif", alt: "반편성 하는 순서: 엑셀 넣기 → 묶음 → 나누기 → 맞바꾸기 → 공유 → 의견", loading: "lazy" }),
+        el("ul", {}, li("엑셀", "반마다 파일이 따로여도, 한 파일에 시트가 여러 개여도 한꺼번에 넣어요."), li("분리·고정", "떨어뜨릴 학생은 분리, 같은 반이 될 학생은 고정에 넣어요."), li("나누기", "인원·남녀·학습 등을 고르게 나눠요. 그다음 학생 둘을 차례로 누르면 맞바꿔요."), li("공유", "동학년 선생님은 링크와 암호로, 로그인 없이 보고 의견을 달아요. 바꾼 것은 저절로 올라가요."), li("끝", "확정한 뒤 엑셀이나 명단 PDF로 받아요. PDF에는 VIP·특수 같은 표시가 빠져요.")),
+        el("h4", {}, "칸 설명"), el("img", { class: "cls-how", src: "ban-how0.jpg", alt: "엑셀 양식 예시", loading: "lazy" }),
+        el("ul", {}, li("VIP", "학생 생활지도가 특히 어려운 경우 (1점)"), li("VVIP(VV)", "학부모 대응이 특히 어려운 경우 (2점). 반마다 점수 합을 고르게 해요."), li("유니콘", "정말 말 잘 듣는 학생"), li("다문화", "한국어 능력. 하: 인사말 · 중: 일상 대화 · 상: 수업 참여"), li("특수", "경(경증) · 중(중증)"))),
+      el("p", { class: "tip" }, ...clsTip())));
+  }
   const rt = {}; [["sep", "분", "rs"], ["tog", "고", "rt"]].forEach(([g, w, c]) => (S[g] || []).forEach((ids, gi) => ids.forEach(id => (rt[id] ||= []).push(el("span", { class: "t " + c, title: (g === "sep" ? "분리" : "고정") + ` 묶음 ${gi + 1}` }, w + (gi + 1))))));
   const ord = k => [rt[k.id] ? 0 : 1, 2 - clsSp(k), clsYes(k.pvip) ? 0 : 1, clsYes(k.vip) ? 0 : 1, 3 - clsKo(k), clsYes(k.uni) ? 0 : 1, (("상중하".indexOf(k.lv) + 4) % 4)]; // 분리·고정 → 특수 → VV → VIP → 다문화 → 유니콘 → 학습(상중하) → 이름
   const cmp = (a, b) => { const x = ord(a), y = ord(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return a.name.localeCompare(b.name, "ko"); };
