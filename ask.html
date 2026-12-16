@@ -33,7 +33,7 @@
   .cmp { overflow: auto; margin-top: 14px; } .cmp .me { background: #fff9db; }
 </style></head><body><main><div class="box" id="app"></div></main>
 <datalist id="l-sex"><option value="남"><option value="여"></datalist><datalist id="l-lv"><option value="상"><option value="중"><option value="하"></datalist><datalist id="l-spec"><option value="경"><option value="중"></datalist>
-<script src="cls.js?v=3"></script>
+<script src="cls.js?v=4"></script>
 <script>
 // 명단 걷기: 담임 선생님이 받은 링크(?c=걷기&s=반 칸)로 자기 반 표만 씀. 공유 암호로 잠가 저장, 로그인 없음. 링크를 만드는 곳은 cls.js clsAskPop
 let jfb = null, jUser = null; const Q = new URLSearchParams(location.search), cid = Q.get("c") || "", sid = Q.get("s") || "", app = $("app");
@@ -51,7 +51,7 @@ function tsv(s) { // 엑셀에서 복사한 글 → 줄×칸 (칸 안에 줄바�
 }
 async function save() { // 쓰는 대로 저장. 다른 곳에서 같은 표를 고쳤으면 덮어쓰지 않고 멈춤
   clearTimeout(t); if (saving || stopped || !dirty) return; saving = true; dirty = false; say("저장하는 중…");
-  try { const d = await clsAskNet.getS(cid, sid); if (!d) { stopped = true; say("⚠ 명단 걷기가 끝나서 더 저장할 수 없어요", true); return; }
+  try { const d = await clsAskNet.getS(cid, sid); if (!d) { stopped = true; say("⚠ 명단 받기가 끝나서 더 저장할 수 없어요", true); return; }
     if (d.at !== me.at) { stopped = true; say("⚠ 다른 창이나 컴퓨터에서 이 표를 고쳤어요. 새로 고침한 뒤 이어서 써 주세요 (방금 쓴 것은 저장 안 됨)", true); return; }
     const at = Date.now(), R = read(); await clsAskNet.putS(cid, sid, { at, ...await clsSeal(key, { name: me.name, rows: R, done: me.done }) }); me.at = at;
     const n = noName(); say(n ? `⚠ 저장됨 · 이름이 빈 줄 ${n}개는 빠졌어요` : `저장됨 ✓ ${R.length}명`, !!n); cmp();
@@ -101,7 +101,7 @@ const pw = el("input", { type: "text", required: "", autocomplete: "off", autoca
 app.replaceChildren(el("form", { class: "lock", onsubmit: async e => { e.preventDefault(); err.textContent = "여는 중…";
   try {
     if (!clsDemo && !jfb) { const [a, f] = await Promise.all(["firebase-app.js", "firebase-firestore.js"].map(x => import(FB + x))); jfb = { ...f, db: f.getFirestore(a.initializeApp(FB_CONFIG)) }; }
-    const [d, s] = cid && sid ? await Promise.all([clsAskNet.get(cid), clsAskNet.getS(cid, sid)]) : []; if (!d || !s) return err.textContent = "명단 걷기가 끝났거나 주소가 맞지 않아요.";
+    const [d, s] = cid && sid ? await Promise.all([clsAskNet.get(cid), clsAskNet.getS(cid, sid)]) : []; if (!d || !s) return err.textContent = "명단 받기가 끝났거나 주소가 맞지 않아요.";
     key = await clsKey(pw.value.trim().normalize("NFC"), d.salt); const m = await clsOpen(key, s).catch(() => null); if (!m) return err.textContent = "암호가 맞지 않아요. 링크를 보낸 선생님께 물어보세요.";
     me = { ...m, at: s.at }; rows = m.rows.length ? [...m.rows, {}, {}, {}] : blank(30); await look(); start();
   } catch (x) { err.textContent = "열지 못했어요. 인터넷을 확인해 주세요."; } } },
