@@ -1,8 +1,67 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>반편성</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="반마다 명단 엑셀을 넣으면 새 반을 고르게 나눠 줘요. 로그인 없이도 쓸 수 있어요.">
 <meta property="og:title" content="반편성"><meta property="og:description" content="반마다 명단 엑셀을 넣으면 새 반을 고르게 나눠 줘요. 로그인 없이도 쓸 수 있어요.">
 <meta property="og:type" content="website"><meta property="og:image" content="https://annakimpj.github.io/class-board/ban-og.jpg"><meta property="og:image:width" content="800"><meta property="og:image:height" content="420"><meta property="og:url" content="https://annakimpj.github.io/class-board/ban.html">
-<!-- 메신저 미리보기가 journal.html(교사일지)로 따라가지 않게 meta refresh 없이 스크립트로만 넘김 -->
-<script>location.replace("journal.html" + (location.search ? location.search + "&" : "?") + "ban" + location.hash);</script>
-</head><body><a href="journal.html?ban">반편성 열기</a></body></html>
+<script>
+// 교사일지에 반편성을 저장해 둔 선생님은 그 자료가 있는 화면으로 (명단이 사라진 것처럼 보이지 않게). 여기서 만든 명단이 있으면 그대로 여기서
+try { const G = k => JSON.parse(localStorage.getItem(k) || "null"), q = location.search;
+  if (localStorage.getItem("sync-key") && !G("ban-guest")?.kids?.length && G("journal")?.cls?.kids?.length) location.replace("journal.html" + (q ? q + "&" : "?") + "ban" + location.hash); } catch (e) {}
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style> /* 바탕 모양 (journal.html과 같은 느낌). 반편성 모양은 cls.css */
+  :root { --bg: #f6f3ee; --card: #fff; --ink: #2b2420; --muted: #8d8279; --line: #e7e0d6; --accent: #3a6ea5; --soft: #edf3fa; --warn: #d9480f; }
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.5 "Pretendard Variable", "Malgun Gothic", sans-serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; border-radius: 8px; padding: 5px 10px; display: inline-flex; align-items: center; gap: 5px; color: #4a413a; } button:hover { background: #f1ece5; }
+  button.main { background: var(--accent); color: #fff; } button.main:hover { background: color-mix(in srgb, var(--accent) 85%, #000); } button.x { color: #b5aca4; padding: 2px 6px; } button.x:hover { color: var(--warn); }
+  input, select, textarea { border: 1.5px solid var(--line); border-radius: 8px; padding: 5px 9px; background: #fff; } input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  main { height: 100%; padding: 10px 14px 12px; } .pane { height: 100%; display: grid; min-height: 0; }
+  .box { background: var(--card); border-radius: 14px; padding: 14px 16px; min-height: 0; display: flex; flex-direction: column; }
+  .bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; } .bar .sp { flex: 1; } .bar .tip { font-size: 12.5px; color: var(--muted); }
+  .pop-wrap { position: fixed; inset: 0; z-index: 20; }
+  .pop { position: fixed; width: 380px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; background: #fff; border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; box-shadow: 0 12px 36px rgba(40, 30, 20, .22); }
+  .pop h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 6px; } .pop h3 .pop-x { margin-left: auto; flex: none; padding: 2px 8px; color: var(--muted); } .pop textarea { width: 100%; resize: vertical; } .pop select { padding: 4px 6px; }
+  .pop .tip { margin: 0 0 4px; font-size: 12px; color: var(--muted); line-height: 1.5; } .pop .btns { display: flex; justify-content: flex-end; gap: 6px; align-items: center; }
+  .ring { position: fixed; inset: 0; background: rgba(30, 30, 40, .4); display: grid; place-items: center; z-index: 30; } .ring > div { background: #fff; border-radius: 20px; padding: 24px 36px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); }
+  .ring p { font-size: 20px; margin: 6px 0 16px; white-space: pre-line; } .ring .btns { display: flex; gap: 8px; justify-content: center; }
+  .ring.near { background: none; display: block; } .ring.near > div { position: fixed; max-width: 300px; padding: 12px 16px; border-radius: 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, .22); } .ring.near p { font-size: 15px; margin: 0 0 10px; }
+</style><link rel="stylesheet" href="cls.css?v=1">
+<style> @media (max-width: 700px) { html, body, main, .pane { height: auto; min-height: 100%; } main { padding: 8px; } .box { padding: 10px 12px; } input, textarea, select { font-size: 16px; } .cls-cols > .cls-col, .cls-cols.rows > .cls-col { flex: 0 0 170px; } .cls-cols.rows { flex-wrap: nowrap; } .cls-q.pin .cls-qp { right: 8px; width: calc(100vw - 16px); } } </style>
+<script>window.goatcounter = { path: location.pathname };</script><script data-goatcounter="https://annakim.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head><body>
+<main><section class="pane" id="p-cls"></section></main>
+<script src="cls.js?v=1"></script>
+<script>
+// 반편성만 따로 쓰는 사이트: 교사일지와 상관없이 명단을 이 브라우저(localStorage "ban-guest")에만 저장. 구글 로그인은 동학년 공유를 올릴 때만 씀. 반편성 본체는 cls.js
+const BAN_LINK = true, draw = () => clsDraw(), clsGuest = () => true;
+let jAuthed = false, jUser = null, jfb = null, clsG = null;
+const clsWait = () => !jAuthed; // 로그인 확인 전에 그리면 공유본을 못 올림
+const clsS = () => { try { clsG ||= JSON.parse(localStorage.getItem("ban-guest")); } catch (e) {} return clsG ||= clsNew(); };
+const clsSave = () => { try { localStorage.setItem("ban-guest", JSON.stringify(clsS())); } catch (e) { ask("저장하지 못했어요.", "확인", null); }
+  if (clsS().share && !clsPutting) clsAuto(); }; // 공유 중이면 저절로 올림
+const CLS_LOGIN = "동학년 공유는 구글 로그인을 해야 할 수 있어요.\n명단은 이 브라우저에 그대로 있고, 공유본만 암호로 잠가 올려요.";
+const clsTip = () => ["엑셀에서 표를 머리줄까지 복사해 '붙여 넣기'로 넣어도 돼요. 파일은 이 컴퓨터 안에서만 읽고, 명단은 이 브라우저에만 저장돼요.", el("br"), "교사일지에 저장해 둔 반편성이 있으면 ", el("a", { href: "journal.html?ban&j" }, "여기서 열어요"), "."];
+async function jLogin() {
+  if (!jfb) return ask("인터넷에 연결하지 못했어요. 연결을 확인하고 새로 고침해 주세요.", "확인", null);
+  try { await jfb.signInWithPopup(jfb.auth, new jfb.GoogleAuthProvider()); if (clsS().share) clsAuto(); } // 로그인 전에 바꾼 것을 공유 화면에
+  catch (e) { if (!/popup-closed|cancelled-popup/.test(e.code || "")) ask(e.code === "auth/popup-blocked" ? "로그인 창이 막혔어요. 한 번 더 눌러 주세요." : "로그인하지 못했어요. (" + (e.code || e.message) + ")", "확인", null); }
+}
+clsInit();
+const acct = () => $("cls-guest").replaceChildren("이 브라우저에만 저장돼요 (공용 PC면 다 쓴 뒤 비우기 · 로그아웃) ",
+  el("button", { type: "button", class: "lk", title: jUser ? "지금 로그인: " + (jUser.email || "") : "동학년 공유를 올릴 때만 필요해요", onclick: () => jUser ? jfb.signOut(jfb.auth) : jLogin() }, jUser ? "로그아웃" : "로그인"));
+const ready = u => { jUser = u; jAuthed = true; acct(); if (!document.querySelector(".pop-wrap")) clsDraw(); };
+addEventListener("storage", e => { if (e.key === "ban-guest" || e.key === null) { clsG = null; if (!document.querySelector(".pop-wrap")) clsDraw(); } }); // 다른 탭에서 바꾸면 여기도 (옛 명단으로 덮어쓰지 않게)
+navigator.storage?.persist?.().catch(() => {});
+clsDraw();
+(async () => {
+  try {
+    const [app, auth, fs] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-firestore.js"].map(f => import(FB + f))), a = app.initializeApp(FB_CONFIG);
+    jfb = { ...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a) }; jfb.onAuthStateChanged(jfb.auth, ready);
+  } catch (e) { ready(null); } // 인터넷이 없어도 나누기는 됨
+})();
+</script>
+</body></html>
