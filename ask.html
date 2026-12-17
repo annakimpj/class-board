@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>우리 반 명단 쓰기 · 반편성</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta property="og:title" content="우리 반 명단 쓰기 · 반편성"><meta property="og:description" content="받은 암호를 넣고 우리 반 명단을 써 주세요. 로그인은 필요 없어요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style> /* 바탕 모양 (journal.html과 같은 느낌). 반편성 모양은 cls.css */
+  :root { --bg: #f6f3ee; --card: #fff; --ink: #2b2420; --muted: #8d8279; --line: #e7e0d6; --accent: #3a6ea5; --soft: #edf3fa; --warn: #d9480f; }
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.5 "Pretendard Variable", "Malgun Gothic", sans-serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; border-radius: 8px; padding: 5px 10px; display: inline-flex; align-items: center; gap: 5px; color: #4a413a; } button:hover { background: #f1ece5; }
+  button.main { background: var(--accent); color: #fff; } button.main:hover { background: color-mix(in srgb, var(--accent) 85%, #000); } button.x { color: #b5aca4; padding: 2px 6px; } button.x:hover { color: var(--warn); }
+  input, select, textarea { border: 1.5px solid var(--line); border-radius: 8px; padding: 5px 9px; background: #fff; } input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  main { height: 100%; padding: 10px 14px 12px; } .pane { height: 100%; display: grid; min-height: 0; }
+  .box { background: var(--card); border-radius: 14px; padding: 14px 16px; min-height: 0; display: flex; flex-direction: column; }
+  .bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; } .bar .sp { flex: 1; } .bar .tip { font-size: 12.5px; color: var(--muted); }
+  .pop-wrap { position: fixed; inset: 0; z-index: 20; }
+  .pop { position: fixed; width: 380px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; background: #fff; border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; box-shadow: 0 12px 36px rgba(40, 30, 20, .22); }
+  .pop h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 6px; } .pop h3 .pop-x { margin-left: auto; flex: none; padding: 2px 8px; color: var(--muted); } .pop textarea { width: 100%; resize: vertical; } .pop select { padding: 4px 6px; }
+  .pop .tip { margin: 0 0 4px; font-size: 12px; color: var(--muted); line-height: 1.5; } .pop .btns { display: flex; justify-content: flex-end; gap: 6px; align-items: center; }
+  .ring { position: fixed; inset: 0; background: rgba(30, 30, 40, .4); display: grid; place-items: center; z-index: 30; } .ring > div { background: #fff; border-radius: 20px; padding: 24px 36px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); }
+  .ring p { font-size: 20px; margin: 6px 0 16px; white-space: pre-line; } .ring .btns { display: flex; gap: 8px; justify-content: center; }
+  .ring.near { background: none; display: block; } .ring.near > div { position: fixed; max-width: 300px; padding: 12px 16px; border-radius: 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, .22); } .ring.near p { font-size: 15px; margin: 0 0 10px; }
+</style><link rel="stylesheet" href="cls.css?v=4">
+<style>
+  html, body, main { height: auto; min-height: 100%; } main { max-width: 1320px; margin: 0 auto; } .box { display: block; }
+  .lock { max-width: 360px; margin: 14vh auto; text-align: center; } .lock input { width: 100%; margin: 10px 0; text-align: center; } .lock .main { width: 100%; justify-content: center; } .err { color: #e03131; font-size: 13.5px; min-height: 20px; white-space: pre-line; }
+  h1 { font-size: 20px; margin: 0; } .tip { font-size: 13px; color: var(--muted); } .crit { background: #fff9db; border: 1px solid #ffe066; border-radius: 12px; padding: 8px 14px; margin: 8px 0; white-space: pre-line; font-size: 14px; } .crit b { display: block; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 0; } .tabs button { border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; background: #faf8f5; } .tabs button.on { background: #fff; font-weight: 700; color: var(--accent); }
+  .gw { overflow: auto; border: 1px solid var(--line); max-height: 68vh; } .gr { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; } .gr th { position: sticky; top: 0; z-index: 1; background: #eef1ea; font-weight: 600; font-size: 13px; white-space: nowrap; padding: 5px 6px; border-right: 1px solid #d9d5cd; border-bottom: 1px solid #d9d5cd; } .gr th small { display: block; font-weight: 400; color: var(--muted); }
+  .gr td { border-right: 1px solid #e6e2da; border-bottom: 1px solid #e6e2da; padding: 0; } .gr input { width: 100%; min-width: 58px; border: 0; border-radius: 0; padding: 4px 6px; background: none; text-align: center; } .gr input:focus { box-shadow: inset 0 0 0 2px var(--accent); } .gr .name input, .gr .birth input { min-width: 96px; } .gr .memo input { min-width: 150px; text-align: left; } .gr .no input { min-width: 44px; } .gr input[readonly] { color: #6b6158; }
+  .cmp { overflow: auto; margin-top: 14px; } .cmp .me { background: #fff9db; }
+</style></head><body><main><div class="box" id="app"></div></main>
+<datalist id="l-sex"><option value="남"><option value="여"></datalist><datalist id="l-lv"><option value="상"><option value="중"><option value="하"></datalist><datalist id="l-spec"><option value="경"><option value="중"></datalist>
+<script src="cls.js?v=9"></script>
+<script>
+// 명단 걷기: 담임 선생님이 받은 링크(?c=걷기&s=반 칸)로 자기 반 표만 씀. 공유 암호로 잠가 저장, 로그인 없음. 링크를 만드는 곳은 cls.js clsAskPop
+let jfb = null, jUser = null; const Q = new URLSearchParams(location.search), cid = Q.get("c") || "", sid = Q.get("s") || "", app = $("app");
+const COL = [["no", "번호"], ["name", "이름"], ["birth", "생년월일", "2016-03-05"], ["sex", "성별", "남·여"], ["lv", "학습", "상·중·하"], ["multi", "다문화", "한국어 상·중·하"], ["spec", "특수", "경·중"], ["vip", "VIP", "학생 · O"], ["pvip", "VVIP", "학부모 · O"], ["uni", "유니콘", "O"], ["twin", "쌍둥이", "짝 이름"], ["memo", "비고"]];
+const LST = { sex: "l-sex", lv: "l-lv", multi: "l-lv", spec: "l-spec" }, HEAD = COL.map(([k]) => CLS_XL.find(x => x[1] === k)[0]);
+let key, P, me, rows = [], dirty = false, saving = false, t = 0, others = [], cur = sid, stopped = false;
+const blank = n => Array.from({ length: n }, (_, i) => ({ no: String(i + 1) }));
+const read = () => rows.flatMap(r => clsRows([HEAD, COL.map(([k]) => r[k] || "")], me.name).map(v => ({ ...Object.fromEntries(COL.map(([k]) => [k, v[k] || ""])), rid: r.rid ||= uid() }))); // 이름이 있는 줄만, 남·여·상중하로 다듬어서. rid: 이름을 고쳐도 같은 줄인지 알게
+const noName = () => rows.filter(r => !(r.name || "").trim() && COL.some(([k]) => k !== "no" && (r[k] || "").trim())).length;
+const say = (s, bad) => { const e = $("st"); e.textContent = s; e.style.color = bad ? "#e03131" : "#2b8a3e"; };
+function tsv(s) { // 엑셀에서 복사한 글 → 줄×칸 (칸 안에 줄바꿈이 있으면 "…"로 싸여 있음)
+  const R = [[]]; let c = "", q = false; s = s.replace(/\r\n?/g, "\n").replace(/\n$/, "");
+  for (let i = 0; i < s.length; i++) { const x = s[i]; if (q) { if (x !== '"') c += x === "\n" ? " " : x; else if (s[i + 1] === '"') { c += x; i++; } else q = false; } else if (x === '"' && !c) q = true; else if (x === "\t") { R.at(-1).push(c); c = ""; } else if (x === "\n") { R.at(-1).push(c); c = ""; R.push([]); } else c += x; }
+  R.at(-1).push(c); return R.map(r => r.map(v => v.trim()));
+}
+async function save() { // 쓰는 대로 저장. 다른 곳에서 같은 표를 고쳤으면 덮어쓰지 않고 멈춤
+  clearTimeout(t); if (saving || stopped || !dirty) return; saving = true; dirty = false; say("저장하는 중…");
+  try { const d = await clsAskNet.getS(cid, sid); if (!d) { stopped = true; say("⚠ 명단 받기가 끝나서 더 저장할 수 없어요", true); return; }
+    if (d.at !== me.at) { stopped = true; say("⚠ 다른 창이나 컴퓨터에서 이 표를 고쳤어요. 새로 고침한 뒤 이어서 써 주세요 (방금 쓴 것은 저장 안 됨)", true); return; }
+    const at = Date.now(), R = read(); await clsAskNet.putS(cid, sid, { at, ...await clsSeal(key, { name: me.name, rows: R }) }); me.at = at;
+    said(); cmp();
+  } catch (e) { dirty = true; say("⚠ 저장하지 못했어요. 인터넷을 확인해 주세요 (다시 해 볼게요)", true); clearTimeout(t); t = setTimeout(save, 8000); }
+  finally { saving = false; if (dirty && !stopped) { clearTimeout(t); t = setTimeout(save, 1500); } }
+}
+const edit = () => { dirty = true; say("쓰는 중…"); clearTimeout(t); t = setTimeout(save, 1200); };
+const said = () => { const L = read(), n = noName(), m = L.filter(k => !k.no || !k.birth || !k.sex || !/^[상중하]$/.test(k.lv)).length; // 저장된 뒤 한 줄 안내
+  say(`저장됨 ✓ ${L.length}명` + (n ? ` · ⚠ 이름이 빈 줄 ${n}개는 빠졌어요` : "") + (m ? ` · 번호·생년월일·성별·학습이 빈 학생 ${m}명` : ""), !!n); };
+async function paste(e, r0, c0) {
+  const R = tsv(e.clipboardData.getData("text/plain")); if (R.length < 2 && R[0].length < 2) return; e.preventDefault();
+  if (R.some(r => r.some(c => /^(이름|성명)\*?$/.test(c.replace(/\s/g, ""))))) { // 머리줄까지 복사함 → 칸 이름을 보고 맞춰 넣고 표를 통째로 바꿈
+    const L = clsRows(R, me.name); if (!L.length) return ask("이름이 있는 줄이 없어요.", "확인", null);
+    if (read().length && !await ask(`지금 표를 지우고 붙여 넣은 ${L.length}명으로 바꿀까요?`, "바꾸기", "취소")) return;
+    rows = L.map(k => Object.fromEntries(COL.map(([f]) => [f, k[f] || ""]))); rows.push(...blank(3).map(() => ({}))); }
+  else R.forEach((r, i) => { const x = rows[r0 + i] ||= {}; r.forEach((v, j) => { if (COL[c0 + j]) x[COL[c0 + j][0]] = v; }); });
+  grid(); edit();
+}
+function grid() {
+  const own = cur === sid, L = own ? rows : others.find(o => o.sid === cur)?.rows || [];
+  $("tabs").replaceChildren(...[{ name: me.name, sid }, ...others].sort((a, b) => a.name.localeCompare(b.name, "ko", { numeric: true })).map(c => el("button", { type: "button", class: c.sid === cur ? "on" : "", onclick: () => { cur = c.sid; grid(); } }, c.name + (c.sid === sid ? " ✎ 우리 반" : "")))); $("tabs").hidden = !others.length;
+  const go = (r, c) => $("g").querySelector(`[data-p="${r}-${c}"]`)?.focus();
+  $("g").replaceChildren(el("table", { class: "gr" }, el("thead", {}, el("tr", {}, ...COL.map(([, h, s]) => el("th", {}, h, s ? el("small", {}, s) : null)))), el("tbody", {}, ...L.map((x, r) => el("tr", {}, ...COL.map(([k, h], c) => el("td", { class: k }, el("input", { type: "text", "data-p": r + "-" + c, "aria-label": `${r + 1}번째 줄 ${h}`, maxlength: k === "memo" ? 200 : 40, value: x[k] || "", ...(own ? {} : { readonly: "" }), ...(own && LST[k] ? { list: LST[k] } : {}),
+    oninput: e => { x[k] = e.target.value; edit(); }, onpaste: e => own && paste(e, r, c), onkeydown: e => { if (e.isComposing) return; if (e.key === "Enter" || (e.key === "ArrowDown" && !LST[k])) { e.preventDefault(); go(r + 1, c); } else if (e.key === "ArrowUp" && !LST[k]) { e.preventDefault(); go(r - 1, c); } } }))))))));
+  $("add").hidden = !own; if (!own && !L.length) $("g").replaceChildren(el("p", { class: "tip", style: "padding:20px" }, "아직 쓴 학생이 없어요."));
+}
+function cmp() { // 반별 비교: 우리 반만 유난히 많거나 적은지 보고 기준을 맞춤
+  const n = (L, f) => L.filter(f).length, A = [{ name: me.name, sid, rows: read() }, ...others].sort((a, b) => a.name.localeCompare(b.name, "ko", { numeric: true })), H = [["인원", () => 1], ["상", k => k.lv === "상"], ["중", k => k.lv === "중"], ["하", k => k.lv === "하"], ["다문화", k => clsYes(k.multi)], ["특수", k => clsYes(k.spec)], ["VIP", k => clsYes(k.vip)], ["VVIP", k => clsYes(k.pvip)], ["유니콘", k => clsYes(k.uni)]];
+  $("cmp").replaceChildren(...(others.length ? [el("b", {}, "반별 비교"), el("span", { class: "tip" }, " 우리 반만 유난히 많거나 적으면 기준을 한 번 더 맞춰 보세요"), el("table", { class: "cls-stt" }, el("tbody", {}, el("tr", {}, el("th", {}, "반"), ...H.map(([h]) => el("th", {}, h))), ...A.map(c => el("tr", { class: c.sid === sid ? "me" : "" }, el("th", {}, c.name), ...H.map(([, f]) => el("td", {}, n(c.rows, f)))))))] : []));
+}
+async function look() { // 다른 반 표·기준 글 (서로 보기를 켰을 때만 다른 반 주소가 있음)
+  const d = await clsAskNet.get(cid); if (d) P = await clsOpen(key, d);
+  others = (await Promise.all(P.cls.filter(c => c.sid && c.sid !== sid).map(async c => { const x = await clsAskNet.getS(cid, c.sid); return x ? { ...c, rows: (await clsOpen(key, x)).rows } : null; }))).filter(Boolean); if (cur !== sid && !others.some(o => o.sid === cur)) cur = sid;
+}
+function start() {
+  app.replaceChildren(el("div", { class: "bar" }, el("h1", {}, me.name + " 명단"), el("span", { id: "st", class: "tip", role: "status" })),
+    el("p", { class: "tip", style: "margin:0" }, "엑셀에서 복사해 표에 바로 붙여 넣어도 돼요 (머리줄까지 복사하면 칸을 알아서 맞춰요). 쓰는 대로 저장되고 반편성에 저절로 들어가요. 나눠서 써도 되고, 이 링크로 다시 들어와 고쳐도 돼요."),
+    el("div", { class: "crit", id: "crit" }), el("div", { class: "tabs", id: "tabs" }), el("div", { class: "gw", id: "g" }), el("button", { type: "button", id: "add", onclick: () => { rows.push(...Array.from({ length: 5 }, () => ({}))); grid(); } }, "+ 다섯 줄 더"), el("div", { class: "cmp", id: "cmp" }));
+  const crit = () => { $("crit").hidden = !P.crit; $("crit").replaceChildren(el("b", {}, "📌 우리 학년 기준"), P.crit || ""); };
+  crit(); grid(); cmp(); if (me.at) said();
+  setInterval(() => { if (!document.hidden) look().then(() => { crit(); cmp(); if (cur !== sid) grid(); }).catch(() => {}); }, 30000);
+  addEventListener("beforeunload", e => { if (dirty || saving) e.preventDefault(); }); document.addEventListener("visibilitychange", () => document.hidden && save());
+}
+const pw = el("input", { type: "text", required: "", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "암호", "aria-label": "암호" }), err = el("div", { class: "err", role: "alert" });
+app.replaceChildren(el("form", { class: "lock", onsubmit: async e => { e.preventDefault(); err.textContent = "여는 중…";
+  try {
+    if (!clsDemo && !jfb) { const [a, f] = await Promise.all(["firebase-app.js", "firebase-firestore.js"].map(x => import(FB + x))); jfb = { ...f, db: f.getFirestore(a.initializeApp(FB_CONFIG)) }; }
+    const [d, s] = cid && sid ? await Promise.all([clsAskNet.get(cid), clsAskNet.getS(cid, sid)]) : []; if (!d || !s) return err.textContent = "명단 받기가 끝났거나 주소가 맞지 않아요.";
+    key = await clsKey(pw.value.trim().normalize("NFC"), d.salt); const m = await clsOpen(key, s).catch(() => null); if (!m) return err.textContent = "암호가 맞지 않아요. 링크를 보낸 선생님께 물어보세요.";
+    me = { ...m, at: s.at }; rows = m.rows.length ? [...m.rows, {}, {}, {}] : blank(30); await look(); start();
+  } catch (x) { err.textContent = "열지 못했어요. 인터넷을 확인해 주세요."; } } },
+  el("h1", {}, "우리 반 명단 쓰기"), el("p", { class: "tip" }, "링크를 보낸 선생님께 받은 암호를 넣어 주세요."), pw, el("button", { class: "main" }, "열기"), err)); pw.focus();
+</script></body></html>

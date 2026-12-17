@@ -34,6 +34,22 @@ service cloud.firestore {
         allow delete: if request.auth != null && get(/databases/$(database)/documents/clsShare/$(id)).data.owner == request.auth.uid;
       }
     }
+    // 반편성 명단 걷기(ask.html): 암호로 잠근 기준 글·반 목록. 만든 선생님만 씀
+    match /clsAsk/{id} {
+      allow get: if true;
+      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid;
+      allow update: if request.auth != null && resource.data.owner == request.auth.uid && request.resource.data.owner == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.owner == request.auth.uid;
+      // 반마다 표 한 장: 칸은 만든 선생님만 만들고 지움(한 반에 한 장). 링크의 주소(sid)를 아는 담임은 로그인 없이 그 장만 고침 (잠근 글 하나, 크기 제한). 목록 보기는 안 됨
+      match /s/{sid} {
+        function mine() { return request.auth != null && get(/databases/$(database)/documents/clsAsk/$(id)).data.owner == request.auth.uid; }
+        function ok() { return request.resource.data.keys().hasOnly(["at", "iv", "box"]) && request.resource.data.at is int && request.resource.data.iv is string && request.resource.data.iv.size() < 100 && request.resource.data.box is string && request.resource.data.box.size() < 200000; }
+        allow get: if true;
+        allow create: if mine() && ok();
+        allow update: if ok();
+        allow delete: if mine();
+      }
+    }
     // 교사일지 휴대폰 알림: 알람 시각·일정 글(잠그지 않음)과 알림 받을 휴대폰 주소. 본인만 (보내는 Apps Script는 서비스 계정이라 규칙과 상관없음)
     match /push/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
