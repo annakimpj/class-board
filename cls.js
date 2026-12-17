@@ -185,7 +185,7 @@ const clsStat = (K, n) => { // 반별 통계: 반 칸 위가 아니라 반 표 �
 const clsFit = (C, top) => { // 반 칸 학생 줄 높이를 화면에 맞춤 → 반 안에서 스크롤 없이 한 화면에 다 보임 (가장 많은 반 기준, 13~26px)
   if (!C?.offsetParent) return; const L = [...C.querySelectorAll(".ckl")];
   if (!top) { C.style.height = ""; if (!L.length) return; const B = C.parentElement; // 반 칸은 화면 높이를 다 쓰고, 아래 통계표는 내려서 봄
-    C.style.height = Math.max(240, B.clientHeight - (C.getBoundingClientRect().top - B.getBoundingClientRect().top + B.scrollTop) - 4 - (C.nextElementSibling?.classList.contains("cls-pkh") ? C.nextElementSibling.offsetHeight + 8 : 0)) + "px"; } // 고른 학생 줄이 있으면 그만큼 비움
+    C.style.height = Math.max(240, B.clientHeight - (C.getBoundingClientRect().top - B.getBoundingClientRect().top + B.scrollTop) - 4) + "px"; }
   if (!L.length) return;
   const c = C.children.length, rows = Math.ceil(c / 6), per = Math.ceil(c / rows); // 한 줄에 6반까지, 7반부터 고르게 두 줄 (10반 → 5+5)
   C.classList.toggle("rows", rows > 1); C.style.setProperty("--per", per);
@@ -233,20 +233,22 @@ function clsDraw() {
         c ? el("i", { title: "새 반 출석번호" }, i + 1) : null, el("b", {}, k.name), el("small", {}, `${k.from}-${k.no}`), el("span", { class: "t lv", title: "학습" }, k.lv || ""), ...(rt[k.id] || []), clsYes(k.spec) ? el("span", { class: "t p", title: clsSp(k) > 1 ? "특수 중증" : "특수 경증" }, clsSp(k) > 1 ? "특중" : "특") : null, clsYes(k.pvip) ? el("span", { class: "t q", title: "VV(VVIP): 학부모 대응이 어려움 (2점)" + (/^o$/i.test(k.pvip.trim()) ? "" : " · " + k.pvip) }, "VV") : null,
         clsYes(k.vip) ? el("span", { class: "t v", title: "VIP: 학생 지도가 어려움 (1점)" + (/^o$/i.test(k.vip.trim()) ? "" : " · " + k.vip) }, "V") : null, clsYes(k.multi) ? el("span", { class: "t m", title: "다문화 · 한국어 " + ["상: 수업 참여 가능", "중: 일상 의사소통 가능", "하: 인사말 정도"][clsKo(k) - 1] }, "다" + "상중하"[clsKo(k) - 1]) : null, clsYes(k.uni) ? el("span", { class: "t u", title: "유니콘: 정말 말 잘 듣는 학생" }, "U") : null, k.twin ? el("span", { class: "t w" }, "쌍") : null, +k.pin ? el("span", { class: "t pn", title: `${clsBN(+k.pin)}에 지정 (오른쪽 버튼으로 풀기)` }, "📌") : null))));
   };
-  $("cls-lg").hidden = !K.some(k => k.to); $("cls-lg").replaceChildren(el("span", { class: "how" }, el("b", {}, "학생"), " 눌러 고르고 → ", el("b", {}, "아래 단추"), "로 맞바꾸기·옮기기·묶기 · 끌어서 옮겨도 돼요 · ", el("b", {}, "오른쪽 버튼"), " 고치기"), el("span", { class: "keys" }, ...[["v", "V", "학생 지도"], ["q", "VV", "학부모 대응"], ["u", "U", "유니콘"], ["m", "다", "다문화"], ["p", "특", "특수"], ["w", "쌍", "쌍둥이"], ["rs", "분", "분리 묶음"], ["rt", "고", "고정 묶음"]].map(([c, t, d]) => el("span", {}, el("span", { class: "t " + c }, t), " " + d))));
+  $("cls-lg").hidden = !K.some(k => k.to); const sb = clsSel.length && clsSelUI(); $("cls-lg").classList.toggle("on", !!sb); $("cls-lg").replaceChildren(sb || clsSelUI(), sb ? "" : el("span", { class: "keys" }, ...[["v", "V", "학생 지도"], ["q", "VV", "학부모 대응"], ["u", "U", "유니콘"], ["m", "다", "다문화"], ["p", "특", "특수"], ["w", "쌍", "쌍둥이"], ["rs", "분", "분리 묶음"], ["rt", "고", "고정 묶음"]].map(([c, t, d]) => el("span", {}, el("span", { class: "t " + c }, t), " " + d))));
   $("cls-cols").replaceChildren(...(K.some(k => !(k.to > 0 && k.to <= n)) ? [col(0)] : []), ...(K.some(k => k.to) ? Array.from({ length: n }, (_, i) => col(i + 1)) : []));
   $("cls-stat").replaceChildren(...(K.some(k => k.to) ? [clsStat(K, n)] : []));
-  requestAnimationFrame(() => clsFit($("cls-cols"))); clsSelBar();
+  requestAnimationFrame(() => clsFit($("cls-cols")));
   if (K.some(k => k.to) && $("p-cls").offsetParent && !localStorage.getItem("cls-qpin")) document.querySelector("#p-cls .cls-q").classList.add("pin"); // 처음 한 번: ⓘ 도움말을 펼쳐 둠, 닫기를 눌러야 닫힘
 }
-const clsSelBar = () => { const S = clsS(), K = S.kids, n = +S.n, P = (clsSel = clsSel.filter(id => K.some(k => k.id === id))).map(id => K.find(k => k.id === id)); let h = document.querySelector(".cls-pkh"); // 고른 학생과 할 일 단추를 아래에
-  if (!P.length || !$("p-cls").offsetParent) return h?.remove(); if (!h) { h = el("div", { class: "cls-pkh", role: "status" }); $("cls-cols").after(h); } // 반 명단 바로 밑에
-  const B = (t, f, c = "", ti = "") => el("button", { type: "button", class: c, title: ti, onclick: f }, t), two = P.length === 2 && P[0].to !== P[1].to;
-  h.replaceChildren(el("div", { class: "who" }, `${P.length}명 골랐어요: `, P.map(k => `${k.name}(${k.to ? clsBN(k.to) : "안 나눔"})`).join(" · "), el("small", {}, P.length < 2 ? "  · 한 명 더 누르면 맞바꾸기·묶기" : "")),
-    el("div", { class: "bs" }, two ? B("⇄ 맞바꾸기", () => clsMove(P[0].id, P[1].to, P[1]), "main") : null,
-      K.some(k => k.to) ? el("span", { class: "mv" }, "옮기기:", ...Array.from({ length: n }, (_, i) => B(clsBN(i + 1).replace("반", ""), () => clsMoveSel(i + 1), "", `고른 학생을 ${clsBN(i + 1)}으로`))) : null,
-      P.length > 1 ? B("🚫 분리로 묶기", () => clsGrpSel("sep"), "", "서로 다른 반이 되게") : null, P.length > 1 ? B("🤝 같은 반으로 묶기", () => clsGrpSel("tog"), "", "꼭 같은 반이 되게") : null,
-      B("취소", () => { clsSel = []; clsDraw(); }, "x"))); };
+const clsSelUI = () => { const S = clsS(), K = S.kids, n = +S.n, P = (clsSel = clsSel.filter(id => K.some(k => k.id === id))).map(id => K.find(k => k.id === id)); // 명단 위 안내 줄: 고른 학생과 할 일 단추 (명단 크기는 그대로)
+  const B = (t, f, c = "", ti = "") => el("button", { type: "button", class: c, title: ti, onclick: f }, t);
+  if (!P.length) return el("span", { class: "how" }, el("b", {}, "학생을 누르면"), " 골라져요 → 여기에 맞바꾸기·옮기기·묶기 단추가 떠요 · 끌어서 옮겨도 돼요 · ", el("b", {}, "오른쪽 버튼"), " 고치기 ",
+    B("🚫🤝 분리·고정 조건 넣기", () => { const b = document.querySelector("#cls-sep .new button"); $("cls-sep").scrollIntoView({ block: "nearest" }); b ? b.click() : document.querySelector("#cls-sep input")?.focus(); }, "gb", "서로 다른 반(분리)·꼭 같은 반(고정)이 돼야 할 학생들을 정해요"));
+  const two = P.length === 2 && P[0].to !== P[1].to;
+  return el("span", { class: "selb" }, el("b", {}, `${P.map(k => `${k.name}(${k.to ? clsBN(k.to) : "안 나눔"})`).join(" · ")} 골랐어요`), P.length < 2 ? el("small", {}, "한 명 더 누르면 맞바꾸기·묶기") : null,
+    two ? B("⇄ 맞바꾸기", () => clsMove(P[0].id, P[1].to, P[1]), "main") : null,
+    K.some(k => k.to) ? el("span", { class: "mv" }, "옮기기", ...Array.from({ length: n }, (_, i) => B(clsBN(i + 1).replace("반", ""), () => clsMoveSel(i + 1), "", `고른 학생을 ${clsBN(i + 1)}으로`))) : null,
+    P.length > 1 ? B("🚫 분리로 묶기", () => clsGrpSel("sep"), "", "서로 다른 반이 되게") : null, P.length > 1 ? B("🤝 같은 반으로 묶기", () => clsGrpSel("tog"), "", "꼭 같은 반이 되게") : null,
+    B("취소", () => { clsSel = []; clsDraw(); }, "x", "다시 누르면 하나씩 빠져요")); };
 addEventListener("keydown", e => { if (e.key === "Escape" && clsSel.length && !document.querySelector(".ring, .pop")) { clsSel = []; clsDraw(); } });
 async function clsMoveSel(c) { const ids = clsSel; for (const id of ids) { const k = clsS().kids.find(k => k.id === id); if (k && k.to !== c) await clsMove(id, c); } clsSel = []; clsDraw(); } // 고른 학생을 모두 c반으로 (한 명씩, 조건 확인)
 function clsGrpSel(g) { // 고른 학생들을 분리/고정 묶음으로: 그중 누가 이미 그런 묶음에 있으면 거기에 더함

@@ -53,9 +53,9 @@
   .cls-al > div { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line); } .cls-al b { min-width: 70px; } .cls-al span { flex: 1; font-size: 13px; color: var(--muted); } .cls-al span.ok { color: #2b8a3e; font-weight: 600; } .cls-al button { border: 1px solid var(--line); font-size: 13px; padding: 3px 10px; }
   .pop.cls-askp { inset: 0 !important; margin: auto; height: fit-content; } .cls-askp .cls-link button { border: 1px solid var(--line); } /* 목록이 늦게 와도 화면 밖으로 안 넘치게 가운데 */
   .cls-asko { margin: 0 0 4px; padding-left: 20px; font-size: 13.5px; line-height: 1.7; } .cls-asko .pw { background: #fff3bf; padding: 0 6px; border-radius: 4px; } .cls-askp .btns .cls-foot button { order: 2; } .cls-askp summary { cursor: pointer; font-size: 13.5px; } .cls-al > div { flex-wrap: wrap; }
-/* 📌 반 지정 꼬리표, 학생을 골랐을 때 아래 안내 줄(분리·같은 반 고르기), 분리·고정 빈 칸 예시 */
+/* 📌 반 지정 꼬리표, 분리·고정 빈 칸 예시, 명단 위 안내 줄의 고른 학생·단추 (높이가 그대로여서 명단 크기가 안 바뀜) */
 .ck .t.pn { background: #fff3bf; color: #8a6d00; } .cls-grp .ex { margin: 4px 2px; font-size: 12.5px; }
-.cls-pkh { flex: none; margin: 8px 0 0; background: #343a40; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; box-shadow: 0 6px 20px #0003; max-width: 92vw; }
-.cls-pkh .bs { display: inline-flex; gap: 6px; margin-left: 10px; flex-wrap: wrap; } .cls-pkh button { font-size: 13px; padding: 3px 10px; border-radius: 8px; border: 1px solid #fff6; background: #fff2; color: #fff; cursor: pointer; } .cls-pkh button.on { background: #fff; color: #343a40; }
-.cls-pkh .who { font-weight: 600; } .cls-pkh .who small { font-weight: normal; opacity: .75; } .cls-pkh .bs { display: flex; margin: 8px 0 0; align-items: center; gap: 6px; }
-.cls-pkh .mv { display: inline-flex; align-items: center; gap: 3px; margin: 0 4px; } .cls-pkh .mv button { padding: 3px 8px; } .cls-pkh button.main { background: #fff !important; color: #343a40 !important; border-color: #fff !important; font-weight: 600; } .cls-pkh button.x { margin-left: auto; }
+#cls-lg:not([hidden]) { min-height: 30px; } #cls-lg button, .lg button { font-size: 12.5px; height: 26px; padding: 0 10px; border-radius: 8px; border: 1px solid #D9D4CC; background: #fff; color: #2E2A26; cursor: pointer; }
+#cls-lg .gb, .lg .gb { margin-left: 6px; border-color: #E03131; color: #C92A2A; font-weight: 600; } #cls-lg.on, .lg.on { background: #FFF6D6; border-radius: 10px; padding: 2px 8px; }
+.selb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: #2E2A26; flex: 1; } .selb > b { font-weight: 700; } .selb .mv { display: inline-flex; align-items: center; gap: 3px; margin: 0 4px; } .selb .mv button { padding: 0 8px; }
+.selb button.main { background: #343A40 !important; color: #fff !important; border-color: #343A40 !important; } .selb button.x { margin-left: auto; }
