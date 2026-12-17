@@ -234,10 +234,10 @@ function moveSel(c) { // 고른 학생을 모두 c반으로 → 한 번에 기�
   const moves = P.map(k => [k.id, k.to, c]); send(moves, moves.map(([i, f, t]) => `${V.kids.find(k => k.id === i).name}(${clsBN(f)}→${clsBN(t)})`).join(", ")); }
 function grpSel(g) { // 고른 학생들을 분리/고정 묶음으로 (그중 누가 이미 그런 묶음에 있으면 거기에 더함) → 어긴 학생은 바로 옮겨서 함께 올림
   const ids = sel, S = setsOf(V.kids), G = S[g], gi = G.findIndex(x => x.some(id => ids.includes(id))), nm = id => V.kids.find(k => k.id === id).name; sel = [];
-  if (!whoOk()) return draw(V); if (gi < 0) G.push([...ids]); else G[gi].push(...ids.filter(id => !G[gi].includes(id)));
+  if (!whoOk()) return draw(V); const nw = gi < 0 ? [...ids] : ids.filter(id => !G[gi].includes(id)); if (gi < 0) G.push([...ids]); else G[gi].push(...nw);
   S[g === "sep" ? "tog" : "sep"].forEach(x => { const both = x.filter(id => ids.includes(id)); if (both.length > 1) both.slice(1).forEach(id => x.splice(x.indexOf(id), 1)); }); // 반대 묶음에 함께 있으면 거기서 뺌
   ["sep", "tog"].forEach(x => S[x] = S[x].filter(x => x.length));
-  const mv = fixMv(S), lb = `${g === "sep" ? "분리" : "묶기"} ${gi < 0 ? G.length : gi + 1}`;
+  const mv = fixMv(S, nw), lb = `${g === "sep" ? "분리" : "묶기"} ${gi < 0 ? G.length : gi + 1}`;
   send(mv, `${lb}: ${ids.map(nm).join(" · ")}` + (mv.length ? " · 조건에 맞게 옮김: " + (mv.length > 6 ? mv.length + "명" : mv.map(([i, f, t]) => `${nm(i)}(${clsBN(f)}→${clsBN(t)})`).join(", ")) : ""), undefined, S); }
 let stOpen = true;
 const stat = P => { const cnt = (L, f) => L.filter(f).length; // 반별 통계: 반 표 아래(의견 위) 한 표로
@@ -404,7 +404,7 @@ const trs = () => { const v = document.createElementNS("http://www.w3.org/2000/s
 function grp() { // 분리·고정 칸: 수정 가능이면 학생 더하기·빼기·순위 바꾸기도 (바꾼 것은 수정 기록으로)
   const S = setsOf(V.kids), ed = canEdit(), nm = id => V.kids.find(k => k.id === id), tag = id => `${nm(id).name}(${nm(id).from}-${nm(id).no})`;
   const brk = (ids, sep) => { const L = ids.map(id => nm(id).to).filter(Boolean); return sep ? new Set(L).size < L.length : new Set(L).size > 1; }, bs = S.sep.filter(x => brk(x, 1)).length, bt = S.tog.filter(x => brk(x, 0)).length;
-  const put = text => { const mv = fixMv(S); send(mv, text + (mv.length ? " · 조건에 맞게 옮김: " + (mv.length > 6 ? mv.length + "명" : mv.map(([i, f, t]) => `${nm(i).name}(${clsBN(f)}→${clsBN(t)})`).join(", ")) : ""), undefined, S); }, lb = (g, gi) => `${g === "sep" ? "분리" : "묶기"} ${gi + 1}`; // put: 내 반편성처럼 어긴 학생을 바로 옮겨서 함께 올림
+  const put = (text, only) => { const mv = fixMv(S, only); send(mv, text + (mv.length ? " · 조건에 맞게 옮김: " + (mv.length > 6 ? mv.length + "명" : mv.map(([i, f, t]) => `${nm(i).name}(${clsBN(f)}→${clsBN(t)})`).join(", ")) : ""), undefined, S); }, lb = (g, gi) => `${g === "sep" ? "분리" : "묶기"} ${gi + 1}`; // put: 내 반편성처럼 어긴 학생을 바로 옮겨서 함께 올림
   const find = (ph, skip, pick, fk = "") => { const hits = el("span", { class: "gadd" }), q = el("input", { type: "search", placeholder: ph, "data-g": fk, ...(ph === "+ 학생" ? { class: "pl", title: "학생 더하기", onfocus: e => e.target.placeholder = "학생 이름", onblur: e => { if (!e.target.value) e.target.placeholder = "+ 학생"; } } : {}),
     oninput: () => { const v = q.value.trim(); hits.replaceChildren(...(v ? V.kids.filter(k => k.name.includes(v) && !skip.includes(k.id)).slice(0, 8).map(k => el("button", { type: "button", onclick: () => pick(k.id) }, tag(k.id))) : [])); },
     onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); hits.querySelector("button")?.click(); } } }); return [q, hits]; };
@@ -413,10 +413,10 @@ function grp() { // 분리·고정 칸: 수정 가능이면 학생 더하기·�
     ...S[g].map((ids, gi) => el("div", { class: "gr " + c }, ...(ed && S[g].length > 1 ? [drag(el("span", { class: "hd", title: g === "sep" ? "끌어서 순위 바꾸기 (위일수록 먼저 지켜요)" : "끌어서 순서 바꾸기", "aria-hidden": "true" }, "⋮⋮"), (f, t2) => { S[g].splice(t2, 0, ...S[g].splice(f, 1)); put(`${lb(g, f)} → ${t2 + 1}번째로`); })] : []), el("b", {}, lb(g, gi), ids.length > 1 && ids.every(id => given(nm(id).name) === given(nm(ids[0]).name)) ? el("small", { class: "tip" }, " 같은 이름") : null),
       
       ...ids.flatMap((id, i) => [...(i ? [el("span", { class: "gj", "aria-hidden": "true" }, g === "sep" ? "×" : "&")] : []), ed ? el("button", { type: "button", class: "gk", title: "눌러서 빼기", onclick: () => { if (!confirm(`${nm(id).name}을(를) ${lb(g, gi)}에서 뺄까요?`)) return; ids.splice(ids.indexOf(id), 1); if (!ids.length) S[g].splice(gi, 1); put(`${lb(g, gi)}에서 뺌: ${nm(id).name}`); } }, nm(id).name, el("small", {}, `(${nm(id).from}-${nm(id).no})`)) : el("span", { class: "gk" }, nm(id).name, el("small", {}, `(${nm(id).from}-${nm(id).no})`))]),
-      ...(ed ? find("+ 학생", ids, id => { ids.push(id); gF = g + gi; put(`${lb(g, gi)}에 넣음: ${nm(id).name}`); }, g + gi) : []), ids.length < 2 ? el("small", { class: "tip" }, "한 명 더") : null,
+      ...(ed ? find("+ 학생", ids, id => { ids.push(id); gF = g + gi; put(`${lb(g, gi)}에 넣음: ${nm(id).name}`, [id]); }, g + gi) : []), ids.length < 2 ? el("small", { class: "tip" }, "한 명 더") : null,
       ed ? el("button", { type: "button", class: "x", title: "묶음 지우기", onclick: () => { if (!confirm(`${lb(g, gi)}을(를) 지울까요?`)) return; S[g].splice(gi, 1); put(`${lb(g, gi)} 지움`); }, "aria-label": "묶음 지우기" }, trs()) : null)),
     ed && !S[g].length ? el("button", { type: "button", class: "emp", onclick: e => { const s = e.currentTarget.closest("section"); e.currentTarget.remove(); s.querySelector("h3 .nb")?.click(); } }, g === "sep" ? "+ 서로 다른 반이 돼야 할 학생 묶기" : "+ 꼭 같은 반이 돼야 할 학생 묶기") : null, // 묶음이 없을 때: 자리가 있다는 걸 크게
-    ...(ed ? [el("div", { class: "gadd", hidden: "" }, ...find("학생 이름", [], id => { S[g].push([id]); gF = g + (S[g].length - 1); put(`${lb(g, S[g].length - 1)} 만듦: ${nm(id).name}`); }))] : S[g].length ? [] : [el("p", { class: "tip" }, "없어요")]))));
+    ...(ed ? [el("div", { class: "gadd", hidden: "" }, ...find("학생 이름", [], id => { S[g].push([id]); gF = g + (S[g].length - 1); put(`${lb(g, S[g].length - 1)} 만듦: ${nm(id).name}`, [id]); }))] : S[g].length ? [] : [el("p", { class: "tip" }, "없어요")]))));
   $("gc").classList.toggle("fold", localStorage.getItem("cls-gfold") === "1"); if (gF) { gFold(false); $("gc").querySelector(`[data-g="${gF}"]`)?.focus(); gF = null; } // 방금 넣은 묶음의 '+ 학생 더하기'로
 }
 const HELP = () => (doc.final ? "<b>확정됐어요</b><span>보기만 할 수 있어요</span>" : canEdit()
@@ -452,14 +452,14 @@ $("rst").onclick = async () => { // 처음 나눈 결과로: 공유 암호를 �
   if (!await open(await keyOf(v.trim().normalize("NFC"), doc.salt), doc).then(() => 1, () => 0)) return alert("공유 암호가 맞지 않아요.");
   const mv = V.kids.filter(k => k.to !== (V.base[k.id] || 0)).map(k => [k.id, k.to, V.base[k.id] || 0]); if (!mv.length) return alert("지금이 처음 나눈 결과예요."); send(mv, `처음 결과로 되돌림 (${mv.length}명)`); };
 const rules = S => [...[["sep", false], ["tog", true]].flatMap(([g, tog]) => (S[g] || []).map((ids, gi) => ({ tog, ids, pri: gi })).filter(r => r.ids.length > 1)), ...(P0.rx || []).filter(r => r.ids.every(i => V.kids.some(k => k.id === i)))]; // 분리·고정 + 쌍둥이·같은 이름
-function fixMv(S) { // journal.html clsFix와 같은 방법: 분리·고정을 바꾸면 어긴 학생만 다른 반의 비슷한 학생과 맞바꿈 → [[id, 전 반, 새 반]]
-  const K = V.kids.map(k => ({ ...k })), n = +V.n; if (!K.some(k => k.to)) return [];
+function fixMv(S, only) { // only: 옮겨도 되는 학생(방금 넣은 학생)만 — 어긴 채 두기로 한 학생은 그대로 // // journal.html clsFix와 같은 방법: 분리·고정을 바꾸면 어긴 학생만 다른 반의 비슷한 학생과 맞바꿈 → [[id, 전 반, 새 반]]
+  const K = V.kids.map(k => ({ ...k })), n = +V.n, ok = new Set(only || []); if (!ok.size || !K.some(k => k.to)) return [];
   const R = rules(S), inR = new Set(R.flatMap(r => r.ids)), by = Object.fromEntries(K.map(k => [k.id, k])), two = (r, a, b) => a !== b && by[a].to && by[b].to && (by[a].to === by[b].to) !== r.tog;
   const vec = () => R.flatMap(r => r.ids.flatMap(a => r.ids.filter(b => a < b && two(r, a, b)).map(() => r.tog ? -1 : r.pri))).sort((a, b) => a - b);
   const f = k => [k.sex, k.lv, sp(k), yes(k.vip), yes(k.pvip), ko(k), yes(k.uni), k.from], diff = (a, b) => { const x = f(a), y = f(b); return [10, 3, 5, 4, 4, 4, 2, 1].reduce((s, w, i) => s + (x[i] !== y[i] ? w : 0), 0); };
   for (let t = 0; t < 60; t++) {
     const b0 = vec(); if (!b0.length) break; let best = null;
-    for (const id of new Set(R.flatMap(r => r.ids.filter(a => r.ids.some(b => two(r, a, b)))))) { const A = by[id], from = A.to; if (+A.pin) continue; // 📌 고정 학생은 그대로
+    for (const id of new Set(R.flatMap(r => r.ids.filter(a => ok.has(a) && r.ids.some(b => two(r, a, b)))))) { const A = by[id], from = A.to; if (+A.pin) continue; // 📌 고정 학생은 그대로
       for (const B of K) { if (!B.to || B.to === from || B.to > n || inR.has(B.id) || +B.pin) continue;
         A.to = B.to; B.to = from; const v = vec(), d = diff(A, B); B.to = A.to; A.to = from;
         const c = best && clsCmpV(v, best.v); if (!best || c < 0 || (c === 0 && d < best.d)) best = { A, B, v, d }; } }
