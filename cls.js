@@ -425,14 +425,17 @@ function clsUndo(o) { // 수정 기록 한 줄 되돌리기: 반대로 옮기고
   const by = id => K.find(k => k.id === id).name; clsLogAdd("되돌림: " + o.moves.map(([id, f, t]) => `${by(id)}(${clsBN(t)}→${clsBN(f)})`).join(", "), o.moves.map(([id, f, t]) => [id, t, f]), o.at);
   clsFl = new Set(o.moves.map(m => m[0])); clsSave(); clsDraw(); clsFl = new Set(); clsNotes(true);
 }
+const clsMore = new Set(), clsCnt = {}; // 의견·기록: 오래된 순, 최근 5개만 + '이전 N개 더 보기', 새 글이 오면 맨 아래(최신)로
+function clsTail(box, A) { const k = box.id, n = A.length, h = n > 5 && !clsMore.has(k) ? n - 5 : 0;
+  box.replaceChildren(...(h ? [el("button", { type: "button", class: "more", onclick: () => { clsMore.add(k); clsTail(box, A); } }, `▲ 이전 ${h}개 더 보기`)] : []), ...A.slice(h)); if (clsCnt[k] !== n) { clsCnt[k] = n; box.scrollTop = box.scrollHeight; } }
 async function clsNotes(now) { // 공유 중이면 반편성 표 아래에 선생님들 의견·수정 기록 (오래된 것부터)
   const sh = clsS().share; $("cls-nb").hidden = !sh; if (!sh || (!now && Date.now() - clsNAt < 60000)) return; clsNAt = Date.now();
   const lb = (clsS().log || []).length; if (await clsEdits()) { clsDraw(); clsFl = new Set(); clsToast((clsS().log || []).slice(lb).map(o => [o.who, o.text, o.at])); }
-  const G = clsS().log || []; $("cls-log").replaceChildren(...(G.length ? G.map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), G.some(x => x.of === o.at) ? el("span", { class: "undone" }, "되돌림") : !o.of && clsCanUndo(clsS().kids, o) ? el("button", { type: "button", class: "undo", onclick: () => clsUndo(o) }, "↶ 되돌리기") : null, el("div", {}, o.text))) : [el("p", { class: "tip" }, sh.edit ? "아직 바꾼 것이 없어요." : "다른 선생님은 보기·의견만 할 수 있어요. 내가 바꾼 것도 여기에 남아요.")]));
+  const G = clsS().log || []; clsTail($("cls-log"), G.length ? G.map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), G.some(x => x.of === o.at) ? el("span", { class: "undone" }, "되돌림") : !o.of && clsCanUndo(clsS().kids, o) ? el("button", { type: "button", class: "undo", onclick: () => clsUndo(o) }, "↶ 되돌리기") : null, el("div", {}, o.text))) : [el("p", { class: "tip" }, sh.edit ? "아직 바꾼 것이 없어요." : "다른 선생님은 보기·의견만 할 수 있어요. 내가 바꾼 것도 여기에 남아요.")]);
   const L = $("cls-nl"); if (!L.firstChild) L.textContent = "의견을 불러오는 중…";
   try { const key = await clsKey(sh.pw, sh.salt), N = await Promise.all((await clsNet.notes(sh.id)).map(async d => ({ at: d.at, ...await clsOpen(key, d).catch(() => ({ who: "?", text: "(읽을 수 없는 의견)" })) })));
     $("cls-nt").textContent = `의견 ${N.length} · 기록 ${(clsS().log || []).length}`;
-    L.replaceChildren(...(N.length ? N.sort((x, y) => x.at - y.at).map(o => el("div", { class: "cn" }, el("b", {}, o.who || "선생님"), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), el("div", {}, o.text))) : [el("p", { class: "tip" }, "아직 의견이 없어요. 링크를 받은 선생님이 의견을 올리면 여기에 모여요.")]));
+    clsTail(L, N.length ? N.sort((x, y) => x.at - y.at).map(o => el("div", { class: "cn" }, el("b", {}, o.who || "선생님"), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), el("div", {}, o.text))) : [el("p", { class: "tip" }, "아직 의견이 없어요. 링크를 받은 선생님이 의견을 올리면 여기에 모여요.")]);
   } catch (e) { L.textContent = "의견을 불러오지 못했어요. (" + (e.code || e.message) + ")"; }
 }
 // ── 링크로 명단 받기: 담임 선생님마다 자기 반만 고치는 링크(ask.html?c=걷기&s=반 칸). 공유 암호로 잠가 서버(clsAsk/{id}, 반마다 s/{sid})에. 칸은 걷는 선생님만 만들 수 있어 한 반에 한 장
@@ -475,12 +478,12 @@ function clsAskPop(a) {
   clsAskShow = show;
   const cr = crit(A.crit), see = chk(A.see), add = el("input", { type: "text", maxlength: 12, placeholder: "예: 5반" }), put = async f => { m.textContent = ""; try { await f(); await clsAskPut(A); } catch (e) { m.textContent = clsAskErr(e); } clsSave(); };
   cr.onchange = () => { A.crit = cr.value.trim(); put(() => {}); }; see.onchange = () => { A.see = see.checked; put(() => {}); };
-  pop(a, "링크로 명단 받기", "link", [el("ol", { class: "cls-asko" }, el("li", {}, "반마다 ", el("b", {}, "링크 복사"), "를 눌러 그 반 선생님께만 보내요. 안내 글과 암호 ", el("b", { class: "pw" }, A.pw), " 도 함께 복사돼요"), el("li", {}, "선생님이 쓰는 대로 명단에 ", el("b", {}, "저절로 들어와요"), ". 나중에 고쳐도 저절로 바뀌어요 (이 화면이 열려 있을 때)"), el("li", {}, "반을 나눈 뒤에도 링크는 열려 있어요. 빈칸(생년월일 등)을 나중에 채워도 저절로 들어와요"), el("li", {}, "반편성이 다 끝나면 맨 아래 ", el("b", {}, "'링크 닫기'"), "를 눌러요")), list,
+  pop(a, "링크로 명단 받기", "link", [el("ol", { class: "cls-asko" }, el("li", {}, "반마다 ", el("b", {}, "링크 복사"), "를 눌러 그 반 선생님께만 보내요. 안내 글과 암호 ", el("b", { class: "pw" }, A.pw), " 도 함께 복사돼요"), el("li", {}, "선생님이 쓰는 대로 명단에 ", el("b", {}, "저절로 들어와요"), ". 나중에 고쳐도 저절로 바뀌어요 (이 화면이 열려 있을 때)"), el("li", {}, "반을 나눈 뒤에도 링크는 열려 있어요. 빈칸(생년월일 등)을 나중에 채워도 저절로 들어와요"), el("li", {}, "링크는 닫지 않아도 돼요. 받은 내용을 서버에서 지우고 싶을 때만 맨 아래 ", el("b", {}, "'링크 닫기'"), "를 눌러요 (🗑 모두 지우기를 하면 저절로 닫혀요)")), list,
     el("div", { class: "cls-link" }, add, B("반 더하기", () => { const n = clsAskNames(add.value)[0]; if (!n || A.cls.some(c => c.name === n)) return m.textContent = "새 반 이름을 적어 주세요."; add.value = ""; put(() => clsAskNew(A, n)).then(() => show()); })),
     el("details", {}, el("summary", {}, "기준 글 · 서로 보기 바꾸기"), cr, el("label", { class: "tip" }, see, " 다른 반 표도 서로 볼 수 있게 (고치기는 자기 반만)")), m], () => false, { noSave: true, cls: "cls-sh cls-askp", onClose: () => clsAskShow = null, foot: el("span", { class: "cls-foot" },
-      B("링크 닫기 (반편성이 다 끝나면)", async () => { const L = await show(true); if (!L) return; const fin = clsS().share?.final, no = L.filter(c => !c.rows.length).map(c => c.name); // 끝내기 바로 전에 한 번 더 가져옴
-        if (!await ask((no.length ? `⚠ 아직 안 쓴 반: ${no.join(", ")}\n\n` : "") + (fin ? "⚠ 확정한 뒤에 고친 것은 명단에 안 들어와요.\n\n" : "") + "들어온 명단: " + (L.filter(c => c.rows.length).map(c => `${c.name} ${c.rows.length}명`).join(", ") || "없음") + "\n\n" + "링크를 닫을까요? 각 반 선생님들께 보낸 링크는 더 열리지 않고, 링크에 쓴 내용은 비워져요.\n반편성 화면에는 명단이 그대로 남아요.\n(반을 나누는 동안에는 닫지 않아도 돼요. 나중에 채운 빈칸도 저절로 들어와요)", "링크 닫기", "취소")) return;
-        try { for (const c of A.cls) await clsAskNet.delS(A.id, c.sid); await clsAskNet.del(A.id); delete clsS().ask; clsSave(); document.querySelector(".pop-wrap")?.remove(); clsDraw();  } catch (e) { m.textContent = "지우지 못했어요. " + clsAskErr(e); } }, "main")) });
+      B("링크 닫기", async () => { const L = await show(true); if (!L) return; const fin = clsS().share?.final, no = L.filter(c => !c.rows.length).map(c => c.name); // 끝내기 바로 전에 한 번 더 가져옴
+        if (!await ask((no.length ? `⚠ 아직 안 쓴 반: ${no.join(", ")}\n\n` : "") + (fin ? "⚠ 확정한 뒤에 고친 것은 명단에 안 들어와요.\n\n" : "") + "들어온 명단: " + (L.filter(c => c.rows.length).map(c => `${c.name} ${c.rows.length}명`).join(", ") || "없음") + "\n\n" + "링크를 닫을까요? 각 반 선생님들께 보낸 링크는 더 열리지 않고, 링크에 쓴 내용은 비워져요.\n반편성 화면에는 명단이 그대로 남아요.\n(닫으면 이 현황 창도 다시 열 수 없어요. 꼭 닫지 않아도 돼요)", "링크 닫기", "취소")) return;
+        try { for (const c of A.cls) await clsAskNet.delS(A.id, c.sid); await clsAskNet.del(A.id); delete clsS().ask; clsSave(); document.querySelector(".pop-wrap")?.remove(); clsDraw();  } catch (e) { m.textContent = "지우지 못했어요. " + clsAskErr(e); } })) });
   show();
 }
 // 받은 표(c)를 지금 명단과 견주기: 같은 반의 같은 번호·이름 → (한 명뿐인) 같은 이름 → 같은 줄(rid)에서 이름을 마저 쓰거나 고친 것을 같은 학생으로 봐서 나눈 반·묶음을 지킴
@@ -586,6 +589,7 @@ async function clsPdf(F) { // 반 명단 PDF: 번호·이름 + 고른 정보(F)
 $("cls-form").before(clsMenu("명단 넣기", "download", [["cls-form", "download", "엑셀 양식 받기", "반·번호·이름·성별·학습… 칸이 있는 빈 양식 (적는 법 안내 시트 포함)"], ["cls-up", "sheet", "엑셀 넣기", "반마다 명단 엑셀을 여러 개 한꺼번에 골라도 돼요"], ["cls-paste", "copy", "붙여 넣기", "엑셀·구글 시트에서 표를 복사해 바로 붙여 넣어요"], ["cls-ask", "link", "링크로 명단 받기", "담임 선생님마다 링크를 드려 자기 반 명단을 쓰게 해요"]]));
 $("cls-share").after(clsMenu("파일 추출", "fileout", [["cls-out", "sheet", "엑셀", "전체 시트 + 반마다 시트 · 넣을 정보(생년월일·다문화 등)를 골라요"], ["cls-pdf", "print", "명단 PDF", "가로 한 장에 반을 최대한 많이 · 명단만 또는 정보도 골라 넣어요"]]));
 $("cls-clear").append(ico("trash")); $("cls-share").prepend(ico("share"));
+$("cls-nb").addEventListener("toggle", () => document.querySelectorAll("#cls-nb .cls-notes").forEach(b => b.scrollTop = b.scrollHeight)); // 펼치면 최신(맨 아래)부터
 $("cls-nr").onclick = e => { e.preventDefault(); clsNotes(true); }; // 접힌 줄 안 단추: 펼치지 않고 새로 고침
 $("cls-share").onclick = ev => { const S = clsS(), a = ev.currentTarget;
   if (!S.kids.some(k => k.to)) return ask("먼저 '나누기'를 해 주세요.", "확인", null, a);
@@ -601,5 +605,7 @@ $("cls-share").onclick = ev => { const S = clsS(), a = ev.currentTarget;
 $("cls-askst").onclick = e => clsAskPop(e.currentTarget);
 $("cls-ask").onclick = () => clsAskPop($("cls-ask").parentNode.querySelector(".cls-mnb"));
 $("cls-login").onclick = () => jLogin();
-$("cls-clear").onclick = async ev => { if (clsGuest() && clsS().ask) return ask("링크로 명단을 받는 중이에요. 먼저 명단 넣기 → 링크로 명단 받기 → '링크 닫기'를 눌러 주세요.", "확인", null, ev.currentTarget); if (clsGuest() && clsS().share) return ask("공유 중이에요. 먼저 공유 → '공유 끝내기'를 눌러 공유본을 지운 뒤 비워 주세요.", "확인", null, ev.currentTarget); if (await ask("반편성 명단과 결과, 분리·고정을 모두 지울까요?", "지우기", "취소", ev.currentTarget)) { Object.assign(clsS(), { kids: [], sep: [], tog: [], base: null }); clsGuest() ? localStorage.removeItem("ban-guest") : clsSave(); clsDraw(); } };
+$("cls-clear").onclick = async ev => { const A = clsS().ask; if (clsGuest() && clsS().share) return ask("공유 중이에요. 먼저 공유 → '공유 끝내기'를 눌러 공유본을 지운 뒤 비워 주세요.", "확인", null, ev.currentTarget); if (await ask("반편성 명단과 결과, 분리·고정을 모두 지울까요?" + (A ? "\n담임 선생님들께 보낸 '링크로 명단 받기' 링크도 닫혀요." : ""), "지우기", "취소", ev.currentTarget)) {
+  if (A) try { for (const c of A.cls) await clsAskNet.delS(A.id, c.sid); await clsAskNet.del(A.id); delete clsS().ask; } catch (e) { return ask("링크를 닫지 못해 지우지 않았어요. 인터넷 연결을 확인해 주세요.", "확인", null); } // 다 지울 때 명단 받기 링크도 (서버에 남지 않게)
+  Object.assign(clsS(), { kids: [], sep: [], tog: [], base: null }); clsGuest() ? localStorage.removeItem("ban-guest") : clsSave(); clsDraw(); } };
 }
