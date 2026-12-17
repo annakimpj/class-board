@@ -78,3 +78,6 @@ div.cls-go-to a:hover { background: #E0EBFF; }
 /* 내보내기 정보 고르기 */
 .pop.cls-outp { width: min(420px, 92vw); } .cls-outp .cls-ckb { display: flex; gap: 6px; margin: 6px 0; } .cls-outp .cls-ckb button { font-size: 12.5px; padding: 2px 10px; }
 .cls-outp .cls-cks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; margin: 4px 0 8px; } .cls-outp .cls-cks label { display: flex; align-items: center; gap: 4px; font-size: 13.5px; cursor: pointer; }
+/* 분리·고정: 제목 줄의 화살표로 묶음만 접기 (제목·새 묶음 단추는 늘 보임) */
+.cls-grp h5 button.ar { border: 0; background: none; padding: 0 2px 0 0; font-size: 15px; color: var(--muted); cursor: pointer; transition: transform .15s; } .cls-top.fold .cls-grp h5 button.ar { transform: rotate(-90deg); }
+.cls-grp h5 .cnt { display: none; } .cls-top.fold .cls-grp h5 .cnt { display: inline; } .cls-top.fold .cls-grp > :not(h5) { display: none; } .cls-top.fold .cls-grp h5 { margin-bottom: 0; }
