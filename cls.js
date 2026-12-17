@@ -325,7 +325,7 @@ function clsGrp(g) { // 분리·고정 칸: 묶음마다 학생 이름표 + 찾�
 }
 function clsFix() { // 나눈 뒤 분리·고정·쌍둥이를 바꾸면 바로: 어긴 학생만 다른 반의 비슷한 학생(성별·학습·표시, 마지막으로 원래 반)과 맞바꿈. 손으로 옮긴 나머지는 그대로
   const S = clsS(), K = S.kids, n = +S.n; if (!K.some(k => k.to)) return 0;
-  const R = clsRules(K, S), inR = new Set(R.flatMap(r => r.ids)), by = Object.fromEntries(K.map(k => [k.id, k])), moved = new Set();
+  const R = clsRules(K, S), inR = new Set(R.flatMap(r => r.ids)), by = Object.fromEntries(K.map(k => [k.id, k])), moved = new Set(); const at0 = new Map(K.map(k => [k.id, k.to])); // 옮기기 전 반 (수정 기록용)
   const vec = () => R.flatMap(r => r.ids.flatMap(a => r.ids.filter(b => a < b && by[a].to && by[b].to && (by[a].to === by[b].to) !== r.tog).map(() => r.tog ? -1 : r.pri))).sort((a, b) => a - b); // 어긴 것 (고정이 가장 먼저, 그다음 분리 순위)
   const f = k => [k.sex, k.lv, clsSp(k), clsYes(k.vip), clsYes(k.pvip), clsKo(k), clsYes(k.uni), k.from], diff = (a, b) => { const x = f(a), y = f(b); return [10, 3, 5, 4, 4, 4, 2, 1].reduce((s, w, i) => s + (x[i] !== y[i] ? w : 0), 0); };
   for (let t = 0; t < 60; t++) {
@@ -337,6 +337,8 @@ function clsFix() { // 나눈 뒤 분리·고정·쌍둥이를 바꾸면 바로:
     if (!best || clsCmpV(best.v, b0) >= 0) break; // 더 나아지지 않으면 그만 (남은 건 빨갛게)
     const { A, B } = best; [A.to, B.to] = [B.to, A.to]; moved.add(A.id); moved.add(B.id);
   }
+  const mv = [...moved].map(id => [id, at0.get(id) || 0, by[id].to]).filter(([, f, t]) => f !== t); // 저절로 옮긴 것도 수정 기록에 (안 남기면 '기록에 없는데 반이 바뀜' — 되돌리기도 됨)
+  if (mv.length) clsLogAdd("분리·묶기 조건에 맞게 저절로 옮김: " + mv.map(([id, f, t]) => `${by[id].name}(${clsBN(f)}→${clsBN(t)})`).join(", "), mv);
   clsFl = moved; return moved.size;
 }
 function clsAdd(L) { const K = clsS().kids, key = k => k.from + "|" + k.no + "|" + k.name, has = new Map(K.map(k => [key(k), k])), nw = L.filter(k => !has.has(key(k)));
