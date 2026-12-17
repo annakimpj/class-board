@@ -113,3 +113,7 @@ div.cls-go-to { gap: 14px; } div.cls-go-to a { border: 0; background: none; padd
 #p-cls .cls-grp .gr .x:hover { color: #e03131; text-decoration: underline; }
 #p-cls .cls-grp .gr button.on:hover { color: #e03131; text-decoration: line-through; }
 #p-cls .cls-grp h5 { position: sticky; top: -6px; padding: 4px 0; z-index: 1; background: inherit; }
+/* 묶음 줄 사이 선 + 쓰레기통 */
+#p-cls .cls-grp .gr .x { color: #adb5bd; line-height: 0; padding: 3px 4px; } #p-cls .cls-grp .gr .x:hover { color: #e03131; text-decoration: none; }
+#p-cls .cls-grp .gr .x svg { width: 17px; height: 17px; }
+#p-cls #cls-sep .gr + .gr, #p-cls #cls-tog .gr + .gr { border-top: 1px dashed #0002; padding-top: 6px; margin-top: 6px; }
