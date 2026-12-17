@@ -59,3 +59,4 @@
 #cls-lg .gb, .lg .gb { margin-left: 6px; border-color: #E03131; color: #C92A2A; font-weight: 600; } #cls-lg.on, .lg.on { background: #FFF6D6; border-radius: 10px; padding: 2px 8px; }
 .selb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: #2E2A26; flex: 1; } .selb > b { font-weight: 700; } .selb .mv { display: inline-flex; align-items: center; gap: 3px; margin: 0 4px; } .selb .mv button { padding: 0 8px; }
 .selb button.main { background: #343A40 !important; color: #fff !important; border-color: #343A40 !important; } .selb button.x { margin-left: auto; }
+#p-cls > .box > .cls-top, #p-cls > .box > #cls-lg { flex: none; } /* 반 칸 높이를 맞출 때 위 칸·안내 줄이 눌려 겹치지 않게 */

@@ -241,7 +241,7 @@ function clsDraw() {
 }
 const clsSelUI = () => { const S = clsS(), K = S.kids, n = +S.n, P = (clsSel = clsSel.filter(id => K.some(k => k.id === id))).map(id => K.find(k => k.id === id)); // 명단 위 안내 줄: 고른 학생과 할 일 단추 (명단 크기는 그대로)
   const B = (t, f, c = "", ti = "") => el("button", { type: "button", class: c, title: ti, onclick: f }, t);
-  if (!P.length) return el("span", { class: "how" }, el("b", {}, "학생을 누르면"), " 골라져요 → 여기에 맞바꾸기·옮기기·묶기 단추가 떠요 · 끌어서 옮겨도 돼요 · ", el("b", {}, "오른쪽 버튼"), " 고치기 ",
+  if (!P.length) return el("span", { class: "how" }, el("b", {}, "학생을 누르면"), " 골라져요(여기에 단추) · 끌어서 옮겨도 돼요 · ", el("b", {}, "오른쪽 버튼"), " 고치기 ",
     B("🚫🤝 분리·고정 조건 넣기", () => { const b = document.querySelector("#cls-sep .new button"); $("cls-sep").scrollIntoView({ block: "nearest" }); b ? b.click() : document.querySelector("#cls-sep input")?.focus(); }, "gb", "서로 다른 반(분리)·꼭 같은 반(고정)이 돼야 할 학생들을 정해요"));
   const two = P.length === 2 && P[0].to !== P[1].to;
   return el("span", { class: "selb" }, el("b", {}, `${P.map(k => `${k.name}(${k.to ? clsBN(k.to) : "안 나눔"})`).join(" · ")} 골랐어요`), P.length < 2 ? el("small", {}, "한 명 더 누르면 맞바꾸기·묶기") : null,
