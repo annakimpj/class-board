@@ -108,3 +108,8 @@ div.cls-go-to { gap: 14px; } div.cls-go-to a { border: 0; background: none; padd
 #p-cls .cls-grp .gr .gj { font-size: 11px; opacity: .75; margin: 0 -2px; }
 #p-cls .cls-grp .emp { display: block; width: 100%; margin: 6px 0 2px; padding: 10px; border: 1.5px dashed; border-radius: 10px; font-size: 13.5px; font-weight: 600; text-align: center; justify-content: center; cursor: pointer; } #p-cls #cls-sep .emp { color: #C92A2A; border-color: #EBA5A5; background: #fff; } #p-cls #cls-tog .emp { color: #1864AB; border-color: #9FC0E6; background: #fff; } #p-cls .cls-grp .emp:hover { filter: brightness(.97); }
 .selb button.sepb, .selb button.togb, .selb button.pinb { background: #fff !important; border: 1px solid #E2DDD5 !important; font-weight: 600; } .selb button.sepb { color: #C92A2A !important; } .selb button.togb { color: #1864AB !important; } .selb button.pinb { color: #8A6D00 !important; } .selb button:is(.sepb, .togb, .pinb):hover { background: #FAF7F2 !important; } .selb button:is(.sepb, .pinb) { position: relative; margin-left: 12px; } .selb button:is(.sepb, .pinb)::before { content: ""; position: absolute; left: -10px; top: 5px; bottom: 5px; border-left: 1px solid #E3D9BC; } /* 분리하기·묶기 | 반 지정: 같은 흰 단추에 글자 색만, 사이 가는 줄 */
+/* ✕ 줄이기: 이름표는 눌러서 빼기, 묶음 지우기는 작은 글자 · 상자 제목 줄은 스크롤해도 보이게 */
+#p-cls .cls-grp .gr .x { font-size: 12px; color: #868e96; background: none; border: 0; padding: 2px 4px; margin-left: auto; }
+#p-cls .cls-grp .gr .x:hover { color: #e03131; text-decoration: underline; }
+#p-cls .cls-grp .gr button.on:hover { color: #e03131; text-decoration: line-through; }
+#p-cls .cls-grp h5 { position: sticky; top: -6px; padding: 4px 0; z-index: 1; background: inherit; }
