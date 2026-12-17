@@ -241,12 +241,11 @@ function clsDraw() {
 }
 const clsSelUI = () => { const S = clsS(), K = S.kids, n = +S.n, P = (clsSel = clsSel.filter(id => K.some(k => k.id === id))).map(id => K.find(k => k.id === id)); // 명단 위 안내 줄: 고른 학생과 할 일 단추 (명단 크기는 그대로)
   const B = (t, f, c = "", ti = "") => el("button", { type: "button", class: c, title: ti, onclick: f }, t);
-  if (!P.length) return el("span", { class: "how" }, el("b", {}, "학생을 누르면"), " 골라져요(여기에 단추) · 끌어서 옮겨도 돼요 · ", el("b", {}, "오른쪽 버튼"), " 고치기 ",
-    B("🚫🤝 분리·고정 조건 넣기", () => { const b = document.querySelector("#cls-sep .new button"); $("cls-sep").scrollIntoView({ block: "nearest" }); b ? b.click() : document.querySelector("#cls-sep input")?.focus(); }, "gb", "서로 다른 반(분리)·꼭 같은 반(고정)이 돼야 할 학생들을 정해요"));
+  if (!P.length) return el("span", { class: "how" }, el("b", {}, "학생을 누르면"), " 골라져요(여기에 단추) · 끌어서 옮겨도 돼요 · ", el("b", {}, "오른쪽 버튼"), " 고치기");
   const two = P.length === 2 && P[0].to !== P[1].to;
   return el("span", { class: "selb" }, el("b", {}, `${P.map(k => `${k.name}(${k.to ? clsBN(k.to) : "안 나눔"})`).join(" · ")} 골랐어요`), P.length < 2 ? el("small", {}, "한 명 더 누르면 맞바꾸기·묶기") : null,
     two ? B("⇄ 맞바꾸기", () => clsMove(P[0].id, P[1].to, P[1]), "main") : null,
-    K.some(k => k.to) ? el("span", { class: "mv" }, "옮기기", ...Array.from({ length: n }, (_, i) => B(clsBN(i + 1).replace("반", ""), () => clsMoveSel(i + 1), "", `고른 학생을 ${clsBN(i + 1)}으로`))) : null,
+    K.some(k => k.to) ? el("span", { class: "mv" }, "옮기기", ...Array.from({ length: n }, (_, i) => P.every(k => k.to === i + 1) ? null : B(clsBN(i + 1).replace("반", ""), () => clsMoveSel(i + 1), "", `고른 학생을 ${clsBN(i + 1)}으로`))) : null,
     P.length > 1 ? B("🚫 분리로 묶기", () => clsGrpSel("sep"), "", "서로 다른 반이 되게") : null, P.length > 1 ? B("🤝 같은 반으로 묶기", () => clsGrpSel("tog"), "", "꼭 같은 반이 되게") : null,
     P.every(k => k.to) ? (P.every(k => +k.pin) ? B("📌 지정 풀기", () => clsPinSel(false), "", "다시 나누기·맞바꾸기에서 옮겨질 수 있게") : B("📌 이 반에 지정", () => clsPinSel(true), "", "나누기·맞바꾸기에서 지금 반에 그대로 (예: 전학 갈 학생)")) : null,
     B("취소", () => { clsSel = []; clsDraw(); }, "x", "다시 누르면 하나씩 빠져요")); };
@@ -302,7 +301,7 @@ function clsGrp(g) { // 분리·고정 칸: 묶음마다 학생 이름표 + 찾�
         hits.replaceChildren(...L.map(k => el("button", { type: "button", onclick: () => { (G[gi] ||= []).push(k.id); clsFix(); clsSave(); clsDraw(); clsFl = new Set(); if (g === "sep" && G[gi].length === +S.n + 1) ask(clsOverMsg(gi, G[gi].length, +S.n), "확인", null); box.querySelector(`[data-g="${gi}"]`)?.focus(); } }, tag(k))), ...(v && !L.length ? [el("small", { class: "tip" }, "명단에 없어요")] : [])); },
       onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); hits.querySelector("button")?.click(); } } }); return [q, hits]; };
   G.forEach((ids, gi) => ids.splice(0, ids.length, ...ids.filter(id => K.some(k => k.id === id)))); for (let i = G.length - 1; i >= 0; i--) if (!G[i].length) G.splice(i, 1); // 명단에서 빠진 학생은 묶음에서도
-  box.replaceChildren(el("h5", { title: g === "sep" ? "묶음 안 학생끼리 모두 다른 반 · 다 못 지키면 분리 1부터 지켜요" : "묶음 안 학생끼리 같은 반" }, g === "sep" ? "분리" : "고정", el("small", {}, g === "sep" ? " 서로 다른 반으로" : " 꼭 같은 반으로"), el("span", { class: "new" }, el("button", { type: "button", onclick: e => { const [q, hits] = find(G.length); q.placeholder = "학생 이름"; e.currentTarget.replaceWith(el("span", { class: "srch" }, ico("search"), q), hits); q.focus(); } }, "+ 새 묶음"))),
+  box.replaceChildren(el("h5", { title: g === "sep" ? "묶음 안 학생끼리 모두 다른 반 · 다 못 지키면 분리 1부터 지켜요" : "묶음 안 학생끼리 같은 반" }, g === "sep" ? "분리" : "고정", el("small", {}, g === "sep" ? " 서로 다른 반으로" : " 꼭 같은 반으로"), el("span", { class: "new" }, el("button", { type: "button", onclick: e => { const [q, hits] = find(G.length); q.placeholder = "학생 이름"; e.currentTarget.replaceWith(el("span", { class: "srch" }, ico("search"), q), hits); q.focus(); }, class: "nb " + g }, g === "sep" ? "+ 새 분리 묶음 만들기" : "+ 새 고정 묶음 만들기"))),
     ...clsTwins(K).filter(ids => clsTwTog(S, ids) === (g === "tog")).map(ids => el("div", { class: "gr tw" }, el("b", { class: "gn" }, "쌍둥이"), ...ids.map(id => el("span", { class: "tg" }, tag(K.find(k => k.id === id)))),
       el("button", { type: "button", class: "x", title: g === "sep" ? "같은 반으로 (고정 칸으로 옮김)" : "다른 반으로 (분리 칸으로 옮김)", onclick: () => { const key = [...ids].sort().join("|"); S.twinTog ||= clsTwins(K).filter(x => clsTwTog(S, x)).map(x => [...x].sort().join("|"));
         S.twinTog = g === "sep" ? [...S.twinTog, key] : S.twinTog.filter(x => x !== key); clsFix(); clsSave(); clsDraw(); clsFl = new Set(); } }, g === "sep" ? "⇄ 고정" : "⇄ 분리"))), // 새 묶음 찾기 칸은 제목 줄에

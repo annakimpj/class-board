@@ -80,7 +80,7 @@ button, input, textarea { border-width: 1px; } button.main { background: var(--a
 .gfold { margin-bottom: 10px; } .gfold > summary { list-style: none; width: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-height: 34px; padding: 5px 12px; margin: 0; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); font-weight: 500; font-size: 13.5px; color: #5A544D; } .gfold > summary::-webkit-details-marker { display: none; } .gfold > summary:hover { background: #F1EEE9; }
 .gfold .ar { font-size: 10px; color: var(--muted); transition: transform .15s; } .gfold[open] .ar { transform: rotate(90deg); } .gfold[open] > summary { margin-bottom: 8px; }
 .gfold .warn { white-space: nowrap; height: 22px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 6px; background: #FFF3C4; border: 1px solid #F0D98A; color: #7A5B00; font-size: 12px; font-weight: 600; }
-.gtop .gs-c h3, .gt.gs { color: #A94442; } .gtop .gg-c h3, .gt.gg { color: #3D6690; }
+.gadd input { width: 230px; border: 1.5px solid; font-weight: 600; } .gs-c > .gadd input { border-color: #e8a0a0; background: #fff5f5; } .gg-c > .gadd input { border-color: #9fc0e6; background: #f3f8ff; } .gs-c > .gadd input::placeholder { color: #c0392b; } .gg-c > .gadd input::placeholder { color: #2f6db0; } .gtop .gs-c h3, .gt.gs { color: #A94442; } .gtop .gg-c h3, .gt.gg { color: #3D6690; }
 .gr { border: 1px solid #EBD3D0; background: #FBF4F3; } .gr.gg { border-color: #CFDDEA; background: #F2F6FA; }
 .ck { border-top-color: #F1EEE9; } .ck:hover { background: #F7F5F1; } .ck.sel { outline: 1.5px solid #D9B44A; background: #FFF7DB; } .ck.moved { background: #FFF7DB; } .col h4.go { background: #FFF7DB; }
 .ck.b b { color: #33507A; } .ck.g b { color: #9A4B63; } .ck b::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: 2px; background: #CFC9C1; } .ck.b b::before { background: #8EA6C8; } .ck.g b::before { background: #D9A3B4; }
@@ -183,7 +183,7 @@ const selUI = () => { const P = (sel = sel.filter(id => V.kids.some(k => k.id ==
   const B = (t, f, c = "", ti = "") => el("button", { type: "button", class: c, title: ti, onclick: f }, t), two = P.length === 2 && P[0].to !== P[1].to;
   return el("span", { class: "selb" }, el("b", {}, `${P.map(k => `${k.name}(${clsBN(k.to)})`).join(" · ")} 골랐어요`), P.length < 2 ? el("small", {}, "한 명 더 누르면 맞바꾸기·묶기") : null,
     two ? B("⇄ 맞바꾸기", () => move(P[0].id, P[1].to, P[1].id), "main") : null,
-    el("span", { class: "mv" }, "옮기기", ...Array.from({ length: +V.n }, (_, i) => B(clsBN(i + 1).replace("반", ""), () => moveSel(i + 1), "", `고른 학생을 ${clsBN(i + 1)}으로`))),
+    el("span", { class: "mv" }, "옮기기", ...Array.from({ length: +V.n }, (_, i) => P.every(k => k.to === i + 1) ? null : B(clsBN(i + 1).replace("반", ""), () => moveSel(i + 1), "", `고른 학생을 ${clsBN(i + 1)}으로`))),
     P.length > 1 ? B("🚫 분리로 묶기", () => grpSel("sep"), "", "서로 다른 반이 되게") : null, P.length > 1 ? B("🤝 같은 반으로 묶기", () => grpSel("tog"), "", "꼭 같은 반이 되게") : null,
     P.every(k => +k.pin) ? B("📌 지정 풀기", () => pinSel(false), "", "다시 나누기·맞바꾸기에서 옮겨질 수 있게") : B("📌 이 반에 지정", () => pinSel(true), "", "나누기·맞바꾸기에서 지금 반에 그대로 (예: 전학 갈 학생)"),
     B("취소", () => { sel = []; draw(V); }, "x", "다시 누르면 하나씩 빠져요")); };
@@ -216,7 +216,7 @@ function draw(P) { stat(P);
   $("nf").hidden = !!doc.final; $("qp").innerHTML = HELP();
   const cnt = (L, f) => L.filter(f).length;
   const sb = canEdit() && selUI(); $("lg").classList.toggle("on", !!sb);
-  $("lg").replaceChildren(sb || el("span", { class: "how" }, ...(doc.final ? ["확정된 반편성이에요"] : canEdit() ? [el("b", {}, "학생을 누르면"), " 골라져요(여기에 단추) · 끌어서 놓아도 돼요 ", el("button", { type: "button", class: "gb", title: "서로 다른 반(분리)·꼭 같은 반(고정)이 돼야 할 학생들을 정해요", onclick: gOpen }, "🚫🤝 분리·고정 조건 넣기")] : [el("b", {}, "학생"), "을 누르면 의견 칸에 이름이 들어가요"])), sb ? "" : el("span", { class: "keys" }, ...LG));
+  $("lg").replaceChildren(sb || el("span", { class: "how" }, ...(doc.final ? ["확정된 반편성이에요"] : canEdit() ? [el("b", {}, "학생을 누르면"), " 골라져요(여기에 단추) · 끌어서 놓아도 돼요"] : [el("b", {}, "학생"), "을 누르면 의견 칸에 이름이 들어가요"])), sb ? "" : el("span", { class: "keys" }, ...LG));
   const drop = (e, c, b) => { if (!canEdit()) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.closest(".col")?.classList.remove("over"); const a = e.dataTransfer.getData("text/plain"); if (a && a !== b) move(a, c, b); }; // 끌어서 반 칸에 놓으면 옮기고, 학생 위에 놓으면 맞바꿈
   $("cols").replaceChildren(...Array.from({ length: P.n }, (_, i) => i + 1).map(c => { const L = P.kids.filter(k => k.to === c).sort((a, b) => a.name.localeCompare(b.name, "ko")); // 가나다 = 출석번호
     return el("div", { class: "col", ondragover: e => { if (canEdit()) { e.preventDefault(); e.currentTarget.classList.add("over"); } }, ondragleave: e => e.currentTarget.classList.remove("over"), ondrop: e => drop(e, c) }, el("h4", { class: sel.some(id => P.kids.find(k => k.id === id)?.to !== c) ? "go" : "", onclick: () => sel.length && moveSel(c) }, `${clsBN(c)} ${L.length}명`, null),
@@ -298,7 +298,7 @@ function grp() { // 분리·고정 칸: 수정 가능이면 학생 더하기·�
       ...(ed ? find("+ 학생 더하기", ids, id => { ids.push(id); gF = g + gi; put(`${lb(g, gi)}에 넣음: ${nm(id).name}`); }, g + gi) : []), ids.length < 2 ? el("small", { class: "tip" }, "한 명 더") : null,
       ed ? el("button", { type: "button", class: "x", title: "묶음 지우기", onclick: () => { S[g].splice(gi, 1); put(`${lb(g, gi)} 지움`); } }, "✕") : null)),
     ed && !S[g].length ? el("p", { class: "tip gx" }, g === "sep" ? "예) 자주 다투는 학생들을 묶으면 서로 다른 반이 돼요. 반 명단에서 학생들을 눌러 고르고 아래 '🚫 분리로 묶기'를 눌러도 돼요." : "예) 서로 의지하는 학생들을 묶으면 같은 반이 돼요. 반 명단에서 학생들을 눌러 고르고 아래 '🤝 같은 반으로 묶기'를 눌러도 돼요.") : null,
-    ...(ed ? [el("div", { class: "gadd" }, ...find(`+ 새 ${t} 묶음`, [], id => { S[g].push([id]); gF = g + (S[g].length - 1); put(`${lb(g, S[g].length - 1)} 만듦: ${nm(id).name}`); }))] : S[g].length ? [] : [el("p", { class: "tip" }, "없어요")]))));
+    ...(ed ? [el("div", { class: "gadd" }, ...find(`+ 새 ${t} 묶음 만들기 (학생 이름)`, [], id => { S[g].push([id]); gF = g + (S[g].length - 1); put(`${lb(g, S[g].length - 1)} 만듦: ${nm(id).name}`); }))] : S[g].length ? [] : [el("p", { class: "tip" }, "없어요")]))));
   if (gF) { $("gd").open = true; $("gc").querySelector(`[data-g="${gF}"]`)?.focus(); gF = null; } // 방금 넣은 묶음의 '+ 학생 더하기'로
 }
 const HELP = () => (doc.final ? "<b>확정됐어요</b><span>보기만 할 수 있어요</span>" : canEdit()
