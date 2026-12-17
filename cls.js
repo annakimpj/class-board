@@ -185,7 +185,7 @@ const clsStat = (K, n) => { // 반별 통계: 반 칸 위가 아니라 반 표 �
 const clsFit = (C, top) => { // 반 칸 학생 줄 높이를 화면에 맞춤 → 반 안에서 스크롤 없이 한 화면에 다 보임 (가장 많은 반 기준, 13~26px)
   if (!C?.offsetParent) return; const L = [...C.querySelectorAll(".ckl")];
   if (!top) { C.style.height = ""; if (!L.length) return; const B = C.parentElement; // 반 칸은 화면 높이를 다 쓰고, 아래 통계표는 내려서 봄
-    C.style.height = Math.max(240, B.clientHeight - (C.getBoundingClientRect().top - B.getBoundingClientRect().top + B.scrollTop) - 4) + "px"; }
+    C.style.height = Math.max(240, B.clientHeight - (C.getBoundingClientRect().top - B.getBoundingClientRect().top + B.scrollTop) - 4 - (C.nextElementSibling?.classList.contains("cls-pkh") ? C.nextElementSibling.offsetHeight + 8 : 0)) + "px"; } // 고른 학생 줄이 있으면 그만큼 비움
   if (!L.length) return;
   const c = C.children.length, rows = Math.ceil(c / 6), per = Math.ceil(c / rows); // 한 줄에 6반까지, 7반부터 고르게 두 줄 (10반 → 5+5)
   C.classList.toggle("rows", rows > 1); C.style.setProperty("--per", per);
@@ -240,7 +240,7 @@ function clsDraw() {
   if (K.some(k => k.to) && $("p-cls").offsetParent && !localStorage.getItem("cls-qpin")) document.querySelector("#p-cls .cls-q").classList.add("pin"); // 처음 한 번: ⓘ 도움말을 펼쳐 둠, 닫기를 눌러야 닫힘
 }
 const clsSelBar = () => { const S = clsS(), K = S.kids, n = +S.n, P = (clsSel = clsSel.filter(id => K.some(k => k.id === id))).map(id => K.find(k => k.id === id)); let h = document.querySelector(".cls-pkh"); // 고른 학생과 할 일 단추를 아래에
-  if (!P.length || !$("p-cls").offsetParent) return h?.remove(); h ||= document.body.appendChild(el("div", { class: "cls-pkh", role: "status" }));
+  if (!P.length || !$("p-cls").offsetParent) return h?.remove(); if (!h) { h = el("div", { class: "cls-pkh", role: "status" }); $("cls-cols").after(h); } // 반 명단 바로 밑에
   const B = (t, f, c = "", ti = "") => el("button", { type: "button", class: c, title: ti, onclick: f }, t), two = P.length === 2 && P[0].to !== P[1].to;
   h.replaceChildren(el("div", { class: "who" }, `${P.length}명 골랐어요: `, P.map(k => `${k.name}(${k.to ? clsBN(k.to) : "안 나눔"})`).join(" · "), el("small", {}, P.length < 2 ? "  · 한 명 더 누르면 맞바꾸기·묶기" : "")),
     el("div", { class: "bs" }, two ? B("⇄ 맞바꾸기", () => clsMove(P[0].id, P[1].to, P[1]), "main") : null,
@@ -303,7 +303,7 @@ function clsGrp(g) { // 분리·고정 칸: 묶음마다 학생 이름표 + 찾�
         S.twinTog = g === "sep" ? [...S.twinTog, key] : S.twinTog.filter(x => x !== key); clsFix(); clsSave(); clsDraw(); clsFl = new Set(); } }, g === "sep" ? "⇄ 고정" : "⇄ 분리"))), // 새 묶음 찾기 칸은 제목 줄에
     ...G.map((ids, gi) => el("div", { class: "gr" + (g === "sep" && ids.length > +S.n ? " over" : ""), title: g === "sep" && ids.length > +S.n ? `새 반(${S.n}개)보다 많아요` : "" }, el("b", { class: "gn", title: g === "sep" ? "순위: 숫자가 작을수록 먼저 지켜요" : "" }, `${g === "sep" ? "분리" : "고정"} ${gi + 1}`, clsSameName(K, ids) ? el("small", {}, " 같은 이름") : null), g === "sep" && G.length > 1 ? el("span", { class: "mv" }, ...[[-1, "▲", "순위 올리기"], [1, "▼", "순위 내리기"]].map(([d, t, ti]) => el("button", { type: "button", title: ti, "aria-label": ti, ...(G[gi + d] ? {} : { disabled: "" }), onclick: () => { [G[gi], G[gi + d]] = [G[gi + d], G[gi]]; clsFix(); clsSave(); clsDraw(); clsFl = new Set(); } }, t))) : null, ...ids.map(id => K.find(k => k.id === id)).map(k => el("button", { type: "button", class: "on", title: "빼기", onclick: () => { ids.splice(ids.indexOf(k.id), 1); clsFix(); clsSave(); clsDraw(); clsFl = new Set(); } }, tag(k), " ✕")),
       ...find(gi), ids.length < 2 ? el("small", { class: "tip" }, "한 명 더") : null, el("button", { type: "button", class: "x", title: "묶음 지우기", onclick: () => { G.splice(gi, 1); clsFix(); clsSave(); clsDraw(); clsFl = new Set(); } }, "✕"))),
-    ...(G.length ? [] : [el("p", { class: "tip ex" }, g === "sep" ? "예) 자주 다투는 학생들을 묶으면 서로 다른 반이 돼요. 반 명단에서 학생을 누르고 학생들을 눌러 고르고 아래 '🚫 분리로 묶기'를 눌러도 돼요." : "예) 서로 의지하는 학생들을 묶으면 같은 반이 돼요. 반 명단에서 학생을 누르고 학생들을 눌러 고르고 아래 '🤝 같은 반으로 묶기'를 눌러도 돼요.")]),
+    ...(G.length ? [] : [el("p", { class: "tip ex" }, g === "sep" ? "예) 자주 다투는 학생들을 묶으면 서로 다른 반이 돼요. 반 명단에서 학생들을 눌러 고르고 아래 '🚫 분리로 묶기'를 눌러도 돼요." : "예) 서로 의지하는 학생들을 묶으면 같은 반이 돼요. 반 명단에서 학생들을 눌러 고르고 아래 '🤝 같은 반으로 묶기'를 눌러도 돼요.")]),
   );
 }
 function clsFix() { // 나눈 뒤 분리·고정·쌍둥이를 바꾸면 바로: 어긴 학생만 다른 반의 비슷한 학생(성별·학습·표시, 마지막으로 원래 반)과 맞바꿈. 손으로 옮긴 나머지는 그대로
