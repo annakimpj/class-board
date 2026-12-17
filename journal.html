@@ -222,6 +222,7 @@
   .cls-col { flex: 1 1 0; min-width: 0; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; min-height: 80px; } .cls-col.over { border-color: var(--accent); } .cls-col.bad { border-color: #e03131; }
   .cls-col h4 { margin: 0; padding: 6px 8px; font-size: 14px; background: #faf8f5; border-radius: 10px 10px 0 0; position: sticky; top: 0; z-index: 1; } .cls-col h4 small { display: flex; flex-wrap: wrap; row-gap: 3px; margin: 3px 0 0 -9px; clip-path: inset(0 0 0 9px); font-weight: normal; color: var(--muted); font-size: 12px; } .cls-col h4 small span { white-space: nowrap; padding: 0 7px; margin-left: 0; border-left: 1.5px solid #cfc5b8; line-height: 1.25; } /* 한 줄에 이어 쓰고 칸마다 세로줄 */
   .ck { display: flex; gap: 4px; align-items: center; padding: 3px 8px; border-top: 1px solid #f1ece5; font-size: 13.5px; cursor: grab; } .ck i { font-style: normal; color: var(--muted); font-size: 12px; min-width: 18px; } .ck b { font-weight: 600; flex: 1; white-space: nowrap; } .ck small { color: var(--muted); font-size: 11.5px; }
+  .ck .t.pn { background: #fff3bf; } .cls-pkh { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 150; background: #343a40; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; box-shadow: 0 6px 20px #0003; max-width: 92vw; }
   .ck.b b { color: #1c7ed6; } .ck.g b { color: #d6336c; } .ck .t { font-size: 11px; padding: 0 4px; border-radius: 4px; background: #f1ece5; } .ck .t.m { background: #d3f9d8; } .ck .t.p { background: #ffec99; } .ck .t.w { background: #e5dbff; } .ck .t.v { background: #ffc9c9; } .ck .t.q { background: #ffd8a8; } .ck .t.u { background: #f3d9fa; } .ck.bad { background: #fff0f0; box-shadow: inset 3px 0 #e03131; } @keyframes clsfl { 0%, 40% { background: #ffe066; } 100% { background: transparent; } } .ck.moved { animation: clsfl 2s ease-out; } .ck.sel { background: #fff3bf; outline: 2px solid #fab005; outline-offset: -2px; } .ck .t.rs { background: #ffc9c9; color: #c92a2a; } .ck .t.rt { background: #a5d8ff; color: #1864ab; } .cls-col h4.go { cursor: pointer; background: #fff3bf; }
   .cls-link { display: flex; gap: 6px; align-items: center; } .pop.cls-sh { width: min(600px, 94vw); max-width: none; } .cls-link input { flex: 1; min-width: 0; font-size: 13px; } .cls-link a { white-space: nowrap; } .cls-notes { max-height: 260px; overflow: auto; } .cls-sh h4 { margin: 10px 0 2px; } .cls-notes .cn { border-top: 1px solid var(--line); padding: 6px 0; white-space: pre-wrap; } .cls-notes small { color: var(--muted); } .cls-foot { display: contents; } .cls-pw input { width: 160px; }
   .ban header, .ban #subnav { display: none !important; }
@@ -2320,12 +2321,14 @@ function clsTry(K, n, R, cut) { // → { id: 새 반(1~n) }. 같이 = 한 덩어
   const add = (u, i, d = 1) => u.forEach(k => { C[i].size += d * w(k); at[k.id] = d > 0 ? i : undefined; feats(k).forEach(t => C[i].c[t] = (C[i].c[t] || 0) + d); });
   const cost = (u, i) => { const c = { ...C[i].c }; let s = 0; u.forEach(k => feats(k).forEach(t => { s += wt[t[0]] * (2 * (c[t] || 0) + 1); c[t] = (c[t] || 0) + 1; })); return s; };
   const vio = (u, i) => u.flatMap(k => [...(sep[k.id] || [])].filter(([o]) => at[o] === i).map(([, p]) => p)).sort((a, b) => a - b), bad = (u, i) => vio(u, i).length > 0;
-  const units = Object.values(Object.groupBy(K, k => f(k.id))), hard = u => u.length * 9 + u.reduce((s, k) => s + (sep[k.id]?.size || 0) * 3 + clsSp(k) * 4 + clsPt(k) * 3 + clsKo(k), 0) + Math.random();
-  units.map(u => [hard(u), u]).sort((a, b) => b[0] - a[0]).forEach(([, u]) => { // 어려운 학생부터 자리 잡기
+  const pin = u => u.map(k => +k.pin).find(p => p > 0 && p <= n) || 0; // 📌 반 고정
+  const units = Object.values(Object.groupBy(K, k => f(k.id))), hard = u => (pin(u) ? 1e9 : 0) + u.length * 9 + u.reduce((s, k) => s + (sep[k.id]?.size || 0) * 3 + clsSp(k) * 4 + clsPt(k) * 3 + clsKo(k), 0) + Math.random();
+  units.map(u => [hard(u), u]).sort((a, b) => b[0] - a[0]).forEach(([, u]) => { // 📌 고정 학생 먼저, 그다음 어려운 학생부터 자리 잡기
+    if (pin(u)) return add(u, pin(u) - 1);
     const V = all.map(i => vio(u, i)), bv = V.reduce((b, v) => clsCmpV(v, b) < 0 ? v : b), ok = all.filter(i => !clsCmpV(V[i], bv)), roomy = ok.filter(i => C[i].size + uw(u) <= cap), L = roomy.length ? roomy : ok; // 못 지키면 낮은 순위부터 어김
     add(u, L.reduce((b, i) => cost(u, i) < cost(u, b) ? i : b));
   });
-  const solo = units.filter(u => u.length === 1).map(u => u[0]); // 그다음 혼자인 학생끼리 바꿔 보며 더 고르게
+  const solo = units.filter(u => u.length === 1 && !pin(u)).map(u => u[0]); // 그다음 혼자인 학생끼리 바꿔 보며 더 고르게
   for (let t = 0; t < 6000 && solo.length > 1; t++) {
     const a = solo[Math.random() * solo.length | 0], b = solo[Math.random() * solo.length | 0], A = at[a.id], B = at[b.id]; if (A === B) continue;
     add([a], A, -1); add([b], B, -1);
@@ -2368,12 +2371,13 @@ function clsKidEdit(a, k) { // 학생 우클릭: 엑셀 칸(성별·학습·다�
   const chk = key => el("input", { type: "checkbox", name: key, ...(clsYes(k[key]) ? { checked: "" } : {}) }), txt = (key, ph) => el("input", { type: "text", name: key, value: k[key] || "", placeholder: ph });
   const F = [["성별", sel("sex", [["남", "남"], ["여", "여"], ["", "모름"]])], ["학습", sel("lv", [["상", "상"], ["중", "중"], ["하", "하"], ["", "-"]])],
     ["다문화", sel("multi", [["", "아님"], ["상", "한국어 상"], ["중", "한국어 중"], ["하", "한국어 하"]], "중")], ["특수", sel("spec", [["", "아님"], ["경", "경증"], ["중", "중증"]], "경")],
-    ["VIP", chk("vip"), "학생 지도가 어려움"], ["VVIP", chk("pvip"), "학부모 대응이 어려움"], ["유니콘", chk("uni"), "말 잘 듣는 학생"], ["쌍둥이", txt("twin", "같은 글자끼리 쌍둥이 (예: 가)")], ["메모", txt("memo", "")]];
+    ["VIP", chk("vip"), "학생 지도가 어려움"], ["VVIP", chk("pvip"), "학부모 대응이 어려움"], ["유니콘", chk("uni"), "말 잘 듣는 학생"], ["쌍둥이", txt("twin", "같은 글자끼리 쌍둥이 (예: 가)")], ["메모", txt("memo", "")],
+    ["📌 반 고정", sel("pin", [["", "안 함"], ...Array.from({ length: +clsS().n }, (_, i) => [String(i + 1), clsBN(i + 1)])]), "나누기·맞바꾸기에서 이 반에 그대로 (예: 전학 갈 학생)"]];
   pop(a, `${k.name} (${k.from}-${k.no})`, "pen", [el("div", { class: "cls-ke" }, ...F.map(([t, inp, d]) => el("label", {}, el("b", {}, t), inp, d ? el("small", {}, d) : null)))], () => {
     const f = document.querySelector(".pop"), v = n => f.elements[n];
     ["sex", "lv", "multi", "spec", "twin", "memo"].forEach(n => k[n] = v(n).value.trim());
     ["vip", "pvip", "uni"].forEach(n => { if (v(n).checked !== clsYes(k[n])) k[n] = v(n).checked ? "O" : ""; }); // 켜 둔 VIP 메모는 그대로
-    clsSave(); clsDraw();
+    k.pin = v("pin").value; clsSave(); if (+k.pin && k.to && k.to !== +k.pin) clsMove(k.id, +k.pin); else clsDraw(); // 고정한 반으로 바로 옮김
   }, { cls: "cls-kp" });
 }
 function clsHomKey(L) { return L.map(k => k.id).sort().join("|"); }
@@ -2429,17 +2433,21 @@ function clsDraw() {
       el("div", { class: "ckl" }, ...L.map((k, i) => el("div", { class: "ck " + ({ 남: "b", 여: "g" }[k.sex] || "") + (bad[k.id] ? " bad" : "") + (clsPk === k.id ? " sel" : "") + (clsFl.has(k.id) ? " moved" : ""), "data-id": k.id, draggable: "true", ondragstart: e => e.dataTransfer.setData("text/plain", k.id), ondragover: e => e.preventDefault(), ondrop: e => drop(e, c, k),
           onclick: () => { if (!clsPk || clsPk === k.id) { clsPk = clsPk ? null : k.id; clsDraw(); } else clsMove(clsPk, c, k); }, oncontextmenu: e => { e.preventDefault(); clsKidEdit(e.currentTarget, k); }, title: [...(bad[k.id] || []), k.memo].filter(Boolean).join("\n") },
         c ? el("i", { title: "새 반 출석번호" }, i + 1) : null, el("b", {}, k.name), el("small", {}, `${k.from}-${k.no}`), ...(rt[k.id] || []), clsYes(k.spec) ? el("span", { class: "t p", title: clsSp(k) > 1 ? "특수 중증" : "특수 경증" }, clsSp(k) > 1 ? "특중" : "특") : null, clsYes(k.pvip) ? el("span", { class: "t q", title: "VV(VVIP): 학부모 대응이 어려움 (2점)" + (/^o$/i.test(k.pvip.trim()) ? "" : " · " + k.pvip) }, "VV") : null,
-        clsYes(k.vip) ? el("span", { class: "t v", title: "VIP: 학생 지도가 어려움 (1점)" + (/^o$/i.test(k.vip.trim()) ? "" : " · " + k.vip) }, "V") : null, clsYes(k.multi) ? el("span", { class: "t m", title: "다문화 · 한국어 " + ["상: 수업 참여 가능", "중: 일상 의사소통 가능", "하: 인사말 정도"][clsKo(k) - 1] }, "다" + "상중하"[clsKo(k) - 1]) : null, clsYes(k.uni) ? el("span", { class: "t u", title: "유니콘: 정말 말 잘 듣는 학생" }, "U") : null, k.lv ? el("span", { class: "t" }, k.lv) : null, k.twin ? el("span", { class: "t w" }, "쌍") : null))));
+        clsYes(k.vip) ? el("span", { class: "t v", title: "VIP: 학생 지도가 어려움 (1점)" + (/^o$/i.test(k.vip.trim()) ? "" : " · " + k.vip) }, "V") : null, clsYes(k.multi) ? el("span", { class: "t m", title: "다문화 · 한국어 " + ["상: 수업 참여 가능", "중: 일상 의사소통 가능", "하: 인사말 정도"][clsKo(k) - 1] }, "다" + "상중하"[clsKo(k) - 1]) : null, clsYes(k.uni) ? el("span", { class: "t u", title: "유니콘: 정말 말 잘 듣는 학생" }, "U") : null, k.lv ? el("span", { class: "t" }, k.lv) : null, k.twin ? el("span", { class: "t w" }, "쌍") : null, +k.pin ? el("span", { class: "t pn", title: `${clsBN(+k.pin)}에 고정 (오른쪽 버튼으로 풀기)` }, "📌") : null))));
   };
   $("cls-cols").replaceChildren(...(K.some(k => !(k.to > 0 && k.to <= n)) ? [col(0)] : []), ...(K.some(k => k.to) ? Array.from({ length: n }, (_, i) => col(i + 1)) : []));
   $("cls-stat").replaceChildren(...(K.some(k => k.to) ? [clsStat(K, n)] : []));
-  requestAnimationFrame(() => clsFit($("cls-cols")));
+  requestAnimationFrame(() => clsFit($("cls-cols"))); clsPkHint(K.find(k => k.id === clsPk));
   if (K.some(k => k.to) && $("p-cls").offsetParent && !localStorage.getItem("cls-qpin")) document.querySelector("#p-cls .cls-q").classList.add("pin"); // 처음 한 번: ⓘ 도움말을 펼쳐 둠, 닫기를 눌러야 닫힘
 }
+const clsPkHint = k => { let h = document.querySelector(".cls-pkh"); if (!k) return h?.remove(); // 학생을 골랐을 때 다음에 할 일을 아래에 크게
+  h ||= document.body.appendChild(el("div", { class: "cls-pkh", role: "status" })); h.textContent = `👉 ${k.name} 골랐어요 · 맞바꿀 학생을 누르거나, 옮길 반 이름(맨 위 제목)을 누르세요 · ${k.name}을(를) 다시 누르면 취소`; };
 async function clsMove(a, c, b) { // a를 c반으로 (b가 있으면 b와 맞바꿈). 고정 짝은 같이 움직이고, 분리·고정·같은 이름을 새로 어기게 되면 되돌림
   const S = clsS(), K = S.kids, R = clsRules(K, S), by = id => K.find(k => k.id === id), A = by(a); clsPk = null; if (!A || (b && b.to === A.to)) return clsDraw();
   const mates = k => { const s = new Set([k.id]); for (let more = true; more;) { more = false; R.forEach(r => r.tog && r.ids.some(i => s.has(i)) && r.ids.forEach(i => { if (!s.has(i)) { s.add(i); more = true; } })); } return [...s].map(by); };
   const ma = mates(A), mb = b ? mates(b) : [], from = A.to, old = new Map(K.map(k => [k.id, k.to])), n0 = Object.keys(clsBad(K, R)).length;
+  const pn = [...ma.filter(k => +k.pin && +k.pin !== c), ...mb.filter(k => +k.pin && +k.pin !== from)]; // 📌 반 고정 학생은 다른 반으로 못 옮김
+  if (pn.length) { clsDraw(); return ask(pn.map(k => `${k.name}은(는) ${clsBN(+k.pin)}에 📌 고정돼 있어요.`).join("\n") + "\n오른쪽 버튼으로 눌러 '반 고정'을 풀고 옮겨 주세요.", "확인", null); }
   ma.forEach(k => k.to = c || undefined); mb.forEach(k => k.to = from);
   const bad = clsBad(K, R);
   const brk = (S.sep || []).map((ids, gi) => { const t = ids.map(id => by(id)?.to).filter(Boolean), t0 = ids.map(id => old.get(id)).filter(Boolean); return new Set(t).size < t.length && new Set(t0).size === t0.length ? gi + 1 : 0; }).filter(Boolean); // 새로 어기는 분리 묶음
@@ -2483,8 +2491,8 @@ function clsFix() { // 나눈 뒤 분리·고정·쌍둥이를 바꾸면 바로:
   const f = k => [k.sex, k.lv, clsSp(k), clsYes(k.vip), clsYes(k.pvip), clsKo(k), clsYes(k.uni), k.from], diff = (a, b) => { const x = f(a), y = f(b); return [10, 3, 5, 4, 4, 4, 2, 1].reduce((s, w, i) => s + (x[i] !== y[i] ? w : 0), 0); };
   for (let t = 0; t < 60; t++) {
     const b0 = vec(); if (!b0.length) break; let best = null;
-    for (const id of Object.keys(clsBad(K, R))) { const A = K.find(k => k.id === id), from = A.to;
-      for (const B of K) { if (!B.to || B.to === from || B.to > n || inR.has(B.id)) continue;
+    for (const id of Object.keys(clsBad(K, R))) { const A = K.find(k => k.id === id), from = A.to; if (+A.pin) continue; // 📌 고정 학생은 그대로
+      for (const B of K) { if (!B.to || B.to === from || B.to > n || inR.has(B.id) || +B.pin) continue;
         A.to = B.to; B.to = from; const v = vec(), d = diff(A, B); B.to = A.to; A.to = from;
         const c = best && clsCmpV(v, best.v); if (!best || c < 0 || (c === 0 && d < best.d)) best = { A, B, v, d }; } }
     if (!best || clsCmpV(best.v, b0) >= 0) break; // 더 나아지지 않으면 그만 (남은 건 빨갛게)
@@ -2560,7 +2568,7 @@ const clsNet = {
     for (const c of ["notes", "edits", "here"]) for (const d of (await jfb.getDocs(jfb.collection(jfb.db, "clsShare", id, c))).docs) await jfb.deleteDoc(d.ref); await jfb.deleteDoc(jfb.doc(jfb.db, "clsShare", id)); }
 };
 const clsPack = S => { const rt = {}; [["sep", "분"], ["tog", "고"]].forEach(([g, w]) => (S[g] || []).forEach((ids, gi) => ids.forEach(id => (rt[id] ||= []).push(w + (gi + 1)))));
-  return { n: +S.n, kids: S.kids.map(k => ({ name: k.name, from: k.from, no: k.no, sex: k.sex, lv: k.lv, multi: k.multi, spec: k.spec, vip: k.vip, pvip: k.pvip, uni: k.uni, twin: k.twin ? 1 : 0, g: rt[k.id] || [], id: k.id, to: k.to > 0 && k.to <= +S.n ? k.to : 0 })), base: S.base || null, cut: +S.cut || 0, rx: clsRules(S.kids, { ...S, sep: [], tog: [] }), log: S.log || [], done: S.share?.done || [], by: S.share?.who || "" }; }; // log: 수정 기록, done: 이미 반영한 다른 선생님 수정(eid)
+  return { n: +S.n, kids: S.kids.map(k => ({ name: k.name, from: k.from, no: k.no, sex: k.sex, lv: k.lv, multi: k.multi, spec: k.spec, vip: k.vip, pvip: k.pvip, uni: k.uni, pin: k.pin || "", twin: k.twin ? 1 : 0, g: rt[k.id] || [], id: k.id, to: k.to > 0 && k.to <= +S.n ? k.to : 0 })), base: S.base || null, cut: +S.cut || 0, rx: clsRules(S.kids, { ...S, sep: [], tog: [] }), log: S.log || [], done: S.share?.done || [], by: S.share?.who || "" }; }; // log: 수정 기록, done: 이미 반영한 다른 선생님 수정(eid)
 let clsPutting = false, clsUT = 0; // 공유 중이면 바꿀 때마다 잠깐 뒤 저절로 올림
 const clsAuto = () => { clearTimeout(clsUT); clsSt("올리는 중…"); clsUT = setTimeout(() => clsPut().catch(() => {}), 1500); };
 const clsSt = t => { const e = $("cls-st"); if (e) { e.textContent = t; e.hidden = !t; e.classList.toggle("bad", /⚠/.test(t)); } };
@@ -2628,7 +2636,7 @@ async function clsEdits() { // 다른 선생님이 고친 것을 내 명단에 �
     const re = o.re && clsRe(K, o.re); if (o.re) o.moves = re?.mv || null; // 공유 화면에서 다시 나눔
     const ok = !(o.re && !re) && (o.moves || []).every(([id, from]) => { const k = K.find(k => k.id === id); return k && (k.to || 0) === from; });
     if (ok) { (o.moves || []).forEach(([id, , to]) => { K.find(k => k.id === id).to = to; clsFl.add(id); }); if (re) S.base = re.base; n++; } // base: 다시 나눈 결과 (처음으로 되돌리기용)
-    if (o.info) { const k = K.find(k => k.id === o.info.id); if (k) Object.entries(o.info.v || {}).forEach(([n, x]) => { if (["sex", "lv", "multi", "spec", "vip", "pvip", "uni"].includes(n) && typeof x === "string") k[n] = x.slice(0, 40); }); } // 공유 화면에서 우클릭으로 고친 학생 정보 (고칠 수 있는 칸만)
+    if (o.info) { const k = K.find(k => k.id === o.info.id); if (k) Object.entries(o.info.v || {}).forEach(([n, x]) => { if (["sex", "lv", "multi", "spec", "vip", "pvip", "uni", "pin"].includes(n) && typeof x === "string") k[n] = x.slice(0, 40); }); } // 공유 화면에서 우클릭으로 고친 학생 정보 (고칠 수 있는 칸만)
     if (o.sets) { ["sep", "tog"].forEach(g => S[g] = (o.sets[g] || []).map(ids => ids.filter(id => K.some(k => k.id === id)))); clsFix(); } // 공유 화면에서 바꾼 분리·고정 (순위 포함)
     (S.log ||= []).push({ who: o.who, at: d.at, text: o.text + (ok ? "" : " (그사이 바뀌어서 반영 못 함)"), moves: ok ? o.moves : null, of: o.of }); }
   clsSave(); return n || E.length;
