@@ -438,10 +438,11 @@ function clsTail(box, A) { const k = box.id, n = A.length, h = n > 5 && !clsMore
 async function clsNotes(now) { // 공유 중이면 반편성 표 아래에 선생님들 의견·수정 기록 (오래된 것부터)
   const sh = clsS().share; $("cls-nb").hidden = !sh; if (!sh || (!now && Date.now() - clsNAt < 60000)) return; clsNAt = Date.now();
   const lb = (clsS().log || []).length; if (await clsEdits()) { clsDraw(); clsFl = new Set(); clsToast((clsS().log || []).slice(lb).map(o => [o.who, o.text, o.at])); }
-  const G = clsS().log || []; clsTail($("cls-log"), G.length ? G.map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), G.some(x => x.of === o.at) ? el("span", { class: "undone" }, "되돌림") : !o.of && clsCanUndo(clsS().kids, o) ? el("button", { type: "button", class: "undo", onclick: () => clsUndo(o) }, "↶ 되돌리기") : null, el("div", {}, o.text))) : [el("p", { class: "tip" }, sh.edit ? "아직 바꾼 것이 없어요." : "다른 선생님은 보기·의견만 할 수 있어요. 내가 바꾼 것도 여기에 남아요.")]);
+  const G0 = clsS().log || [], G = G0.filter(o => !o.of && !G0.some(x => x.of === o.at)); clsTail($("cls-log"), G.length ? // 되돌린 것은 원래 줄·되돌림 줄 둘 다 기록에서 뺌
+    G.map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), G.some(x => x.of === o.at) ? el("span", { class: "undone" }, "되돌림") : !o.of && clsCanUndo(clsS().kids, o) ? el("button", { type: "button", class: "undo", onclick: () => clsUndo(o) }, "↶ 되돌리기") : null, el("div", {}, o.text))) : [el("p", { class: "tip" }, sh.edit ? "아직 바꾼 것이 없어요." : "다른 선생님은 보기·의견만 할 수 있어요. 내가 바꾼 것도 여기에 남아요.")]);
   const L = $("cls-nl"); if (!L.firstChild) L.textContent = "의견을 불러오는 중…";
   try { const key = await clsKey(sh.pw, sh.salt), N = await Promise.all((await clsNet.notes(sh.id)).map(async d => ({ at: d.at, ...await clsOpen(key, d).catch(() => ({ who: "?", text: "(읽을 수 없는 의견)" })) })));
-    $("cls-nt").textContent = `의견 ${N.length} · 기록 ${(clsS().log || []).length}`;
+    $("cls-nt").textContent = `의견 ${N.length} · 기록 ${(G0 => G0.filter(o => !o.of && !G0.some(x => x.of === o.at)).length)(clsS().log || [])}`;
     clsTail(L, N.length ? N.sort((x, y) => x.at - y.at).map(o => el("div", { class: "cn" }, el("b", {}, o.who || "선생님"), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), el("div", {}, o.text))) : [el("p", { class: "tip" }, "아직 의견이 없어요. 링크를 받은 선생님이 의견을 올리면 여기에 모여요.")]);
   } catch (e) { L.textContent = "의견을 불러오지 못했어요. (" + (e.code || e.message) + ")"; }
 }

@@ -160,7 +160,8 @@ async function load() { // 올린 결과 + 그 뒤 다른 선생님이 고친 �
   const me = $("who").value.trim(), fresh = seen ? E.filter(d => !seen.has(d.at)) : []; seen = new Set(E.map(d => d.at));
   clsToast(log.filter(o => fresh.some(d => d.at === o.at) && !(me && String(o.who).startsWith(me))).map(o => [o.who, o.text, o.at]));
   V = { ...P0, kids, log, base }; draw(V); grp(); midSide(); requestAnimationFrame(() => clsFit($("cols"), 1)); $("rst").hidden = !canEdit() || !base; $("redo").hidden = !canEdit();
-  tail($("log"), log.length ? log.map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), log.some(x => x.of === o.at) ? el("span", { class: "undone" }, "되돌림") : canEdit() && !o.of && !o.re && o.moves?.length && o.moves.every(([i, , t]) => kids.find(k => k.id === i)?.to === t) ? el("button", { type: "button", class: "undo", onclick: () => undo(o) }, "↶ 되돌리기") : null, el("div", {}, o.text))) : [el("p", { class: "tip" }, canEdit() ? "아직 바꾼 것이 없어요." : "바꾼 것이 없어요.")]);
+  const shown = log.filter(o => !o.of && !log.some(x => x.of === o.at)); // 되돌린 것은 원래 줄·되돌림 줄 둘 다 기록에서 뺌 (내 반편성과 같게)
+  tail($("log"), shown.length ? shown.map(o => el("div", { class: "cn" }, el("b", {}, o.who), el("small", {}, " " + new Date(o.at).toLocaleString("ko")), log.some(x => x.of === o.at) ? el("span", { class: "undone" }, "되돌림") : canEdit() && !o.of && !o.re && o.moves?.length && o.moves.every(([i, , t]) => kids.find(k => k.id === i)?.to === t) ? el("button", { type: "button", class: "undo", onclick: () => undo(o) }, "↶ 되돌리기") : null, el("div", {}, o.text))) : [el("p", { class: "tip" }, canEdit() ? "아직 바꾼 것이 없어요." : "바꾼 것이 없어요.")]);
 }
 const whoOk = () => { const w = $("who"), v = w.value.trim(); if (v) { localStorage.setItem("cls-who", v); return v; }
   w.classList.remove("bad"); void w.offsetWidth; w.classList.add("bad"); $("whoerr").textContent = "이름을 먼저 입력해 주세요"; w.focus(); return ""; };
