@@ -237,7 +237,7 @@ function clsDraw() {
   $("cls-cols").replaceChildren(...(K.some(k => !(k.to > 0 && k.to <= n)) ? [col(0)] : []), ...(K.some(k => k.to) ? Array.from({ length: n }, (_, i) => col(i + 1)) : []));
   $("cls-stat").replaceChildren(...(K.some(k => k.to) ? [clsStat(K, n)] : []));
   requestAnimationFrame(() => clsFit($("cls-cols")));
-  if (K.some(k => k.to) && $("p-cls").offsetParent && !localStorage.getItem("cls-qpin")) document.querySelector("#p-cls .cls-q").classList.add("pin"); // 처음 한 번: ⓘ 도움말을 펼쳐 둠, 닫기를 눌러야 닫힘
+  if (K.some(k => k.to) && $("p-cls").offsetParent && !localStorage.getItem("cls-qpin") && !document.querySelector(".cls-helpw")) clsHelpPop(); // 처음 한 번: ⓘ 도움말을 화면 가운데 창으로 (닫기를 눌러야 닫힘)
 }
 const clsSelUI = () => { const S = clsS(), K = S.kids, n = +S.n, P = (clsSel = clsSel.filter(id => K.some(k => k.id === id))).map(id => K.find(k => k.id === id)); // 명단 위 안내 줄: 고른 학생과 할 일 단추 (명단 크기는 그대로)
   const B = (t, f, c = "", ti = "") => el("button", { type: "button", class: c, title: ti, onclick: f }, t);
@@ -294,6 +294,11 @@ const clsBirth = v => { // 생년월일을 어떤 꼴로 적어도 "2016.9.2." (
 console.assert(["20160902", "160902", "16.9.2.", "16.09.02.", "2016-09-02", "2016.9.2", "9/2/16", "2016년 9월 2일", "42615"].every(v => clsBirth(v) === "2016.9.2."), "clsBirth");
 const clsMiss = L => { const m = L.filter(k => !k.from || !k.no || !k.birth || !k.sex || !/^[상중하]$/.test(k.lv)); return m.length ? `\n\n필수 칸(반·번호·생년월일·성별·학습)이 비었거나 맞지 않는 학생 ${m.length}명: ${m.slice(0, 8).map(k => k.name).join(", ")}${m.length > 8 ? " 외" : ""}\n엑셀을 고쳐 다시 넣거나, 그대로 두면 그 칸은 빼고 나눠요.` : ""; };
 const clsOverMsg = (gi, len, n) => `분리 묶음 ${gi + 1}에 ${len}명이 있는데 새 반은 ${n}개예요.\n${n}명까지만 서로 다른 반으로 보낼 수 있어서, 나누면 누군가는 같은 반이 돼요.\n묶음을 둘로 나누거나 새 반 개수를 늘려 주세요.`;
+function clsHelpPop() { // 맨 위 창으로 띄움: 휴대폰에서도 창 안에서만 스크롤, 닫기는 늘 맨 아래에 보임 (바깥·Esc로도 닫힘)
+  const close = () => { w.remove(); removeEventListener("keydown", esc); try { localStorage.setItem("cls-qpin", "1"); } catch (e) {} }, esc = e => e.key === "Escape" && close();
+  const p = el("div", { class: "cls-helpp", role: "dialog", "aria-label": "반편성 쓰는 법" }), w = el("div", { class: "cls-helpw", onclick: e => { if (e.target === w) close(); } }, p);
+  p.innerHTML = "<h2>반편성 쓰는 법</h2>" + document.querySelector("#p-cls .cls-qp").innerHTML; p.querySelector("#cls-qx")?.remove(); p.append(el("div", { class: "ft" }, el("button", { type: "button", class: "main", onclick: close }, "닫기")));
+  document.body.append(w); addEventListener("keydown", esc); }
 function clsGFold(v) { const t = $("cls-top"), f = v ?? !t.classList.contains("fold"); t.classList.toggle("fold", f); try { localStorage.setItem("cls-gfold", f ? "1" : ""); } catch (e) {} requestAnimationFrame(() => clsFit($("cls-cols"))); } // 분리·고정 묶음만 접기 (제목 줄·새 묶음 단추는 그대로)
 function clsGrp(g) { // 분리·고정 칸: 묶음마다 학생 이름표 + 찾기 칸 (맨 아래 찾기 칸 = 새 묶음)
   const S = clsS(), K = S.kids, G = S[g] ||= [], tag = k => `${k.name}(${k.from}-${k.no})`, box = $("cls-" + g);

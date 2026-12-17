@@ -96,3 +96,9 @@ div.cls-go-to a:hover { background: #E0EBFF; }
 /* 교사일지·우리반 보드: 글자 링크 */
 div.cls-go-to { gap: 14px; } div.cls-go-to a { border: 0; background: none; padding: 0; border-radius: 0; color: #8A837B; font-size: 12.5px; } div.cls-go-to a:hover { background: none; color: #2F5C9E; text-decoration: underline; }
 .cls-more > summary { border-radius: 8px; }
+/* 처음 한 번 뜨는 쓰는 법 창 (휴대폰도: 창 안에서만 스크롤, 닫기는 늘 보임) */
+.cls-helpw { position: fixed; inset: 0; z-index: 300; background: rgba(30, 25, 20, .45); display: flex; align-items: center; justify-content: center; padding: 12px; }
+.cls-helpp { background: #fff; border-radius: 14px; width: min(460px, 100%); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 18px 0; font-size: 13.5px; line-height: 1.55; color: var(--ink, #2b2420); box-shadow: 0 12px 40px #0003; }
+.cls-helpp h2 { margin: 0 0 8px; font-size: 17px; } .cls-helpp b { display: block; margin: 12px 0 2px; font-size: 13.5px; } .cls-helpp h2 + b { margin-top: 0; }
+.cls-helpp span { display: block; padding-left: 10px; position: relative; color: var(--muted, #8d8279); } .cls-helpp span::before { content: "·"; position: absolute; left: 2px; } .cls-helpp em { font-style: normal; font-weight: 600; } .cls-helpp em.r { color: #e03131; } .cls-helpp em.b { color: #1c7ed6; }
+.cls-helpp .ft { position: sticky; bottom: 0; background: #fff; padding: 10px 0 14px; margin-top: 8px; } .cls-helpp .ft button { width: 100%; justify-content: center; padding: 9px; }
