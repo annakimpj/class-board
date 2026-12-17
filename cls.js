@@ -73,7 +73,7 @@ const CLS_HTML = `    <div class="box"><div class="bar"><b>반편성</b><span cl
 <b>분리 · 고정</b><span><em class="r">분리</em> 묶음 안 학생끼리 모두 다른 반</span><span><em class="b">고정</em> 묶음 안 학생끼리 같은 반</span>
 <b>쌍둥이 · 동명이인</b><span>쌍둥이(엑셀 '쌍둥이' 칸에 서로의 이름이나 같은 글자)는 분리 칸에 저절로 들어가요</span><span>쌍마다 '⇄ 고정'을 누르면 같은 반</span><span>동명이인은 분리 (성이 달라도 이름이 같으면: 김하늘·이하늘)</span>
 <b>고르게 나누는 것</b><span>인원 · 남녀 · 학습 · 원래 반 (원래 반의 남·여도)</span><span>다문화: 한국어 하(인사말) · 중(의사소통) · 상(수업 참여), 하일수록 무겁게</span><span>특수: 중증일수록 무겁게</span><span>VIP(학생 지도가 어려움) 1점 · VV(학부모 대응이 어려움) 2점 · 둘 다 3점, 반마다 점수 합</span><span>🦄 유니콘(말 잘 듣는 학생)</span>
-<b>공유</b><span>링크와 공유 암호를 아는 선생님은 로그인 없이 보고 의견을 달아요</span><span>공유한 뒤 여기서 바꾼 것도 저절로 올라가요 · 메모·생년월일은 올리지 않아요</span><span>암호를 잊으면 공유 단추를 눌러 다시 봐요</span><button type="button" class="cls-qx main" id="cls-qx">닫기</button></span></span></div><div class="cls-go-to" id="cls-go-to" hidden><a href="journal.html">📒 교사일지</a><a href="./">🏫 우리반 보드</a></div>
+<b>공유</b><span>링크와 공유 암호를 아는 선생님은 로그인 없이 보고 의견을 달아요</span><span>공유한 뒤 여기서 바꾼 것도 저절로 올라가요 · 공유 화면에는 메모·생년월일이 안 보여요</span><span>명단 링크로 담임 선생님이 고친 것은 이 화면이 꺼져 있어도 공유 화면에 바로 보여요</span><span>암호를 잊으면 공유 단추를 눌러 다시 봐요</span><button type="button" class="cls-qx main" id="cls-qx">닫기</button></span></span></div><div class="cls-go-to" id="cls-go-to" hidden><a href="journal.html">📒 교사일지</a><a href="./">🏫 우리반 보드</a></div>
       <div class="cls-top" id="cls-top"><div class="cls-grp" id="cls-sep"></div><div class="cls-grp" id="cls-tog"></div></div>
       <div class="lg" id="cls-lg" hidden></div>
       <div class="cls-cols" id="cls-cols"></div>
@@ -275,7 +275,7 @@ async function clsMove(a, c, b) { // a를 c반으로 (b가 있으면 b와 맞바
   document.querySelectorAll("#cls-cols .ck.moved").forEach(x => x.scrollIntoView({ block: "nearest", inline: "nearest" }));
 }
 const clsFN = f => /반$/.test(f) ? f : f + "반"; // 1 → 1반, 가람·가람반 → 가람반
-const clsBN = c => c > 0 ? clsFN(clsS().names?.[c - 1] || "가나다라마바사아자차카타파하"[c - 1] || String(c)) : "?반"; // 새 반 이름: 가반·나반…, S.names에 바꾼 이름
+const clsBN = c => c > 0 ? clsFN(clsS().names?.[c - 1] || "가나다라마바사아자차카타파하"[c - 1] || String(c)) : "반 안 정함"; // 새 반 이름: 가반·나반…, S.names에 바꾼 이름
 function clsRename(a) { // 새 반 이름 바꾸기 (비우면 가반·나반…). 엑셀 시트 이름으로도 쓰여서 겹치거나 못 쓰는 글자는 막음
   const S = clsS(), n = +S.n, I = Array.from({ length: n }, (_, i) => el("input", { type: "text", maxlength: 12, placeholder: "가나다라마바사아자차카타파하"[i] ? "가나다라마바사아자차카타파하"[i] + "반" : i + 1 + "반", value: S.names?.[i] || "" })), m = el("p", { class: "tip", style: "color:#e03131" });
   pop(a, "새 반 이름", "pen", [el("p", { class: "tip" }, "예: 가람반, 누리반. 비워 두면 원래 이름이에요. 공유 화면·엑셀·PDF에도 이 이름으로 나와요."), ...I.map((x, i) => el("label", { class: "cls-pw" }, `${i + 1}번째 반 `, x)), m], () => {
@@ -347,7 +347,8 @@ const clsNet = {
     for (const c of ["notes", "edits", "here"]) for (const d of (await jfb.getDocs(jfb.collection(jfb.db, "clsShare", id, c))).docs) await jfb.deleteDoc(d.ref); await jfb.deleteDoc(jfb.doc(jfb.db, "clsShare", id)); }
 };
 const clsPack = S => { const rt = {}; [["sep", "분"], ["tog", "고"]].forEach(([g, w]) => (S[g] || []).forEach((ids, gi) => ids.forEach(id => (rt[id] ||= []).push(w + (gi + 1)))));
-  return { n: +S.n, kids: S.kids.map(k => ({ name: k.name, from: k.from, no: k.no, sex: k.sex, lv: k.lv, multi: k.multi, spec: k.spec, vip: k.vip, pvip: k.pvip, uni: k.uni, pin: k.pin || "", twin: k.twin ? 1 : 0, g: rt[k.id] || [], id: k.id, to: k.to > 0 && k.to <= +S.n ? k.to : 0 })), names: S.names || null, base: S.base || null, cut: +S.cut || 0, rx: clsRules(S.kids, { ...S, sep: [], tog: [] }), log: S.log || [], done: S.share?.done || [], by: S.share?.who || "" }; }; // log: 수정 기록, done: 이미 반영한 다른 선생님 수정(eid)
+  return { n: +S.n, kids: S.kids.map(k => ({ name: k.name, from: k.from, no: k.no, sex: k.sex, lv: k.lv, multi: k.multi, spec: k.spec, vip: k.vip, pvip: k.pvip, uni: k.uni, pin: k.pin || "", twin: k.twin ? 1 : 0, g: rt[k.id] || [], id: k.id, ...(k.rid && { rid: k.rid }), to: k.to > 0 && k.to <= +S.n ? k.to : 0 })), names: S.names || null, base: S.base || null, cut: +S.cut || 0, rx: clsRules(S.kids, { ...S, sep: [], tog: [] }), log: S.log || [], done: S.share?.done || [], by: S.share?.who || "", ask: S.ask ? { id: S.ask.id, pw: S.ask.pw, salt: S.ask.salt, cls: S.ask.cls.map(c => ({ sid: c.sid, name: c.name, in: c.in || 0, rows: (c.rows || []).map(r => Object.fromEntries(CLS_AF.filter(f => r[f]).map(f => [f, r[f]]))) })) } : null }; }; // ask: 명단 링크 → 공유 화면도 링크 표를 직접 읽어 바로 반영 (같은 방법으로 견줘서 담당 화면과 같은 결과)
+const CLS_AF = ["no", "name", "sex", "lv", "multi", "spec", "vip", "pvip", "uni", "rid"]; // 공유 화면이 링크 표에서 반영하는 칸 (생년월일·비고는 공유 화면에 안 보임) // log: 수정 기록, done: 이미 반영한 다른 선생님 수정(eid)
 let clsPutting = false, clsUT = 0; // 공유 중이면 바꿀 때마다 잠깐 뒤 저절로 올림
 const clsAuto = () => { clearTimeout(clsUT); clsSt("올리는 중…"); clsUT = setTimeout(() => clsPut().catch(() => {}), 1500); };
 const clsSt = t => { const e = $("cls-st"); if (e) { e.textContent = t; e.hidden = !t; e.classList.toggle("bad", /⚠/.test(t)); } };
@@ -404,6 +405,7 @@ const clsRe = (K, re) => { // 다시 나누기를 짧게 주고받기: 학생 id
   if (!re) return { h, f: L.map(k => (k.to || 0).toString(36)).join(""), L }; if (re.h !== h || re.t.length !== L.length) return null;
   return { mv: L.map((k, i) => [k.id, parseInt(re.f[i], 36), parseInt(re.t[i], 36)]).filter(([, f, t]) => f !== t), base: Object.fromEntries(L.map((k, i) => [k.id, parseInt(re.t[i], 36)])) }; };
 async function clsEdits() { // 다른 선생님이 고친 것을 내 명단에 반영 (그 학생이 아직 그 반에 있을 때만) + 수정 기록에 남김
+  if (clsS().share && clsS().ask) await clsAskSync(true).catch(() => {}); // 공유 화면에서 링크로 새로 들어온 학생을 옮겼을 수 있어서 명단 링크를 먼저
   const S = clsS(), sh = S.share; if (!sh) return 0; const done = new Set(sh.done ||= []), K = S.kids; let n = 0;
   const E = (await clsNet.edits(sh.id).catch(() => [])).filter(d => !done.has(d.eid)).sort((x, y) => x.at - y.at); if (!E.length) return 0;
   const key = await clsKey(sh.pw, sh.salt);
@@ -503,7 +505,7 @@ async function clsAskSync(now) { // 담임이 쓴 표를 명단에 저절로 넣
   const A = clsS().ask; if (!A || clsASy) return; clsASy = true;
   try { const L = await clsAskAll(A), S = clsS(), T = []; let ch = false; if (S.ask?.id !== A.id || S.share?.final) return L; // 확정한 뒤에는 명단이 바뀌지 않게
     L.forEach(c => { const m = S.ask.cls.find(x => x.sid === c.sid); if (!m || !c.rows.length || c.at === m.in) return; const ago = Date.now() - c.at; if (!now && ago >= 0 && ago < 15000) return;
-      const { nw, up, out } = clsAskDiff(S.kids, c, m.rows); up.forEach(([k, v]) => v.forEach(([f, x]) => k[f] = x)); S.kids = S.kids.filter(k => !out.includes(k)).concat(nw.map((r, i) => ({ ...r, id: uid() + i })));
+      const { nw, up, out } = clsAskDiff(S.kids, c, m.rows); up.forEach(([k, v]) => v.forEach(([f, x]) => k[f] = x)); S.kids = S.kids.filter(k => !out.includes(k)).concat(nw.map((r, i) => ({ ...r, id: r.rid ? "a" + r.rid : uid() + i }))); // 새 학생 id = 링크 줄(rid)에서: 공유 화면이 먼저 보여 준 학생과 같은 id라 거기서 옮긴 것도 이어짐
       if (!m.in || ((nw.length || up.length || out.length) && S.kids.some(k => k.to))) T.push([c.name, m.in ? `명단을 고쳤어요` + (nw.length ? ` · 새로 ${nw.length}명` : "") + (up.length ? ` · 고침 ${up.length}명` : "") + (out.length ? ` · 빠짐 ${out.map(k => k.name).join(", ")}` : "") : `명단이 들어왔어요 (${c.rows.length}명)`, c.at]); m.in = c.at; m.rows = c.rows; ch = true; });
     if (ch) { clsSave(); clsDraw(); clsToast(T); } return L;
   } finally { clsASy = false; }
