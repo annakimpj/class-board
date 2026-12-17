@@ -278,12 +278,13 @@ const clsRe = (K, re) => { // 다시 나누기를 짧게 주고받기: 학생 id
 const setsOf = kids => { const G = { sep: [], tog: [] }; kids.forEach(k => k.g.forEach(g => (G[g[0] === "분" ? "sep" : "tog"][+g.slice(1) - 1] ||= []).push(k.id))); return { sep: G.sep.filter(Boolean), tog: G.tog.filter(Boolean) }; };
 const tagSets = (kids, S) => { kids.forEach(k => k.g = []); [["sep", "분"], ["tog", "고"]].forEach(([g, w]) => (S[g] || []).forEach((ids, gi) => ids.forEach(id => kids.find(k => k.id === id)?.g.push(w + (gi + 1))))); };
 let gOnce = 0; $("gd").ontoggle = () => clsFit($("cols"), 1); // 접으면 학생 줄이 커짐
+let gF = null; // 묶음에 학생을 넣은 뒤 커서를 둘 칸 (예: "sep0" → 분리 1의 '+ 학생 더하기') — 내 반편성처럼
 function grp() { // 분리·고정 칸: 수정 가능이면 학생 더하기·빼기·순위 바꾸기도 (바꾼 것은 수정 기록으로)
   const S = setsOf(V.kids), ed = canEdit(), nm = id => V.kids.find(k => k.id === id), tag = id => `${nm(id).name}(${nm(id).from}-${nm(id).no})`;
   const brk = (ids, sep) => { const L = ids.map(id => nm(id).to).filter(Boolean); return sep ? new Set(L).size < L.length : new Set(L).size > 1; }, bs = S.sep.filter(x => brk(x, 1)).length, bt = S.tog.filter(x => brk(x, 0)).length; gOnce++; // 기본은 접힘 → 명단이 위로
   $("gsum").replaceChildren(...[el("span", { class: "ar" }, "▶"), `분리·고정 묶음 · 분리 ${S.sep.length} · 고정 ${S.tog.length}`, bs ? el("span", { class: "warn" }, `⚠️ 분리 ${bs} 위반`) : null, bt ? el("span", { class: "warn" }, `⚠️ 고정 ${bt} 위반`) : null].filter(Boolean));
   const put = text => { const mv = fixMv(S); send(mv, text + (mv.length ? " · 조건에 맞게 옮김: " + (mv.length > 6 ? mv.length + "명" : mv.map(([i, f, t]) => `${nm(i).name}(${clsBN(f)}→${clsBN(t)})`).join(", ")) : ""), undefined, S); }, lb = (g, gi) => `${g === "sep" ? "분리" : "고정"} ${gi + 1}`; // put: 내 반편성처럼 어긴 학생을 바로 옮겨서 함께 올림
-  const find = (ph, skip, pick) => { const hits = el("span", { class: "gadd" }), q = el("input", { type: "search", placeholder: ph,
+  const find = (ph, skip, pick, fk = "") => { const hits = el("span", { class: "gadd" }), q = el("input", { type: "search", placeholder: ph, "data-g": fk,
     oninput: () => { const v = q.value.trim(); hits.replaceChildren(...(v ? V.kids.filter(k => k.name.includes(v) && !skip.includes(k.id)).slice(0, 8).map(k => el("button", { type: "button", onclick: () => pick(k.id) }, tag(k.id))) : [])); },
     onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); hits.querySelector("button")?.click(); } } }); return [q, hits]; };
   $("gc").replaceChildren(...[["sep", "gs", "분리", "묶음 안 학생끼리 모두 다른 반 · 다 못 지키면 분리 1부터"], ["tog", "gg", "고정", "묶음 안 학생끼리 같은 반"]].map(([g, c, t, d]) => el("section", { class: "card " + c + "-c" }, // 내 반편성처럼 분리(왼쪽)·고정(오른쪽) 두 상자
@@ -291,10 +292,11 @@ function grp() { // 분리·고정 칸: 수정 가능이면 학생 더하기·�
     ...S[g].map((ids, gi) => el("div", { class: "gr " + c }, el("b", {}, lb(g, gi), ids.length > 1 && ids.every(id => given(nm(id).name) === given(nm(ids[0]).name)) ? el("small", { class: "tip" }, " 같은 이름") : null),
       ed && g === "sep" && S[g].length > 1 ? el("span", { class: "mv" }, ...[[-1, "▲", "순위 올리기"], [1, "▼", "순위 내리기"]].map(([dd, x, ti]) => el("button", { type: "button", title: ti, "aria-label": ti, ...(S[g][gi + dd] ? {} : { disabled: "" }), onclick: () => { [S[g][gi], S[g][gi + dd]] = [S[g][gi + dd], S[g][gi]]; put(`${lb(g, gi)} 순위 ${dd < 0 ? "올림" : "내림"}`); } }, x))) : null,
       ...ids.map(id => ed ? el("button", { type: "button", title: "빼기", onclick: () => { ids.splice(ids.indexOf(id), 1); if (!ids.length) S[g].splice(gi, 1); put(`${lb(g, gi)}에서 뺌: ${nm(id).name}`); } }, tag(id), " ✕") : el("span", { class: "t " + (c === "gs" ? "rs" : "rt") }, tag(id))),
-      ...(ed ? find("+ 학생 더하기", ids, id => { ids.push(id); put(`${lb(g, gi)}에 넣음: ${nm(id).name}`); }) : []), ids.length < 2 ? el("small", { class: "tip" }, "한 명 더") : null,
+      ...(ed ? find("+ 학생 더하기", ids, id => { ids.push(id); gF = g + gi; put(`${lb(g, gi)}에 넣음: ${nm(id).name}`); }, g + gi) : []), ids.length < 2 ? el("small", { class: "tip" }, "한 명 더") : null,
       ed ? el("button", { type: "button", class: "x", title: "묶음 지우기", onclick: () => { S[g].splice(gi, 1); put(`${lb(g, gi)} 지움`); } }, "✕") : null)),
     ed && !S[g].length ? el("p", { class: "tip gx" }, g === "sep" ? "예) 자주 다투는 학생들을 묶으면 서로 다른 반이 돼요. 반 명단에서 학생들을 눌러 고르고 아래 '🚫 분리로 묶기'를 눌러도 돼요." : "예) 서로 의지하는 학생들을 묶으면 같은 반이 돼요. 반 명단에서 학생들을 눌러 고르고 아래 '🤝 같은 반으로 묶기'를 눌러도 돼요.") : null,
-    ...(ed ? [el("div", { class: "gadd" }, ...find(`+ 새 ${t} 묶음`, [], id => { S[g].push([id]); put(`${lb(g, S[g].length - 1)} 만듦: ${nm(id).name}`); }))] : S[g].length ? [] : [el("p", { class: "tip" }, "없어요")]))));
+    ...(ed ? [el("div", { class: "gadd" }, ...find(`+ 새 ${t} 묶음`, [], id => { S[g].push([id]); gF = g + (S[g].length - 1); put(`${lb(g, S[g].length - 1)} 만듦: ${nm(id).name}`); }))] : S[g].length ? [] : [el("p", { class: "tip" }, "없어요")]))));
+  if (gF) { $("gd").open = true; $("gc").querySelector(`[data-g="${gF}"]`)?.focus(); gF = null; } // 방금 넣은 묶음의 '+ 학생 더하기'로
 }
 const HELP = () => (doc.final ? "<b>확정됐어요</b><span>보기만 할 수 있어요</span>" : canEdit()
   ? "<b>반 바꾸기</b><span>위에 내 이름(예: 4-2 김선생)을 먼저 적어요</span><span>학생을 눌러 고르면(여러 명도) 아래에 단추가 떠요: 맞바꾸기 · 옮기기 · 분리로 묶기 · 같은 반으로 묶기</span><span>학생을 끌어서 다른 반 칸에 놓아도 옮겨져요</span><span>학생을 오른쪽 버튼으로 누르면 성별·학습·다문화·특수·VIP·VVIP·유니콘·📌 반 지정을 고쳐요</span><span>📌 반 지정: 나누기·맞바꾸기에서 그 반에 그대로 (예: 전학 갈 학생)</span><span>바꾼 것은 이름과 함께 아래 '수정 기록'에 남아요</span><b>분리 · 고정</b><span>분리: 서로 다른 반 · 고정: 꼭 같은 반</span><span>위 '분리 · 고정' 칸에서 묶음을 만들고 학생을 더하거나 빼요. 분리 숫자가 순위예요 (▲▼로 바꿔요)</span><span>명단에서 학생들을 눌러 고르고 아래 '분리로 묶기'·'같은 반으로 묶기'를 눌러도 돼요</span>"
