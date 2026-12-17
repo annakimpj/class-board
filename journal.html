@@ -2560,7 +2560,7 @@ const clsNet = {
     for (const c of ["notes", "edits", "here"]) for (const d of (await jfb.getDocs(jfb.collection(jfb.db, "clsShare", id, c))).docs) await jfb.deleteDoc(d.ref); await jfb.deleteDoc(jfb.doc(jfb.db, "clsShare", id)); }
 };
 const clsPack = S => { const rt = {}; [["sep", "분"], ["tog", "고"]].forEach(([g, w]) => (S[g] || []).forEach((ids, gi) => ids.forEach(id => (rt[id] ||= []).push(w + (gi + 1)))));
-  return { n: +S.n, kids: S.kids.map(k => ({ name: k.name, from: k.from, no: k.no, sex: k.sex, lv: k.lv, multi: k.multi, spec: k.spec, vip: k.vip, pvip: k.pvip, uni: k.uni, twin: k.twin ? 1 : 0, g: rt[k.id] || [], id: k.id, to: k.to > 0 && k.to <= +S.n ? k.to : 0 })), base: S.base || null, log: S.log || [], done: S.share?.done || [], by: S.share?.who || "" }; }; // log: 수정 기록, done: 이미 반영한 다른 선생님 수정(eid)
+  return { n: +S.n, kids: S.kids.map(k => ({ name: k.name, from: k.from, no: k.no, sex: k.sex, lv: k.lv, multi: k.multi, spec: k.spec, vip: k.vip, pvip: k.pvip, uni: k.uni, twin: k.twin ? 1 : 0, g: rt[k.id] || [], id: k.id, to: k.to > 0 && k.to <= +S.n ? k.to : 0 })), base: S.base || null, cut: +S.cut || 0, rx: clsRules(S.kids, { ...S, sep: [], tog: [] }), log: S.log || [], done: S.share?.done || [], by: S.share?.who || "" }; }; // log: 수정 기록, done: 이미 반영한 다른 선생님 수정(eid)
 let clsPutting = false, clsUT = 0; // 공유 중이면 바꿀 때마다 잠깐 뒤 저절로 올림
 const clsAuto = () => { clearTimeout(clsUT); clsSt("올리는 중…"); clsUT = setTimeout(() => clsPut().catch(() => {}), 1500); };
 const clsSt = t => { const e = $("cls-st"); if (e) { e.textContent = t; e.hidden = !t; e.classList.toggle("bad", /⚠/.test(t)); } };
@@ -2616,13 +2616,18 @@ let clsNAt = 0; // 의견 불러온 때 (표를 다시 그릴 때마다 서버�
 const clsToast = L => { if (!L.length) return; let t = document.querySelector(".cls-toast"); // 다른 선생님이 바꾼 것 알림 (닫기를 눌러야 닫힘, 여러 개면 쌓임)
   if (!t) { t = el("div", { class: "cls-toast", role: "status" }, el("b", {}, "🔔 다른 선생님이 바꿨어요"), el("button", { type: "button", onclick: () => t.remove() }, "닫기")); document.body.append(t); }
   L.forEach(([who, text, at]) => t.lastChild.before(el("div", {}, el("b", {}, who), " ", text, el("small", {}, new Date(at).toLocaleTimeString("ko", { hour: "numeric", minute: "2-digit" }))))); };
+const clsRe = (K, re) => { // 다시 나누기를 짧게 주고받기: 학생 id 차례로 전 반(f)·새 반(t)을 한 글자씩 (수정 기록 한 칸에 들어가게). h: 명단이 같은지
+  const L = [...K].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0); let h = 7; for (const c of L.map(k => k.id).join(",")) h = h * 31 + c.codePointAt(0) | 0; h = h.toString(36);
+  if (!re) return { h, f: L.map(k => (k.to || 0).toString(36)).join(""), L }; if (re.h !== h || re.t.length !== L.length) return null;
+  return { mv: L.map((k, i) => [k.id, parseInt(re.f[i], 36), parseInt(re.t[i], 36)]).filter(([, f, t]) => f !== t), base: Object.fromEntries(L.map((k, i) => [k.id, parseInt(re.t[i], 36)])) }; };
 async function clsEdits() { // 다른 선생님이 고친 것을 내 명단에 반영 (그 학생이 아직 그 반에 있을 때만) + 수정 기록에 남김
   const S = clsS(), sh = S.share; if (!sh) return 0; const done = new Set(sh.done ||= []), K = S.kids; let n = 0;
   const E = (await clsNet.edits(sh.id).catch(() => [])).filter(d => !done.has(d.eid)).sort((x, y) => x.at - y.at); if (!E.length) return 0;
   const key = await clsKey(sh.pw, sh.salt);
   for (const d of E) { const o = await clsOpen(key, d).catch(() => null); sh.done.push(d.eid); if (!o) continue;
-    const ok = (o.moves || []).every(([id, from]) => K.find(k => k.id === id)?.to === from);
-    if (ok) { (o.moves || []).forEach(([id, , to]) => { K.find(k => k.id === id).to = to; clsFl.add(id); }); n++; }
+    const re = o.re && clsRe(K, o.re); if (o.re) o.moves = re?.mv || null; // 공유 화면에서 다시 나눔
+    const ok = !(o.re && !re) && (o.moves || []).every(([id, from]) => { const k = K.find(k => k.id === id); return k && (k.to || 0) === from; });
+    if (ok) { (o.moves || []).forEach(([id, , to]) => { K.find(k => k.id === id).to = to; clsFl.add(id); }); if (re) S.base = re.base; n++; } // base: 다시 나눈 결과 (처음으로 되돌리기용)
     if (o.info) { const k = K.find(k => k.id === o.info.id); if (k) Object.entries(o.info.v || {}).forEach(([n, x]) => { if (["sex", "lv", "multi", "spec", "vip", "pvip", "uni"].includes(n) && typeof x === "string") k[n] = x.slice(0, 40); }); } // 공유 화면에서 우클릭으로 고친 학생 정보 (고칠 수 있는 칸만)
     if (o.sets) { ["sep", "tog"].forEach(g => S[g] = (o.sets[g] || []).map(ids => ids.filter(id => K.some(k => k.id === id)))); clsFix(); } // 공유 화면에서 바꾼 분리·고정 (순위 포함)
     (S.log ||= []).push({ who: o.who, at: d.at, text: o.text + (ok ? "" : " (그사이 바뀌어서 반영 못 함)"), moves: ok ? o.moves : null, of: o.of }); }
