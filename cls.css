@@ -102,3 +102,9 @@ div.cls-go-to { gap: 14px; } div.cls-go-to a { border: 0; background: none; padd
 .cls-helpp h2 { margin: 0 0 8px; font-size: 17px; } .cls-helpp b { display: block; margin: 12px 0 2px; font-size: 13.5px; } .cls-helpp h2 + b { margin-top: 0; }
 .cls-helpp span { display: block; padding-left: 10px; position: relative; color: var(--muted, #8d8279); } .cls-helpp span::before { content: "·"; position: absolute; left: 2px; } .cls-helpp em { font-style: normal; font-weight: 600; } .cls-helpp em.r { color: #e03131; } .cls-helpp em.b { color: #1c7ed6; }
 .cls-helpp .ft { position: sticky; bottom: 0; background: #fff; padding: 10px 0 14px; margin-top: 8px; } .cls-helpp .ft button { width: 100%; justify-content: center; padding: 9px; }
+/* 분리(빨강)·고정(파랑) 상자를 색으로 확실히, 묶음 안 이름 사이 🚫/🤝, 비었을 때 큰 칸, 고를 때 단추도 같은 색 */
+#p-cls #cls-sep { background: #FFF6F6; border: 1px solid #F3CFCF; border-top: 3px solid #E03131; } #p-cls #cls-tog { background: #F4F8FD; border: 1px solid #CADCF0; border-top: 3px solid #1C7ED6; }
+#p-cls #cls-sep h5 { color: #C92A2A; } #p-cls #cls-tog h5 { color: #1864AB; } #p-cls .cls-grp h5 { font-size: 14.5px; }
+#p-cls .cls-grp .gr .gj { font-size: 11px; opacity: .75; margin: 0 -2px; }
+#p-cls .cls-grp .emp { display: block; width: 100%; margin: 6px 0 2px; padding: 10px; border: 1.5px dashed; border-radius: 10px; font-size: 13.5px; font-weight: 600; text-align: center; justify-content: center; cursor: pointer; } #p-cls #cls-sep .emp { color: #C92A2A; border-color: #EBA5A5; background: #fff; } #p-cls #cls-tog .emp { color: #1864AB; border-color: #9FC0E6; background: #fff; } #p-cls .cls-grp .emp:hover { filter: brightness(.97); }
+.selb button.sepb { color: #fff !important; background: #E03131 !important; border-color: #E03131 !important; } .selb button.togb { color: #fff !important; background: #1C7ED6 !important; border-color: #1C7ED6 !important; }
