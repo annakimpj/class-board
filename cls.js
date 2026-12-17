@@ -425,11 +425,13 @@ async function clsEdits() { // 다른 선생님이 고친 것을 내 명단에 �
 }
 const clsLogAdd = (text, moves, of) => { const S = clsS(); if (S.share) (S.log ||= []).push({ who: S.share.who ? S.share.who + " (올린 선생님)" : "올린 선생님", at: Date.now(), text, moves, of }); }; // of: 되돌린 기록의 at // moves: [[id, 전 반, 새 반]] → 되돌리기
 const clsCanUndo = (K, o) => o.moves?.length && o.moves.every(([id, , to]) => K.find(k => k.id === id)?.to === to); // 그 학생들이 아직 그 반에 있을 때만
-function clsUndo(o) { // 수정 기록 한 줄 되돌리기: 반대로 옮기고, 조건을 새로 어기면 그만둠
-  const S = clsS(), K = S.kids, R = clsRules(K, S), n0 = Object.keys(clsBad(K, R)).length; if (!clsCanUndo(K, o)) return ask("그 뒤에 그 학생들이 또 옮겨져서 되돌릴 수 없어요.", "확인", null);
-  o.moves.forEach(([id, from]) => K.find(k => k.id === id).to = from);
-  if (Object.keys(clsBad(K, R)).length > n0) { o.moves.forEach(([id, , to]) => K.find(k => k.id === id).to = to); return ask("되돌리면 분리·고정 조건을 어겨요.", "확인", null); }
-  const by = id => K.find(k => k.id === id).name; clsLogAdd("되돌림: " + o.moves.map(([id, f, t]) => `${by(id)}(${clsBN(t)}→${clsBN(f)})`).join(", "), o.moves.map(([id, f, t]) => [id, t, f]), o.at);
+async function clsUndo(o) { // 수정 기록 한 줄 되돌리기: 반대로 옮김. 조건을 새로 어기면 어떤 조건인지 묻고 되돌림
+  const S = clsS(), K = S.kids, R = clsRules(K, S), bad0 = clsBad(K, R), n0 = Object.keys(bad0).length; if (!clsCanUndo(K, o)) return ask("그 뒤에 그 학생들이 또 옮겨져서 되돌릴 수 없어요.", "확인", null);
+  const by = id => K.find(k => k.id === id), brk = () => [["sep", "분리"], ["tog", "고정"]].flatMap(([g, w]) => (S[g] || []).map((ids, gi) => { const t = ids.map(id => by(id)?.to).filter(Boolean); return (g === "sep" ? new Set(t).size < t.length : new Set(t).size > 1) ? `${w} ${gi + 1} 조건(${ids.map(id => by(id)?.name).filter(Boolean).join("·")} ${g === "sep" ? "분리" : "같은 반"})` : ""; })).filter(Boolean);
+  const b0 = new Set(brk()); o.moves.forEach(([id, from]) => by(id).to = from); const nw = brk().filter(x => !b0.has(x)), bad = clsBad(K, R);
+  const other = !nw.length && Object.keys(bad).length > n0 ? [...new Set(Object.entries(bad).filter(([id]) => !bad0[id]).flatMap(([id, s]) => [...s].map(w => by(id).name + " → " + w)))] : [];
+  if ((nw.length || other.length) && !(await ask(`${nw.length ? nw.join(", ") : other.join(", ")}을(를) 어기게 됩니다. 되돌릴까요?`, "되돌리기", "취소"))) { o.moves.forEach(([id, , to]) => by(id).to = to); return clsDraw(); }
+  clsLogAdd("되돌림: " + o.moves.map(([id, f, t]) => `${by(id).name}(${clsBN(t)}→${clsBN(f)})`).join(", "), o.moves.map(([id, f, t]) => [id, t, f]), o.at);
   clsFl = new Set(o.moves.map(m => m[0])); clsSave(); clsDraw(); clsFl = new Set(); clsNotes(true);
 }
 const clsMore = new Set(), clsCnt = {}; // 의견·기록: 오래된 순, 최근 5개만 + '이전 N개 더 보기', 새 글이 오면 맨 아래(최신)로

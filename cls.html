@@ -169,8 +169,10 @@ async function send(moves, text, of, sets, info, re) { // 바꾼 것을 기록�
   const who = whoOk(); if (!who) return draw(V); const after = new Map(V.kids.map(k => [k.id, k.to])); moves.forEach(([i, , t]) => after.set(i, t));
   const tags = [...new Set(moves.flatMap(([i]) => V.kids.find(k => k.id === i).g))], brk = (g, m) => { const L = V.kids.filter(k => k.g.includes(g)).map(k => m.get(k.id)).filter(Boolean); return g[0] === "분" ? new Set(L).size < L.length : new Set(L).size > 1; };
   const before = new Map(V.kids.map(k => [k.id, k.to])), nw = tags.filter(g => brk(g, after) && !brk(g, before)).sort((a, b) => a.slice(1) - b.slice(1));
-  if (!sets && nw.some(g => g[0] === "고")) { draw(V); return alert("그렇게 바꾸면 고정 묶음 조건에 어긋나요."); }
-  if (!sets && nw.length && !confirm(nw.map(g => "분리" + g.slice(1)).join(", ") + "가 지켜지지 않습니다. 바꾸시겠습니까?")) return draw(V);
+  const gw = g => `${g[0] === "분" ? "분리" : "고정"} ${g.slice(1)} 조건(${V.kids.filter(k => k.g.includes(g)).map(k => k.name).join("·")} ${g[0] === "분" ? "분리" : "같은 반"})`;
+  if (of && nw.length) { if (!confirm(nw.map(gw).join(", ") + "을(를) 어기게 됩니다. 되돌릴까요?")) return draw(V); } // 되돌리기: 어떤 조건인지 묻고 되돌림 (내 반편성과 같게)
+  else if (!sets && nw.some(g => g[0] === "고")) { draw(V); return alert("그렇게 바꾸면 고정 묶음 조건에 어긋나요."); }
+  if (!of && !sets && nw.length && !confirm(nw.map(g => "분리" + g.slice(1)).join(", ") + "가 지켜지지 않습니다. 바꾸시겠습니까?")) return draw(V);
   try { await net.addEdit({ at: Date.now(), ...await seal(key, { who: P0.by && who === P0.by ? who + " (올린 선생님)" : who, text, ...(re ? { re } : { moves }), of, ...(sets && { sets }), ...(info && { info }) }) }); fl = new Set(moves.map(m => m[0])); await load(); fl = new Set(); }
   catch (e) { alert("바꾸지 못했어요. 공유한 선생님이 수정을 껐거나, 확정됐거나, 인터넷 연결이 안 돼요."); doc = await net.get().catch(() => doc); load(); }
 }
