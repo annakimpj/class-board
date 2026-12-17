@@ -1507,6 +1507,10 @@
   .inst button { background: rgba(127, 127, 127, .16); color: var(--muted); } .inst button:hover { background: rgba(127, 127, 127, .28); } /* 앱 설치: 튀지 않게 */
   .card > .label { font-size: 16px; font-weight: 500; } /* 카드 제목: 가볍게 */
   #hint { display: none; } /* (더블클릭해서 수정) 안내 */
+  #tab-apps .apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 10px; } /* 설정 → 다른 앱 둘러보기 (교사일지와 같은 카드) */
+  #tab-apps .appc { display: grid; gap: 6px; align-content: start; padding: 10px; border: 1px solid var(--line, #e6dfd4); border-radius: 14px; background: #fff; color: inherit; text-decoration: none; } #tab-apps .appc:hover { border-color: #3d6ea5; }
+  #tab-apps .appc img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; display: block; background: #f3efe8; } #tab-apps .appc b { font-size: 15px; } #tab-apps .appc small { color: #8d8279; line-height: 1.45; font-size: 13px; }
+  #tab-apps .appc .go { justify-self: start; font-size: 13px; padding: 5px 12px; border-radius: 8px; background: #3d6ea5; color: #fff; }
 </style>
 <script>
 // 오류 알림: 보드가 멈출 만한 오류가 나면 구석에 작게 알리고, 누르면 개발자에게 메일(오류 내용이 채워진)로 보냄
@@ -1899,6 +1903,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
     <button data-tab="help" onclick="openTab('help')">사용 방법</button>
     <button data-tab="account" onclick="openTab('account')">로그인</button>
     <button data-tab="reset" onclick="openTab('reset')">초기화</button>
+    <button data-tab="apps" onclick="openTab('apps')">다른 앱 둘러보기</button>
     <button data-tab="contact" onclick="openTab('contact')">개발자에게 연락</button>
     <button class="pop" onclick="panelPop()" aria-label="다른 창으로 떼기" title="다른 창으로 떼기 (다른 모니터로 옮길 수 있어요)"></button>
     <button class="full" onclick="panel.classList.toggle('big'); this.textContent = panel.classList.contains('big') ? '🗗' : '⛶'" aria-label="크게·작게" title="전체 화면으로 크게 / 다시 작게">⛶</button>
@@ -1980,6 +1985,17 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
       <details class="fold" id="acct-pw"><summary>동기화 비밀번호 바꾸기</summary><p class="sum">옛 비밀번호는 몰라도 돼요. 이미 열린 컴퓨터는 그대로예요.</p><div class="row"><button onclick="lockChangePw()">새 비밀번호 정하기</button></div></details>
       <details class="fold" id="acct-rc"><summary>복구 키</summary><p class="sum">비밀번호를 잊었을 때 쓰는 키예요. 잃어버렸으면 새로 만들어요. (옛 복구 키는 못 쓰게 돼요)</p><div class="row"><button onclick="lockNewRecovery()">복구 키 새로 만들기</button></div></details></div>
     <p class="sum">로그아웃해도 이 컴퓨터의 보드는 그대로 남아요. 여럿이 쓰는 컴퓨터라면 로그아웃한 뒤 '초기화'에서 지워 주세요.</p>
+  </section>
+  <section id="tab-apps" hidden>
+    <p class="sum">같은 선생님이 만든 다른 앱이에요. 모두 무료예요.</p>
+    <div class="apps">
+      <a class="appc" href="ban.html" target="_blank" rel="noopener"><img src="apps/ban.webp" alt="반편성 도우미 소개 그림" loading="lazy"><b>반편성 도우미</b><small>명단만 넣으면 반이 고르게 나뉘어요. 분리·묶기 조건, 담임 선생님들과 링크로 공유, 엑셀·PDF까지.</small><span class="go">열기 ↗</span></a>
+      <a class="appc" href="https://report-aqt.pages.dev/" target="_blank" rel="noopener"><img src="apps/report.webp" alt="생기부 도우미 소개 그림" loading="lazy"><b>생기부 도우미</b><small>교과·행발·창체 문장을 만들어 나이스에 바로 넣어 줘요. 크롬·엣지 확장 프로그램.</small><span class="go">열기 ↗</span></a>
+      <a class="appc" href="https://gyosil-orak-share.annakim.workers.dev/" target="_blank" rel="noopener"><img src="apps/orak.webp" alt="교실오락관 · 노래 맞히기 소개 그림" loading="lazy"><b>교실오락관 · 노래 맞히기</b><small>하이라이트·1초 퀴즈, 가사 탐정, 도레미 노래방. 모둠별 점수판까지 있는 교실 노래 게임.</small><span class="go">열기 ↗</span></a>
+      <a class="appc" href="https://starletter.annakim.workers.dev/" target="_blank" rel="noopener"><img src="apps/starletter.webp" alt="별편지 소개 그림" loading="lazy"><b>별편지</b><small>소원을 별로 띄우면, 누군가 찾아와 따뜻한 응원을 남겨 줘요.</small><span class="go">열기 ↗</span></a>
+      <a class="appc" href="https://weave.annakim.workers.dev/" target="_blank" rel="noopener"><img src="apps/weave.webp" alt="WEAVE 위브 · 플래너·일기 소개 그림" loading="lazy"><b>WEAVE 위브 · 플래너·일기</b><small>하루의 기분을 구슬처럼 엮는 플래너. 한 해가 한 장의 천이 돼요.</small><span class="go">열기 ↗</span></a>
+      <a class="appc" href="https://moa.annakim.workers.dev/" target="_blank" rel="noopener"><img src="apps/moa.webp" alt="Moa 모아 · 여행 플래너 소개 그림" loading="lazy"><b>Moa 모아 · 여행 플래너</b><small>가고 싶은 곳만 고르면 숙소·동선·쇼핑 리스트까지. 친구와 함께 짜는 여행.</small><span class="go">열기 ↗</span></a>
+    </div>
   </section>
   <section id="tab-contact" hidden>
     <p>고장 난 곳, 있었으면 하는 기능, 궁금한 점을 메일로 보내 주세요.</p>

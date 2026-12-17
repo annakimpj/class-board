@@ -1196,6 +1196,8 @@ function jrSettings(anchor) {
       PHONE.matches && !jStandalone ? el("div", { class: "row" }, el("button", { type: "button", class: "main", onclick: jAdd }, "＋ 앱 추가 (홈 화면에)")) : null)],
     apps: [el("p", { class: "tip" }, "같은 선생님이 만든 다른 앱이에요. 모두 무료예요."), ...[ // 설정 → 다른 앱 둘러보기 (그림: apps/)
       ["classboard", "우리반보드", "교실 TV에 띄우는 학생용 보드. 오늘의 주제·시간표·알림장·타이머에 학생 과제 페이지까지. 교사일지와 명단을 같이 써요.", [["열기", "./"]]],
+      ["orak", "교실오락관 · 노래 맞히기", "하이라이트·1초 퀴즈, 가사 탐정, 도레미 노래방. 모둠별 점수판까지 있는 교실 노래 게임.", [["열기", "https://gyosil-orak-share.annakim.workers.dev/"]]],
+      ["starletter", "별편지", "소원을 별로 띄우면, 누군가 찾아와 따뜻한 응원을 남겨 줘요.", [["열기", "https://starletter.annakim.workers.dev/"]]],
       ["moa", "Moa 모아 · 여행 플래너", "가고 싶은 곳만 고르면 숙소·동선·쇼핑 리스트까지. 친구와 함께 짜는 방학 여행.", [["열기", "https://moa.annakim.workers.dev/"]]],
       ["weave", "WEAVE 위브 · 플래너·일기", "하루의 기분을 구슬처럼 엮는 플래너. 한 해가 한 장의 천이 돼요. 함께 엮기로 가족·친구와 일정 공유.", [["Google Play", "https://play.google.com/store/apps/details?id=com.annakim.weave"], ["웹에서 열기", "https://weave.annakim.workers.dev/"]]],
     ].map(([k, n, d, ls]) => el("div", { class: "appc" }, el("a", { href: ls.at(-1)[1], target: "_blank", rel: "noopener" }, el("img", { src: `apps/${k}.webp`, alt: n + " 소개 그림", loading: "lazy" })), el("b", {}, n), el("small", {}, d),
