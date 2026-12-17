@@ -3192,7 +3192,8 @@ function memoArchive(btn, ta) {
     if (!text) return seConfirm(m, "메모가 비어 있어요.", "확인", null);
     const k = ta.dataset.key, l = layout[k] || {};
     let style = null; try { style = JSON.parse(localStorage.getItem("note-style-" + k)); } catch (e) {}
-    arc.unshift({ id: String(Date.now()), at: Date.now(), title: text.split("\n")[0].slice(0, 40), html: ta.innerHTML, style, rect: l.rect }); store();
+    const id = String(Date.now()); arc.unshift({ id, at: Date.now(), title: text.split("\n")[0].slice(0, 40), html: ta.innerHTML, style, rect: l.rect }); store();
+    if (!clear && k !== "memo") try { localStorage.setItem("memo-link", JSON.stringify({ ...memoLinks(), [k]: id })); } catch (e) {} // 더 띄운 메모는 보관한 뒤 고친 것도 보관함에 저절로 (기본 메모는 날마다 새로 쓰니 잇지 않음)
     if (clear) { ta.innerHTML = ""; ta.dispatchEvent(new Event("input")); }
     q.value = ""; draw();
   };
