@@ -144,7 +144,7 @@
   :is(.pop, .pop-in) .addrow { margin-top: 2px; padding-top: 8px; border-top: 1px solid #f1ece5; }
   .inbox { position: relative; flex: 1; min-width: 0; display: flex; } .inbox input[type=text] { flex: 1; min-width: 0; padding-right: 34px; }
   .inbox .clock { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); border: 0; background: none; padding: 3px; color: var(--muted); }
-  .inbox .clock:hover { color: var(--accent); } .inbox .cal2 { right: 32px; } .inbox:has(.cal2) input[type=text] { padding-right: 62px; } .pop h3 .dlab { border: 0; background: none; padding: 2px 4px; color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; } /* 일정 고치기: 📅 = 날짜 바꾸기 */ .inbox .tpick { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
+  .inbox .clock:hover { color: var(--accent); } .inbox .cal2 { right: 32px; display: grid; } .inbox .cal2 .dov { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0; border: 0; opacity: 0; -webkit-appearance: none; appearance: none; cursor: pointer; } .inbox input[type=text] { width: 0; } /* width 0: 글 칸이 제 너비를 고집해 창이 넓어지고 저장·✕가 잘리던 것 */ .inbox:has(.cal2) input[type=text] { padding-right: 62px; } .pop h3 .dlab { border: 0; background: none; padding: 2px 4px; color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; } /* 일정 고치기: 📅 = 날짜 바꾸기 */ .inbox .tpick { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
   :is(.pop, .pop-in) .bell { padding: 4px; } :is(.pop, .pop-in) .addrow .bell .i { width: 18px; height: 18px; }
   .tbox { gap: 4px; align-items: center; justify-content: flex-end; } .tbox .treset { flex: none; border: 0; background: none; padding: 4px; color: var(--muted); } .tbox .treset:hover { color: var(--accent); } .tbox .treset .i { width: 18px; height: 18px; } .tbox .tnum { width: 36px; flex: none; text-align: center; font: inherit; font-size: 15px; padding: 5px 4px; border: 1.5px solid var(--line); border-radius: 8px; } .tbox .tnum:focus { outline: none; border-color: var(--accent); }
   .tbox .ampm { display: inline-flex; border: 1.5px solid var(--line); border-radius: 8px; overflow: hidden; } .tbox .ampm button { border: 0; border-radius: 0; background: #fff; font-size: 12.5px; padding: 5px 6px; white-space: nowrap; color: var(--muted); } .tbox .ampm button.on { background: var(--accent); color: #fff; } .tbox b { color: var(--muted); } .tbox .main { margin-left: auto; font-size: 13px; padding: 5px 9px; white-space: nowrap; flex: none; } .tbox .ampm { flex: none; } /* 🕒 누르면: 오전/오후 · 시 : 분 · 넣기 */
@@ -748,9 +748,9 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
   const schB = el("button", { type: "button", onclick: () => setKind(true) }, "일정"), todoB = el("button", { type: "button", onclick: () => setKind(false) }, "할일"), kindSeg = el("span", { class: "kseg" }, schB, todoB);
   const setKind = (v, keep) => { if (v !== sch) addRow.animate([{ transform: `translateX(${v ? -24 : 24}px)`, opacity: .3 }, { transform: "none", opacity: 1 }], { duration: 220, easing: "ease-out" }); sch = v; kindSeg.classList.toggle("todo", !v); schB.classList.toggle("on", v); todoB.classList.toggle("on", !v); if (!e) { x.placeholder = v || jset().one ? "일정 쓰고 Enter" : "할일 쓰고 Enter"; if (!keep) try { localStorage.setItem("ev-kind", v ? "sch" : "todo"); } catch (er) {} } if (!keep) x.focus(); };
   setKind(sch, true); kindSeg.hidden = !!jset().one;
-  const d = e ? el("input", { type: "date", value: e.date, class: "tpick", tabindex: "-1", "aria-hidden": "true" }) : null, list = el("div", { class: "plist" }); // 고치기: 날짜는 🕒 옆 📅로 고르고, 고른 날은 제목 옆에
+  const d = e ? el("input", { type: "date", value: e.date, class: "dov", title: "날짜 바꾸기", "aria-label": "날짜 바꾸기" }) : null, list = el("div", { class: "plist" }); // 고치기: 날짜는 🕒 옆 📅로 고르고, 고른 날은 제목 옆에
   const pickD = () => { try { d.showPicker(); } catch (er) { d.focus(); } };
-  const dlab = d && el("button", { type: "button", class: "dlab", title: "날짜 바꾸기", onclick: pickD }, dayName(e.date)), calB = d && el("button", { type: "button", class: "clock cal2", title: "날짜 바꾸기", "aria-label": "날짜 바꾸기", onclick: pickD }, ico("cal"));
+  const dlab = d && el("button", { type: "button", class: "dlab", title: "날짜 바꾸기", onclick: pickD }, dayName(e.date)), calB = d && el("span", { class: "clock cal2" }, ico("cal"), d); if (d) d.onclick = () => { try { d.showPicker(); } catch (er) {} }; // 아이폰은 날짜 칸을 직접 눌러야 달력이 떠서, 투명한 날짜 칸을 📅 위에 덮음
   d?.addEventListener("change", () => { if (!d.value) d.value = e.date; dlab.textContent = dayName(d.value); });
   let mode = e?.end ? "span" : e?.rep ? "rep" : "", endV = e?.end || "", untilV = e ? e.until || "" : schoolEnd(date); // 새 반복 일정은 종업식까지
   const endF = dateField(endV, v => endV = v), untilF = dateField(untilV, v => untilV = v);
@@ -783,7 +783,7 @@ function evForm(date, e, anchor, host) { // host: 팝업 대신 그 form 안에 
   const drawList = () => { list.replaceChildren(...evOf(date).map(v => itemEv(v, redraw, date, true))); sortable(list, redraw); };
   if (!e) drawList();
   const saveB = el("button", { class: "main" }, e ? "저장" : "추가");
-  const addRow = el("div", { class: "row addrow" }, el("span", { class: "inbox" }, x, calB, clock, d), saveB), modeRow = el("div", { class: "row modes" }, catC.box, spanB, repB, bell); // 종은 연속·반복 옆
+  const addRow = el("div", { class: "row addrow" }, el("span", { class: "inbox" }, x, calB, clock), saveB), modeRow = el("div", { class: "row modes" }, catC.box, spanB, repB, bell); // 종은 연속·반복 옆
   let close = () => {};
   const saveFn = () => {
     if (!x.value.trim() || !tput()) return false;
