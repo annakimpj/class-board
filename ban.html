@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>반편성</title>
+<link rel="icon" href="ban-favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="ban-icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ban-icon-192.png"><link rel="apple-touch-icon" href="ban-icon-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="반마다 명단 엑셀을 넣으면 새 반을 고르게 나눠 줘요. 로그인 없이도 쓸 수 있어요.">
 <meta property="og:title" content="반편성"><meta property="og:description" content="반마다 명단 엑셀을 넣으면 새 반을 고르게 나눠 줘요. 로그인 없이도 쓸 수 있어요.">
@@ -29,12 +30,12 @@ try { const G = k => JSON.parse(localStorage.getItem(k) || "null"), q = location
   .ring { position: fixed; inset: 0; background: rgba(30, 30, 40, .4); display: grid; place-items: center; z-index: 30; } .ring > div { background: #fff; border-radius: 20px; padding: 24px 36px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); }
   .ring p { font-size: 20px; margin: 6px 0 16px; white-space: pre-line; } .ring .btns { display: flex; gap: 8px; justify-content: center; }
   .ring.near { background: none; display: block; } .ring.near > div { position: fixed; max-width: 300px; padding: 12px 16px; border-radius: 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, .22); } .ring.near p { font-size: 15px; margin: 0 0 10px; }
-</style><link rel="stylesheet" href="cls.css?v=16">
+</style><link rel="stylesheet" href="cls.css?v=22">
 <style> @media (max-width: 700px) { html, body, main, .pane { height: auto; min-height: 100%; } main { padding: 8px; } .box { padding: 10px 12px; } input, textarea, select { font-size: 16px; } .cls-cols > .cls-col, .cls-cols.rows > .cls-col { flex: 0 0 170px; } .cls-cols.rows { flex-wrap: nowrap; } .cls-q.pin .cls-qp { right: 8px; width: calc(100vw - 16px); } } </style>
 <script>window.goatcounter = { path: location.pathname };</script><script data-goatcounter="https://annakim.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head><body>
 <main><section class="pane" id="p-cls"></section></main>
-<script src="cls.js?v=24"></script>
+<script src="cls.js?v=34"></script>
 <script>
 // 반편성만 따로 쓰는 사이트: 교사일지와 상관없이 명단을 이 브라우저(localStorage "ban-guest")에만 저장. 구글 로그인은 동학년 공유를 올릴 때만 씀. 반편성 본체는 cls.js
 const BAN_LINK = true, draw = () => clsDraw(), clsGuest = () => true;

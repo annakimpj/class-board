@@ -102,3 +102,30 @@ div.cls-go-to { gap: 14px; } div.cls-go-to a { border: 0; background: none; padd
 .cls-helpp h2 { margin: 0 0 8px; font-size: 17px; } .cls-helpp b { display: block; margin: 12px 0 2px; font-size: 13.5px; } .cls-helpp h2 + b { margin-top: 0; }
 .cls-helpp span { display: block; padding-left: 10px; position: relative; color: var(--muted, #8d8279); } .cls-helpp span::before { content: "·"; position: absolute; left: 2px; } .cls-helpp em { font-style: normal; font-weight: 600; } .cls-helpp em.r { color: #e03131; } .cls-helpp em.b { color: #1c7ed6; }
 .cls-helpp .ft { position: sticky; bottom: 0; background: #fff; padding: 10px 0 14px; margin-top: 8px; } .cls-helpp .ft button { width: 100%; justify-content: center; padding: 9px; }
+/* 분리(빨강)·고정(파랑) 상자를 색으로 확실히, 묶음 안 이름 사이 🚫/🤝, 비었을 때 큰 칸, 고를 때 단추도 같은 색 */
+#p-cls #cls-sep { background: #FFF6F6; border: 1px solid #F3CFCF; border-top: 3px solid #E03131; } #p-cls #cls-tog { background: #F4F8FD; border: 1px solid #CADCF0; border-top: 3px solid #1C7ED6; }
+#p-cls #cls-sep h5 { color: #C92A2A; } #p-cls #cls-tog h5 { color: #1864AB; } #p-cls .cls-grp h5 { font-size: 14.5px; }
+#p-cls .cls-grp .gr .gj { font-size: 11px; opacity: .75; margin: 0 -2px; }
+#p-cls .cls-grp .emp { display: block; width: 100%; margin: 6px 0 2px; padding: 10px; border: 1.5px dashed; border-radius: 10px; font-size: 13.5px; font-weight: 600; text-align: center; justify-content: center; cursor: pointer; } #p-cls #cls-sep .emp { color: #C92A2A; border-color: #EBA5A5; background: #fff; } #p-cls #cls-tog .emp { color: #1864AB; border-color: #9FC0E6; background: #fff; } #p-cls .cls-grp .emp:hover { filter: brightness(.97); }
+.selb button.sepb, .selb button.togb, .selb button.pinb { background: #fff !important; border: 1px solid #E2DDD5 !important; font-weight: 600; } .selb button.sepb { color: #C92A2A !important; } .selb button.togb { color: #1864AB !important; } .selb button.pinb { color: #8A6D00 !important; } .selb button:is(.sepb, .togb, .pinb):hover { background: #FAF7F2 !important; } .selb button:is(.sepb, .pinb) { position: relative; margin-left: 12px; } .selb button:is(.sepb, .pinb)::before { content: ""; position: absolute; left: -10px; top: 5px; bottom: 5px; border-left: 1px solid #E3D9BC; } /* 분리하기·묶기 | 반 지정: 같은 흰 단추에 글자 색만, 사이 가는 줄 */
+/* ✕ 줄이기: 이름표는 눌러서 빼기, 묶음 지우기는 작은 글자 · 상자 제목 줄은 스크롤해도 보이게 */
+#p-cls .cls-grp .gr .x { font-size: 12px; color: #868e96; background: none; border: 0; padding: 2px 4px; margin-left: auto; }
+#p-cls .cls-grp .gr .x:hover { color: #e03131; text-decoration: underline; }
+#p-cls .cls-grp .gr button.on:hover { color: #e03131; text-decoration: line-through; }
+#p-cls .cls-grp h5 { position: sticky; top: -6px; padding: 4px 0; z-index: 1; background: inherit; }
+/* 묶음 줄 사이 선 + 쓰레기통 */
+#p-cls .cls-grp .gr .x { color: #adb5bd; line-height: 0; padding: 3px 4px; } #p-cls .cls-grp .gr .x:hover { color: #e03131; text-decoration: none; }
+#p-cls .cls-grp .gr .x svg { width: 17px; height: 17px; }
+/* 이름은 상자 없이 글자로, 학생 더하기는 + 동그라미 하나 */
+#p-cls .cls-grp .gr button.on { background: none; border: 0; padding: 2px 1px; font-size: 13.5px; font-weight: 600; color: inherit; } #p-cls .cls-grp .gr button.on small { font-weight: normal; color: #868e96; font-size: 11.5px; margin-left: 1px; }
+#p-cls .cls-grp .gr input.pl { width: 26px; height: 24px; padding: 0; border: 1.5px dashed #adb5bd; border-radius: 50%; background: #fff; text-align: center; font-size: 15px; } #p-cls .cls-grp .gr input.pl::placeholder { color: #868e96; }
+#p-cls .cls-grp .gr input.pl:focus, #p-cls .cls-grp .gr input.pl:not(:placeholder-shown) { width: 120px; border-radius: 8px; border-style: solid; text-align: left; padding: 2px 8px; font-size: 13px; } #p-cls .cls-grp .gr input.pl::-webkit-search-cancel-button { display: none; }
+/* 분리·묶기 상자 정리: 연한 틴트 + 1px 테두리, 줄은 연한 실선, 이모지·알약 없음, 왼쪽 손잡이로 순서 */
+#p-cls #cls-sep { background: #FEF2F2; border: 1px solid #FECACA; } #p-cls #cls-tog { background: #EFF6FF; border: 1px solid #BFDBFE; }
+#p-cls #cls-sep .gr, #p-cls #cls-tog .gr { border: 0; border-radius: 0; background: none; padding: 6px 0; margin: 0; gap: 4px 6px; }
+#p-cls #cls-sep .gr + .gr { border-top: 1px solid #FECACA99; } #p-cls #cls-tog .gr + .gr { border-top: 1px solid #BFDBFE99; }
+#p-cls .cls-grp .gr .gn { font-size: 12.5px; color: #868e96; font-weight: 600; min-width: 40px; } #p-cls .cls-grp .gr .gj { font-size: 13px; opacity: 1; margin: 0; color: #adb5bd; }
+#p-cls .cls-grp .gr .hd { cursor: grab; color: #c4c9ce; font-size: 13px; letter-spacing: -3px; padding: 0 6px 0 0; touch-action: none; user-select: none; } #p-cls .cls-grp .gr .hd:hover { color: #868e96; }
+#p-cls .cls-grp .gr.drg { opacity: .45; } #p-cls .cls-grp .gr.dup { box-shadow: 0 -2px 0 #495057; } #p-cls .cls-grp .gr.ddn { box-shadow: 0 2px 0 #495057; }
+#p-cls .cls-grp .gr input.pl, #p-cls .cls-grp .gr input.pl:focus { width: 58px; height: auto; border: 1px solid #dee2e6; border-radius: 6px; background: #ffffffb0; font-size: 12px; padding: 1px 6px; text-align: left; }
+#p-cls .cls-grp .gr input.pl:focus, #p-cls .cls-grp .gr input.pl:not(:placeholder-shown) { width: 120px; background: #fff; border-color: #adb5bd; }

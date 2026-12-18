@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: P; src: url(PretendardVariable.woff2) format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: P, sans-serif; color: #1f2a44; background: #fbf8f3; }
+.c { position: relative; overflow: hidden; background: radial-gradient(circle at 85% 10%, #e7effa 0, transparent 45%), radial-gradient(circle at 5% 95%, #fdece6 0, transparent 40%), #fbf8f3; }
+.tag { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: #3d6ea5; }
+.tag i { width: 14px; height: 14px; border-radius: 4px; background: #3d6ea5; display: inline-block; }
+h1 { font-weight: 800; letter-spacing: -.02em; line-height: 1.22; }
+h1 em { font-style: normal; color: #3d6ea5; }
+.sub { color: #5b6478; line-height: 1.5; }
+ul { list-style: none; padding: 0; display: grid; }
+li { display: flex; align-items: center; gap: 14px; font-weight: 600; }
+li b { flex: none; display: grid; place-items: center; border-radius: 50%; background: #3d6ea5; color: #fff; font-weight: 800; }
+.free { display: inline-block; font-weight: 700; color: #2b8a3e; background: #ebfbee; border-radius: 999px; }
+/* 화면 그림 */
+.mock { background: #fff; border-radius: 22px; box-shadow: 0 24px 60px #1f2a4422, 0 2px 6px #1f2a4410; padding: 22px; display: grid; gap: 14px; }
+.gb { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.g { border-radius: 12px; padding: 10px 14px; font-size: 15px; }
+.g.s { background: #FEF2F2; border: 1px solid #FECACA; } .g.t { background: #EFF6FF; border: 1px solid #BFDBFE; }
+.g h4 { font-size: 16px; margin-bottom: 6px; } .g.s h4 { color: #C92A2A; } .g.t h4 { color: #1864AB; }
+.g p { padding: 5px 0; display: flex; gap: 8px; align-items: center; font-weight: 700; } .g p + p { border-top: 1px solid #0000000d; }
+.g p span { color: #868e96; font-weight: 600; font-size: 13px; } .g p i { font-style: normal; color: #adb5bd; font-weight: 400; }
+.cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.col { border: 1px solid #ece6dc; border-radius: 12px; overflow: hidden; }
+.col h5 { font-size: 15px; padding: 8px 10px; border-bottom: 1px solid #ece6dc; display: flex; justify-content: space-between; } .col h5 small { color: #2b8a3e; font-weight: 600; font-size: 12px; }
+.r { display: flex; align-items: center; gap: 6px; padding: 5px 10px; font-size: 13.5px; font-weight: 600; border-top: 1px solid #f3efe8; }
+.r:first-of-type { border-top: 0; }
+.r::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--d); }
+.r u { margin-left: auto; text-decoration: none; font-size: 11.5px; color: #adb5bd; font-weight: 500; }
+.r em { font-style: normal; font-size: 11.5px; font-weight: 800; }
+.r.hl { background: #fff5f5; }
+.chat { position: absolute; background: #fff; border-radius: 16px; box-shadow: 0 14px 36px #1f2a4426; padding: 14px 18px; font-size: 15px; line-height: 1.45; }
+.chat b { display: block; font-size: 13px; color: #3d6ea5; margin-bottom: 2px; }
+/* 가로 1920×1080 */
+.L { width: 1920px; height: 1080px; display: grid; grid-template-columns: 720px 1fr; gap: 60px; align-items: center; padding: 0 100px; }
+.L .tag { font-size: 30px; } .L h1 { font-size: 78px; margin: 26px 0 22px; } .L .sub { font-size: 28px; } .L ul { gap: 18px; margin: 42px 0 40px; } .L li { font-size: 28px; } .L li b { width: 40px; height: 40px; font-size: 20px; } .L .free { font-size: 24px; padding: 10px 22px; }
+/* 세로 1080×1350 */
+.P { width: 1080px; height: 1350px; padding: 100px 70px 0; }
+.P .tag { font-size: 28px; } .P h1 { font-size: 80px; margin: 26px 0 22px; } .P .sub { font-size: 27px; } .P ul { gap: 18px; margin: 40px 0 54px; grid-template-columns: 1fr 1fr; } .P li { font-size: 25px; } .P li b { width: 36px; height: 36px; font-size: 18px; } .P .free { position: absolute; right: 70px; top: 102px; font-size: 22px; padding: 8px 20px; }
+.P .mock { margin: 0 -10px; } .P .r { font-size: 14.5px; padding: 6px 10px; } .P .g { font-size: 16px; }
+</style></head><body>
+<template id="mk">
+  <div class="mock">
+    <div class="gb">
+      <div class="g s"><h4>분리 <span style="font-weight:500;color:#868e96;font-size:13px">서로 다른 반으로</span></h4><p><span>분리 1</span>학생3 <i>×</i> 학생8 <i>×</i> 학생15</p><p><span>분리 2</span>학생21 <i>×</i> 학생40</p></div>
+      <div class="g t"><h4>묶기 <span style="font-weight:500;color:#868e96;font-size:13px">꼭 같은 반으로</span></h4><p><span>묶기 1</span>학생5 <i>&amp;</i> 학생12</p><p><span>묶기 2</span>학생33 <i>&amp;</i> 학생57</p></div>
+    </div>
+    <div class="cols" id="cols"></div>
+  </div>
+</template>
+<div class="c L" id="L">
+  <div>
+    <div class="tag"><i></i>반편성 도우미</div>
+    <h1>명단만 넣으면<br>반이 <em>고르게</em> 나뉘어요</h1>
+    <p class="sub">엑셀 명단 하나로 시작해서,<br>담임 선생님들과 링크로 함께 다듬어요.</p>
+    <ul><li><b>1</b>성별 · 성적 · 특별히 챙길 학생까지 고르게</li><li><b>2</b>분리 · 묶기 조건을 지켜서 자동으로</li><li><b>3</b>링크 하나로 공유 · 의견 · 수정 기록</li><li><b>4</b>반별 명단을 엑셀 · PDF로 바로</li></ul>
+    <span class="free">무료 · 설치 없이 웹에서</span>
+  </div>
+  <div style="position:relative" class="slot"></div>
+</div>
+<div style="height:40px"></div>
+<div class="c P" id="P">
+  <div class="tag"><i></i>반편성 도우미</div><span class="free">무료 · 웹에서 바로</span>
+  <h1>명단만 넣으면<br>반이 <em>고르게</em> 나뉘어요</h1>
+  <p class="sub">엑셀 명단 하나로 시작해서, 담임 선생님들과 링크로 함께 다듬어요.</p>
+  <ul><li><b>1</b>성별·성적 고르게</li><li><b>2</b>분리·묶기 조건 지키기</li><li><b>3</b>링크로 공유·의견</li><li><b>4</b>엑셀·PDF 바로 받기</li></ul>
+  <div style="position:relative" class="slot"></div>
+</div>
+<script>
+const M = "#4c7bd0", F = "#d66b8a", T = [["가", 1], ["나", 26], ["다", 51], ["라", 76]];
+const X = { 3: ["분1", "#c92a2a"], 21: ["분2", "#c92a2a"], 5: ["묶1", "#1971c2"], 12: ["묶1", "#1971c2"], 9: ["다중", "#2b8a3e"], 30: ["특", "#e8590c"], 44: ["V", "#e8590c"], 62: ["U", "#7048e8"] };
+document.querySelectorAll(".slot").forEach((s, si) => {
+  s.append(document.getElementById("mk").content.cloneNode(true));
+  const n = si ? 12 : 9, cols = s.querySelector("#cols");
+  const order = [[1, 8, 21, 5, 12, 30, 47, 66, 70, 84, 90, 95], [3, 26, 9, 33, 57, 18, 52, 61, 74, 86, 91, 97], [15, 40, 44, 22, 37, 59, 11, 68, 28, 83, 88, 99], [62, 2, 7, 49, 54, 19, 35, 77, 81, 85, 92, 96]];
+  T.forEach(([b], ci) => { const c = document.createElement("div"); c.className = "col"; c.innerHTML = `<h5>${b}반 25명 <small>남13 여12</small></h5>` + order[ci].slice(0, n).map((k, i) => { const x = X[k]; return `<div class="r${k === 3 || k === 21 ? " hl" : ""}" style="--d:${(k + i) % 2 ? M : F}">학생${k}<u>${(k % 4) + 1}-${k % 25 + 1}</u>${x ? `<em style="color:${x[1]}">${x[0]}</em>` : ""}</div>`; }).join(""); cols.append(c); });
+  const ch = document.createElement("div"); ch.className = "chat"; ch.innerHTML = "<b>3반 선생님 · 의견</b>학생40은 나반이 더 좋을 것 같아요 🙂";
+  Object.assign(ch.style, si ? { right: "20px", bottom: "-60px" } : { left: "-60px", bottom: "-50px" }); s.append(ch);
+});
+</script>
+</body></html>

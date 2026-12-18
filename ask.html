@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>우리 반 명단 쓰기 · 반편성</title>
+<link rel="icon" href="ban-favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="ban-icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ban-icon-192.png"><link rel="apple-touch-icon" href="ban-icon-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta property="og:title" content="우리 반 명단 쓰기 · 반편성"><meta property="og:description" content="받은 암호를 넣고 우리 반 명단을 써 주세요. 로그인은 필요 없어요.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -33,7 +34,7 @@
   .cmp { overflow: auto; margin-top: 14px; } .cmp .me { background: #fff9db; }
 </style></head><body><main><div class="box" id="app"></div></main>
 <datalist id="l-sex"><option value="남"><option value="여"></datalist><datalist id="l-lv"><option value="상"><option value="중"><option value="하"></datalist><datalist id="l-spec"><option value="경"><option value="중"></datalist>
-<script src="cls.js?v=24"></script>
+<script src="cls.js?v=34"></script>
 <script>
 // 명단 걷기: 담임 선생님이 받은 링크(?c=걷기&s=반 칸)로 자기 반 표만 씀. 공유 암호로 잠가 저장, 로그인 없음. 링크를 만드는 곳은 cls.js clsAskPop
 let jfb = null, jUser = null; const Q = new URLSearchParams(location.search), cid = Q.get("c") || "", sid = Q.get("s") || "", app = $("app");
