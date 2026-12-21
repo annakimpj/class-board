@@ -2449,7 +2449,10 @@ async function jPush() {
   if (jBusy) { jAgain = true; return; }
   jBusy = true;
   try {
-    if (await jBoardHere()) { localStorage.removeItem("sync-jdirty"); localStorage.removeItem("sync-jroster"); return; } // 보드가 켜져 있으면 보드가 올림 (storage 이벤트 · sync-dirty)
+    if (await jBoardHere()) { // 보드가 켜져 있으면 보드가 올림 (storage 이벤트 · sync-dirty). 보드가 정말 올렸는지(sync-dirty가 지워짐) 보고, 15초 안에 못 올리면(로그인·비밀번호 안 됨, 실패) 일지가 직접
+      for (let i = 0; i < 15 && localStorage.getItem("sync-dirty"); i++) await new Promise(r => setTimeout(r, 1000));
+      if (!localStorage.getItem("sync-dirty")) { localStorage.removeItem("sync-jdirty"); localStorage.removeItem("sync-jroster"); return; }
+    }
     jSay("저장하는 중…");
     const s = await jfb.getDoc(jRef()), d = s.exists() ? s.data() : null;
     if (!d?.lock) throw new Error("nolock");
@@ -2465,7 +2468,9 @@ async function jPush() {
   finally { jBusy = false; if (jAgain || localStorage.getItem("sync-jdirty") && !$("jsync").classList.contains("bad")) { jAgain = false; jSoon(); } }
 }
 addEventListener("online", jSoon); addEventListener("pagehide", jPush);
-document.addEventListener("visibilitychange", () => document.hidden ? jPush() : jSoon());
+setInterval(() => localStorage.getItem("sync-jdirty") && jPush(), 60000); // 못 올린 것은 1분마다 다시 (창을 켜 둔 채로 두어도)
+const jPull = async () => { if (!jOn || !jUser) return; try { const s = await jfb.getDoc(jRef()); if (s.exists() && s.data().updatedAt !== jMine) await jApply(s.data()); } catch (e) {} }; // 휴대폰 앱을 다시 열면 서버 것을 바로 (잠든 사이 놓친 것)
+document.addEventListener("visibilitychange", () => document.hidden ? jPush() : (jSoon(), jPull()));
 jStart();
 jZoomApply(jZoom()); UF.load().then(() => jFontSet(jFont(), true));
 load(); showTab(tab);
