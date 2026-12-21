@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>우리반 보드</title>
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><!-- 화면 글꼴: Pretendard -->
@@ -7198,6 +7198,10 @@ setTool("select"); // 켰을 때 기본은 옮기기
 wbLoad(wbPage);
 // 메인 보드: Ctrl+휠·Ctrl +/−/0 으로 화면이 확대되지 않게 (터치패드 두 손가락 확대도 Ctrl+휠로 옴)
 addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+// 전자칠판: 두 손가락 벌리기·두 번 톡 확대 막기 (보드가 갑자기 커지던 것). 그리기·끌기는 각 칸의 touch-action: none 그대로
+document.documentElement.style.touchAction = "pan-x pan-y";
+["gesturestart", "gesturechange"].forEach(t => addEventListener(t, e => e.preventDefault(), { passive: false })); // 사파리
+addEventListener("touchmove", e => { if (e.touches.length > 1 && !e.target.closest?.(".wb, .cam-view")) e.preventDefault(); }, { passive: false });
 addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && ["+", "=", "-", "_", "0"].includes(e.key)) e.preventDefault(); });
 
 // ───── 미세먼지 ─────
