@@ -1244,6 +1244,7 @@ const mealDishes = s => String(s || "").split(/<br\s*\/?>/i).map(x => x.replace(
 function mealPop(anchor) {
   let sch = null, day = mealWk(new Date()), finding = false;
   try { sch = JSON.parse(mealGet("meal-school") || "null"); } catch (e) {}
+  if (jset().meal) sch = jset().meal; else if (sch) { jset().meal = sch; store(); } // 학교는 일지에도 저장 → 컴퓨터·휴대폰이 같이 씀
   const box = el("div", { class: "meal-box" });
   const draw = async () => {
     if (!sch || finding) { // 학교 찾기
@@ -1253,7 +1254,7 @@ function mealPop(anchor) {
         try {
           const rows = await neis("schoolInfo", { SCHUL_NM: q.value.trim() });
           res.replaceChildren(...(rows.length ? rows.map(r => el("button", { type: "button", onclick: () => {
-            sch = { name: r.SCHUL_NM, a: r.ATPT_OFCDC_SC_CODE, s: r.SD_SCHUL_CODE }; try { localStorage.setItem("meal-school", JSON.stringify(sch)); } catch (e) {}
+            sch = { name: r.SCHUL_NM, a: r.ATPT_OFCDC_SC_CODE, s: r.SD_SCHUL_CODE }; try { localStorage.setItem("meal-school", JSON.stringify(sch)); } catch (e) {} jset().meal = sch; store();
             finding = false; draw();
           } }, `${r.SCHUL_NM} (${r.ATPT_OFCDC_SC_NM}${r.ORG_RDNMA ? " · " + r.ORG_RDNMA.split(" ").slice(0, 2).join(" ") : ""})`)) : [el("span", { class: "tip" }, "못 찾았어요. 학교 이름을 다르게 써 보세요.")]));
         } catch (e) { res.textContent = `찾지 못했어요. 인터넷 연결을 확인해 주세요. (${e.message})`; }
