@@ -1233,8 +1233,9 @@ const mealCache = {};
 const mealGet = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
 const mealYmd = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 const mealWk = (d, step = 1) => { d = new Date(d.getFullYear(), d.getMonth(), d.getDate()); while (d.getDay() % 6 === 0) d.setDate(d.getDate() + step); return d; }; // 주말은 건너뜀
-async function neis(svc, q) {
-  const k = mealGet("meal-key"), u = "https://open.neis.go.kr/hub/" + svc + "?" + new URLSearchParams({ Type: "json", pIndex: 1, pSize: k ? 100 : 5, ...(k ? { KEY: k } : {}), ...q });
+async function neis(svc, q, k = mealGet("meal-key"), retry = true) {
+  if (k && retry) try { return await neis(svc, q, k, false); } catch (e) { return neis(svc, q, "", false); } // 인증키가 틀리거나 막혀도 키 없이 한 번 더 (보드와 같게)
+  const u = "https://open.neis.go.kr/hub/" + svc + "?" + new URLSearchParams({ Type: "json", pIndex: 1, pSize: k ? 100 : 5, ...(k ? { KEY: k } : {}), ...q });
   const j = await (await fetch(u)).json(), b = j[svc];
   if (b) return b[1]?.row || [];
   if (j.RESULT?.CODE === "INFO-200") return [];
@@ -1256,7 +1257,7 @@ function mealPop(anchor) {
             sch = { name: r.SCHUL_NM, a: r.ATPT_OFCDC_SC_CODE, s: r.SD_SCHUL_CODE }; try { localStorage.setItem("meal-school", JSON.stringify(sch)); } catch (e) {}
             finding = false; draw();
           } }, `${r.SCHUL_NM} (${r.ATPT_OFCDC_SC_NM}${r.ORG_RDNMA ? " · " + r.ORG_RDNMA.split(" ").slice(0, 2).join(" ") : ""})`)) : [el("span", { class: "tip" }, "못 찾았어요. 학교 이름을 다르게 써 보세요.")]));
-        } catch (e) { res.textContent = "찾지 못했어요. 인터넷 연결을 확인해 주세요."; }
+        } catch (e) { res.textContent = `찾지 못했어요. 인터넷 연결을 확인해 주세요. (${e.message})`; }
       };
       q.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
       box.replaceChildren(el("div", { class: "row" }, q, el("button", { type: "button", onclick: go }, "찾기")), res);
