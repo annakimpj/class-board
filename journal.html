@@ -1202,7 +1202,7 @@ function jrSettings(anchor) {
       ["orak", "교실오락관 · 노래 맞히기", "하이라이트·1초 퀴즈, 가사 탐정, 도레미 노래방. 모둠별 점수판까지 있는 교실 노래 게임.", [["열기", "https://gyosil-orak-share.annakim.workers.dev/"]]],
       ["starletter", "별편지", "소원을 별로 띄우면, 누군가 찾아와 따뜻한 응원을 남겨 줘요.", [["열기", "https://starletter.annakim.workers.dev/"]]],
       ["weave", "WEAVE 위브 · 플래너·일기", "하루의 기분을 구슬처럼 엮는 플래너. 한 해가 한 장의 천이 돼요. 함께 엮기로 가족·친구와 일정 공유.", [["Google Play", "https://play.google.com/store/apps/details?id=com.annakim.weave"], ["웹에서 열기", "https://weave.annakim.workers.dev/"]]],
-    ].map(([k, n, d, ls]) => el("div", { class: "appc" }, el("a", { href: ls.at(-1)[1], target: "_blank", rel: "noopener" }, el("img", { src: `apps/${k}.webp`, alt: n + " 소개 그림", loading: "lazy" })), el("b", {}, n), el("small", {}, d),
+    ].map(([k, n, d, ls]) => el("div", { class: "appc" }, el("a", { href: ls.at(-1)[1], target: "_blank", rel: "noopener" }, el("img", { src: `apps/${k}.webp${k === "starletter" ? "?v=2" : ""}`, alt: n + " 소개 그림", loading: "lazy" })), el("b", {}, n), el("small", {}, d),
       el("div", { class: "row" }, ...ls.map(([t, u], i) => el("a", { href: u, target: "_blank", rel: "noopener", class: i === ls.length - 1 ? "main" : "" }, t + " ↗")))))],
     bak: [grp("백업", el("p", { class: "tip" }, "일지 전체를 파일로 내보내 보관하거나 다른 컴퓨터에서 불러와요. 읽거나 인쇄하려면 각 탭의 '출력'에서 PDF로 저장해요."),
       el("div", { class: "row" }, el("button", { type: "button", onclick: backup }, "파일로 내보내기")), el("div", { class: "dzw" }, dzBtn(() => file.click(), "교사 일지 백업 파일 (.json)"), file)),
