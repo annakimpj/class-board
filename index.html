@@ -2026,7 +2026,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
   </section>
 </div>
 <script src="ufont.js"></script><script src="cpick.js"></script><script src="qr.js"></script>
-<script src="avatar.js?v=126"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
+<script src="avatar.js?v=126"></script><script src="jmerge.js?v=1"></script><!-- 아바타를 고치면 avatar.js의 AV_V와 같이 숫자를 올림 -->
 <script>
 setTimeout(() => document.body.classList.add("ready"), 2000); // 혹시 아래에서 오류가 나도 2초 뒤엔 카드를 보여 줌
 // 다른 창(듀얼 모니터)으로 뗀 카드: { 카드: { w: 창, c: 카드, mark: 보드에 돌아올 자리, np: 글자 도구 창 } }
@@ -8784,7 +8784,7 @@ async function syncStart(first) {
   const d = d0, dirty = lsGet("sync-dirty");
   if (String(d.updatedAt) === lsGet("sync-at")) return !d.box ? syncPush(true) : dirty ? syncPush(false) : syncShow(); // 예전(잠그지 않은) 서버 자료는 잠가서 다시 올림
   if (d.jonly) { // 교사일지만 쓰던 계정: 일지·명단만 받아 오고, 이 컴퓨터 보드는 지우지 않고 같이 올림
-    const { ls } = JSON.parse(await unseal(d.box)); for (const k of ["journal", "roster", "gender", "reward"]) if (k in ls) lsSet(k, ls[k]);
+    const { ls } = JSON.parse(await unseal(d.box)); for (const k of ["journal", "roster", "gender", "reward"]) if (k in ls) lsSet(k, ls[k]); if (ls.journal) lsSet("sync-jbase", ls.journal);
     await syncPush(true); return location.reload();
   }
   if (first && dirty) { // 처음 로그인: 고르게 함. 취소하면 이번엔 그대로 두고 다음에 다시 물어봄
@@ -8843,11 +8843,13 @@ async function syncPush(all) {
       if (b.startsWith("wb:")) await pushWb(b.slice(3));
       else { const v = lsGet(b); await (v ? fb.setDoc(blobRef(b), { data: await seal(v.startsWith("data:") ? await fitBlob(v) : v) }) : fb.deleteDoc(blobRef(b))); }
     }
+    const sv = await fb.getDoc(boardRef()), sd = sv.exists() ? sv.data() : null; // 교사일지: 그사이 다른 기기(휴대폰 일지)가 올렸으면 통째로 덮지 않고 합쳐서 올림
+    if (sd?.box && sd.updatedAt !== syncMine && String(sd.updatedAt) !== lsGet("sync-at") && lsGet("journal")) { const sj = JSON.parse(await unseal(sd.box)).ls?.journal; if (sj) lsSet("journal", jMerge(lsGet("journal"), sj, lsGet("sync-jbase"))); }
     const ls = {}, photos = [];
     for (const k of Object.keys(localStorage)) if (!devKey(k)) PHOTO_KEY.test(k) ? photos.push(k) : ls[k] = lsGet(k);
     const at = Date.now(); syncMine = at; // 내가 올린 것: 서버 지켜보기에서 다시 받지 않게
     await fb.setDoc(boardRef(), { lock: syncLock, box: await seal(JSON.stringify({ ls, photos })), updatedAt: at }); // 예전 ls(잠그지 않은 것)는 이때 지워짐
-    lsSet("sync-at", String(at)); lsDel("sync-dirty"); lsDel("sync-keys"); if (ls.reward) lsSet("sync-rwbase", JSON.stringify(rwPtsOf(ls.reward))); syncShow();
+    lsSet("sync-at", String(at)); lsDel("sync-dirty"); lsDel("sync-keys"); if (ls.journal) lsSet("sync-jbase", ls.journal); if (ls.reward) lsSet("sync-rwbase", JSON.stringify(rwPtsOf(ls.reward))); syncShow();
   } catch (e) {
     todo.forEach(b => syncBlobs.add(b)); // 다음에 다시 올림
     syncShow("저장하지 못했어요. 인터넷 연결을 확인해 주세요. 고친 내용은 이 컴퓨터에 남아 있어요.");
@@ -8891,7 +8893,8 @@ async function syncPull(d, keepMine = true) {
     await idb("readwrite", s => s.put({ objs, strokes, hist: [], srcs: {} }, pg.id)); have.add(pg.id);
   }
   for (const k of WB_KEYS) if (!have.has(k)) await idb("readwrite", s => s.delete(k));
-  for (const [k, v] of mine) v === null ? lsDel(k) : lsSet(k, k === "reward" && d.ls.reward ? rwMerge(v, d.ls.reward, lsGet("sync-rwbase")) : v);
+  for (const [k, v] of mine) v === null ? lsDel(k) : lsSet(k, k === "reward" && d.ls.reward ? rwMerge(v, d.ls.reward, lsGet("sync-rwbase")) : k === "journal" && d.ls.journal ? jMerge(v, d.ls.journal, lsGet("sync-jbase")) : v); // 일지도 합침 (휴대폰에서 쓴 일정이 이 컴퓨터 것에 덮이지 않게)
+  if (d.ls.journal) lsSet("sync-jbase", d.ls.journal);
   if (d.ls.reward) lsSet("sync-rwbase", JSON.stringify(rwPtsOf(d.ls.reward)));
   lsSet("sync-at", String(d.updatedAt));
   if (mine.length) { lsSet("sync-dirty", "1"); if (fbUser) { clearTimeout(syncT); syncT = setTimeout(() => syncPush(false), 1000); } } else { lsDel("sync-dirty"); lsDel("sync-keys"); } // 남긴 칸이 있으면 다시 켤 때 서버에 올림

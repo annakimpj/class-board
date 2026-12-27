@@ -513,7 +513,7 @@
   </section>
   <section class="pane" id="p-cls" hidden></section>
 </main>
-<script src="cls.js?v=34"></script>
+<script src="cls.js?v=34"></script><script src="jmerge.js?v=1"></script>
 <script>
 // 저장: localStorage "journal" = { events: [{ id, date, time, text, done }], recs: [{ id, date, ps: [학생], kind, text, at }],
 //   counsels: [{ id, date, time, ps, target(학생·학부모·기타), way(대면·전화·문자·온라인), topic, text, next(후속 조치), at }], notes: { "YYYY-MM-DD": 글 } }
@@ -2417,7 +2417,7 @@ async function jSwitch(u) { // 이 기기에서 다른 계정으로 로그인: �
   localStorage.setItem("sync-jowner", u.uid);
   if (!other) return;
   jKey = null; jLock = null;
-  for (const k of ["journal", "roster", "gender", "reward", "sync-key", "sync-jdirty", "sync-jroster"]) localStorage.removeItem(k);
+  for (const k of ["journal", "roster", "gender", "reward", "sync-key", "sync-jdirty", "sync-jroster", "sync-jbase"]) localStorage.removeItem(k);
   load(); draw();
 }
 async function jSyncStart() {
@@ -2438,6 +2438,7 @@ async function jApply(d) {
   if (localStorage.getItem("sync-jdirty")) return jPush(); // 아직 안 올린 이 기기 것이 먼저
   const { ls } = JSON.parse(await jUnseal(d.box)); let ch = false;
   for (const k of ["journal", "roster", "gender", "reward"]) if (k in ls && localStorage.getItem(k) !== ls[k]) { localStorage.setItem(k, ls[k]); ch = true; }
+  if (ls.journal) localStorage.setItem("sync-jbase", ls.journal); // 합칠 때 기준: 마지막으로 맞춘 서버 일지
   if (ch) { load(); if (!document.querySelector(".pop-wrap")) draw(); }
   jSay("");
 }
@@ -2457,11 +2458,13 @@ async function jPush() {
     if (!d?.lock) throw new Error("nolock");
     const box = d.box ? JSON.parse(await jUnseal(d.box)) : { ls: {}, photos: [] };
     const mine = localStorage.getItem("journal"), ros = localStorage.getItem("sync-jroster") && localStorage.getItem("roster");
-    if (mine) box.ls.journal = mine;
+    if (mine) box.ls.journal = jMerge(mine, box.ls.journal, localStorage.getItem("sync-jbase")); // 통째로 덮지 않고 합침 (다른 기기에서 쓴 일정이 사라지지 않게)
     if (ros !== null && ros !== false) box.ls.roster = ros; // 일지 설정에서 고친 명단
     const at = Date.now(); jMine = at;
     await jfb.setDoc(jRef(), { lock: d.lock || jLock, box: await jSeal(JSON.stringify(box)), updatedAt: at, ...(d.jonly ? { jonly: true } : {}) });
-    if (localStorage.getItem("journal") === mine && (!ros || localStorage.getItem("roster") === ros)) { localStorage.removeItem("sync-jdirty"); localStorage.removeItem("sync-jroster"); } // 올리는 사이 또 썼으면 다시
+    const cur = localStorage.getItem("journal");
+    if (mine) { localStorage.setItem("sync-jbase", box.ls.journal); const v = jMerge(cur, box.ls.journal, mine); if (v !== cur) { localStorage.setItem("journal", v); load(); if (!document.querySelector(".pop-wrap")) draw(); } } // 합친 것(다른 기기 일정)을 이 화면에도. 올리는 사이 쓴 것은 남기고 다시 올림
+    if (cur === mine && (!ros || localStorage.getItem("roster") === ros)) { localStorage.removeItem("sync-jdirty"); localStorage.removeItem("sync-jroster"); } // 올리는 사이 또 썼으면 다시
     jSay("");
   } catch (e) { jSay("⚠︎ 서버에 저장하지 못했어요. 이 기기에는 있고, 인터넷이 되면 다시 올려요.", true); }
   finally { jBusy = false; if (jAgain || localStorage.getItem("sync-jdirty") && !$("jsync").classList.contains("bad")) { jAgain = false; jSoon(); } }
