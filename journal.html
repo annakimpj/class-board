@@ -687,7 +687,7 @@ function parseTime(s) {
   if (!m) { m = s.match(/(오전|오후)?\s*(\d{1,2})\s*시(?!간)\s*(?:(반)|(\d{1,2})\s*분)?/); t = m && hm(m[1], +m[2], m[3] ? 30 : +(m[4] || 0)); }
   if (!t) { m = s.match(/^\s*([01]\d|2[0-3])([0-5]\d)(?=\s|$)(?!\s*학?년)/); t = m && `${m[1]}:${m[2]}`; } // 맨 앞 네 자리 "0900 학교 가기" = 09:00 (24시간 그대로)
   if (!t) return { time: "", text: s.trim() };
-  const rest = (s.slice(0, m.index) + " " + s.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim().replace(/^에\s+|\s+에$/g, "").replace(/^[,·\-~]\s*|\s*[,·\-~]$/g, "").trim();
+  const rest = (s.slice(0, m.index) + " " + s.slice(m.index + m[0].length)).replace(/[(\[]\s*[)\]]/g, "").replace(/\s+/g, " ").trim().replace(/^에\s+|\s+에$/g, "").replace(/^[,·\-~]\s*|\s*[,·\-~]$/g, "").trim();
   return { time: t, text: rest || s.trim() };
 }
 const alarmName = a => a === "0" ? "정시" : `${a}분 전`;
