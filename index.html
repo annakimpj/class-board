@@ -4313,14 +4313,24 @@ function parseWeekGrid(rows) {
   if (hi < 0) return null;
   const head = rows[hi], cols = DAYS.map(d => dayAt(head, d));
   const days = DAYS.map(() => Array(7).fill(""));
+  const grid = rows.grids?.flat(), at = grid && cols.map(c => grid[hi][c].c); // 요일 칸의 가로 위치
+  const own = DAYS.map(() => 0); // 요일마다 실제로 있는 교시 칸 수
   let found = 0;
-  for (const r of rows.slice(hi + 1)) {
+  for (const [i, r] of rows.entries()) {
+    if (i <= hi) continue;
     const m = (r.find(c => c.trim()) || "").match(/^\s*(\d)\s*(교시)?\s*$/);
-    if (!m || +m[1] < 1 || +m[1] > 7 || r.length <= Math.max(...cols)) continue;
-    cols.forEach((c, k) => days[k][+m[1] - 1] = (r[c] || "").replace(/\s+/g, ""));
+    if (!m || +m[1] < 1 || +m[1] > 7) continue;
+    const byPos = grid && r.length !== head.length; // 공휴일처럼 세로로 합친 칸이 있으면 아래 줄은 칸 수가 모자람 → 가로 위치로 맞춤
+    if (!byPos && r.length <= Math.max(...cols)) continue;
+    cols.forEach((c, k) => {
+      const t = byPos ? grid[i].find(x => x.c === at[k])?.t : r[c];
+      if (t !== undefined) own[k]++;
+      days[k][+m[1] - 1] = t === undefined ? days[k][+m[1] - 2] || "" : t.replace(/\s+/g, ""); // 칸이 없으면 위 교시와 합친 칸 (예: 체육 3·4교시)
+    });
     found++;
   }
   if (!found) return null;
+  days.forEach((d, k) => { if (own[k] === 1 && found > 2) d.fill("", d.findIndex(Boolean) + 1); }); // 하루를 통째로 합친 칸(신정·한글날)은 한 번만
   const dd = +((head[cols[0]].match(/(\d{1,2})\s*일/) || [])[1] || 0);
   if (!dd) return { days };
   for (let k = 0; k < 120; k++) { // 오늘에서 가까운 월요일 중 그 날짜인 날 찾기
@@ -4393,14 +4403,17 @@ function readZipTables(buf, ext) {
   const parts = ext === "docx" ? ["word/document.xml"]
     : Object.keys(files).filter(n => /^Contents\/section\d+\.xml$/.test(n)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)));
   const kids = (el, tag) => [...el.children].filter(c => c.tagName === tag);
-  const rows = [];
+  const rows = [], grid = []; // grid: rows와 같은 줄에 가로 위치까지 (.hwpx만. 워드는 합친 칸도 줄마다 남아 있어 필요 없음)
   for (const part of parts) {
     if (!files[part]) continue;
     const doc = new DOMParser().parseFromString(new TextDecoder().decode(files[part]()), "application/xml");
-    for (const tbl of doc.getElementsByTagName(TBL)) for (const tr of kids(tbl, TR))
-      rows.push(kids(tr, TC).map(tc => [...tc.getElementsByTagName(P)].map(p => [...p.getElementsByTagName(T)].map(t => t.textContent).join("")).filter(Boolean).join(" ").trim()));
+    for (const tbl of doc.getElementsByTagName(TBL)) for (const tr of kids(tbl, TR)) {
+      const row = kids(tr, TC).map(tc => [...tc.getElementsByTagName(P)].map(p => [...p.getElementsByTagName(T)].map(t => t.textContent).join("")).filter(Boolean).join(" ").trim());
+      rows.push(row);
+      if (ext === "hwpx") grid.push(kids(tr, TC).map((tc, i) => ({ t: row[i], c: +kids(tc, "hp:cellAddr")[0]?.getAttribute("colAddr") })));
+    }
   }
-  return rows;
+  return ext === "hwpx" ? Object.assign(rows, { grids: [grid] }) : rows;
 }
 // 사진(PNG·JPEG) 명렬표: Tesseract.js(무료 글자 인식, 필요할 때만 불러옴)로 줄마다 글자를 읽음
 // 한글 이름이 '김 하 늘'처럼 한 글자씩 띄어 읽히면 붙임. 인식이 완벽하지 않아서 가져온 뒤 표에서 확인해야 함
@@ -4476,7 +4489,8 @@ function pdfGrid(items) {
     const top = i ? (labels[i - 1].y + l.y) / 2 : hy - 1, bottom = l.y - step / 2;
     const band = items.filter(it => it.y < top && it.y > bottom && col(it) >= 0);
     if (!band.length) return [`${l.p}교시`, "", "", "", "", ""];
-    const sy = Math.max(...band.map(it => it.y)); // 과목 줄 = 교시 칸 맨 윗줄
+    const wide = band.filter(it => it.y > l.y - 2 && band.some(o => Math.abs(o.y - it.y) < 2 && col(o) !== col(it))); // 한 요일에만 있는 줄(합친 칸의 '신정')은 과목 줄로 안 봄
+    const sy = Math.max(...(wide.length ? wide : band).map(it => it.y)); // 과목 줄 = 교시 칸 맨 윗줄
     return [`${l.p}교시`, ...DAYS.map((_, k) => band.filter(it => Math.abs(it.y - sy) < 2 && col(it) === k)
       .sort((a, b) => a.x - b.x).map(it => it.s).join(""))];
   })];
