@@ -61,6 +61,7 @@
   .sback { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 6px; } .sback button { border: 0; background: none; font-size: 26px; line-height: 1; padding: 0 10px 2px 2px; color: var(--accent); } .sback b { font-size: 16px; }
   .fold { border-top: 1px solid var(--line); padding: 2px 0; } .fold summary { list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 12px 2px; font-weight: 600; cursor: pointer; }
   .fold summary::-webkit-details-marker { display: none; } .fold summary::after { content: ""; width: 8px; height: 8px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); margin: 0 6px 4px 0; transition: transform .15s; } .fold[open] summary::after { transform: rotate(-135deg); margin-bottom: -2px; }
+  .gate .mbox { max-width: 380px; } .gate .mopt { display: grid; gap: 4px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font: inherit; width: 100%; } .gate .mopt.main { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, #fff); color: var(--ink); } .gate .mopt small { font-size: 12.5px; line-height: 1.55; color: var(--muted); font-weight: normal; } /* 처음: 저장 방식 고르기 */
   .acct .row { gap: 8px; margin: 6px 0; flex-wrap: wrap; } .acct h4 { margin: 14px 0 4px; } .acct .rcode { font-family: monospace; letter-spacing: 1px; } .stabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
   .stabs button { border: 0; background: none; padding: 5px 12px; border-radius: 999px; font-size: 14px; color: var(--muted); } .stabs button.on { background: var(--soft); color: var(--accent); font-weight: 600; }
   .spane { display: grid; gap: 10px; min-height: 160px; align-content: start; }
@@ -1218,7 +1219,7 @@ function jrSettings(anchor) {
   const body = el("div", { class: "spane" }), tabs = el("div", { class: "stabs" });
   let close = () => {}; // 백업 불러오기가 닫을 때 씀
   if (!panes[setTab]) setTab = "gen"; // 예전 '종류 · 색' 칸을 마지막에 봤으면
-  const TABS_S = [["view", "꾸미기"], ["ros", "명단"], ["gen", "달력"], ["rec", "학생 기록"], ["cs", "상담"], ["doc", "출결 서류"], ["acct", "로그인"], ["mob", "모바일 웹"], ["bak", "백업"], ["apps", "다른 앱 둘러보기"]];
+  const TABS_S = [["view", "꾸미기"], ["ros", "명단"], ["gen", "달력"], ["rec", "학생 기록"], ["cs", "상담"], ["doc", "출결 서류"], ["acct", "저장·로그인"], ["mob", "모바일 웹"], ["bak", "백업"], ["apps", "다른 앱 둘러보기"]];
   { // 세로 목록에서 › 를 누르면 그 칸으로, 왼쪽 위 ‹ 로 목록에 돌아옴 (PC·휴대폰 같게)
     const list = () => { tabs.className = "slist"; tabs.replaceChildren(...TABS_S.map(([k, t]) => el("button", { type: "button", onclick: () => open(k, t) }, el("span", {}, t), el("b", {}, "›")))); body.replaceChildren(); };
     const open = (k, t) => { setTab = k; tabs.className = "sback"; tabs.replaceChildren(el("button", { type: "button", onclick: list, "aria-label": "뒤로" }, "‹"), el("b", {}, t)); body.replaceChildren(...panes[k]); };
@@ -2318,7 +2319,10 @@ const jLockPut = () => jfb.setDoc(jRef(), { lock: jLock }, { merge: true });
 const fold = (title, ...kids) => el("details", { class: "fold" }, el("summary", {}, title), ...kids); // 평소엔 접어 두고 오른쪽 꺾쇠로 펼침
 function acctPane() {
   const box = el("div", { class: "sgroup acct" }), say = el("p", { class: "tip" });
-  const draw = async () => {
+  const mode = () => jLocal() ? [el("h4", {}, "저장 방식"), el("p", {}, "지금: ", el("b", {}, "이 기기에만 저장"), " (로그인 없이, 서버에 올리지 않음)"), el("p", { class: "tip" }, "다른 기기에서는 안 보여요. ⚙ 설정 → 백업에서 가끔 백업 파일을 받아 두세요."), el("div", { class: "row" }, el("button", { type: "button", class: "main", onclick: () => jModeSet("sync") }, "휴대폰·컴퓨터 같이 쓰기로 바꾸기"))]
+    : [el("h4", {}, "저장 방식"), el("p", {}, "지금: ", el("b", {}, "휴대폰·컴퓨터 같이 쓰기"), " (잠근 채 서버에 저장)"), el("div", { class: "row" }, el("button", { type: "button", onclick: () => jModeSet("local") }, "이 기기에만 저장으로 바꾸기"))];
+  const draw0 = async () => {
+    if (jLocal()) return box.replaceChildren(...mode());
     if (!jAuthed) return box.replaceChildren(el("h4", {}, "로그인"), el("p", { class: "tip" }, "로그인 상태를 확인하는 중…")); // 서버 연결 전에 열면 '로그인 안 됨'으로 잘못 보이던 것
     if (!jUser) return box.replaceChildren(el("h4", {}, "로그인"), el("p", {}, "이 기기에서는 아직 로그인하지 않았어요."), el("p", { class: "tip" }, "로그인은 기기마다 한 번씩 해요. (아이폰은 홈 화면 앱과 사파리도 따로)"), el("div", { class: "row" }, el("button", { type: "button", class: "main", onclick: jLogin }, "구글로 로그인")));
     const ok = await jLockReady().catch(() => false);
@@ -2343,23 +2347,27 @@ function acctPane() {
         if (!await ask("로그아웃할까요?\n이 기기의 보드도 함께 로그아웃돼요.", "로그아웃")) return;
         try { localStorage.removeItem("sync-key"); } catch (e) {} jKey = null; await jfb.signOut(jfb.auth).catch(() => {}); document.querySelector(".pop-wrap")?.remove(); } }, "로그아웃")), say);
   };
+  const draw = async () => { await draw0(); if (!jLocal()) box.append(...mode()); };
   box._draw = draw; draw(); return box;
 }
 // ── 휴대폰 알림 (웹 푸시): 일지를 닫아 둬도 알람 시간에 휴대폰에 알림. 보내는 건 Apps Script(push-sender.gs)가 1분마다 push/{uid}를 보고 Firebase 메시징으로
-// push/{uid} = { alarms: [{ at(ms), title, body, tag }], due(가장 이른 at), tokens: { 해시: { t, at, ua } } } — 알림에 뜰 글이라 잠그지 않음 (일지의 나머지는 그대로 잠금)
+// push/{uid} = { alarms: [{ at(ms), title, body, tag }], due(가장 이른 at), tokens: { 해시: { t, at, ua } } } — 서버엔 시각만 (일정 이름·브리핑 내용은 안 올림)
+// 일정 이름은 이 기기의 IndexedDB(jpush)에만 두고, 알림이 오면 jsw.js가 tag로 찾아 띄움 (못 찾으면 '일지를 열어 확인해요')
+const jIdb = (mode, f) => new Promise((ok, no) => { const o = indexedDB.open("jpush", 1); o.onupgradeneeded = () => o.result.createObjectStore("m"); o.onerror = () => no(o.error); o.onsuccess = () => { const t = o.result.transaction("m", mode), q = f(t.objectStore("m")); t.oncomplete = () => { o.result.close(); ok(q?.result); }; t.onerror = () => no(t.error); }; });
 const JPUSH_VAPID = "BLBJbotH-ECkAAReOeIYdMrhIkvHwb3w-dx3_UGRqcWWcVzt0INzwFs4fN3pl6PYdav3VmA3ITY9UD9lb0l8ST8"; // Firebase 콘솔 → 프로젝트 설정 → 클라우드 메시징 → 웹 푸시 인증서의 '키 쌍'(공개 키). 비어 있으면 휴대폰 알림 단추가 '준비 중'
 const pushHash = t => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
 var pushT = 0; function pushSoon() { clearTimeout(pushT); pushT = setTimeout(() => pushSched().catch(() => {}), 3000); } // var·function: 위쪽 store()가 먼저 불려도 되게
 async function pushSched() { // 앞으로 30일 동안 알람을 켠 일정 → 서버의 알림 시간표 (일정을 고칠 때마다 다시 씀)
   if (!jfb || !jUser || !jset().push) return;
-  const now = Date.now(), out = [];
+  const now = Date.now(), out = [], msgs = {};
   for (let k = 0; k < 30; k++) { const d = addDays(today(), k);
     for (const e of J.events) { if (!e.alarm || !occurs(e, d) || isDone(e, d)) continue;
       const at = new Date(`${d}T${e.time || ADAY()}:00`).getTime() - (e.time ? +e.alarm || 0 : 0) * 60000; // 종일 일정은 설정의 시각에
-      if (at > now + 20000) out.push({ at, title: e.time ? `⏰ ${e.time}${+e.alarm ? ` (${e.alarm}분 뒤)` : ""}` : "⏰ 오늘 일정", body: e.text, tag: `${e.id}@${d}`, ...(jset().mute ? { silent: "1" } : {}) }); }
+      if (at > now + 20000) { const tag = `${e.id}@${d}`; msgs[tag] = { body: e.text }; out.push({ at, title: e.time ? `⏰ ${e.time}${+e.alarm ? ` (${e.alarm}분 뒤)` : ""}` : "⏰ 오늘 일정", body: "", tag, ...(jset().mute ? { silent: "1" } : {}) }); } }
     const bat = jset().brief && new Date(`${d}T${jset().brief}:00`).getTime(); // 아침 브리핑 (일정을 고치면 다시 씀)
-    if (bat > now + 20000) out.push({ at: bat, title: briefHead(d), body: briefText(d), tag: "brief@" + d, ...(jset().mute ? { silent: "1" } : {}) }); }
+    if (bat > now + 20000) { msgs["brief@" + d] = { title: briefHead(d), body: briefText(d) }; out.push({ at: bat, title: "☀️ 오늘 브리핑", body: "", tag: "brief@" + d, ...(jset().mute ? { silent: "1" } : {}) }); } }
   out.sort((a, b) => a.at - b.at); const alarms = out.slice(0, 300);
+  await jIdb("readwrite", st => st.put(msgs, "all")).catch(() => {}); // 알림에 뜰 글: 이 기기에만
   await jfb.setDoc(jfb.doc(jfb.db, "push", jUser.uid), { alarms, due: alarms[0]?.at ?? null, at: now }, { merge: true });
 }
 async function pushToken(ask) { // 이 휴대폰의 알림 주소 (FCM 토큰). ask: 허락을 물음 (단추를 눌렀을 때만)
@@ -2386,8 +2394,38 @@ async function pushSet(on, say) {
     say("이 휴대폰 알림을 껐어요.");
   }
 }
+const jLocal = () => !BAN && localStorage.getItem("journal-mode") === "local"; // 저장 방식: local = 이 기기에만 (로그인·서버 없이), 없거나 sync = 휴대폰·컴퓨터 같이
+function jModeAsk() { // 처음 켤 때 한 번: 어디에 저장할지 (⚙ 설정 → 로그인에서 바꿈)
+  const old = !!(localStorage.getItem("sync-uid") || localStorage.getItem("sync-key") || localStorage.getItem("sync-jowner"));
+  return new Promise(ok => {
+    const pick = v => { localStorage.setItem("journal-mode", v); ok(); };
+    const opt = (v, t, d, main) => el("button", { type: "button", class: "mopt" + (main ? " main" : ""), onclick: () => pick(v) }, el("b", {}, t), el("small", {}, d));
+    $("gate").hidden = false;
+    $("gate").replaceChildren(el("div", { class: "gbox mbox" }, el("b", {}, old ? "이제 저장 방식을 고를 수 있어요" : "일지를 어디에 저장할까요?"),
+      opt("sync", old ? "지금처럼 휴대폰·컴퓨터 같이 쓰기" : "휴대폰·컴퓨터 같이 쓰기", "구글 로그인 후 동기화 비밀번호로 잠가서 서버에 저장해요. 어느 기기에서나 같은 일지가 보이고, 휴대폰 알림도 와요. (알림에 뜰 일정 이름은 서버에 올리지 않아요)", true),
+      opt("local", "이 기기에만 저장", "로그인 없이 써요. 서버에 아무것도 올리지 않아요. 다른 기기에서는 안 보이고 휴대폰 알림도 없어요. 기기가 고장 나거나 방문 기록을 지우면 사라지니, ⚙ 설정 → 백업에서 가끔 백업 파일을 받아 두세요."),
+      el("p", { class: "tip" }, "⚙ 설정 → 저장·로그인에서 언제든 바꿀 수 있어요.")));
+  });
+}
+async function jModeSet(v) { // 설정에서 바꾸기: 다시 불러와서 새 방식으로 시작
+  if (v === "local") {
+    if (!await ask("이 기기에만 저장할까요?\n\n· 지금 일지는 이 기기에 그대로 남아요.\n· 이 기기는 서버와 맞추지 않고 로그아웃돼요. (이 기기의 보드도 함께)\n· 서버에 이미 올라간 일지는 지워지지 않아서, 다른 기기에서는 그대로 보여요.\n· 이 기기의 휴대폰 알림은 꺼져요.", "이 기기에만 저장")) return;
+    await jPush().catch(() => {}); // 바꾸기 전에 아직 안 올린 것은 올려 둠 (다른 기기에서 이어 쓰게)
+    const t = localStorage.getItem("jr-push"); localStorage.removeItem("jr-push");
+    if (t && jfb && jUser) await jfb.setDoc(jfb.doc(jfb.db, "push", jUser.uid), { tokens: { [pushHash(t)]: jfb.deleteField() } }, { merge: true }).catch(() => {});
+    for (const k of ["sync-key", "sync-jdirty", "sync-jbase", "sync-jowner"]) localStorage.removeItem(k);
+    localStorage.setItem("journal-mode", "local");
+    if (jfb) await jfb.signOut(jfb.auth).catch(() => {});
+  } else {
+    if (!await ask("휴대폰·컴퓨터 같이 쓰기로 바꿀까요?\n\n구글로 로그인하고 동기화 비밀번호를 넣으면, 이 기기의 일지를 서버 일지와 합쳐서 잠근 채 올려요.", "바꾸기")) return;
+    localStorage.setItem("journal-mode", "sync"); localStorage.setItem("sync-jfromlocal", "1"); // 로그인할 때 이 기기 일지를 '앞 계정 것'으로 보고 지우지 않게
+  }
+  location.reload();
+}
 async function jStart() {
   jBoard = await jBoardHere();
+  if (!BAN && !localStorage.getItem("journal-mode")) await jModeAsk();
+  if (jLocal()) { jAuthed = true; gate(); return draw(); } // 이 기기에만: 서버에 연결하지 않음
   try {
     const [app, auth, fs] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-firestore.js"].map(f => import(FB + f)));
     const a = app.initializeApp(FB_CONFIG); jfb = { ...auth, ...fs, app: a, auth: auth.getAuth(a), db: fs.getFirestore(a) };
@@ -2409,6 +2447,7 @@ async function jStart() {
 async function jSwitch(u) { // 이 기기에서 다른 계정으로 로그인: 계정마다 따로 → 남아 있던 앞 계정 일지·명단은 이 기기에서 비우고(앞 계정 서버엔 그대로) 이 계정 것만 받음. 보드가 켜져 있어도 함
   const prev = localStorage.getItem("sync-jowner") || localStorage.getItem("sync-uid"); // 일지가 마지막으로 쓴 계정 (보드 sync-owner와 따로. sync-*: 서버에 안 올라감)
   let other = !!prev && prev !== u.uid;
+  if (localStorage.getItem("sync-jfromlocal")) { localStorage.removeItem("sync-jfromlocal"); other = false; localStorage.setItem("sync-jdirty", "1"); } // 이 기기에만 쓰던 일지: 지우지 않고 서버와 합쳐 올림
   if (!prev) { // 예전 버전에서 넘어와 표시가 없음: 이 기기 열쇠로 이 계정 잠금이 열리면 이 계정 것
     const r = localStorage.getItem("sync-key"), d = (await jfb.getDoc(jRef())).data();
     if (r) { try { jKey = await crypto.subtle.importKey("raw", junb64(r), { name: "AES-GCM" }, true, ["encrypt", "decrypt"]); if (!d?.lock) throw 0; await jUnseal(d.lock.check); } catch (e) { other = true; } }
@@ -2439,7 +2478,7 @@ async function jApply(d) {
   const { ls } = JSON.parse(await jUnseal(d.box)); let ch = false;
   for (const k of ["journal", "roster", "gender", "reward"]) if (k in ls && localStorage.getItem(k) !== ls[k]) { localStorage.setItem(k, ls[k]); ch = true; }
   if (ls.journal) localStorage.setItem("sync-jbase", ls.journal); // 합칠 때 기준: 마지막으로 맞춘 서버 일지
-  if (ch) { load(); if (!document.querySelector(".pop-wrap")) draw(); }
+  if (ch) { pushSoon(); load(); if (!document.querySelector(".pop-wrap")) draw(); }
   jSay("");
 }
 function jSoon() { clearTimeout(jT); jT = setTimeout(jPush, 1200); }
