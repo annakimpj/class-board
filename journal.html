@@ -2425,7 +2425,7 @@ async function jModeSet(v) { // 설정에서 바꾸기: 다시 불러와서 새 
 async function jStart() {
   jBoard = await jBoardHere();
   if (!BAN && !localStorage.getItem("journal-mode")) await jModeAsk();
-  if (jLocal()) { jAuthed = true; gate(); return draw(); } // 이 기기에만: 서버에 연결하지 않음
+  if (jLocal()) { jAuthed = true; navigator.storage?.persist?.().catch(() => {}); gate(); return draw(); } // 이 기기에만: 서버에 연결하지 않음. 휴대폰이 저장 공간을 비울 때 일지를 지우지 않게 부탁
   try {
     const [app, auth, fs] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-firestore.js"].map(f => import(FB + f)));
     const a = app.initializeApp(FB_CONFIG); jfb = { ...auth, ...fs, app: a, auth: auth.getAuth(a), db: fs.getFirestore(a) };
