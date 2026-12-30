@@ -2319,8 +2319,8 @@ const jLockPut = () => jfb.setDoc(jRef(), { lock: jLock }, { merge: true });
 const fold = (title, ...kids) => el("details", { class: "fold" }, el("summary", {}, title), ...kids); // 평소엔 접어 두고 오른쪽 꺾쇠로 펼침
 function acctPane() {
   const box = el("div", { class: "sgroup acct" }), say = el("p", { class: "tip" });
-  const mode = () => jLocal() ? [el("h4", {}, "저장 방식"), el("p", {}, "지금: ", el("b", {}, "이 기기에만 저장"), " (로그인 없이, 서버에 올리지 않음)"), el("p", { class: "tip" }, "다른 기기에서는 안 보여요. ⚙ 설정 → 백업에서 가끔 백업 파일을 받아 두세요."), el("div", { class: "row" }, el("button", { type: "button", class: "main", onclick: () => jModeSet("sync") }, "휴대폰·컴퓨터 같이 쓰기로 바꾸기"))]
-    : [el("h4", {}, "저장 방식"), el("p", {}, "지금: ", el("b", {}, "휴대폰·컴퓨터 같이 쓰기"), " (잠근 채 서버에 저장)"), el("div", { class: "row" }, el("button", { type: "button", onclick: () => jModeSet("local") }, "이 기기에만 저장으로 바꾸기"))];
+  const mode = () => jLocal() ? [el("h4", {}, "저장 방식"), el("p", {}, "지금: ", el("b", {}, "이 기기에만 저장"), " (로그인 없이, 서버에 올리지 않음)"), el("p", { class: "tip" }, "⚠︎ 휴대폰·컴퓨터 사이에 동기화가 안 돼요. 다른 기기에서 쓴 일정은 안 보이고 휴대폰 알림도 없어요. ⚙ 설정 → 백업에서 가끔 백업 파일을 받아 두세요."), el("div", { class: "row" }, el("button", { type: "button", class: "main", onclick: () => jModeSet("sync") }, "휴대폰·컴퓨터 같이 쓰기로 바꾸기"))]
+    : [el("h4", {}, "저장 방식"), el("p", {}, "지금: ", el("b", {}, "휴대폰·컴퓨터 같이 쓰기"), " (잠근 채 서버에 저장)"), el("p", { class: "tip" }, "일지는 이 기기에서 동기화 비밀번호로 잠근 뒤 올라가요. 서버가 해킹당해도 비밀번호 없이는 아무도 읽을 수 없어요."), el("div", { class: "row" }, el("button", { type: "button", onclick: () => jModeSet("local") }, "이 기기에만 저장으로 바꾸기"))];
   const draw0 = async () => {
     if (jLocal()) return box.replaceChildren(...mode());
     if (!jAuthed) return box.replaceChildren(el("h4", {}, "로그인"), el("p", { class: "tip" }, "로그인 상태를 확인하는 중…")); // 서버 연결 전에 열면 '로그인 안 됨'으로 잘못 보이던 것
@@ -2402,14 +2402,14 @@ function jModeAsk() { // 처음 켤 때 한 번: 어디에 저장할지 (⚙ 설
     const opt = (v, t, d, main) => el("button", { type: "button", class: "mopt" + (main ? " main" : ""), onclick: () => pick(v) }, el("b", {}, t), el("small", {}, d));
     $("gate").hidden = false;
     $("gate").replaceChildren(el("div", { class: "gbox mbox" }, el("b", {}, old ? "이제 저장 방식을 고를 수 있어요" : "일지를 어디에 저장할까요?"),
-      opt("sync", old ? "지금처럼 휴대폰·컴퓨터 같이 쓰기" : "휴대폰·컴퓨터 같이 쓰기", "구글 로그인 후 동기화 비밀번호로 잠가서 서버에 저장해요. 어느 기기에서나 같은 일지가 보이고, 휴대폰 알림도 와요. (알림에 뜰 일정 이름은 서버에 올리지 않아요)", true),
-      opt("local", "이 기기에만 저장", "로그인 없이 써요. 서버에 아무것도 올리지 않아요. 다른 기기에서는 안 보이고 휴대폰 알림도 없어요. 기기가 고장 나거나 방문 기록을 지우면 사라지니, ⚙ 설정 → 백업에서 가끔 백업 파일을 받아 두세요."),
+      opt("sync", old ? "지금처럼 휴대폰·컴퓨터 같이 쓰기" : "휴대폰·컴퓨터 같이 쓰기", "휴대폰과 컴퓨터에서 같은 일지가 보이고, 휴대폰 알림도 와요. 구글로 로그인해도 일지는 선생님 기기에서 동기화 비밀번호로 잠근 뒤 올라가요. 서버가 해킹당해도 비밀번호 없이는 아무도 읽을 수 없어요. (운영자·구글도 못 봐요)", true),
+      opt("local", "이 기기에만 저장", "로그인 없이 써요. 서버에 아무것도 올리지 않아요. ⚠︎ 휴대폰·컴퓨터 사이에 동기화가 안 돼요: 컴퓨터에서 쓴 일정이 휴대폰에 안 보이고, 휴대폰 알림도 없어요. 기기가 고장 나거나 방문 기록을 지우면 사라지니, ⚙ 설정 → 백업에서 가끔 백업 파일을 받아 두세요."),
       el("p", { class: "tip" }, "⚙ 설정 → 저장·로그인에서 언제든 바꿀 수 있어요.")));
   });
 }
 async function jModeSet(v) { // 설정에서 바꾸기: 다시 불러와서 새 방식으로 시작
   if (v === "local") {
-    if (!await ask("이 기기에만 저장할까요?\n\n· 지금 일지는 이 기기에 그대로 남아요.\n· 이 기기는 서버와 맞추지 않고 로그아웃돼요. (이 기기의 보드도 함께)\n· 서버에 이미 올라간 일지는 지워지지 않아서, 다른 기기에서는 그대로 보여요.\n· 이 기기의 휴대폰 알림은 꺼져요.", "이 기기에만 저장")) return;
+    if (!await ask("이 기기에만 저장할까요?\n\n· ⚠︎ 휴대폰·컴퓨터 사이에 동기화가 안 돼요. 다른 기기에서 쓴 일정이 안 보이고 휴대폰 알림도 꺼져요.\n· 지금 일지는 이 기기에 그대로 남아요.\n· 이 기기는 서버와 맞추지 않고 로그아웃돼요. (이 기기의 보드도 함께)\n· 서버에 이미 올라간 일지는 지워지지 않아서, 다른 기기에서는 그대로 보여요.", "이 기기에만 저장")) return;
     await jPush().catch(() => {}); // 바꾸기 전에 아직 안 올린 것은 올려 둠 (다른 기기에서 이어 쓰게)
     const t = localStorage.getItem("jr-push"); localStorage.removeItem("jr-push");
     if (t && jfb && jUser) await jfb.setDoc(jfb.doc(jfb.db, "push", jUser.uid), { tokens: { [pushHash(t)]: jfb.deleteField() } }, { merge: true }).catch(() => {});
