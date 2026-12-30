@@ -5263,7 +5263,7 @@ function rwSettings() {
     if (rwSetTab === "dress" || (rwSetTab === "shop" && reward.noDress)) rwSetTab = "reason"; // 꾸미기 켜기·끄기는 ⚙ 설정 → 기능으로 옮김
     if (rwSetTab === "reason") {
       const lk = h("input", { type: "checkbox", ...(reward.lock ? { checked: "" } : {}), onchange: () => { if (rwLocked()) { lk.checked = true; return rwOk(lk); } reward.lock = lk.checked; if (lk.checked) rwKeep(); rwStore(); rwLockShow(); } }); // 켠 직전에는 설정 중이라 2분 열어 둠
-      body.replaceChildren(tabs, h("label", { class: "rw-lock" }, lk, h("span", {}, h("b", {}, "🔒 점수 잠그기"), h("small", {}, "켜면 점수를 눌러도 아무 일도 안 일어나요. 학생 고르기도 안 돼요. (아바타·칭찬해요·노력해요·주고받기·기록 되돌리기·설정 저장. 설정·기록·점수 약속·꾸미기는 열어 볼 수 있어요) 정산할 때는 제목 밑 단추 줄의 빈 곳을 두 번 누르면 풀려요. 잠긴 동안은 제목 왼쪽 메달 위 줄(ㅣㅣㅣ)이 회색, 풀리면 파랑이에요. 다 했으면 그 빈 곳을 한 번 누르면 바로 잠기고, 점수를 2분 동안 안 바꿔도 저절로 다시 잠겨요."))),
+      body.replaceChildren(tabs, h("label", { class: "rw-lock" }, lk, h("span", {}, h("b", {}, "🔒 점수 잠그기 (학생 마음대로 점수 바꾸기 막기)"), h("small", { style: "white-space:pre-line" }, "목적: 전자칠판에서 학생이 자기나 친구 점수를 마음대로 주고 빼는 것을 막아요.\n켜면 점수·학생 카드를 눌러도 아무 일도 안 일어나요. (안내도 안 떠요) 설정·기록·점수 약속·꾸미기는 열어 볼 수 있지만, 설정 저장·기록 되돌리기는 안 돼요.\n정산할 때: 제목 밑 단추 줄의 빈 곳을 두 번 누르면 풀려요. 잠긴 동안은 제목 왼쪽 메달 위 줄(ㅣㅣㅣ)이 회색, 풀리면 파랑이에요.\n다 했으면 그 빈 곳을 한 번 누르면 바로 잠기고, 점수를 2분 동안 안 바꿔도 저절로 다시 잠겨요."))),
         h("p", { class: "rw-h" }, "칭찬해요(+)·노력해요(−)를 누르면 나오는 버튼이에요. 고르면 바로 점수를 주거나 빼요."), h("label", { class: "rw-h rw-unitrow" }, "점수 단위", unit), rows,
         h("button", { class: "rw-add", onclick: () => { list.push({ t: "", pt: 1 }); drawRows(); rows.querySelectorAll("input")[rows.querySelectorAll("input").length - 2]?.focus(); } }, "+ 이유 추가"));
       return;
