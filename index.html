@@ -1008,7 +1008,7 @@
   .tool-card .kid-tb button, .tool-card .kid-acts button, .tool-card .kid-url button { font-size: 13px; padding: 2px 10px; border-radius: 8px; } .kid-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
   .rw-bar, .rw-foot { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; } .rw-bar .sp, .rw-foot .sp { flex: 1; }
   .tool-card .rw-bar button { font-size: 13px; padding: 3px 10px; border-radius: 8px; }
-  #rw-card.rw-shut > .label .ic { color: #b8bec6; } #rw-card > .rw-bar { user-select: none; -webkit-user-select: none; touch-action: manipulation; } /* 빈 곳 두 번 눌러 잠금 풀 때 글자 선택·확대 안 되게 */
+  #rw-card.rw-shut > .label .ic path:first-child { stroke: #b8bec6; } /* 잠긴 동안 메달 위 리본(ㅣㅣㅣ)만 회색 */ #rw-card > .rw-bar { user-select: none; -webkit-user-select: none; touch-action: manipulation; } /* 빈 곳 두 번 눌러 잠금 풀 때 글자 선택·확대 안 되게 */
   .rw-lock { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 0 0 10px; border-radius: 10px; background: #fff8e6; border: 1px solid #f1dfb2; cursor: pointer; } .rw-lock input { margin-top: 3px; flex: none; } .rw-lock span { display: grid; gap: 3px; } .rw-lock small { color: var(--muted); font-size: 12.5px; line-height: 1.5; } .card-ed-list .rw-lock { align-items: flex-start; } .card-ed-list .rw-lock > span { width: auto; flex: 1; text-align: left; color: var(--ink); } /* 편집 목록의 label 꾸밈(왼쪽 3em 이름칸)을 안 받게 */
   .rw-count { font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
   .tool-card .rw-foot button { font-size: 14px; padding: 5px 12px; border-radius: 7px; }
@@ -5167,10 +5167,10 @@ function rwGiveSel(btn, sign) {
 }
 // 이유 목록 (칭찬해요는 +, 노력해요는 −, sign 0이면 둘 다) + 직접 쓰기
 // 🔒 점수 잠금 (reward.lock): 켜면 점수를 주고 빼는 곳이 모두 막힘 (전자칠판에서 학생이 마음대로 못 바꾸게)
-// 정산할 때: 제목 밑 단추 줄의 빈 곳을 두 번 톡톡 → 풀림. 풀린 동안 한 번(또는 두 번) 누르면 바로 잠김. 그 뒤 점수를 2분 동안 안 바꾸면 저절로 다시 잠김. 잠긴 동안은 제목 왼쪽 아이콘이 회색 (풀리면 파랑)
+// 정산할 때: 제목 밑 단추 줄의 빈 곳을 두 번 톡톡 → 풀림. 풀린 동안 한 번(또는 두 번) 누르면 바로 잠김. 그 뒤 점수를 2분 동안 안 바꾸면 저절로 다시 잠김. 잠긴 동안은 메달 위 줄(ㅣㅣㅣ)만 회색 (풀리면 파랑)
 let rwOpenTil = 0, rwOpenT = 0;
 const rwLocked = () => !!reward.lock && Date.now() > rwOpenTil;
-function rwLockShow() { rwCard.classList.toggle("rw-shut", rwLocked()); } // 잠긴 동안 제목 왼쪽 아이콘만 회색 (풀리면 원래 파랑)
+function rwLockShow() { rwCard.classList.toggle("rw-shut", rwLocked()); } // 잠긴 동안 제목 왼쪽 메달의 리본 줄만 회색 (풀리면 원래 파랑)
 function rwKeep() { if (!reward.lock || rwLocked()) return; rwOpenTil = Date.now() + 120000; clearTimeout(rwOpenT); rwOpenT = setTimeout(rwLockShow, 120001); rwLockShow(); } // 점수를 바꿀 때마다 2분 더
 function rwOk() { if (!rwLocked()) return rwKeep(), true; return false; } // 잠겨 있으면 아무 일도 안 일어남 (안내도 안 띄움: 선생님이 풀기를 잊었을 때 학생이 '선생님도 안 되네?' 하지 않게)
 let rwTapAt = 0, rwShutAt = 0;
@@ -5263,7 +5263,7 @@ function rwSettings() {
     if (rwSetTab === "dress" || (rwSetTab === "shop" && reward.noDress)) rwSetTab = "reason"; // 꾸미기 켜기·끄기는 ⚙ 설정 → 기능으로 옮김
     if (rwSetTab === "reason") {
       const lk = h("input", { type: "checkbox", ...(reward.lock ? { checked: "" } : {}), onchange: () => { if (rwLocked()) { lk.checked = true; return rwOk(lk); } reward.lock = lk.checked; if (lk.checked) rwKeep(); rwStore(); rwLockShow(); } }); // 켠 직전에는 설정 중이라 2분 열어 둠
-      body.replaceChildren(tabs, h("label", { class: "rw-lock" }, lk, h("span", {}, h("b", {}, "🔒 점수 잠그기"), h("small", {}, "켜면 점수를 눌러도 아무 일도 안 일어나요. 학생 고르기도 안 돼요. (아바타·칭찬해요·노력해요·주고받기·기록 되돌리기·설정 저장. 설정·기록·점수 약속·꾸미기는 열어 볼 수 있어요) 정산할 때는 제목 밑 단추 줄의 빈 곳을 두 번 누르면 풀려요. 잠긴 동안은 제목 왼쪽 아이콘이 회색, 풀리면 파랑이에요. 다 했으면 그 빈 곳을 한 번 누르면 바로 잠기고, 점수를 2분 동안 안 바꿔도 저절로 다시 잠겨요."))),
+      body.replaceChildren(tabs, h("label", { class: "rw-lock" }, lk, h("span", {}, h("b", {}, "🔒 점수 잠그기"), h("small", {}, "켜면 점수를 눌러도 아무 일도 안 일어나요. 학생 고르기도 안 돼요. (아바타·칭찬해요·노력해요·주고받기·기록 되돌리기·설정 저장. 설정·기록·점수 약속·꾸미기는 열어 볼 수 있어요) 정산할 때는 제목 밑 단추 줄의 빈 곳을 두 번 누르면 풀려요. 잠긴 동안은 제목 왼쪽 메달 위 줄(ㅣㅣㅣ)이 회색, 풀리면 파랑이에요. 다 했으면 그 빈 곳을 한 번 누르면 바로 잠기고, 점수를 2분 동안 안 바꿔도 저절로 다시 잠겨요."))),
         h("p", { class: "rw-h" }, "칭찬해요(+)·노력해요(−)를 누르면 나오는 버튼이에요. 고르면 바로 점수를 주거나 빼요."), h("label", { class: "rw-h rw-unitrow" }, "점수 단위", unit), rows,
         h("button", { class: "rw-add", onclick: () => { list.push({ t: "", pt: 1 }); drawRows(); rows.querySelectorAll("input")[rows.querySelectorAll("input").length - 2]?.focus(); } }, "+ 이유 추가"));
       return;
