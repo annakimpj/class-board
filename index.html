@@ -1008,6 +1008,8 @@
   .tool-card .kid-tb button, .tool-card .kid-acts button, .tool-card .kid-url button { font-size: 13px; padding: 2px 10px; border-radius: 8px; } .kid-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
   .rw-bar, .rw-foot { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; } .rw-bar .sp, .rw-foot .sp { flex: 1; }
   .tool-card .rw-bar button { font-size: 13px; padding: 3px 10px; border-radius: 8px; }
+  #rw-card > .label { user-select: none; -webkit-user-select: none; } #rw-card > .label { -webkit-touch-callout: none; touch-action: manipulation; } .rw-open > .label { color: var(--accent); } /* 정산하려고 풀었을 때만 제목 색이 살짝 */
+  .rw-lock { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 0 0 10px; border-radius: 10px; background: #fff8e6; border: 1px solid #f1dfb2; cursor: pointer; } .rw-lock input { margin-top: 3px; flex: none; } .rw-lock span { display: grid; gap: 3px; } .rw-lock small { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
   .rw-count { font: 13px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; color: var(--muted); }
   .tool-card .rw-foot button { font-size: 14px; padding: 5px 12px; border-radius: 7px; }
   .tool-card .rw-foot .rw-minus { border-color: #ffc078; color: #d9480f; }
@@ -1762,7 +1764,7 @@ const gmailUrl = (to, su, body = "") => `https://mail.google.com/mail/?view=cm&f
     <div class="sc-foot"><p class="sub" id="sc-hint">이름을 누르면 그 학생 점수만 크게 보여요</p><button class="sc-reset" title="확인한 기록 모두 지우기" aria-label="확인한 기록 초기화" onclick="scSeen.clear(); scSeenSave()">↻</button></div>
   </section>
   <section class="card tool-card" data-card="reward" id="rw-card">
-    <p class="label">🏅 우리반 점수</p>
+    <p class="label" onpointerdown="rwHold(event)" oncontextmenu="return !reward.lock">🏅 우리반 점수</p>
     <div class="rw-bar"><span class="rw-count" id="rw-count"></span><span class="sp"></span><button class="rw-dress" onclick="rwDressPick(this)" title="학생 아바타 꾸미기 (학생 카드를 오른쪽 클릭해도 돼요)">👕 꾸미기</button><button class="rw-give" onclick="rwSendOpen(this)">🤝 주고받기</button><button class="rw-prize" onclick="rwPrizes(this)" title="점수로 할 수 있는 것 · 점수가 빠지는 것">📋 점수 약속</button><button class="rw-hist" onclick="rwLog(this)">📜 기록</button><button class="rw-set" onclick="rwSettings()">⚙︎ 설정</button></div>
     <div class="rw-grid" id="rw-grid"></div>
     <div class="rw-foot"><span class="rw-sel"><button onclick="rwSel('all')">전체 선택</button><button onclick="rwSel('inv')">선택 반전</button><button onclick="rwSel('none')">선택 해제</button></span><span class="sp"></span><button class="rw-minus" onclick="rwGiveSel(this, -1)">− 노력해요</button><button class="main rw-plus" onclick="rwGiveSel(this, 1)">+ 칭찬해요</button></div>
@@ -2583,7 +2585,7 @@ function tkAdd(name) {
 }
 async function tkClear() { if (talk.list.length && await seConfirm(card("talk"), "칠판을 지울까요?", "지우기")) { talk.list = []; tkSave(); } }
 async function tkPay(btn) {
-  if (!talk.list.length) return;
+  if (!talk.list.length || !rwOk(btn)) return;
   const per = Math.max(1, Math.round(+document.getElementById("tk-per").value || 1)), hit = talk.list.map(x => [x, tkWho(x.name)]), ok = hit.filter(([, p]) => p), miss = hit.filter(([, p]) => !p).map(([x]) => x.name);
   if (!ok.length) return seConfirm(card("talk"), "명단에서 찾은 이름이 없어요.\n설정 → 명단에 있는 이름으로 써 주세요.", "확인", null);
   const unit = reward.unit.trim() || "점";
@@ -5159,7 +5161,22 @@ function rwGiveSel(btn, sign) {
   rwMenu(btn, sign, [...rwPick]);
 }
 // 이유 목록 (칭찬해요는 +, 노력해요는 −, sign 0이면 둘 다) + 직접 쓰기
+// 🔒 점수 잠금 (reward.lock): 켜면 점수를 주고 빼는 곳이 모두 막힘 (전자칠판에서 학생이 마음대로 못 바꾸게)
+// 정산할 때: 카드 제목 '🏅 우리반 점수'를 2초 꾹 → 풀림. 그 뒤 점수를 2분 동안 안 바꾸면 저절로 다시 잠김. 풀린 동안은 제목 색만 살짝 바뀜
+let rwOpenTil = 0, rwOpenT = 0;
+const rwLocked = () => !!reward.lock && Date.now() > rwOpenTil;
+function rwLockShow() { rwCard.classList.toggle("rw-open", !!reward.lock && !rwLocked()); }
+function rwKeep() { if (!reward.lock || rwLocked()) return; rwOpenTil = Date.now() + 120000; clearTimeout(rwOpenT); rwOpenT = setTimeout(rwLockShow, 120001); rwLockShow(); } // 점수를 바꿀 때마다 2분 더
+function rwOk(at) { if (!rwLocked()) return rwKeep(), true; seConfirm(at?.closest?.(".card") || rwCard, "점수는 선생님만 바꿀 수 있어요 🙂", "확인", null); return false; }
+function rwHold(e) { // 잠겨 있으면 2초 꾹 → 풀림. 풀려 있으면 한 번 톡 → 바로 잠김
+  if (!reward.lock) return;
+  const el = e.currentTarget, open = !rwLocked(), stop = () => { clearTimeout(t); el.removeEventListener("pointerup", up); el.removeEventListener("pointerleave", stop); };
+  const up = () => { stop(); if (open) { rwOpenTil = 0; clearTimeout(rwOpenT); rwLockShow(); } };
+  const t = open ? 0 : setTimeout(() => { stop(); rwOpenTil = Date.now() + 1; rwKeep(); }, 2000); // 손을 떼기 전에 풀리므로 뗄 때 다시 잠기지 않음
+  el.addEventListener("pointerup", up); el.addEventListener("pointerleave", stop);
+}
 function rwMenu(btn, sign, who, tag, after) { // tag: 기록에 덧붙일 것 (과제함: { hw: 과제 id })
+  if (!rwOk(btn)) return;
   const d = btn.ownerDocument, W = d.defaultView, unit = reward.unit.trim() || "점";
   d.querySelector(".rw-menu")?.remove();
   const own = h("input", { type: "number", min: "1", max: "100", value: "1", "aria-label": "점수" });
@@ -5175,6 +5192,7 @@ function rwMenu(btn, sign, who, tag, after) { // tag: 기록에 덧붙일 것 (�
   m.style.top = (r.bottom + 6 + m.offsetHeight < W.innerHeight ? r.bottom + 6 : Math.max(8, r.top - m.offsetHeight - 6)) + "px";
 }
 function rwApply(who, d, why, from, tag) { // 점수 주기·빼기 + 칭찬해요/노력해요 화면 + 소리
+  rwKeep();
   who.forEach(p => rwSt(p).pt += d);
   reward.log = [{ at: Date.now(), who, d, why, ...(from ? { from } : {}), ...tag }, ...reward.log].slice(0, 1000);
   rwPick.clear(); // 한 번 주거나 빼면 고른 학생은 풀림 (다음에 실수로 또 주지 않게)
@@ -5209,6 +5227,7 @@ function rwCheer(title, icon, who, d, why, isTry) {
 // 설정: 점수 단위 · 칭찬해요/노력해요 목록 · 모든 점수 0으로
 let rwSetTab = "reason", rwShopTab = "hair";
 function rwSettings() {
+  if (!rwOk(rwCard)) return; // 잠금을 끄는 곳이라 같이 막음
   rwCard.querySelector(".card-ed")?.remove();
   const list = reward.reasons.map(r => ({ ...r })), rows = h("div", { class: "rw-rows" }), body = h("div", { class: "card-ed-list" });
   const unit = h("input", { class: "rw-unit", value: reward.unit, placeholder: "포인트, 으쓱, 개…" });
@@ -5237,7 +5256,9 @@ function rwSettings() {
       h("button", { class: "rw-add", onclick: () => { prizes.push({ t: "", pt: 10 }); drawPz(); pzRows.querySelectorAll("input")[pzRows.querySelectorAll("input").length - 2]?.focus(); } }, "+ 줄 추가"));
     if (rwSetTab === "dress" || (rwSetTab === "shop" && reward.noDress)) rwSetTab = "reason"; // 꾸미기 켜기·끄기는 ⚙ 설정 → 기능으로 옮김
     if (rwSetTab === "reason") {
-      body.replaceChildren(tabs, h("p", { class: "rw-h" }, "칭찬해요(+)·노력해요(−)를 누르면 나오는 버튼이에요. 고르면 바로 점수를 주거나 빼요."), h("label", { class: "rw-h rw-unitrow" }, "점수 단위", unit), rows,
+      const lk = h("input", { type: "checkbox", ...(reward.lock ? { checked: "" } : {}), onchange: () => { reward.lock = lk.checked; if (lk.checked) rwKeep(); rwStore(); rwLockShow(); } }); // 켠 직전에는 설정 중이라 2분 열어 둠
+      body.replaceChildren(tabs, h("label", { class: "rw-lock" }, lk, h("span", {}, h("b", {}, "🔒 점수 잠그기"), h("small", {}, "켜면 학생이 점수를 바꿀 수 없어요. (아바타·칭찬해요·노력해요·주고받기·기록 되돌리기·이 설정 모두) 정산할 때는 카드 제목 '🏅 우리반 점수'를 2초 꾹 누르면 풀려요. 풀린 동안 제목 색이 살짝 바뀌어요. 다 했으면 제목을 한 번 톡 누르면 바로 잠기고, 점수를 2분 동안 안 바꿔도 저절로 다시 잠겨요."))),
+        h("p", { class: "rw-h" }, "칭찬해요(+)·노력해요(−)를 누르면 나오는 버튼이에요. 고르면 바로 점수를 주거나 빼요."), h("label", { class: "rw-h rw-unitrow" }, "점수 단위", unit), rows,
         h("button", { class: "rw-add", onclick: () => { list.push({ t: "", pt: 1 }); drawRows(); rows.querySelectorAll("input")[rows.querySelectorAll("input").length - 2]?.focus(); } }, "+ 이유 추가"));
       return;
     }
@@ -5371,6 +5392,7 @@ function rwLog(btn = rwCard.querySelector(".rw-hist")) { // 점수 기록 (작�
   const unit = reward.unit.trim() || "점", who = h("select", { "aria-label": "학생" }, h("option", { value: "" }, "모든 학생"), ...people().map(p => h("option", { value: p }, seName(p))));
   const list = h("div", { class: "rw-log" });
   const undo = async l => {
+    if (!rwOk(m)) return;
     const what = `${l.from ? seName(l.from) + " → " : ""}${l.who.map(seName).join(", ")} ${l.d > 0 ? "+" : "−"}${Math.abs(l.d)}${unit}${l.why ? " (" + l.why + ")" : ""}`;
     if (!await seConfirm(m, `이 기록을 되돌릴까요?\n${what}`, "되돌리기")) return;
     l.who.forEach(p => rwSt(p).pt -= l.d); if (l.from) rwSt(l.from).pt += l.d; // 주고받기는 보낸 학생에게 다시 돌려줌
@@ -5416,6 +5438,7 @@ function rwPrizes(btn) {
 }
 // 학생끼리 주고받기: 보내는 학생의 점수에서 받는 학생에게 옮김
 function rwSendOpen(btn) {
+  if (!rwOk(btn)) return;
   const d = btn.ownerDocument, W = d.defaultView, ppl = people(), unit = reward.unit.trim() || "점";
   if (ppl.length < 2) return seConfirm(rwCard, "설정 → 명단에 학생을 먼저 넣어 주세요.", "확인", null);
   d.querySelector(".rw-menu")?.remove();
@@ -5527,6 +5550,7 @@ function rlRandom() { // 명단을 섞어 역할마다 정한 수만큼. 사람�
   setTimeout(() => melody([523, 659, 784, 1047], .09, "triangle", .25), roles.list.length * 70);
 }
 async function rlGive(b) { // 역할마다 정한 포인트를 맡은 사람에게 한꺼번에 → 우리반 점수에 더함 (기록에도 남음)
+  if (!rwOk(b)) return;
   const got = roles.list.filter(r => r.pt && r.who.length);
   if (!got.length) return;
   const n = got.reduce((a, r) => a + r.who.length, 0), day = t => new Date(t).toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
@@ -5645,6 +5669,7 @@ function chList(btn) { // 표 고르기 · ✕ 지우기
 }
 async function chClear() { const c = chCur(); if (c && c.cols.some(x => x.done.length) && await seConfirm(chCard, `'${c.name}' 표의 ✓를 모두 지울까요? (열은 남아요)`, "지우기")) { c.cols.forEach(x => x.done = []); chStore(); chDraw(); } }
 function chMinus(btn) { // 고른 열에서 ✓ 한 사람에게 점수 주기 / ✓ 없는 사람 점수 빼기 (탭으로 바꿈, 점수 기록에도 남음)
+  if (!rwOk(btn)) return;
   const c = chCur(); if (!c?.cols.length) return;
   btn.ownerDocument.querySelector(".rw-menu")?.remove();
   const unit = reward.unit.trim() || "점", ppl = people();
