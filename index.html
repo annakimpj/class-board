@@ -5228,7 +5228,7 @@ function rwCheer(title, icon, who, d, why, isTry) {
 // 설정: 점수 단위 · 칭찬해요/노력해요 목록 · 모든 점수 0으로
 let rwSetTab = "reason", rwShopTab = "hair";
 function rwSettings() {
-  if (!rwOk(rwCard)) return; // 잠금을 끄는 곳이라 같이 막음
+  // 잠겨 있어도 열어 볼 수는 있음. 저장·0으로·잠금 끄기만 막음
   rwCard.querySelector(".card-ed")?.remove();
   const list = reward.reasons.map(r => ({ ...r })), rows = h("div", { class: "rw-rows" }), body = h("div", { class: "card-ed-list" });
   const unit = h("input", { class: "rw-unit", value: reward.unit, placeholder: "포인트, 으쓱, 개…" });
@@ -5257,8 +5257,8 @@ function rwSettings() {
       h("button", { class: "rw-add", onclick: () => { prizes.push({ t: "", pt: 10 }); drawPz(); pzRows.querySelectorAll("input")[pzRows.querySelectorAll("input").length - 2]?.focus(); } }, "+ 줄 추가"));
     if (rwSetTab === "dress" || (rwSetTab === "shop" && reward.noDress)) rwSetTab = "reason"; // 꾸미기 켜기·끄기는 ⚙ 설정 → 기능으로 옮김
     if (rwSetTab === "reason") {
-      const lk = h("input", { type: "checkbox", ...(reward.lock ? { checked: "" } : {}), onchange: () => { reward.lock = lk.checked; if (lk.checked) rwKeep(); rwStore(); rwLockShow(); } }); // 켠 직전에는 설정 중이라 2분 열어 둠
-      body.replaceChildren(tabs, h("label", { class: "rw-lock" }, lk, h("span", {}, h("b", {}, "🔒 점수 잠그기"), h("small", {}, "켜면 학생이 점수를 바꿀 수 없어요. (아바타·칭찬해요·노력해요·주고받기·기록 되돌리기·이 설정 모두) 정산할 때는 제목 '🏅 우리반 점수' 밑 단추 줄의 빈 곳을 두 번 누르면 풀려요. 풀린 동안 제목 색이 살짝 바뀌어요. 다 했으면 그 빈 곳을 한 번 누르면 바로 잠기고, 점수를 2분 동안 안 바꿔도 저절로 다시 잠겨요."))),
+      const lk = h("input", { type: "checkbox", ...(reward.lock ? { checked: "" } : {}), onchange: () => { if (rwLocked()) { lk.checked = true; return rwOk(lk); } reward.lock = lk.checked; if (lk.checked) rwKeep(); rwStore(); rwLockShow(); } }); // 켠 직전에는 설정 중이라 2분 열어 둠
+      body.replaceChildren(tabs, h("label", { class: "rw-lock" }, lk, h("span", {}, h("b", {}, "🔒 점수 잠그기"), h("small", {}, "켜면 학생이 점수를 바꿀 수 없어요. (아바타·칭찬해요·노력해요·주고받기·기록 되돌리기·설정 저장. 설정·기록·점수 약속·꾸미기는 열어 볼 수 있어요) 정산할 때는 제목 '🏅 우리반 점수' 밑 단추 줄의 빈 곳을 두 번 누르면 풀려요. 풀린 동안 제목 색이 살짝 바뀌어요. 다 했으면 그 빈 곳을 한 번 누르면 바로 잠기고, 점수를 2분 동안 안 바꿔도 저절로 다시 잠겨요."))),
         h("p", { class: "rw-h" }, "칭찬해요(+)·노력해요(−)를 누르면 나오는 버튼이에요. 고르면 바로 점수를 주거나 빼요."), h("label", { class: "rw-h rw-unitrow" }, "점수 단위", unit), rows,
         h("button", { class: "rw-add", onclick: () => { list.push({ t: "", pt: 1 }); drawRows(); rows.querySelectorAll("input")[rows.querySelectorAll("input").length - 2]?.focus(); } }, "+ 이유 추가"));
       return;
@@ -5282,11 +5282,12 @@ function rwSettings() {
   };
   draw();
   const ok = h("button", { class: "main", onclick: () => {
+    if (!rwOk(ed)) return;
     reward.unit = unit.value.trim() || "포인트"; reward.reasons = list.filter(r => r.t && r.pt); reward.prizes = prizes.filter(p => p.t && p.pt);
     reward.prices = Object.fromEntries(Object.entries(price).filter(([id, v]) => v !== avItem(id).price));
     rwStore(); rwDraw(); ed.remove();
   } }, "완료");
-  const zero = h("button", { class: "danger", onclick: async () => { if (await seConfirm(ed, "모든 학생의 점수를 0으로 할까요?\n산 물건과 점수 기록은 그대로 남아요.", "0으로")) { Object.values(reward.st).forEach(s => s.pt = 0); reward.log = [{ at: Date.now(), who: [], d: 0, why: "모든 점수 0으로" }, ...reward.log].slice(0, 1000); rwStore(); rwDraw(); } } }, "모든 점수 0으로");
+  const zero = h("button", { class: "danger", onclick: async () => { if (rwOk(ed) && await seConfirm(ed, "모든 학생의 점수를 0으로 할까요?\n산 물건과 점수 기록은 그대로 남아요.", "0으로")) { Object.values(reward.st).forEach(s => s.pt = 0); reward.log = [{ at: Date.now(), who: [], d: 0, why: "모든 점수 0으로" }, ...reward.log].slice(0, 1000); rwStore(); rwDraw(); } } }, "모든 점수 0으로");
   const ed = h("div", { class: "card-ed" }, h("div", { class: "card-ed-head" }, h("b", {}, "점수 설정"), h("button", { onclick: () => ed.remove() }, "취소"), ok), body, h("div", { class: "card-ed-foot" }, h("span"), zero));
   rwCard.append(ed);
 }
