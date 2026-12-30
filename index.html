@@ -4272,6 +4272,8 @@ try { tt = JSON.parse(localStorage.getItem("timetable")) || {}; } catch (e) {}
 tt.bells = tt.bells || DEFAULT_BELLS;
 tt.base = tt.base || DAYS.map(() => Array(7).fill(""));
 tt.weeks = tt.weeks || [];
+const ttFull = () => [tt.base, ...tt.weeks.map(w => w.days)].forEach(ds => ds.forEach(d => d.forEach((x, i) => d[i] = fullName((x || "").trim())))); // 줄임말(국·자…)을 온 이름(국어·자율…)으로 바꿔 저장
+ttFull();
 const ttSave = () => { try { localStorage.setItem("timetable", JSON.stringify(tt)); } catch (e) {} ttRender(); };
 const iso = d => d.toLocaleDateString("sv-SE");
 const toMin = hm => { const [h, m] = hm.split(":").map(Number); return h * 60 + m; };
@@ -4359,7 +4361,7 @@ function ttImport(rows) {
   }
   if (!weeks.length) { msg.textContent = "시간표를 찾지 못했어요. 연간시간표, 주간 시간표, 주간학습안내 표 전체를 넣어 주세요."; return; }
   const keys = new Set(weeks.map(w => monday(w.start)));
-  tt.weeks = tt.weeks.filter(w => !keys.has(monday(w.start))).concat(weeks).sort((a, b) => a.start.localeCompare(b.start));
+  tt.weeks = tt.weeks.filter(w => !keys.has(monday(w.start))).concat(weeks).sort((a, b) => a.start.localeCompare(b.start)); ttFull();
   ttSave(); ttEditor();
   msg.textContent = `${weeks.length}주 시간표를 가져왔어요 (${weeks[0].start} ~ ${weeks[weeks.length - 1].end}). 위 '시간표 고치기' 탭에서 확인하고 고칠 수 있어요.`;
 }
@@ -4732,6 +4734,7 @@ function ttGrid(sel = document.getElementById("tt-week"), grid = document.getEle
       const inp = document.createElement("input");
       inp.value = days[k][i] || ""; inp.maxLength = 8; inp.setAttribute("aria-label", `${DAYS[k]} ${i + 1}교시`);
       inp.oninput = () => { days[k][i] = inp.value.trim(); ttSave(); };
+      inp.onchange = () => { const f = fullName(inp.value.trim()); if (f !== inp.value) { inp.value = days[k][i] = f; ttSave(); } }; // 칸을 나가면 '국' → '국어'
       cells.push(inp);
     });
   }
