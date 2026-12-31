@@ -1051,6 +1051,7 @@
   .rw-cheer b { font-size: clamp(34px, 9cqw, 64px); color: var(--accent); } .rw-cheer.try b { color: #e8590c; }
   .rw-cheer .big { font-size: clamp(40px, min(12cqw, 16cqh), 84px); line-height: 1.3; padding: 4px 10px; overflow: visible; animation: rw-pop .6s ease-out; } .rw-cheer span { font-size: 20px; color: var(--ink); } .rw-cheer small { font-size: 16px; color: var(--muted); }
   @keyframes rw-in { from { opacity: 0; } } @keyframes rw-pop { 0% { transform: scale(.3) rotate(-20deg); } 60% { transform: scale(1.2) rotate(6deg); } }
+  .rl-pick { width: 280px; } .rl-pick h4 { margin: 4px 6px 2px; } .rl-paid { margin: 0 6px 4px; font-size: 12.5px; color: var(--muted); } .rl-pl label { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 8px; cursor: pointer; } .rl-pl label:hover { background: #f5f7fa; } .rl-pl label span { flex: 1; } .rl-pl small { color: var(--muted); font-size: 12.5px; } .rl-pb { display: flex; justify-content: space-between; gap: 6px; padding: 6px 4px 2px; position: sticky; bottom: -6px; background: #fff; }
   .rw-menu { inset: auto; margin: 0; width: 260px; max-height: 60vh; overflow-y: auto; padding: 6px; border: 0; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 10px 34px rgba(30, 40, 70, .25); font: 15px var(--uf), "Pretendard Variable", "Wanted Sans", "Malgun Gothic", "Noto Emoji", sans-serif; }
   .rw-menu h4 { margin: 4px 6px 6px; font-weight: normal; font-size: 13px; color: var(--muted); }
   .rw-menu button { display: flex; width: 100%; align-items: center; gap: 8px; border: 0; background: none; padding: 8px; border-radius: 8px; font: inherit; color: inherit; cursor: pointer; text-align: left; }
@@ -5556,15 +5557,24 @@ function rlRandom() { // 명단을 섞어 역할마다 정한 수만큼. 사람�
   rlStore(); rlDraw(true);
   setTimeout(() => melody([523, 659, 784, 1047], .09, "triangle", .25), roles.list.length * 70);
 }
-async function rlGive(b) { // 역할마다 정한 포인트를 맡은 사람에게 한꺼번에 → 우리반 점수에 더함 (기록에도 남음)
-  if (!rwOk(b)) return;
-  const got = roles.list.filter(r => r.pt && r.who.length);
-  if (!got.length) return;
-  const n = got.reduce((a, r) => a + r.who.length, 0), day = t => new Date(t).toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
-  if (!await seConfirm(rlCard, `역할마다 정한 포인트를 ${n}명에게 줄까요?\n우리반 점수에 더해져요.${roles.paid ? `\n(지난번에 준 날: ${day(roles.paid)})` : ""}`, "주기")) return;
-  rwGrant(got.map(r => [r.who, r.pt, `1인 1역: ${r.job || "역할"}`]));
-  roles.paid = Date.now(); rlStore();
-  rwSound("up"); b.textContent = "줬어요"; setTimeout(() => b.textContent = "🏅 포인트 주기", 1500);
+function rlGive(b) { // 맡은 사람 중 고른 학생에게 역할마다 정한 포인트 → 우리반 점수에 더함 (기록에도 남음). 점수 잠금과 상관없이 됨
+  const rows = roles.list.filter(r => r.pt && r.who.length).flatMap(r => r.who.map(p => ({ p, r })));
+  if (!rows.length) return;
+  b.ownerDocument.querySelector(".rw-menu")?.remove();
+  const day = t => new Date(t).toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
+  const box = rows.map(() => h("input", { type: "checkbox", checked: "" }));
+  const cnt = () => { const n = box.filter(x => x.checked).length; go.textContent = `${n}명에게 주기`; go.disabled = !n; all.textContent = n === rows.length ? "모두 빼기" : "모두 고르기"; };
+  const all = h("button", { onclick: () => { const on = box.some(x => !x.checked); box.forEach(x => x.checked = on); cnt(); } });
+  const go = h("button", { class: "main", onclick: () => {
+    const pick = rows.filter((_, i) => box[i].checked); if (!pick.length) return;
+    m.hidePopover(); rwGrant(pick.map(({ p, r }) => [[p], r.pt, `1인 1역: ${r.job || "역할"}`]));
+    roles.paid = Date.now(); rlStore();
+    rwSound("up"); b.textContent = "줬어요"; setTimeout(() => b.textContent = "🏅 포인트 주기", 1500);
+  } });
+  const m = h("div", { class: "rw-menu rl-pick", popover: "auto" }, h("h4", {}, "누구에게 줄까요?"), roles.paid ? h("p", { class: "rl-paid" }, `지난번에 준 날: ${day(roles.paid)}`) : null,
+    h("div", { class: "rl-pl" }, ...rows.map(({ p, r }, i) => { box[i].onchange = cnt; return h("label", {}, box[i], h("span", {}, seName(p)), h("small", {}, `${r.job || "역할"} +${r.pt}`)); })),
+    h("div", { class: "rl-pb" }, all, go));
+  cnt(); popAt(b, m, true);
 }
 function rlSave(b) { // 기간이 저장 제목 (기간이 없으면 저장한 날짜)
   if (!roles.list.length) return;
@@ -5676,7 +5686,6 @@ function chList(btn) { // 표 고르기 · ✕ 지우기
 }
 async function chClear() { const c = chCur(); if (c && c.cols.some(x => x.done.length) && await seConfirm(chCard, `'${c.name}' 표의 ✓를 모두 지울까요? (열은 남아요)`, "지우기")) { c.cols.forEach(x => x.done = []); chStore(); chDraw(); } }
 function chMinus(btn) { // 고른 열에서 ✓ 한 사람에게 점수 주기 / ✓ 없는 사람 점수 빼기 (탭으로 바꿈, 점수 기록에도 남음)
-  if (!rwOk(btn)) return;
   const c = chCur(); if (!c?.cols.length) return;
   btn.ownerDocument.querySelector(".rw-menu")?.remove();
   const unit = reward.unit.trim() || "점", ppl = people();
